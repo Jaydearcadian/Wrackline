@@ -45,6 +45,17 @@ Read this before anything else. Every claim below is also enforced in code or te
 the earlier deployments, and it is not a third party's system. Nothing in this repository claims a live result that was
 not read back from a chain.
 
+## About the red CI mark
+
+The GitHub Actions run on this repository shows a failure. **No test failed. No step ran.** GitHub did not start the job,
+and its message was: "The job was not started because your account is locked due to a billing issue." The owner reports
+that this is a problem on GitHub's side with the account, not a billing problem. It is outside this repository's control
+and is not fixed by anything in the code.
+
+The workflow's checks were run locally instead, from a fresh clone with submodules at commit `6f7b798`: `forge fmt --check`
+clean, `origins/build.sh` builds all four vendored contracts, and `forge test` gives 94 passed, 0 failed, with 11
+live-chain fork tests skipped because no RPC was configured. With the fork RPCs set, all 105 passed.
+
 ## Quick start
 
 ```bash
