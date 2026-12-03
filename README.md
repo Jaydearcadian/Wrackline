@@ -102,6 +102,7 @@ docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_P
 | [`docs/ORIGINS.md`](docs/ORIGINS.md) | what was verified on-chain about Cleara and Talos, and what was not |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | every claim mapped to the test or command that checks it |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | deploy and run a live end-to-end, step by step |
+| [`docs/CLEARING_DESIGN.md`](docs/CLEARING_DESIGN.md) | **DRAFT, not built.** A clearing engine designed natively on Reactive Network, for review |
 | [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) | the SDK, MCP server, HTTP API and agent skill, with runnable examples |
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | the evidence table to fill from a live run |
 | [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) | the SDK, MCP server, HTTP API and agent skill, with runnable examples |
