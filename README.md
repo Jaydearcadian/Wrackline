@@ -40,6 +40,7 @@ Read this before anything else. Every claim below is also enforced in code or te
 | **Live end to end, real Talos** | **Done.** A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
 | Reclaim path live | **Done.** A commitment no event could match was reclaimed by the sponsor after the delay | `docs/EVIDENCE.md` Run D |
 | Failure demonstration (unfunded watch) | **Done.** A watch in debt silently stopped receiving events. Funding fixed it going forward only, and the stranded commitment was reclaimed | `docs/EVIDENCE.md` Run E |
+| Cross-chain circuit breaker | **Built and run live.** A decision on Sepolia froze a vault on Base Sepolia in under 15s, then a local timelocked unfreeze lifted it. 42 tests | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run G |
 | Developer tools | **Built and tested.** SDK, MCP server (16 tools, plus 1 opt-in write), HTTP API with OpenAPI, agent skill. None signs or holds a key. The write path broadcasts only transactions you already signed, is off by default, and was exercised live (`docs/EVIDENCE.md` Run F) | `docs/DEVELOPERS.md`, `npm test` |
 | Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 
@@ -87,6 +88,7 @@ packages/sdk                TypeScript SDK: three slices (wrackline, talos, clea
 packages/mcp                MCP server over the SDK. Read, prepare and simulate tools, plus one opt-in write tool that broadcasts only transactions you signed
 packages/api                HTTP/REST API and OpenAPI document. Reads, prepare, simulate, and an opt-in write that broadcasts only transactions you signed
 skills/wrackline            agent skill (SKILL.md)
+src/breaker                 cross-chain circuit breaker: GuardianController, BreakerWatch, BreakerReceiver, Guardable
 test/                       unit, end-to-end, real-origin, fork, invariants, gas budget
 docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_PLAN, VERIFICATION, EVIDENCE,
                             RUNBOOK, SUBMISSION, DEVIATIONS
@@ -102,6 +104,7 @@ docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_P
 | [`docs/ORIGINS.md`](docs/ORIGINS.md) | what was verified on-chain about Cleara and Talos, and what was not |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | every claim mapped to the test or command that checks it |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | deploy and run a live end-to-end, step by step |
+| [`docs/BREAKER.md`](docs/BREAKER.md) | cross-chain circuit breaker: a decision on one chain freezes contracts on another. Built and run live (Run G) |
 | [`docs/CLEARING_DESIGN.md`](docs/CLEARING_DESIGN.md) | **DRAFT, not built.** A clearing engine designed natively on Reactive Network, for review |
 | [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) | the SDK, MCP server, HTTP API and agent skill, with runnable examples |
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | the evidence table to fill from a live run |

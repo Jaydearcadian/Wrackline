@@ -210,6 +210,38 @@ forbidden transaction is refused before the node. Resending is safe.
 - One caller, from loopback. It says nothing about the rate limiter under real traffic or behaviour behind a proxy.
 - It is not a security audit of the allowlist. The allowlist was mutation-tested (9 of 9 caught) and is deliberately narrow.
 
+## Run G: cross-chain circuit breaker, live
+
+A decision on Ethereum Sepolia froze a vault on Base Sepolia through the reactive pipeline, then a local timelocked
+unfreeze lifted it. Same stack as Wrackline, used to freeze instead of to pay.
+
+| Contract | Chain | Address |
+|---|---|---|
+| `GuardianController` | Ethereum Sepolia | `0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482` |
+| `BreakerWatch` | Reactive Lasna | `0x4CAc41C3e79A9c03fB24D9828e6028c9DCE7da77` |
+| `BreakerReceiver` | Base Sepolia | `0x39Cb6DAc813D5393B7e8Faeda07802Bd228f2b6D` |
+| `FreezableVault` (demo target) | Base Sepolia | `0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8` |
+
+Scope: `0xd6df59bafe95019fc9f1fc698877c99309263c072d0b00b8e11cdecaefcb65ae` (`keccak256("wrackline.vault.base")`).
+
+| Hop | Chain | Transaction | Result |
+|---|---|---|---|
+| Before | Base Sepolia | — | A 1-unit withdrawal from the vault succeeded |
+| Decision (`trip`) | Ethereum Sepolia | `0x582bf71001ef327b180c94094e647854a563aaad4ad4060b22503c937d8b4113` | `BreakerTripped` emitted |
+| `react()` fan-out | Lasna | `0x22c039dfd06576e30d790ced3d05d1444e4b5cd82bab0ec61b93449d8e758193` | `Seen` + `FreezeRequested` (one destination) |
+| Freeze delivered | Base Sepolia | `0x31649a43e1daa9565713ed03adabd94bda86f920d6334d92ae50e97f07b480f9` | receiver `Frozen`, the vault now frozen |
+
+- **Latency.** The vault read `frozen` within the first 15-second poll of the trip.
+- **While frozen:** `withdraw(1)` reverted `Frozen(0xd6df59…65ae)`; `deposit(1)` still succeeded (status 1). The breaker
+  blocks the dangerous direction only.
+- **Unfreeze (local, slow):** `requestUnfreeze` started a 60-second timer; `executeUnfreeze` before it elapsed reverted
+  `UnfreezeNotReady(…, 1796337560)`; after the delay it succeeded and the vault withdrew again. The only cross-chain
+  callback can freeze, never unfreeze.
+
+**What this does not show.** One destination chain, not several at once (the end-to-end test covers two). A *decision*
+trigger, not automatic *detection*. A demo vault, not a real protocol opting in. And, as everywhere here, the same operator
+controls every contract, and it is testnet and unaudited.
+
 ## Reproduce
 
 ```bash
