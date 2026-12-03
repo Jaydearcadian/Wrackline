@@ -1,0 +1,48 @@
+# Deviations from the planning notes
+
+This build started from a deliberation in the Reed ledger (thought `881e60237e63` and its children, 2026-11-28). The
+council wrote those notes before anyone read the origin contracts. This page has two parts: **corrections**, where an
+on-chain fact contradicted something the notes said, and **additions**, where this build made a decision the notes did
+not cover. Only the first part is a disagreement with the notes.
+
+## Part 1. Corrections: the notes assumed something the chains contradict
+
+| # | The notes said | What is true | What the build does |
+|---|---|---|---|
+| 1 | Subscribe to `SettlementExecuted(bytes32,bytes32,uint256)` | That signature does not exist. The deployed Cleara V2 event has **nine** fields and three indexed topics. `topic0` is `0xd06c6eeb...2752` | `OriginEvents.CLEARA_SETTLEMENT_EXECUTED` uses the real hash. `test/OriginEvents.t.sol` re-derives it, and `script/preflight.sh` finds it inside deployed bytecode |
+| 2 | The event yields a `residual` amount to route | It carries the settled `amount` and a `residualId`. There is no residual amount | The commitment is keyed on `obligationId` (topic1). The payout is the sponsor's committed amount, never the origin's |
+| 3 | A `ResidualRouter` on Base Sepolia moves the residual to a beneficiary | Cleara's token lives on **Ethereum Sepolia**. A Base contract cannot move it | The gate releases a **pre-funded destination-chain commitment** once the origin event is proven. It moves its own escrow, not Cleara's money |
+| 4 | An adapter is assumed on Base Sepolia (kill test K1) | The notes' own later finding stands: it is on Sepolia (11155111), and Cleara documents Base as unsupported | The real Cleara origin is subscribed on Sepolia. The destination stays Base Sepolia |
+| 5 | Money is 6-decimal USDC; dust floor in 6-decimal units | Cleara's mock token has **18** decimals. Talos' has 6 | Dust floors are per origin, in that origin's units. A test pins that an 18-decimal floor cannot block a 6-decimal amount |
+| 6 | Whether the first payload slot is reserved was disputed, then retracted, then resolved | It is real. The network overwrites the first 160 bits of the callback payload | `route`'s first parameter is the reserved `address rvmId_`. The watch passes `address(0)`. The test harness reproduces the overwrite |
+| 7 | `WracklineEmitter` shipped as the default origin (the notes' own drift check flagged this as weakening Integration) | A mock cannot prove integration with a real system | Real origins are the default (`ORIGIN_MODE=real`). The emitter is a labelled test harness, and the evidence tool prints a `MOCK` notice |
+
+## Part 2. Additions: decisions this build made that the notes did not cover
+
+| # | Decision | Reason |
+|---|---|---|
+| A | The gate guards `route` twice, with `onlyServiceProvider` and `onlyCallbackSender` | The Reactive docs say either alone is exploitable. Mutation tests confirm removing either one fails the suite |
+| B | Idempotency is keyed on the origin **log** (chain, emitter, `txHash`, `logIndex`). Commitments are one-shot by status | Talos events have no unique settlement id, and the network can redeliver a log |
+| C | The token payout is gas-capped at 100,000, bounded to 32 bytes of return data, and falls back to a per-beneficiary escrow with `claim()` | A sponsor chooses the token, and a failing callback still bills the gate. Tests cover revert, `false`, gas burn and a return bomb |
+| D | Recovery for a missing origin event is a sponsor-only `reclaim` after a minimum delay | The notes already knew the primitive cannot detect absence. This build supplies the only possible remedy and documents it as a limit |
+| E | Tests use a small Omni-native harness (`test/utils/OmniHarness.sol`) plus fork tests, not `reactive-test-lib` | The library simulates only the deprecated `Callback` event and has no `requestCallbackV_1_0` |
+| F | The watch subscribes to `SagaRolledBack` as well as `SagaRecovered`, and not to `SagaContained` | Talos emits a different event by outcome. `SagaContained` reports the amount still *unresolved*, so releasing on it would be backwards |
+| G | `react()` never reverts, and counts events (`seen`) before any filtering | A revert is billed in full. The counter separates "no logs arrived" from "logs arrived and were skipped" |
+
+## Facts the notes could not have known, now confirmed
+
+- The real Cleara and Talos addresses and ABIs exist and are live (`docs/ORIGINS.md`).
+- A real Talos recovery log exists (119,400,000 units, matching the "119.4M" in the notes). It is a test fixture.
+- The Reactive system contract on Lasna accepts our subscriptions and `requestCallbackV_1_0`, and emits
+  `CallbackRequest` with the documented indexed fields. Verified on a fork, not assumed.
+- 400,000 callback gas covers the measured worst case (about 215,000) plus a 100,000 proxy-overhead allowance.
+
+## Things that remain unverified
+
+- That any live deployment of ours works. Nothing has been deployed (see `docs/RUNBOOK.md`).
+- How the real network behaves when Reactive's signer delivers a callback. Fork tests simulate delivery by pranking the
+  proxy address.
+- Cleara's deployed bytecode being exactly its V2 source. Only the event topic was matched.
+- Whether Cleara's or Talos' operators will emit a fresh event during the buildathon.
+- The required submission fields. The cutoff is **2026-12-05 21:00 WAT** (confirmed by the owner). Confirm the
+  submission format on the DoraHacks page.

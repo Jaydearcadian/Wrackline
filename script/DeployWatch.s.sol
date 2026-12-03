@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.29;
+
+import { Script, console } from "forge-std/Script.sol";
+import { WracklineWatch } from "../src/WracklineWatch.sol";
+import { Config } from "./Config.sol";
+
+/// @notice Step 1. Deploy the reactive contract on Reactive Lasna and fund it. The gate does not exist yet, so the
+///         watch is deployed with no gate and skips events (counting them as `skippedNoGate`) until `SetGate`.
+///
+/// Environment:
+///   ORIGIN_MODE            real | mock | both        (default: real)
+///   MOCK_EMITTER           address of WracklineEmitter (required for mock / both)
+///   MOCK_EMITTER_CHAIN_ID  chain the mock lives on     (default: 11155111)
+///   CLEARA_DUST            floor in the origin's units (default: 1e15, an 18-decimal token)
+///   TALOS_DUST             floor in the origin's units (default: 1000, a 6-decimal token)
+///   WATCH_FUNDING          wei of REACT to fund with   (default: 5 ether)
+///
+///   forge script script/DeployWatch.s.sol --rpc-url https://lasna-rpc.rnk.dev/ --account <keystore-name> --broadcast
+///
+/// The reactive contract pays for every reactive transaction in REACT. It must hold funds BEFORE the first event
+/// arrives. A contract in debt receives nothing and nothing on-chain says so. Get testnet REACT by sending Sepolia ETH
+/// to the Reactive faucet (see docs/RUNBOOK.md).
+contract DeployWatch is Script {
+    function run() external returns (address watch) {
+        require(block.chainid == Config.LASNA, "DeployWatch: run this against Reactive Lasna (5318007)");
+
+        string memory mode = vm.envOr("ORIGIN_MODE", string("real"));
+        uint128 clearaDust = uint128(vm.envOr("CLEARA_DUST", uint256(Config.DEFAULT_CLEARA_DUST)));
+        uint128 talosDust = uint128(vm.envOr("TALOS_DUST", uint256(Config.DEFAULT_TALOS_DUST)));
+        uint256 funding = vm.envOr("WATCH_FUNDING", uint256(5 ether));
+
+        WracklineWatch.Origin[] memory origins;
+        bytes32 m = keccak256(bytes(mode));
+        if (m == keccak256("real")) {
+            origins = Config.realOrigins(clearaDust, talosDust);
+        } else if (m == keccak256("mock") || m == keccak256("both")) {
+            address mockEmitter = vm.envAddress("MOCK_EMITTER");
+            uint256 mockChain = vm.envOr("MOCK_EMITTER_CHAIN_ID", Config.SEPOLIA);
+            require(mockEmitter != address(0), "DeployWatch: MOCK_EMITTER is zero");
+            // The emitter lives on another chain, so its code cannot be checked here. preflight.sh checks it.
+            origins = m == keccak256("mock")
+                ? Config.mockOnly(clearaDust, mockChain, mockEmitter)
+                : Config.realPlusMock(clearaDust, talosDust, mockChain, mockEmitter);
+        } else {
+            revert("DeployWatch: ORIGIN_MODE must be real, mock or both");
+        }
+
+        vm.startBroadcast();
+        watch = address(new WracklineWatch{ value: funding }(origins, Config.BASE_SEPOLIA, Config.CALLBACK_GAS_LIMIT));
+        vm.stopBroadcast();
+
+        console.log("WracklineWatch:", watch);
+        console.log("origins subscribed:", origins.length);
+        console.log("funded (wei):", funding);
+        console.log("NEXT: deploy the gate with CALLBACK_SENDER=<this address>, then run SetGate.");
+    }
+}

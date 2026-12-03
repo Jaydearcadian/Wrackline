@@ -1,0 +1,18 @@
+# Foundry
+out/
+cache/
+broadcast/
+/cache_forge/
+
+# Secrets and local config. Never commit these.
+.env
+.env.*
+!.env.example
+*.key
+*.keystore
+keystore/
+
+# Local tooling
+.tools/
+node_modules/
+.DS_Store
