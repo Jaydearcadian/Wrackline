@@ -1,0 +1,156 @@
+import { describe, expect, it, beforeAll, afterAll } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { spawn } from "node:child_process";
+import { resolve } from "node:path";
+import { createWracklineServer, TOOLS, TOOL_NAMES, SERVER_INSTRUCTIONS } from "../src/index.js";
+
+const LIVE = process.env.WRACKLINE_LIVE === "1";
+const live = LIVE ? it : it.skip;
+
+let client: Client;
+beforeAll(async () => {
+  const server = createWracklineServer();
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  client = new Client({ name: "test", version: "0" });
+  await Promise.all([server.connect(a), client.connect(b)]);
+});
+afterAll(async () => { await client.close(); });
+
+const text = (r: any): string => r.content[0].text;
+const json = (r: any): any => JSON.parse(text(r));
+
+describe("tool surface", () => {
+  it("lists every defined tool, with a description and an input schema", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_NAMES].sort());
+    for (const t of tools) {
+      expect(t.description!.length).toBeGreaterThan(40);
+      expect(t.inputSchema.type).toBe("object");
+    }
+  });
+  it("every tool is annotated read-only and non-destructive (nothing signs or sends)", async () => {
+    const { tools } = await client.listTools();
+    for (const t of tools) {
+      expect(t.annotations?.readOnlyHint, t.name).toBe(true);
+      expect(t.annotations?.destructiveHint, t.name).toBe(false);
+    }
+  });
+  it("no tool accepts a private key, mnemonic or signature as input", () => {
+    for (const t of TOOLS) {
+      for (const k of Object.keys(t.input)) expect(k, `${t.name}.${k}`).not.toMatch(/priv|secret|mnemonic|seed|password|signature|keystore/i);
+    }
+  });
+  it("the server instructions carry the limits an agent must repeat", () => {
+    for (const phrase of ["ROUTED is not SETTLED", "BEFORE the event", "not replayed", "independent", "SETTLEMENT adapter only", "UNVERIFIED"]) {
+      expect(SERVER_INSTRUCTIONS).toContain(phrase);
+    }
+  });
+  it("the Cleara tool states that it is not the clearing engine", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.find((t) => t.name === "cleara_get_authorization")!.description).toMatch(/clearing engine/);
+  });
+  it("the diagnose tool documents the observed silent failure", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.find((t) => t.name === "wrackline_diagnose_watch")!.description).toMatch(/first event/);
+  });
+});
+
+describe("offline tool behaviour", () => {
+  it("get_deployments returns addresses plus the limits, without any network call", async () => {
+    const out = json(await client.callTool({ name: "wrackline_get_deployments", arguments: {} }));
+    expect(out.result.live.baseSepolia.gate).toBe("0xab242cDf96b5826A495fD648c03e66713F265D92");
+    expect(out.result.live.independent).toBe(false);
+    expect(out.limits.join(" ")).toMatch(/not independent|unmodified code/i);
+  });
+  it("prepare_commit returns approve then commit, unsigned, with bigint values as strings", async () => {
+    const out = json(await client.callTool({
+      name: "wrackline_prepare_commit",
+      arguments: { originChainId: 11155111, originContract: "0x52Ee91dF05783B31d5a12a8636C350499FAb4316", key: "0x" + "ab".repeat(32), beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: "1500000", reclaimAfter: "1800000000" },
+    }));
+    expect(out.result.transactions).toHaveLength(2);
+    expect(out.result.transactions[1].description).toMatch(/BEFORE THE EVENT/);
+    expect(typeof out.result.transactions[0].value).toBe("string");
+    expect(out.result.commitmentId).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(JSON.stringify(out)).not.toMatch(/private key|mnemonic/i);
+  });
+  it("prepare_fund_watch targets the system contract on Lasna with the value", async () => {
+    const out = json(await client.callTool({ name: "wrackline_prepare_fund_watch", arguments: { valueWei: "1000000000000000000" } }));
+    expect(out.result.to).toBe("0x8888888888888888888888888888888888888888");
+    expect(out.result.chain).toBe("lasna");
+    expect(out.result.value).toBe("1000000000000000000");
+  });
+});
+
+describe("input validation: bad input is rejected, not guessed", () => {
+  it("rejects a malformed address", async () => {
+    const r: any = await client.callTool({ name: "wrackline_get_gate_state", arguments: { gate: "not-an-address" } }).catch((e) => ({ isError: true, content: [{ text: String(e) }] }));
+    expect(r.isError).toBe(true);
+  });
+  it("rejects a non-integer amount string", async () => {
+    const r: any = await client.callTool({ name: "wrackline_prepare_fund_watch", arguments: { valueWei: "1.5" } }).catch((e) => ({ isError: true, content: [{ text: String(e) }] }));
+    expect(r.isError).toBe(true);
+  });
+  it("rejects a missing required field", async () => {
+    const r: any = await client.callTool({ name: "wrackline_verify_run", arguments: { originChain: "sepolia" } }).catch((e) => ({ isError: true, content: [{ text: String(e) }] }));
+    expect(r.isError).toBe(true);
+  });
+  it("get_commitment without an identifier is a clear tool error, not a crash", async () => {
+    const r: any = await client.callTool({ name: "wrackline_get_commitment", arguments: {} });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toMatch(/Provide originChainId/);
+  });
+});
+
+describe("live tools (public testnet RPC, read-only)", () => {
+  live("diagnose_watch reports the live watch healthy and includes the limits", async () => {
+    const out = json(await client.callTool({ name: "wrackline_diagnose_watch", arguments: {} }));
+    expect(out.result.healthy).toBe(true);
+    expect(out.result.findings.some((f: any) => f.code === "watch-funded")).toBe(true);
+    expect(out.limits.length).toBeGreaterThanOrEqual(8);
+  });
+  live("get_commitment by label finds run 1's released commitment", async () => {
+    const out = json(await client.callTool({ name: "wrackline_get_commitment", arguments: { origin: "cleara", label: "live-1" } }));
+    expect(out.result.status).toBe("Released");
+    expect(out.result.amount).toBe("1500000");
+  });
+  live("verify_run verifies run 1 and fails closed on a tampered pair", async () => {
+    const good = json(await client.callTool({ name: "wrackline_verify_run", arguments: { originTx: "0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846", originChain: "sepolia", reactiveTx: "0x16bfade2f68f097956593007c92285660daeb069675d0ad071dd70de7abc2b63", destTx: "0x023c5f8ab3dd4377b285b623115456dad7fd07875863f7ad60ee1862817a627d" } }));
+    expect(good.result.verified).toBe(true);
+    const bad = json(await client.callTool({ name: "wrackline_verify_run", arguments: { originTx: "0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2", originChain: "baseSepolia", reactiveTx: "0x16bfade2f68f097956593007c92285660daeb069675d0ad071dd70de7abc2b63", destTx: "0x023c5f8ab3dd4377b285b623115456dad7fd07875863f7ad60ee1862817a627d" } }));
+    expect(bad.result.verified).toBe(false);
+  });
+  live("talos_get_saga and cleara_get_authorization read real state", async () => {
+    const s = json(await client.callTool({ name: "talos_get_saga", arguments: { label: "live-2" } }));
+    expect(s.result.state).toBe("RECOVERED");
+    const c = json(await client.callTool({ name: "cleara_get_authorization", arguments: { label: "live-1" } }));
+    expect(c.result.status).toBe("CONSUMED");
+    expect(c.result.amount).toBe((340_000n * 10n ** 18n).toString());
+  });
+});
+
+describe("the shipped stdio binary speaks MCP", () => {
+  it("answers initialize and tools/list over stdio, and writes nothing but protocol to stdout", async () => {
+    const bin = resolve(__dirname, "../dist/cli.js");
+    const child = spawn("node", [bin], { stdio: ["pipe", "pipe", "pipe"] });
+    let out = "", err = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (err += d));
+    const send = (o: unknown) => child.stdin.write(JSON.stringify(o) + "\n");
+    send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "raw", version: "0" } } });
+    await new Promise((r) => setTimeout(r, 1500));
+    send({ jsonrpc: "2.0", method: "notifications/initialized" });
+    send({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
+    await new Promise((r) => setTimeout(r, 1500));
+    child.kill();
+    const lines = out.trim().split("\n").filter(Boolean);
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+    for (const l of lines) expect(() => JSON.parse(l), `stdout line is not JSON: ${l.slice(0, 80)}`).not.toThrow();
+    const init = JSON.parse(lines[0]!);
+    expect(init.result.serverInfo.name).toBe("wrackline");
+    expect(init.result.instructions).toContain("ROUTED is not SETTLED");
+    const list = lines.map((l) => JSON.parse(l)).find((m) => m.id === 2);
+    expect(list.result.tools.length).toBe(TOOLS.length);
+    expect(err).toMatch(/read-only, no keys/);
+  }, 20_000);
+});

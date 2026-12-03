@@ -1,0 +1,1355 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Wrackline API",
+    "version": "0.1.0",
+    "description": "Read-only HTTP API over the Wrackline SDK. **Testnet only. Not audited.** It never signs, never sends, never holds a key, and never accepts an RPC URL from a caller. `prepare` routes return UNSIGNED transactions for your own wallet.\n\nEvery 200 response carries `limits`. Repeat them: ROUTED is not SETTLED; absent events cannot be detected; callback delivery has no acknowledgement; commit BEFORE the event; a watch or gate that owes money goes silent and missed events are not replayed. The live Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent. The Cleara slice is the source-chain SETTLEMENT adapter only, not Cleara's clearing engine.",
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787",
+      "description": "Default local bind"
+    }
+  ],
+  "paths": {
+    "/v1/deployments": {
+      "get": {
+        "operationId": "wrackline_get_deployments",
+        "summary": "Live testnet deployments and infrastructure addresses",
+        "description": "Return the addresses of the live testnet deployments (Wrackline watch and gate, the Cleara settlement adapter, the Talos vault, the Reactive infrastructure). All testnet, unaudited. The Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent systems.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/v1/watch/diagnose": {
+      "get": {
+        "operationId": "wrackline_diagnose_watch",
+        "summary": "Silent-failure detector for a watch (and optionally its gate)",
+        "description": "Check whether a Wrackline watch on Reactive Lasna can still receive events. A watch that owes money stops receiving events with NO error anywhere. Observed live: a watch with no REACT still received its first event, then went into debt and lost every later one, and funding afterwards did not replay what was missed. Pass the gate to also cross-check the watch/gate binding and the gate's own debt. Defaults to the live watch and gate.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "watch",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$",
+              "description": "Watch address on Lasna. Default: the live watch."
+            },
+            "description": "Watch address on Lasna. Default: the live watch."
+          },
+          {
+            "name": "gate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$",
+              "description": "Gate address on Base Sepolia. Default: the live gate when the watch is the live watch."
+            },
+            "description": "Gate address on Base Sepolia. Default: the live gate when the watch is the live watch."
+          }
+        ]
+      }
+    },
+    "/v1/watch": {
+      "get": {
+        "operationId": "wrackline_get_watch_state",
+        "summary": "Raw watch state",
+        "description": "Read a watch's counters (seen, requested, skipped*), active flag, bound gate, configured origins, REACT balance, reserves and debt.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "watch",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/gate": {
+      "get": {
+        "operationId": "wrackline_get_gate_state",
+        "summary": "Raw gate state",
+        "description": "Read a gate's trusted callback sender, service provider, minimum reclaim delay, released count, ETH balance and its debt at the callback proxy.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "gate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/commitment": {
+      "get": {
+        "operationId": "wrackline_get_commitment",
+        "summary": "Read a commitment",
+        "description": "Read one commitment on a gate. Identify it by (originChainId, originContract, key) where key is the origin event's topic1 (a Cleara obligationId or a Talos sagaId), or by `label` plus `origin` to use the repo's label convention. Returns its status (None, Funded, Released, Reclaimed), amounts, and whether it is reclaimable by the CHAIN's clock.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "gate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          },
+          {
+            "name": "originChainId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "originContract",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{64}$"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cleara",
+                "talos"
+              ],
+              "description": "With `label`: derive the key as the repo's origins.sh does."
+            },
+            "description": "With `label`: derive the key as the repo's origins.sh does."
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/v1/receipts": {
+      "get": {
+        "operationId": "wrackline_find_receipts",
+        "summary": "Find Wracklined receipts on a gate",
+        "description": "List recent Wracklined receipts on a gate by walking block windows the RPC accepts. Base Sepolia makes about 5 blocks per second and the public RPC allows 200 blocks per query, so guessing a window misses receipts. Optionally filter by commitmentId.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "gate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          },
+          {
+            "name": "lookbackSeconds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "commitmentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{64}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/runs/verify": {
+      "post": {
+        "operationId": "wrackline_verify_run",
+        "summary": "Verify an end-to-end run from chain state",
+        "description": "Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, and the gate's destination tx. Nothing you pass is trusted. Every hop is checked, including that the destination tx was a delivery through the callback proxy, that the receipt's eventId recomputes from the origin log, and that the beneficiary's balance moved by exactly the payout. Anything it cannot confirm is UNVERIFIED, never OK. Set mock=true if the origin was the mock emitter.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "originTx": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  },
+                  "originChain": {
+                    "type": "string",
+                    "enum": [
+                      "sepolia",
+                      "baseSepolia"
+                    ]
+                  },
+                  "reactiveTx": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  },
+                  "destTx": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  },
+                  "gate": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "watch": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "mock": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "originTx",
+                  "originChain",
+                  "reactiveTx",
+                  "destTx"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/talos/saga": {
+      "get": {
+        "operationId": "talos_get_saga",
+        "summary": "Read a Talos saga (recoverability slice)",
+        "description": "Read a Talos saga: its state, the amounts escrowed, forwarded, charged as fees and still held, its deadline, and which event its terminal state emits. SagaRecovered and SagaRolledBack are watched by Wrackline. SagaContained is deliberately not.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vault",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          },
+          {
+            "name": "sagaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{64}$"
+            }
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/v1/cleara/authorization": {
+      "get": {
+        "operationId": "cleara_get_authorization",
+        "summary": "Read a Cleara settlement authorization (settlement slice only)",
+        "description": "Read a settlement authorization on Cleara's source-chain adapter (Ethereum Sepolia): status (NONE, AUTHORIZED, CONSUMED, CANCELLED), parties, token, amount in the token's own units (18 decimals for the mock), expiry, and whether it can be executed now. SCOPE: this is the settlement adapter only. Cleara's clearing engine, which nets reciprocal obligations, is on Creditcoin and is not covered.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "adapter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          },
+          {
+            "name": "obligationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{64}$"
+            }
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/v1/prepare/commit": {
+      "post": {
+        "operationId": "wrackline_prepare_commit",
+        "summary": "Prepare unsigned approve + commit transactions",
+        "description": "Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet. COMMIT BEFORE THE ORIGIN EVENT: an event that arrives first is consumed and is not retroactively released. `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gate": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "originChainId": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "originContract": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "key": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  },
+                  "beneficiary": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "token": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$",
+                    "description": "Default: Talos' 6-decimal demo USDC on Base Sepolia."
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  },
+                  "minOriginAmount": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  },
+                  "reclaimAfter": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                },
+                "required": [
+                  "originChainId",
+                  "originContract",
+                  "key",
+                  "beneficiary",
+                  "amount",
+                  "reclaimAfter"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prepare/reclaim": {
+      "post": {
+        "operationId": "wrackline_prepare_reclaim",
+        "summary": "Prepare an unsigned reclaim",
+        "description": "Build the UNSIGNED reclaim transaction for a commitment. The only recovery when no origin event comes. Sponsor only, only while Funded, only at or after reclaimAfter by the chain's clock.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gate": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "commitmentId": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  }
+                },
+                "required": [
+                  "commitmentId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prepare/claim": {
+      "post": {
+        "operationId": "wrackline_prepare_claim",
+        "summary": "Prepare an unsigned claim of escrowed payout",
+        "description": "Build the UNSIGNED claim transaction for a payout that could not be sent directly and was credited to escrow. Beneficiary only.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gate": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "token": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prepare/fund-watch": {
+      "post": {
+        "operationId": "wrackline_prepare_fund_watch",
+        "summary": "Prepare an unsigned REACT deposit for a watch",
+        "description": "Build the UNSIGNED depositTo transaction that funds a watch on Reactive Lasna. It repays any debt first and credits the rest to reserves. It fixes delivery of NEW events only. Missed events are not replayed. valueWei is in REACT wei (1 REACT = 1000000000000000000).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "watch": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "valueWei": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                },
+                "required": [
+                  "valueWei"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prepare/fund-gate": {
+      "post": {
+        "operationId": "wrackline_prepare_fund_gate",
+        "summary": "Prepare an unsigned ETH deposit for a gate",
+        "description": "Build the UNSIGNED depositTo transaction that funds a gate at the Base Sepolia callback proxy. The gate pays for every callback in ETH, and a gate in debt receives no callbacks with no error. valueWei is in wei.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gate": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "valueWei": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                },
+                "required": [
+                  "valueWei"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "healthz",
+        "summary": "Liveness and safety properties",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/v1/limits": {
+      "get": {
+        "operationId": "limits",
+        "summary": "The limits every consumer must repeat",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "limits"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "required": [
+          "result",
+          "limits"
+        ],
+        "properties": {
+          "result": {
+            "description": "The tool's result. bigint values are decimal strings."
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "limits"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "invalid_input",
+                  "invalid_json",
+                  "unsupported_media_type",
+                  "payload_too_large",
+                  "upstream_error",
+                  "not_found",
+                  "internal_error"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-limits": [
+    {
+      "id": "routed-not-settled",
+      "text": "ROUTED is not SETTLED. Wrackline releases a payout when an origin event is proven. It does not prove the origin obligation is economically complete."
+    },
+    {
+      "id": "no-absence-detection",
+      "text": "It cannot detect an event that never happens. The only remedy is the sponsor's timelocked reclaim."
+    },
+    {
+      "id": "no-delivery-ack",
+      "text": "Reactive Network gives no acknowledgement for a callback. 'requested' means asked, not delivered. The gate's Wracklined event is the proof."
+    },
+    {
+      "id": "commit-before-event",
+      "text": "Commit before the event. An event that arrives with no funded commitment is consumed and is not retroactively released."
+    },
+    {
+      "id": "debt-is-silent",
+      "text": "A watch or gate that owes money stops receiving events with no error. Observed live: the first event can still arrive, then debt accrues and later events are lost. Funding restores delivery for new events only. Missed events are not replayed."
+    },
+    {
+      "id": "payout-not-origin-amount",
+      "text": "The payout is the committed amount in the committed token. The origin's reported amount is in the origin's own units (Cleara's mock token is 18 decimals, Talos' is 6) and is never the payout."
+    },
+    {
+      "id": "testnet-unaudited",
+      "text": "Testnet only. Not audited. Not for real funds."
+    },
+    {
+      "id": "not-independent",
+      "text": "The live Cleara and Talos origins are the owner's unmodified code, freshly deployed by the same operator who runs Wrackline. Runs against them show the pieces working together, not an unrelated party's event releasing a payout."
+    }
+  ]
+}

@@ -16,3 +16,7 @@ keystore/
 .tools/
 node_modules/
 .DS_Store
+
+# TypeScript build output
+dist/
+*.tsbuildinfo

@@ -1,0 +1,29 @@
+import { createPublicClient, http, type PublicClient } from "viem";
+import { CHAINS, type ChainKey } from "./chains.js";
+
+export type Clients = Record<ChainKey, PublicClient>;
+
+export interface ClientOptions {
+  /** Override the RPC URL per chain. Falls back to the WRACKLINE_RPC_* environment variable, then the public default. */
+  rpc?: Partial<Record<ChainKey, string>>;
+  /** Per-request timeout in milliseconds. Default 20000. */
+  timeoutMs?: number;
+  /** Retries on transport errors. Default 2. */
+  retryCount?: number;
+}
+
+/**
+ * Read-only clients for the three chains. The SDK never creates a wallet client and never reads a private key.
+ * Anything that must be signed is returned as an unsigned `PreparedTx` for the caller's own wallet.
+ */
+export function createClients(opts: ClientOptions = {}): Clients {
+  const make = (key: ChainKey): PublicClient => {
+    const info = CHAINS[key];
+    const url = opts.rpc?.[key] ?? process.env[info.envVar] ?? info.defaultRpc;
+    return createPublicClient({
+      chain: info.chain,
+      transport: http(url, { timeout: opts.timeoutMs ?? 20_000, retryCount: opts.retryCount ?? 2 }),
+    }) as PublicClient;
+  };
+  return { sepolia: make("sepolia"), baseSepolia: make("baseSepolia"), lasna: make("lasna") };
+}

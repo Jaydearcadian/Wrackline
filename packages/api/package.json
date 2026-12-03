@@ -1,0 +1,27 @@
+{
+  "name": "@wrackline/api",
+  "version": "0.1.0",
+  "description": "Read-only HTTP/REST API over the Wrackline SDK, with an OpenAPI document. Never holds a private key.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "wrackline-api": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "openapi.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "@wrackline/mcp": "*",
+    "@wrackline/sdk": "*",
+    "hono": "^4.6.0",
+    "zod": "^3.24.0",
+    "zod-to-json-schema": "^3.25.2"
+  }
+}
