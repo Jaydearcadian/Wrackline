@@ -10,6 +10,10 @@ import { Config } from "./Config.sol";
 ///
 /// Environment:
 ///   ORIGIN_MODE            real | mock | both        (default: real)
+///   CLEARA_ADAPTER         Cleara SettlementAdapterV2 on Sepolia   (default: the pre-existing deployment)
+///   TALOS_VAULT            TalosSagaVault on Base Sepolia          (default: the pre-existing deployment)
+///                          For a live run set both to the fresh deployments from origins/. Origins are IMMUTABLE
+///                          in the watch, so deploy the origins first.
 ///   MOCK_EMITTER           address of WracklineEmitter (required for mock / both)
 ///   MOCK_EMITTER_CHAIN_ID  chain the mock lives on     (default: 11155111)
 ///   CLEARA_DUST            floor in the origin's units (default: 1e15, an 18-decimal token)
@@ -29,11 +33,13 @@ contract DeployWatch is Script {
         uint128 clearaDust = uint128(vm.envOr("CLEARA_DUST", uint256(Config.DEFAULT_CLEARA_DUST)));
         uint128 talosDust = uint128(vm.envOr("TALOS_DUST", uint256(Config.DEFAULT_TALOS_DUST)));
         uint256 funding = vm.envOr("WATCH_FUNDING", uint256(5 ether));
+        address clearaAdapter = vm.envOr("CLEARA_ADAPTER", Config.CLEARA_ADAPTER_V2);
+        address talosVault = vm.envOr("TALOS_VAULT", Config.TALOS_VAULT);
 
         WracklineWatch.Origin[] memory origins;
         bytes32 m = keccak256(bytes(mode));
         if (m == keccak256("real")) {
-            origins = Config.realOrigins(clearaDust, talosDust);
+            origins = Config.realOrigins(clearaAdapter, talosVault, clearaDust, talosDust);
         } else if (m == keccak256("mock") || m == keccak256("both")) {
             address mockEmitter = vm.envAddress("MOCK_EMITTER");
             uint256 mockChain = vm.envOr("MOCK_EMITTER_CHAIN_ID", Config.SEPOLIA);
@@ -41,7 +47,7 @@ contract DeployWatch is Script {
             // The emitter lives on another chain, so its code cannot be checked here. preflight.sh checks it.
             origins = m == keccak256("mock")
                 ? Config.mockOnly(clearaDust, mockChain, mockEmitter)
-                : Config.realPlusMock(clearaDust, talosDust, mockChain, mockEmitter);
+                : Config.realPlusMock(clearaAdapter, talosVault, clearaDust, talosDust, mockChain, mockEmitter);
         } else {
             revert("DeployWatch: ORIGIN_MODE must be real, mock or both");
         }
@@ -52,6 +58,9 @@ contract DeployWatch is Script {
 
         console.log("WracklineWatch:", watch);
         console.log("origins subscribed:", origins.length);
+        for (uint256 i; i < origins.length; ++i) {
+            console.log("  chain", origins[i].chainId, "emitter", origins[i].emitter);
+        }
         console.log("funded (wei):", funding);
         console.log("NEXT: deploy the gate with CALLBACK_SENDER=<this address>, then run SetGate.");
     }

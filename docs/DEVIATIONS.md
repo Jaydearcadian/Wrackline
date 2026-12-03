@@ -37,12 +37,25 @@ not cover. Only the first part is a disagreement with the notes.
   `CallbackRequest` with the documented indexed fields. Verified on a fork, not assumed.
 - 400,000 callback gas covers the measured worst case (about 215,000) plus a 100,000 proxy-overhead allowance.
 
+## Resolved by the live runs (2026-12-03)
+
+- A deployment of ours works. It is live on three chains (`docs/EVIDENCE.md`).
+- The real network delivers the callback. Two deliveries went through the Base Sepolia proxy via
+  `deliverCallback(uint8,bytes)` with the requested 400,000 gas, and the gate released both times.
+- A fresh real Cleara and a fresh real Talos event can be produced, because the owner controls both and redeployed them.
+
+## Surprises from the live runs
+
+- `getCallbacks(reactiveTxHash)` on the system contract returned an empty array for both deliveries and stayed empty.
+  The docs say empty means "not recorded yet". It is not used as a delivery proof here. Cause unknown.
+- The first Cleara deploy left two stray contracts on Sepolia because of a parsing bug in `origins/origins.sh`. Fixed.
+- `react()` costs about 0.017 REACT, less than the 0.04 estimated from the gas figures.
+
 ## Things that remain unverified
 
-- That any live deployment of ours works. Nothing has been deployed (see `docs/RUNBOOK.md`).
-- How the real network behaves when Reactive's signer delivers a callback. Fork tests simulate delivery by pranking the
-  proxy address.
-- Cleara's deployed bytecode being exactly its V2 source. Only the event topic was matched.
-- Whether Cleara's or Talos' operators will emit a fresh event during the buildathon.
+- Independence: the same operator controls Wrackline, Cleara and Talos, so the live runs show the pieces working
+  together, not an unrelated party's event releasing a payout.
+- The live behaviour of failure cases: an unfunded watch, a gate in debt, a callback under 100,000 gas.
+- Whether the earlier, pre-existing Cleara and Talos deployments will ever emit again.
 - The required submission fields. The cutoff is **2026-12-05 21:00 WAT** (confirmed by the owner). Confirm the
   submission format on the DoraHacks page.

@@ -7,12 +7,15 @@ the platform, not for work. If anything slips, cut from the bottom of each gate.
 
 ## Where things stand
 
+**Updated 2026-12-03 ~20:50 WAT.** Gates 0, 1, 2 and 3 are done. See `docs/EVIDENCE.md`.
+
 | Done and verified | Not done |
 |---|---|
-| Contracts, 85 offline tests, 11 fork tests, three invariants, mutation checks | Any live deployment |
-| Origin facts read back from both chains | A live end-to-end transaction |
-| Preflight and evidence tools, tested against live data | Real Cleara or Talos events (need operator keys) |
-| Full documentation set | Demo video, DoraHacks submission |
+| Contracts, 94 offline tests, 11 fork tests, three invariants, mutation checks | Reclaim run (funded, unlocks 20:47 UTC) |
+| Live deployment on Sepolia, Base Sepolia and Lasna, 19 preflight checks passing | Failure demonstration (Gate 4, optional) |
+| Two live end-to-end runs with REAL origin code (Cleara, Talos), both verified by `evidence.sh` | GitHub repo created and pushed |
+| Delivery through the real callback proxy confirmed | Demo video |
+| Full documentation set | DoraHacks submission, and reading its required fields |
 
 ## Gates
 
@@ -82,7 +85,7 @@ Run `docs/RUNBOOK.md` steps 1 to 7 with `ORIGIN_MODE=both`.
 | Dec 5 by 17:00 | **Submit.** Re-read the DoraHacks page after submitting |
 | Dec 5 21:00 | Cutoff |
 
-Hard rule: if Gate 2 has not passed by **Dec 4 18:00 WAT**, switch the submission to the downgraded claim in
+Hard rule (Gate 2 has since PASSED, see `docs/EVIDENCE.md`; kept for the record): if Gate 2 had not passed by **Dec 4 18:00 WAT**, switch the submission to the downgraded claim in
 `docs/SUBMISSION.md` ("built and tested against forks, live delivery not demonstrated") and spend the remaining time on
 the video and the documents, not on more debugging.
 

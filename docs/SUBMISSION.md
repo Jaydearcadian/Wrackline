@@ -10,7 +10,8 @@ Confirm the track and required fields on the DoraHacks page before relying on an
 - [ ] Track chosen: ________________
 - [ ] `forge test` passes on a clean clone (`git clone --recurse-submodules`)
 - [ ] `script/preflight.sh origins` exits 0
-- [ ] `docs/EVIDENCE.md` contains output pasted from `script/evidence.sh`, with mock runs marked as mock
+- [x] `docs/EVIDENCE.md` contains output from `script/evidence.sh` (runs 1 and 2, both exit 0)
+- [ ] Run D (reclaim) completed and recorded, or its section left clearly marked pending
 - [ ] `README.md` status table matches reality (re-read every row against `docs/EVIDENCE.md`)
 - [ ] No private key, keystore or `.env` in the repository (`git log -p | grep -i "private"` and `git status`)
 - [ ] Repository is public and the submission links to it
@@ -22,9 +23,10 @@ Only if the matching evidence exists. Otherwise use the weaker sentence.
 
 | If you have | You may say |
 |---|---|
-| Run A (mock) verified | "The reactive loop and the gate work end to end on Lasna and Base Sepolia, using a mock origin that emits Cleara's exact event." |
-| Run B verified | "A real Cleara settlement / Talos recovery released a payout on Base Sepolia." |
-| Neither | "Built and tested against forks of the real networks. A live deployment has not been demonstrated." |
+| Runs 1 and 2 verified (you do) | "On live testnets, a settlement executed through Cleara's own adapter and a full recovery in Talos's own vault each released a pre-funded payout on Base Sepolia, delivered by Reactive Network, with every hop read back from the chains." |
+| Always add | "The Cleara and Talos contracts are the owner's, unmodified, freshly deployed for this buildathon. They are not independent systems." |
+| A mock run (none yet) | "The loop works with a mock origin that emits Cleara's exact event." Say MOCK. |
+| Nothing live | "Built and tested against forks of the real networks. A live deployment has not been demonstrated." |
 
 ## Claims you must not make
 
@@ -50,9 +52,11 @@ Pre-record. Run the commands beforehand and show the verified output rather than
 
 ## Questions to prepare for
 
-1. *Why is the mock the origin?* Because a fresh real event needs keys the operators hold. Say so.
+1. *Are the origins independent?* No. The same operator owns Wrackline, Cleara and Talos and redeployed the latter two for this run. Say so first, before anyone asks.
+   *Why not use the existing deployments?* Their operator keys are not held here. The built runtime sizes match them exactly.
 2. *Does the gate verify the origin event itself?* No. It trusts Reactive's log feed through the authenticated proxy.
 3. *What stops a sponsor draining beneficiaries?* Commitments are one-shot, funds are escrowed in the gate, and the sponsor
    cannot reclaim before `reclaimAfter`. The sponsor can still reclaim after, even if the event is late.
 4. *Why not use `reactive-test-lib`?* It models only the deprecated `Callback` event.
 5. *What breaks silently?* An unfunded watch or gate. The counters and `preflight.sh health` exist for that.
+6. *Is delivery really through Reactive?* Yes: see the "delivered through the callback proxy" row. The sender is Reactive's relayer calling `deliverCallback` on the proxy. `getCallbacks` returned empty and is not relied on.

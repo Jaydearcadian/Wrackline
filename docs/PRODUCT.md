@@ -44,8 +44,9 @@ Secondary: the **beneficiary**, who wants to see why and when they were paid wit
 
 ## Risks to the product
 
-- **No fresh real event.** Cleara and Talos operators hold the keys. Mitigation: the mock harness, disclosed.
-- **No live delivery observed yet.** Mitigation: the runbook's first live run exists to produce it, and Day-1 gating
-  in `BUILD_PLAN.md` treats its absence as a reason to downgrade the claim.
+- **The origins are not independent.** One operator controls Wrackline, Cleara and Talos and redeployed the latter two
+  for this run. Mitigation: say so first, in the README, the evidence file and the video.
+- **Failure behaviour is untested live.** An unfunded watch, a gate in debt and a sub-100,000-gas request are covered by
+  tests and the harness, not by a live run.
 - **Judge questions about design choices.** The notes flagged this as unfixable by code quality. `docs/DEVIATIONS.md`
   and `docs/WHITEPAPER.md` exist to answer them in advance.

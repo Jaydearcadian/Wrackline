@@ -24,6 +24,7 @@ SEPOLIA_RPC="${SEPOLIA_RPC:-https://ethereum-sepolia-rpc.publicnode.com}"
 BASE_SEPOLIA_RPC="${BASE_SEPOLIA_RPC:-https://sepolia.base.org}"
 LASNA_RPC="${LASNA_RPC:-https://lasna-rpc.rnk.dev/}"
 SYSTEM=0x8888888888888888888888888888888888888888
+PROXY_DEST=0x476F44b11F5C942c58f4c8E3d0300E5710743585   # Base Sepolia callback proxy (Reactive "Origins & Destinations")
 
 ORIGIN_TX=""; ORIGIN_CHAIN=""; REACTIVE_TX=""; DEST_TX=""; GATE=""; WATCH=""; MOCK=0
 while [ $# -gt 0 ]; do
@@ -56,6 +57,7 @@ row() { printf '%-9s %-44s %s\n' "$1" "$2" "$3"; }
 good() { row "OK" "$1" "$2"; }
 fail() { row "FAIL" "$1" "$2"; BAD=1; }
 unv()  { row "UNVERIFIED" "$1" "$2"; BAD=1; }
+note() { row "NOTE" "$1" "$2"; }
 lc() { echo "$1" | tr 'A-F' 'a-f'; }
 
 # topic0 of Wracklined, derived from the event's full parameter-type list (indexed ones included, in order).
@@ -92,7 +94,7 @@ fi
 rrec="$(cast receipt "$REACTIVE_TX" --rpc-url "$LASNA_RPC" --json 2>/dev/null || true)"
 if [ -z "$rrec" ]; then
   unv "2 reactive tx (Lasna)" "no receipt for $REACTIVE_TX (wrong hash, or react() not yet run)"
-  unv "3 system contract delivery record" "cannot be checked without a reactive tx"
+  note "3 system contract getCallbacks record" "cannot be checked without a reactive tx"
 else
   rstatus="$(echo "$rrec" | python3 -c 'import json,sys; print(int(json.load(sys.stdin)["status"],16))' 2>/dev/null)"
   [ "$rstatus" = "1" ] && good "2 reactive tx (Lasna 5318007)" "success" || fail "2 reactive tx" "status $rstatus"
@@ -113,7 +115,7 @@ print(sum(1 for l in r["logs"] if l["address"].lower()==sysaddr and len(l["topic
   # 3. The system contract's own record of delivery ---------------------------------------------------------------
   rec="$(cast call $SYSTEM 'getCallbacks(uint256)((uint256,address,uint256,uint256,uint256,bytes)[])' "$REACTIVE_TX" --rpc-url "$LASNA_RPC" 2>/dev/null || true)"
   if [ -z "$rec" ] || [ "$rec" = "[]" ]; then
-    unv "3 system contract delivery record" "getCallbacks is empty. Per the docs this means NOT YET RECORDED, not failed. Re-run later."
+    note "3 system contract getCallbacks record" "empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means 'not recorded yet'. Delivery is proven by the proxy row below."
   else
     good "3 system contract delivery record" "$(echo "$rec" | head -c 220)"
   fi
@@ -127,6 +129,26 @@ else
   dstatus="$(echo "$drec" | python3 -c 'import json,sys; print(int(json.load(sys.stdin)["status"],16))' 2>/dev/null)"
   dblock="$(echo "$drec" | python3 -c 'import json,sys; print(int(json.load(sys.stdin)["blockNumber"],16))' 2>/dev/null)"
   [ "$dstatus" = "1" ] && good "4 destination tx (Base Sepolia 84532)" "success, block $dblock" || fail "4 destination tx" "status $dstatus"
+
+  # Delivery path: the destination tx must be a call to the callback proxy's deliverCallback, not a direct call.
+  dtx="$(cast tx "$DEST_TX" --rpc-url "$BASE_SEPOLIA_RPC" --json 2>/dev/null || true)"
+  dinfo="$(echo "$dtx" | python3 -c '
+import json,sys
+try:
+    d=json.load(sys.stdin); d=d.get("data",d); d=d[0] if isinstance(d,list) else d
+    print(d["from"].lower(),d["to"].lower(),d["input"][:10],int(d["gas"],16))
+except Exception: pass' 2>/dev/null)"
+  if [ -n "$dinfo" ]; then
+    read -r dfrom dto dsel dgas <<<"$dinfo"
+    want_sel="$(cast sig 'deliverCallback(uint8,bytes)')"
+    if [ "$dto" = "$(lc "$PROXY_DEST")" ] && [ "$dsel" = "$want_sel" ]; then
+      good "  delivered through the callback proxy" "to proxy $PROXY_DEST, deliverCallback($want_sel), sent by $dfrom, tx gas limit $dgas"
+    else
+      fail "  delivered through the callback proxy" "tx went to $dto with selector $dsel, expected the proxy $PROXY_DEST and $want_sel. This was not a network delivery"
+    fi
+  else
+    unv "  delivered through the callback proxy" "could not read the destination transaction"
+  fi
 
   info="$(echo "$drec" | python3 -c '
 import json,sys

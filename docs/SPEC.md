@@ -180,6 +180,7 @@ Watch: `InvalidConfig`, `NotOwner`, `GateAlreadySet`, `AlreadyPaused`, `NotPause
 ## 8. Known gaps in this specification
 
 - Invariants are checked for one payout token at a time, with one failing mode (a token that can start returning `false`).
-- The callback's real delivery path (Reactive's signer through the proxy) is simulated on forks, not executed.
+- The callback's real delivery path (Reactive's relayer through the proxy) was observed live twice. Its failure behaviour
+  (debt, gas under 100,000, a reverting recipient) is modelled in the test harness, not observed live.
 - The gate trusts the **proxy** to have verified that the origin event really happened. Wrackline adds no proof of its
   own. If the Reactive log feed were wrong, the gate would release.

@@ -21,10 +21,12 @@ library Config {
     address internal constant PROXY_BASE_SEPOLIA = 0x476F44b11F5C942c58f4c8E3d0300E5710743585;
     address internal constant PROXY_SEPOLIA = 0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4;
 
-    // Real origins.
+    // PRE-EXISTING origin deployments, found on-chain and recorded in docs/ORIGINS.md. Their operators' keys are not
+    // held here, so they cannot be driven. They remain as defaults and as test fixtures. A live run overrides them with
+    // freshly deployed origins through CLEARA_ADAPTER and TALOS_VAULT (see DeployWatch and origins/).
+    //
     // Cleara SettlementAdapterV2 on Ethereum Sepolia. Source: Cleara foundry/evidence/01-judge-path/
-    // REPORTED_EXTERNAL_RUN.md (marked REPORT_ONLY by its author). Bytecode and event topic confirmed on-chain by
-    // script/preflight.sh. Construction and operators were NOT independently verified.
+    // REPORTED_EXTERNAL_RUN.md (marked REPORT_ONLY by its author). Bytecode and event topic confirmed on-chain.
     address internal constant CLEARA_ADAPTER_V2 = 0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e;
     // Talos TalosSagaVault on Base Sepolia. Source: Talos docs/onchain-proof.md, 9,290 bytes of runtime code.
     address internal constant TALOS_VAULT = 0xF161e01Ff698b0ACF5A0471E0b058dF047E46294;
@@ -40,8 +42,10 @@ library Config {
     uint128 internal constant DEFAULT_CLEARA_DUST = 1e15; // 0.001 of an 18-decimal token
     uint128 internal constant DEFAULT_TALOS_DUST = 1000; // 0.001 of a 6-decimal token
 
-    /// @notice Real origins: Cleara settlement, plus both Talos terminal events (recovered and clean rollback).
-    function realOrigins(uint128 clearaDust, uint128 talosDust)
+    /// @notice Cleara settlement plus both Talos terminal events (recovered and clean rollback).
+    /// @param clearaAdapter Cleara `SettlementAdapterV2` on Ethereum Sepolia.
+    /// @param talosVault Talos `TalosSagaVault` on Base Sepolia.
+    function realOrigins(address clearaAdapter, address talosVault, uint128 clearaDust, uint128 talosDust)
         internal
         pure
         returns (WracklineWatch.Origin[] memory o)
@@ -49,30 +53,42 @@ library Config {
         o = new WracklineWatch.Origin[](3);
         o[0] = WracklineWatch.Origin(
             SEPOLIA,
-            CLEARA_ADAPTER_V2,
+            clearaAdapter,
             OriginEvents.CLEARA_SETTLEMENT_EXECUTED,
             OriginEvents.KIND_CLEARA_SETTLEMENT,
             clearaDust
         );
         o[1] = WracklineWatch.Origin(
-            BASE_SEPOLIA, TALOS_VAULT, OriginEvents.TALOS_SAGA_RECOVERED, OriginEvents.KIND_TALOS_RECOVERED, talosDust
+            BASE_SEPOLIA, talosVault, OriginEvents.TALOS_SAGA_RECOVERED, OriginEvents.KIND_TALOS_RECOVERED, talosDust
         );
         o[2] = WracklineWatch.Origin(
             BASE_SEPOLIA,
-            TALOS_VAULT,
+            talosVault,
             OriginEvents.TALOS_SAGA_ROLLED_BACK,
             OriginEvents.KIND_TALOS_ROLLED_BACK,
             talosDust
         );
     }
 
-    /// @notice Real origins plus one mock Cleara-shaped emitter, for a repeatable demo.
-    function realPlusMock(uint128 clearaDust, uint128 talosDust, uint256 mockChainId, address mockEmitter)
+    /// @notice The pre-existing origin deployments. Used as fixtures. Their operators' keys are not held here.
+    function preExistingOrigins(uint128 clearaDust, uint128 talosDust)
         internal
         pure
-        returns (WracklineWatch.Origin[] memory o)
+        returns (WracklineWatch.Origin[] memory)
     {
-        WracklineWatch.Origin[] memory real = realOrigins(clearaDust, talosDust);
+        return realOrigins(CLEARA_ADAPTER_V2, TALOS_VAULT, clearaDust, talosDust);
+    }
+
+    /// @notice Real origins plus one mock Cleara-shaped emitter, for a repeatable demo.
+    function realPlusMock(
+        address clearaAdapter,
+        address talosVault,
+        uint128 clearaDust,
+        uint128 talosDust,
+        uint256 mockChainId,
+        address mockEmitter
+    ) internal pure returns (WracklineWatch.Origin[] memory o) {
+        WracklineWatch.Origin[] memory real = realOrigins(clearaAdapter, talosVault, clearaDust, talosDust);
         o = new WracklineWatch.Origin[](real.length + 1);
         for (uint256 i; i < real.length; ++i) {
             o[i] = real[i];

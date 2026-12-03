@@ -1,64 +1,126 @@
 # Evidence
 
-**This file is intentionally empty of results.** No live run has been performed, so there is nothing true to put in
-the tables. Do not fill a row from memory, from a screenshot, or from this repository's tests. Fill it only by pasting
-the unedited output of `script/evidence.sh` after a run, and mark mock runs as mock.
+Everything here was produced on **2026-12-03** and read back from the chains by `script/evidence.sh`, which exits 0
+only if every gating hop verifies. The unedited tool output is saved in `docs/evidence/` and reproduced below.
+Re-run any run with the commands in the last section.
 
-Rules:
+## What these runs are, and are not
 
-1. Every hash in a row must have been read back from a chain by `script/evidence.sh`, which exits 0 only if every hop
-   verifies.
-2. A run whose origin was `WracklineEmitter` goes in the **mock** table, and the `MOCK ORIGIN` notice stays attached.
-3. A mock run is evidence that the reactive loop and the gate work. It is **not** evidence of Cleara or Talos integration.
-4. A failed or partial run is recorded as such, with the row left as `UNVERIFIED` or `FAIL`. Do not delete it.
+- **Real origin code, fresh deployment.** The origins are the owner's `Cleara` and `Talos` contracts, **unmodified**,
+  built with their own compiler settings from the pinned commits in `origins/vendor/MANIFEST.md`, and **freshly
+  deployed by the same operator for this buildathon**. They are not the earlier deployments in `docs/ORIGINS.md`.
+- **Not independent.** One person controls Wrackline, Cleara and Talos, and the same deployer key was the Cleara admin
+  and debtor and the Talos agent, owner and relayer. These runs show that the pieces work together. They do not show an
+  unrelated third party's settlement releasing a payout.
+- **Not the mock.** No run below used `WracklineEmitter`. There is no mock run in this file.
+- **Testnet.** Ethereum Sepolia, Base Sepolia, Reactive Lasna. Test tokens only. Not audited.
 
-## Deployment
+## Deployments
 
 | Contract | Chain | Address | Deploy tx |
 |---|---|---|---|
-| `WracklineWatch` | Reactive Lasna 5318007 | _not deployed_ | |
-| `WracklineGate` | Base Sepolia 84532 | _not deployed_ | |
-| `WracklineEmitter` (mock) | _not deployed_ | | |
+| Cleara `MockERC20` (18 decimals) | Ethereum Sepolia 11155111 | `0x705c29c04322C65a3F3DB742abf85d3288136b94` | `0xcac16f94daf24a318d57ba053008073179b40bc501f497e6a91ccab7d876a878` |
+| Cleara `SettlementAdapterV2` | Ethereum Sepolia 11155111 | `0x52Ee91dF05783B31d5a12a8636C350499FAb4316` | `0xed07eb7d7a20be4ca51588d97a4cc55df6f8c9fd3ee3d92e38016c417b1fecc0` |
+| Talos `TestUsdc` (6 decimals, also the payout token) | Base Sepolia 84532 | `0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271` | `0x018ea2bc2f8d47e9eed50614275b5f13e76f73343b80e05d597e8ab935d3abd4` |
+| Talos `TalosSagaVault` | Base Sepolia 84532 | `0x3E371D82d91c9919A41d3e371eDF711acF207EFe` | `0x3b78ec3e9c9294139b6018bd39e4b9ddce53c300ecb243891227f673818e96d6` |
+| `WracklineWatch` | Reactive Lasna 5318007 | `0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271` | `0x49733eabd222e92036a542e0580498fcae6b2b32b05eac91c4a962c4b0d92ff5` |
+| `WracklineGate` | Base Sepolia 84532 | `0xab242cDf96b5826A495fD648c03e66713F265D92` | `0x8f0988055c8579cb1e2f1524eef91d65d087d4b4776b74a23e889608ba49009b` |
 
-## Run A: mock origin
+Addresses repeat across chains because the same deployer key sent the same nonce on each. They are different
+contracts on different chains. Examples: the Talos token and the Lasna watch share an address, and the Talos vault shares
+one with a stray Sepolia token (below).
 
-Date, deployer, mode (`ORIGIN_MODE`): _not run_
+Binding, read back from the chains: the gate's immutable callback sender is the watch (`0x798f…A271`), its service
+provider is the Base Sepolia callback proxy (`0x476F…3585`), and `watch.gate()` is the gate. The watch's three
+subscriptions are Cleara `SettlementExecuted` on Sepolia and Talos `SagaRecovered` and `SagaRolledBack` on Base Sepolia.
 
-```
-(paste script/evidence.sh --mock output here, unedited)
-```
+**Stray contracts.** The first Cleara deploy attempt broadcast a `MockERC20` (`0x3E371D82d91c9919A41d3e371eDF711acF207EFe`
+on Sepolia) and a `SettlementAdapterV2` (`0xab242cDf96b5826A495fD648c03e66713F265D92` on Sepolia) before a parsing bug in
+`origins/origins.sh` lost the output. Nothing uses them. The script was fixed and the step re-run, producing the
+deployments above.
 
-| Hop | Chain | Transaction | Verified by |
+## Run 1: real Cleara settlement releases a payout
+
+Cleara's `executeSettlement` ran on Sepolia. The watch saw the event, requested a callback, Reactive delivered it through
+the callback proxy, and the gate paid the beneficiary.
+
+| Hop | Chain | Transaction | Block |
 |---|---|---|---|
-| Origin event (mock) | | | |
-| Reactive `react()` | Lasna | | |
-| System contract delivery record | Lasna | | |
-| Destination payout (`Wracklined`) | Base Sepolia | | |
-| State delta (beneficiary balance) | Base Sepolia | | |
+| Sponsor commits 1.50 test USDC to the gate, key = obligationId (before the event) | Base Sepolia | `0x972a13cdf77ca94a1bcbd5089be4438eede7a3d73f1dc14fb272e4091f2a1e90` | |
+| Real Cleara `SettlementExecuted` | Sepolia | `0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846` | 12264948 |
+| `react()` on the watch (`Seen`, `Requested`) | Lasna | `0x16bfade2f68f097956593007c92285660daeb069675d0ad071dd70de7abc2b63` | 9877815 |
+| Network delivery to the gate, `Wracklined` | Base Sepolia | `0x023c5f8ab3dd4377b285b623115456dad7fd07875863f7ad60ee1862817a627d` | 67024789 |
 
-## Run B: real origin
+- Commitment key (the Cleara `obligationId`): `0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248`
+- Commitment id: `0x5995e5bb3c6a2139da74bf11637deaa5720e6434d0c177b8f57c03812bd0133f`
+- Origin amount reported: `340000000000000000000000` (340,000 at 18 decimals). Payout: **1,500,000** (1.50 at 6 decimals).
+  The two are different on purpose.
+- Beneficiary `0x1d771Ec828755949f4D3701647667F1F17051239`: balance 0 to 1,500,000, matching the receipt.
+- Time from the origin transaction to the payout: under 15 seconds (first poll).
 
-Which origin, who emitted the event, date: _not run. Needs Cleara's debtor and signer, or Talos' relayer._
+Unedited tool output: [`docs/evidence/run-1-cleara.txt`](evidence/run-1-cleara.txt)
 
-```
-(paste script/evidence.sh output here, unedited, without --mock)
-```
+## Run 2: real Talos recovery releases a payout
 
-## Run C: failure demonstration (optional)
+Talos' full saga ran on Base Sepolia: initiate, dispatch, forward effect (180 units of 300, fee 6), then a full unwind of
+the remaining 114, emitting `SagaRecovered`.
 
-An unfunded watch, an event, the counters, then recovery with `depositTo`. _not run_
+| Hop | Chain | Transaction | Block |
+|---|---|---|---|
+| Sponsor commits 2.00 test USDC to the gate, key = sagaId (before the event) | Base Sepolia | `0x114c30fd608ef708c517a722e8b1ddd80af557dc9d18a69d41409505eca858bd` | |
+| Real Talos `SagaRecovered` (`triggerRollbackByCommittedRoute`) | Base Sepolia | `0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2` | 67025591 |
+| `react()` on the watch | Lasna | `0x9e0195572fb4a378f3b248401d3cdc11274bfa105bb31c21f8de0f98ccdd2845` | 9877965 |
+| Network delivery to the gate, `Wracklined` | Base Sepolia | `0x73f2a27bec38d1fdf4231c9831e5c6fbe131cc62c6e5aa5f8bbf4fec056223e5` | 67025598 |
 
-## Run D: reclaim
+- Commitment key (the Talos `sagaId`): `0xf8e33a0873b80bde955b25966ee24d19e8ab1fc08b19077fc114e80003773e59`
+- Commitment id: `0xc13a707c276d0159dd3e8687efe7aac68b32e2da8465872a89ab1d76902cfe11`
+- Origin amount reported: `114000000` (the vault's returned amount). Payout: **2,000,000**.
+- Beneficiary balance 1,500,000 to 3,500,000, a delta of +2,000,000 matching the receipt.
 
-A commitment that never matched, reclaimed after its delay. _not run_
+Unedited tool output: [`docs/evidence/run-2-talos.txt`](evidence/run-2-talos.txt)
 
-## What is already independently verifiable without a run
+## What the runs establish
 
-These are facts about the origins, readable today with `script/preflight.sh origins` and recorded in
-`docs/ORIGINS.md`. They are not evidence of Wrackline working.
-
-| Fact | Where |
+| Claim | Established by |
 |---|---|
-| Cleara adapter has code and contains the nine-field event topic | `preflight.sh origins` |
-| Talos vault has code and contains both event topics | `preflight.sh origins` |
-| A real Talos recovery log exists: tx `0xd80de353b8550a25e46baa6924d9901df5f1034b476e8b75b627b4831759729d`, block 45,415,067, amount 119,400,000 | `evidence.sh` hop 1 verified it against the chain |
+| The watch's decoders work on logs the real contracts emit | both runs, hop 1 and hop 2 |
+| The real Reactive Network delivered the callback | `evidence.sh` row "delivered through the callback proxy": the destination tx went to the proxy `0x476F…3585` calling `deliverCallback(uint8,bytes)`, sent by Reactive's relayer `0xf9f6…14b0`, with a 400,000 gas limit equal to what the watch requested |
+| The gate released to the right beneficiary, once, for the committed amount | the state-delta row, and `releasedCount` = 2 |
+| The payout is not the origin amount | the two "origin amount reported" rows |
+| Real cost | the watch spent about 0.017 REACT per `react()`. The callback transactions used about 163,000 gas |
+
+## What the runs do not establish
+
+- **`getCallbacks` is empty.** The system contract's `getCallbacks(reactiveTxHash)` returned `[]` for both reactive
+  transactions, minutes after delivery that the proxy row proves happened. The docs say empty means "not recorded yet".
+  It stayed empty, so it is not used as the delivery proof and `evidence.sh` prints it as a non-gating `NOTE`. The cause
+  is not known: the getter may be unpopulated on Lasna, or keyed differently from what is documented.
+- **Independence.** See the top of this file.
+- **Failure and recovery under live conditions.** No unfunded-watch run has been done.
+- **The reclaim path live.** See Run D below.
+
+## Run D: reclaim (pending)
+
+A commitment keyed to a Cleara obligation that will never exist was funded on Base Sepolia with a one-hour minimum delay.
+It can be reclaimed at or after **2026-12-03 20:47:39 UTC**.
+
+- Commitment id: `0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6` (1,000,000 units), funded in tx `0x96dee1901a3ce8bdc8c0c59ee92a94cbaad3b4bb9d478622fed8bd5124bf2711`
+- Status at the time of writing: **funded, not yet reclaimable, not yet reclaimed.** Nothing below this line is a result.
+
+## Reproduce
+
+```bash
+# facts about the origins, read-only
+CLEARA_ADAPTER=0x52Ee91dF05783B31d5a12a8636C350499FAb4316 \
+TALOS_VAULT=0x3E371D82d91c9919A41d3e371eDF711acF207EFe \
+WATCH=0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271 GATE=0xab242cDf96b5826A495fD648c03e66713F265D92 \
+  script/preflight.sh all
+
+# read one run back from the chains
+script/evidence.sh --origin-tx 0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846 --origin-chain sepolia \
+  --reactive-tx 0x16bfade2f68f097956593007c92285660daeb069675d0ad071dd70de7abc2b63 \
+  --dest-tx 0x023c5f8ab3dd4377b285b623115456dad7fd07875863f7ad60ee1862817a627d \
+  --gate 0xab242cDf96b5826A495fD648c03e66713F265D92 --watch 0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271
+```
+
+`evidence.sh` reads historic balances, so it needs an RPC that serves archive state. The public endpoints used here did.

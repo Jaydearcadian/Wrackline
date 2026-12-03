@@ -8,6 +8,7 @@
 #
 # Environment (all optional, defaults are the public endpoints):
 #   SEPOLIA_RPC  BASE_SEPOLIA_RPC  LASNA_RPC
+#   CLEARA_ADAPTER  TALOS_VAULT   origins to check (default: the pre-existing deployments)
 #   WATCH   address of WracklineWatch (Lasna)
 #   GATE    address of WracklineGate  (Base Sepolia)
 #
@@ -22,8 +23,9 @@ LASNA_RPC="${LASNA_RPC:-https://lasna-rpc.rnk.dev/}"
 
 SYSTEM=0x8888888888888888888888888888888888888888
 PROXY_BASE_SEPOLIA=0x476F44b11F5C942c58f4c8E3d0300E5710743585
-CLEARA_ADAPTER=0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e
-TALOS_VAULT=0xF161e01Ff698b0ACF5A0471E0b058dF047E46294
+# Defaults are the PRE-EXISTING deployments. For a live run export CLEARA_ADAPTER and TALOS_VAULT to the fresh ones.
+CLEARA_ADAPTER="${CLEARA_ADAPTER:-0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e}"
+TALOS_VAULT="${TALOS_VAULT:-0xF161e01Ff698b0ACF5A0471E0b058dF047E46294}"
 TALOS_TUSDC=0x6a6097Ef738C67373310Cc3EEBd867B9423750a3
 
 # Event identities, derived here from signatures, never pasted.

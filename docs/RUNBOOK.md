@@ -1,7 +1,7 @@
 # Runbook: a live end-to-end on Lasna and Base Sepolia
 
-Every step has a check. Do not move on until the check passes. **Nothing here has been run live yet.** The commands are
-verified to compile and the contracts to deploy on forks, but the first real run is yours, so expect to debug.
+Every step has a check. Do not move on until the check passes. These are the steps that produced the live runs recorded in `docs/EVIDENCE.md` on 2026-12-03, in this order. One
+bug surfaced and was fixed on the way (`origins.sh` mis-parsed `forge create` output and left two stray contracts).
 
 ## 0. Setup
 
@@ -38,93 +38,97 @@ cast send 0x9b9BB25f1A81078C544C829c5EB7822d747Cf434 --value 0.1ether --rpc-url 
 cast balance $ME --rpc-url $LASNA_RPC             # CHECK: non-zero within a few minutes
 ```
 
-## 2. (Mock origin only) deploy the emitter on Sepolia
+## 2. Deploy the origins FIRST (the watch's origins are immutable)
 
 ```bash
-forge script script/DeployEmitter.s.sol --rpc-url $SEPOLIA_RPC --account $ACCOUNT --broadcast
-export MOCK_EMITTER=<printed address>
-export MOCK_EMITTER_CHAIN_ID=11155111
+export PASSWORD_FILE=<keystore password file> CREDITOR=<an address that is not the deployer>
+origins/origins.sh deploy-cleara        # Sepolia:      MockERC20 + SettlementAdapterV2
+origins/origins.sh deploy-talos         # Base Sepolia: TestUsdc + TalosSagaVault
 ```
+
+These deploy the owner's Cleara and Talos code **unmodified**, built by `origins/build.sh` with each project's compiler
+settings, and read admin, signer, token and owner back from the chain before recording anything. Addresses go to
+`origins/deployments/live.env`. Roles: the deployer is Cleara's admin and debtor and Talos' agent, owner and relayer. The
+signer is a second keystore that holds no funds and only signs. The creditor must not be the debtor.
+
+For the **mock** origin instead, deploy `script/DeployEmitter.s.sol` on Sepolia and use `ORIGIN_MODE=mock`. Label every
+mock run MOCK.
 
 ## 3. Deploy the watch on Lasna
 
 ```bash
-export ORIGIN_MODE=both                           # real | mock | both
+set -a; . origins/deployments/live.env; set +a
+export ORIGIN_MODE=real WATCH_FUNDING=3000000000000000000      # 3 REACT: about 170 events at ~0.017 REACT each
 forge script script/DeployWatch.s.sol --rpc-url $LASNA_RPC --account $ACCOUNT --broadcast
-export WATCH=<printed address>
 ```
 
-The watch is funded at deployment (`WATCH_FUNDING`, default 5 REACT). It has no gate yet, so it counts events as
-`skippedNoGate`.
+Run it without `--broadcast` first. The simulation lists the three subscribed origins. The watch has no gate yet, so it
+counts events as `skippedNoGate`. Record `WATCH` from the output or the `broadcast/` JSON.
 
 ## 4. Deploy the gate on Base Sepolia
 
 ```bash
-export CALLBACK_SENDER=$WATCH
+export CALLBACK_SENDER=$WATCH RECLAIM_DELAY=3600 GATE_FUNDING=5000000000000000    # 0.005 ETH pays for callbacks
 forge script script/DeployGate.s.sol --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT --broadcast
-export GATE=<printed address>
 ```
 
-**`CALLBACK_SENDER` and the proxy are immutable.** A mistake means redeploying the gate and then the watch.
+**`CALLBACK_SENDER` and the proxy are immutable.** Read them back before the next step:
+`cast call $GATE '_CALLBACK_SENDER()(address)'` must equal `$WATCH`.
 
 ## 5. Bind the gate to the watch (one-shot)
 
 ```bash
+export WATCH GATE
 forge script script/SetGate.s.sol --rpc-url $LASNA_RPC --account $ACCOUNT --broadcast
-
-script/preflight.sh all                           # CHECK: gate and health sections PASS, debt is 0
+CLEARA_ADAPTER=... TALOS_VAULT=... WATCH=$WATCH GATE=$GATE script/preflight.sh all    # CHECK: all PASS, debt 0
 ```
 
 ## 6. Commit funds BEFORE the event
 
 ```bash
-# Demo token: Talos' open-mint test USDC on Base Sepolia (6 decimals).
-cast send 0x6a6097Ef738C67373310Cc3EEBd867B9423750a3 "mint(address,uint256)" $ME 10000000 \
-  --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT
-
-export KEY=$(cast keccak "wrackline-demo-1")      # any bytes32. The mock event will use the same value
-export ORIGIN_CHAIN_ID=11155111
-export ORIGIN_CONTRACT=$MOCK_EMITTER              # for a real run: Cleara 0xD9cC...7f6e (Sepolia)
-export BENEFICIARY=<an address you can read the balance of>
+cast send $TALOS_TOKEN "mint(address,uint256)" $ME 10000000 --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT
+export TOKEN=$TALOS_TOKEN ORIGIN_CHAIN_ID=11155111 ORIGIN_CONTRACT=$CLEARA_ADAPTER BENEFICIARY=<address> AMOUNT=1500000
+export KEY=$(cast keccak "wrackline-cleara-live-1")     # origins.sh derives the obligationId the same way from its label
 forge script script/Commit.s.sol --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT --broadcast
-# CHECK: it prints a commitmentId; the gate now holds 1.50 test USDC
 ```
 
-## 7. Emit the origin event
+The key must equal the origin event's `topic1`: the Cleara `obligationId`, or the Talos `sagaId`. `origins.sh` derives
+them as `keccak("wrackline-cleara-<label>")` and `keccak("wrackline-talos-<label>")`.
+
+## 7. Drive a REAL origin event
 
 ```bash
-forge script script/EmitMock.s.sol --rpc-url $SEPOLIA_RPC --account $ACCOUNT --broadcast
-# note the transaction hash: this is ORIGIN_TX
+origins/origins.sh cleara-settle live-1               # Cleara: authorize (signed), mint, approve, executeSettlement
+origins/origins.sh talos-unwind  live-2 recovered     # Talos: initiate, dispatch, forward effect, full unwind
 ```
-
-For a **real** origin the event must come from Cleara's debtor or Talos' relayer. You cannot produce it.
 
 ## 8. Watch it travel
 
 ```bash
-script/preflight.sh health                        # seen and requested should each reach 1
-cast call $GATE "releasedCount()(uint256)" --rpc-url $BASE_SEPOLIA_RPC
-cast balance ... # or: balanceOf(BENEFICIARY) on the demo token
+cast call $WATCH 'seen()(uint256)' --rpc-url $LASNA_RPC            # 1 after the origin tx
+cast call $GATE 'releasedCount()(uint256)' --rpc-url $BASE_SEPOLIA_RPC
 ```
 
-Find the Reactive transaction (`REACTIVE_TX`) in Reactscan by searching the origin transaction hash. Find the
-destination transaction (`DEST_TX`) in the gate's `Wracklined` log on Basescan.
+In the live runs the gate released on the first 15-second poll. Find the Lasna transaction by searching
+`eth_getLogs` for the watch address in a recent window (Lasna allows wide ranges, the public Base RPC allows 200 blocks).
+The destination transaction is the one carrying the gate's `Wracklined` log.
 
 ## 9. Read it back
 
 ```bash
 script/evidence.sh --origin-tx $ORIGIN_TX --origin-chain sepolia \
-  --reactive-tx $REACTIVE_TX --dest-tx $DEST_TX --gate $GATE --watch $WATCH --mock
-# CHECK: exit 0. Paste the table into docs/EVIDENCE.md unedited.
+  --reactive-tx $REACTIVE_TX --dest-tx $DEST_TX --gate $GATE --watch $WATCH
+# CHECK: exit 0. Add --mock only if the origin was the mock emitter.
 ```
 
-Drop `--mock` only when the origin was a real Cleara or Talos event.
+Exit 0 requires every gating row to verify, including "delivered through the callback proxy". The `getCallbacks` row is
+informational: it returned empty for live deliveries that were otherwise proven.
 
 ## 10. Reclaim path (demonstrates the limit)
 
 ```bash
 export COMMITMENT_ID=<an unreleased commitment>
-# after reclaimAfter:
+# at or after its reclaimAfter:
 forge script script/Reclaim.s.sol --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT --broadcast
 ```
 

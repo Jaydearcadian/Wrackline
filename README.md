@@ -32,22 +32,26 @@ Read this before anything else. Every claim below is also enforced in code or te
 
 | Area | State | Evidence |
 |---|---|---|
-| Contracts | Written and compiled. 85 offline tests pass, 96 with the fork suites (`forge test`) | `forge test` |
-| Origin event identities | Read back from deployed bytecode on both origin chains | `script/preflight.sh origins` |
-| Real Reactive system contract | Our watch deployed against it on a fork: subscribe and `requestCallbackV_1_0` accepted | `test/fork/LasnaFork.t.sol` |
-| Real callback proxy and token | Gate deployed against them on a fork | `test/fork/BaseSepoliaFork.t.sol` |
-| **Live testnet deployment** | **Not done.** Needs your funded key | `docs/RUNBOOK.md` |
-| **Live end-to-end transaction hashes** | **None yet.** `docs/EVIDENCE.md` is an empty template | |
-| Real Cleara / Talos event driven by us | **Not done.** Needs the origin operators' keys | `docs/ORIGINS.md` |
+| Contracts | Written and compiled. 94 offline tests pass, 105 with the fork suites | `forge test` |
+| Origin event identities | Read back from deployed bytecode, and from logs the real contracts emit | `script/preflight.sh origins`, `test/RealOrigins.t.sol` |
+| Live deployment | **Done** on Sepolia, Base Sepolia and Lasna. Addresses in `docs/EVIDENCE.md` | `script/preflight.sh all` (19 checks) |
+| **Live end to end, real Cleara** | **Done.** A settlement through Cleara's own adapter released a payout via the real Reactive network | `docs/evidence/run-1-cleara.txt` |
+| **Live end to end, real Talos** | **Done.** A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
+| Reclaim path live | **Pending.** Funded, unlocks 2026-12-03 20:47 UTC | `docs/EVIDENCE.md` Run D |
+| Failure demonstration (unfunded watch) | **Not done** | |
+| Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 
-Nothing in this repository claims a live result that has not been produced and read back from a chain.
+"Real origin" here means the owner's unmodified Cleara and Talos code, freshly deployed for this buildathon. It is not
+the earlier deployments, and it is not a third party's system. Nothing in this repository claims a live result that was
+not read back from a chain.
 
 ## Quick start
 
 ```bash
 git clone --recurse-submodules <this repo> && cd wrackline
 forge build
-forge test                                   # 85 offline tests, deterministic, no network
+origins/build.sh                             # build the vendored Cleara and Talos contracts
+forge test                                   # 94 offline tests, deterministic, no network
 script/preflight.sh origins                  # live read-only check of both origins and Reactive infrastructure
 
 # Optional: run against live chains (fork tests skip themselves when these are unset)
@@ -64,7 +68,8 @@ src/WracklineGate.sol       destination contract (Base Sepolia): escrow, authent
 src/harness/                WracklineEmitter: MOCK Cleara-shaped origin, test harness only
 src/libraries/              OriginEvents: event identities, each re-derived by tests
 script/                     deploy, commit, emit, reclaim, preflight.sh, evidence.sh
-test/                       unit, end-to-end, fork, gas budget
+origins/                    the owner's Cleara and Talos contracts, vendored unmodified, plus the deploy/drive script
+test/                       unit, end-to-end, real-origin, fork, invariants, gas budget
 docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_PLAN, VERIFICATION, EVIDENCE,
                             RUNBOOK, SUBMISSION, DEVIATIONS
 ```
@@ -80,6 +85,7 @@ docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_P
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | every claim mapped to the test or command that checks it |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | deploy and run a live end-to-end, step by step |
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | the evidence table to fill from a live run |
+| [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | the live runs, with every hash and the unedited tool output |
 | [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) | where this build departs from the earlier planning notes, and why |
 
 ## Licence

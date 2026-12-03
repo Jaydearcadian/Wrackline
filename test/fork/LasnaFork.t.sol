@@ -38,7 +38,8 @@ contract LasnaForkTest is Test {
         assertGt(Config.SYSTEM.code.length, 0, "no system contract at 0x8888 on this fork");
 
         vm.deal(address(this), 100 ether);
-        watch = new WracklineWatch{ value: 10 ether }(Config.realOrigins(1e15, 1000), Config.BASE_SEPOLIA, 400_000);
+        watch =
+            new WracklineWatch{ value: 10 ether }(Config.preExistingOrigins(1e15, 1000), Config.BASE_SEPOLIA, 400_000);
         watch.setGate(GATE);
     }
 

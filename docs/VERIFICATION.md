@@ -25,6 +25,9 @@ script/evidence.sh ...                                           # after a live 
 | `SagaContained` is deliberately not subscribed | `test_containedIsNotASubscribedTopic` |
 | The real captured Talos log decodes to 119,400,000 | `test_realTalosFixtureDecodes` |
 | Both deployed contracts contain those event hashes | `script/preflight.sh origins` |
+| The watch decodes logs emitted by the owner's REAL, unmodified Cleara and Talos contracts | `RealOrigins.t.sol` (9 tests; builds the vendored sources with `origins/build.sh`, drives the real lifecycles) |
+| A real Talos partial unwind emits `SagaContained` and the watch stays inert | `test_realTalosPartialUnwindEmitsContainedAndPaysNothing` |
+| A twin deployment of the same Cleara code is ignored | `test_sameCodeDifferentDeploymentIsIgnored` |
 | The mock emits the same shape as Cleara | `WracklineEmitter.t.sol: test_emitsExactlyTheClearaV2Shape` |
 
 ## 2. Watch
@@ -109,13 +112,17 @@ These were one-off runs, not a standing tool. Re-run them by editing the gate by
 
 ## Not checked
 
-- **No live run.** No contract of ours has been deployed to a testnet, and no callback has been delivered by Reactive's
-  signer. Fork tests prank the proxy address instead.
+- **Independence.** The live runs used origins that the same operator deployed and controls. See `docs/EVIDENCE.md`.
+- **`getCallbacks`.** The system contract's delivery getter returned empty for deliveries that the proxy row proves
+  happened. It is not relied on. The cause is unknown.
+- **Failure under live conditions.** No unfunded-watch run, and the live reclaim is still pending.
 - **The harness is a model of the proxy.** `MockCallbackProxy` implements the three behaviours the docs describe
-  (slot overwrite, 100,000 gas minimum, debt blocks delivery). The real proxy may do more. The Base Sepolia fork test
-  confirms the real proxy exists and exposes `debt(address)`, not how it delivers.
+  (slot overwrite, 100,000 gas minimum, debt blocks delivery). Two live deliveries (`docs/EVIDENCE.md`) went through the
+  real proxy and behaved consistently with it, but the 100,000-gas and debt behaviours were not exercised live.
 - **Cleara's deployed bytecode versus its source.** Only the event topic was matched.
-- **Gas on real networks.** The measurements come from the harness, not from live transactions.
+- **Gas on real networks.** The harness measured about 120,000 for a callback. Two live deliveries used about 163,000
+  gas in total, which includes the proxy's own overhead. The worst case (a token that burns its allowance) was not
+  exercised live.
 - **Reentrancy through the origin token's hooks beyond the cases tested.** The lock covers every mutating function.
 - **No formal verification and no external audit.**
 - **`WracklineWatch` behaviour when the real system contract is in debt-induced silence.** That state cannot be

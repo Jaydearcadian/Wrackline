@@ -1,5 +1,18 @@
 # Origins: what was verified, and what was not
 
+There are two sets of origin contracts. **This page documents the pre-existing deployments** that were found on-chain
+and inspected. A live run does not use them, because their operator keys are not held here. The live runs in
+`docs/EVIDENCE.md` use **fresh deployments of the same, unmodified code**, built from the pinned sources in
+`origins/vendor/MANIFEST.md`:
+
+| | Pre-existing (inspected, not driven) | Fresh (driven, used in the live runs) |
+|---|---|---|
+| Cleara adapter, Sepolia | `0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e` | `0x52Ee91dF05783B31d5a12a8636C350499FAb4316` |
+| Talos vault, Base Sepolia | `0xF161e01Ff698b0ACF5A0471E0b058dF047E46294` | `0x3E371D82d91c9919A41d3e371eDF711acF207EFe` |
+
+The built runtime sizes equal the pre-existing deployments' exactly (Cleara adapter 5,939 bytes, Talos vault 9,290),
+which is evidence they came from this source. It is not byte-for-byte proof, because immutables change the bytecode.
+
 Wrackline watches two real systems and one mock. This page records exactly what was checked on-chain, when, how to
 re-check it, and what remains unverified. Re-run everything with `script/preflight.sh origins`.
 
@@ -24,7 +37,7 @@ only after the `authorizationSigner` has signed an EIP-712 authorization that so
 `authorizeSettlement`. Nothing in this sandbox holds those keys, so **a fresh real Cleara event can only be produced by
 Cleara's operators.**
 
-**Not verified:** that the deployed bytecode is the V2 source in the repository (only the event topic was matched), the
+**Not verified:** that the pre-existing bytecode is byte-for-byte the V2 source (the event topic and the runtime size match), the
 constructor arguments' provenance, and whether the operators intend to keep using this deployment. The address comes
 from a report its author does not treat as independent evidence.
 

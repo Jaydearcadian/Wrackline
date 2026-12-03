@@ -78,10 +78,12 @@ origin event ──▶ WATCH (Lasna) ──callback via proxy──┘ ──▶
 
 - **Testnet only.** Mainnet and testnet must not be mixed. Cleara and Talos here are testnet deployments with mock tokens.
 - **Not audited.** Tests include mutation checks and invariants, which are not an audit.
-- **The two real origins were not driven by us.** A fresh Cleara or Talos event needs keys their operators hold.
-  Live runs can use the mock emitter, and that must be disclosed wherever the result is shown.
-- **The real delivery path is unexercised.** Fork tests simulate the proxy. No run of ours has been delivered by
-  Reactive's signer yet.
+- **The live origins are not independent.** The Cleara and Talos contracts are the owner's unmodified code, freshly
+  deployed for this buildathon by the operator who also runs Wrackline, with the same key in several roles. The live
+  runs show the pieces working together. They do not show an unrelated party's event releasing a payout. If the mock
+  emitter is ever used it must be labelled as such.
+- **Live delivery was observed twice, not stress-tested.** Two callbacks went through Reactive's relayer and the real
+  proxy (`docs/EVIDENCE.md`). Failure modes (debt, low gas) were exercised only in the test harness.
 
 ## 6. Related work
 
