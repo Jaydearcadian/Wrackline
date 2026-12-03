@@ -70,7 +70,7 @@ origin event ──▶ WATCH (Lasna) ──callback via proxy──┘ ──▶
 | Sponsor picks a hostile token | gas-capped call, bounded return data, escrow fallback | a token that misreports its own `balanceOf` could pass the exact-amount check at `commit`. A beneficiary should check the token before relying on a commitment |
 | Reentrancy through a token callback | `nonReentrant` first on every mutating function; tests assert the `Reentrancy` selector | none known |
 | Sponsor pulls funds just before the event | `MIN_RECLAIM_DELAY` | a sponsor can still reclaim after the delay even if the event is late |
-| Watch or gate runs out of funds | counters, `script/preflight.sh health`, open `coverDebt()` | **silent** when it happens: nothing on-chain announces debt |
+| Watch or gate runs out of funds | counters, `script/preflight.sh health`, open `coverDebt()`, `depositTo` | **silent, and observed live.** A watch with no REACT received its first event, then owed money and lost every later one with no error. Recovery is forward only: missed events are not replayed (`docs/EVIDENCE.md` Run E) |
 | Wrong immutable at deployment | `script/preflight.sh gate` cross-checks both sides | unrecoverable once deployed: redeploy |
 | Operator abuse | the gate has no owner and no rescue. The watch owner can only `setGate` once, `pause` and `resume` | the watch owner can stop it. They cannot move funds or change origins |
 

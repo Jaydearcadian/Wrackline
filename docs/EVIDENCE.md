@@ -96,7 +96,7 @@ Unedited tool output: [`docs/evidence/run-2-talos.txt`](evidence/run-2-talos.txt
   It stayed empty, so it is not used as the delivery proof and `evidence.sh` prints it as a non-gating `NOTE`. The cause
   is not known: the getter may be unpopulated on Lasna, or keyed differently from what is documented.
 - **Independence.** See the top of this file.
-- **Failure and recovery under live conditions.** No unfunded-watch run has been done. The reclaim path has (Run D).
+- **Gate-side failures live.** The watch-side failure (Run E) and the reclaim path (Run D) were exercised live. A gate in debt, a callback under 100,000 gas and a reverting recipient were not.
 
 ## Run D: reclaim, the only recovery when no event comes
 
@@ -125,6 +125,64 @@ as simulations on purpose:
 What this shows: with no origin event, the sponsor gets the money back, once, only after the delay, and nobody else can
 touch it. What it does not show: the interaction of a late event with a reclaimed commitment live. That is covered by
 `test_eventAfterReclaimPaysNothing`.
+
+## Run E: the silent failure, live (an unfunded watch)
+
+This is the failure the primitive hides. A second watch was deployed with **0 REACT**, bound to its own gate (60-second
+minimum reclaim delay), and three real Cleara settlements were driven through the same adapter. The healthy watch from
+Runs 1 and 2 observed all of them.
+
+| | Address / hash |
+|---|---|
+| Unfunded watch ("watch2") | `0xab242cdf96b5826a495fd648c03e66713f265d92` on Lasna, deploy tx `0x0d4a049f812d0393d2184bd00c2c919bdf2da386ae67754fe8351fcdfb5b16d0` |
+| Its gate ("gate2") | `0x0119A8A24870Ce3C671233dC347458B10325340C` on Base Sepolia, trusts watch2 only |
+| Funding (`depositTo`) | `0x6d1969f17dc32ccec86f8faec4c602e44ac63145f8a1bce18b8dbdf15edf13d3` |
+
+Addresses coincide with some on other chains (same deployer, same nonce). They are different contracts.
+
+### What happened, in order
+
+| # | Step | watch2 `seen` | watch2 debt (wei) | gate2 `releasedCount` | Result |
+|---|---|---|---|---|---|
+| 0 | Deployed with 0 REACT | 0 | 0 | 0 | Active, 3 subscriptions, 0 balance, 0 reserves |
+| 1 | Event 1 (real Cleara settlement `0x4292…7e9d`), commitment funded first | **1** | **18,833,400,000,000,000** | 1 | **Delivered**, payout 1,200,000. The watch ran, then owed the system contract |
+| 2 | Event 2 (real settlement `0xe0d2…a6ff`), commitment funded first | **1 (unchanged)** | 18,833,400,000,000,000 | **1 (unchanged)** | **Lost.** No revert, no event, no error anywhere. Observed for 2 minutes |
+| 3 | `depositTo` 1 REACT | 1 | **0** | 1 | Debt cleared. Reserves 981,166,600,000,000,000, which is exactly 1 REACT minus the debt |
+| 4 | Waited 90 seconds after funding | 1 | 0 | 1 | **Event 2 was not replayed.** A lost event is lost, not queued |
+| 5 | Event 3 (real settlement `0x3168…c135`), commitment funded first | **2** | 0 | **2** | **Delivered**, payout 1,400,000. Recovery is forward only |
+| 6 | Sponsor reclaims event 2's stranded commitment | 2 | 0 | 2 | Reclaimed, tx `0x90e08cbf0c06d0ad6c5092f74785cf1ceb7ea6ccbf7f842c0a3f852a693a6200` |
+
+The healthy watch1 saw events 1, 2 and 3 (its `seen` rose 2 to 3, 4, 5), so the events were on-chain and visible. They
+were not delivered to watch2 only because it owed money.
+
+### My prediction was wrong, and the real behaviour is more dangerous
+
+I expected an unfunded watch to miss its **first** event. It did not. With a balance of 0 it still received event 1,
+ran `react()`, requested the callback, and gate2 paid out. The cost of that run (0.0188 REACT) became **debt**, and the
+debt is what blocked every later event. So a watch that is "funded just enough for one event" looks perfectly healthy
+until the second event, and the failure then leaves no on-chain trace beyond a debt figure and a frozen counter.
+
+### What this shows
+
+- A watch in debt silently stops receiving events. The only signs are `seen` no longer increasing while a healthy
+  watch's does, and `debt(address)` on the system contract being non-zero.
+- `depositTo(address)` on the system contract repays the debt first and credits the rest to reserves, exactly.
+- Recovery is forward only. Events missed while in debt are not replayed, so a commitment tied to a missed event stays
+  funded until the sponsor reclaims it. That is the design's only remedy and it worked (reclaim tx above).
+- The per-`react()` cost observed here was about 0.0154 REACT (reserves 981,166,600,000,000,000 down to
+  965,753,200,000,000,000 across event 3).
+
+### What this does not show
+
+- That `script/preflight.sh health` would have flagged the failure. It reads debt, so it should, but it was not run
+  during the failure window. It was not tested live.
+- The gate-side failure (a gate in debt), a callback under 100,000 gas, or a reverting recipient. These remain covered
+  by the test harness only.
+- Whether Reactive eventually delivers missed events later. Nothing arrived in about 3 minutes of observation after
+  funding, so assume not.
+
+Unedited tool output for the two deliveries: [`failure-event-1.txt`](evidence/failure-event-1.txt),
+[`failure-event-3.txt`](evidence/failure-event-3.txt). Event 2 has no destination transaction, because none occurred.
 
 ## Reproduce
 

@@ -6,3 +6,6 @@
 | 2026-12-03T19:37:27Z | Talos TalosSagaVault | base-sepolia | 0x3E371D82d91c9919A41d3e371eDF711acF207EFe 0x3b78ec3e9c9294139b6018bd39e4b9ddce53c300ecb243891227f673818e96d6 |
 | 2026-12-03T19:40:26Z | Cleara executeSettlement [live-1] | sepolia | 0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846 |
 | 2026-12-03T19:43:08Z | Talos rollback [live-2, recovered] | base-sepolia | 0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2 |
+| 2026-12-03T20:58:14Z | Cleara executeSettlement [fail-1] | sepolia | 0x4292927c091295668571b9b3609f348b3aa6926de8a052b553c2ce3141727e9d |
+| 2026-12-03T21:02:13Z | Cleara executeSettlement [fail-2] | sepolia | 0xe0d2affadc81e74373fe840bf8f156455b0fda7d9954c027c195bc6f9987a6ff |
+| 2026-12-03T21:08:13Z | Cleara executeSettlement [fail-3] | sepolia | 0x31684a363abf9c366d3f340684942bae949e355dcbcf6dc90f40eefdf731c135 |

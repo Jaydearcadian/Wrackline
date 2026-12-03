@@ -110,7 +110,9 @@ cast call $GATE 'releasedCount()(uint256)' --rpc-url $BASE_SEPOLIA_RPC
 ```
 
 In the live runs the gate released on the first 15-second poll. Find the Lasna transaction by searching
-`eth_getLogs` for the watch address in a recent window (Lasna allows wide ranges, the public Base RPC allows 200 blocks).
+`eth_getLogs` for the watch address in a recent window. **Base Sepolia produces about 5 blocks per second**, and the public
+RPC allows only 200 blocks per query, so one query covers about 40 seconds. Plan to scan several windows. Lasna allows
+wide ranges.
 The destination transaction is the one carrying the gate's `Wracklined` log.
 
 ## 9. Read it back
@@ -159,7 +161,8 @@ because `setGate` is one-shot.
 
 | Observation | Meaning |
 |---|---|
-| `seen` = 0 after an origin event | subscription dead: debt, wrong address, wrong topic |
+| `seen` = 0 after an origin event | subscription dead from the start: wrong address or topic, or never funded enough to run once |
+| `seen` stops rising while a healthy watch's keeps rising | **the watch is in debt.** Observed live. Read `debt(address)` on the system contract, then `depositTo` |
 | `seen` > 0, `requested` = 0 | events arrived and were skipped. Read `skipped*` |
 | `skippedUnrecognised` rising | chain, emitter or topic does not match a configured origin |
 | `skippedMalformed` rising | the event shape differs from what the decoder expects |

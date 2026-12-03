@@ -22,6 +22,7 @@ Read this before anything else. Every claim below is also enforced in code or te
 - **ROUTED is not SETTLED.** The gate moves a payout. It does not prove an obligation is economically complete.
 - **It cannot see an event that never happens.** The reactive primitive has no absence trigger. Recovery for a missing
   event is the sponsor's `reclaim`, after a delay, never the network's.
+- **A watch that owes money goes silent.** Observed live: with 0 REACT the first event still arrived, then the watch owed 0.0188 REACT and every later event was lost without any error. Funding restores delivery for *new* events only. Missed events are not replayed.
 - **It cannot confirm its own callback was delivered.** Reactive Network has no acknowledgement. The `Wracklined` event
   on the destination chain is the only proof. `WracklineWatch.requested` means "requested", not "delivered".
 - **Commit before the event.** An event with no funded commitment is consumed and is not retroactively released.
@@ -38,7 +39,7 @@ Read this before anything else. Every claim below is also enforced in code or te
 | **Live end to end, real Cleara** | **Done.** A settlement through Cleara's own adapter released a payout via the real Reactive network | `docs/evidence/run-1-cleara.txt` |
 | **Live end to end, real Talos** | **Done.** A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
 | Reclaim path live | **Done.** A commitment no event could match was reclaimed by the sponsor after the delay | `docs/EVIDENCE.md` Run D |
-| Failure demonstration (unfunded watch) | **Not done** | |
+| Failure demonstration (unfunded watch) | **Done.** A watch in debt silently stopped receiving events. Funding fixed it going forward only, and the stranded commitment was reclaimed | `docs/EVIDENCE.md` Run E |
 | Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 
 "Real origin" here means the owner's unmodified Cleara and Talos code, freshly deployed for this buildathon. It is not

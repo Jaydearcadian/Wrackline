@@ -12,6 +12,7 @@ Confirm the track and required fields on the DoraHacks page before relying on an
 - [ ] `script/preflight.sh origins` exits 0
 - [x] `docs/EVIDENCE.md` contains output from `script/evidence.sh` (runs 1 and 2, both exit 0)
 - [x] Run D (reclaim) completed and recorded in `docs/EVIDENCE.md`
+- [x] Run E (failure and recovery) completed and recorded
 - [ ] `README.md` status table matches reality (re-read every row against `docs/EVIDENCE.md`)
 - [ ] No private key, keystore or `.env` in the repository (`git log -p | grep -i "private"` and `git status`)
 - [ ] Repository is public and the submission links to it
@@ -46,7 +47,7 @@ Pre-record. Run the commands beforehand and show the verified output rather than
 | 0:20 | `docs/DEVIATIONS.md` table | "The planning notes had the wrong event signature. Here is what the chains actually said." |
 | 0:50 | `forge test` summary and the mutation table in `docs/VERIFICATION.md` | What was tested, and that mutations were caught |
 | 1:20 | Commit on Base Sepolia, the origin event, the `evidence.sh` table | The hops, each read back from a chain. Say MOCK if it is mock |
-| 2:10 | `script/preflight.sh health` | Counters and debt, and that failure here is silent |
+| 2:10 | `docs/EVIDENCE.md` Run E table | An unfunded watch: the first event works, the second vanishes, funding fixes only what comes next. This is the strongest honest moment |
 | 2:30 | The limits section of the README | The four limits, read out. This is the part that earns trust |
 | 2:50 | Repo link | Stop |
 

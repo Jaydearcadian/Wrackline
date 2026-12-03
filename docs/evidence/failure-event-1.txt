@@ -1,0 +1,23 @@
+# Wrackline evidence readback
+# generated: 2026-12-03T21:09:31Z   origin: REAL ORIGIN
+
+STATUS    HOP                                          READBACK
+------    ---                                          --------
+OK        1 origin tx (sepolia, chain 11155111)        success, block 12265292
+OK          origin event emitted                       0x52ee91df05783b31d5a12a8636c350499fab4316 0xd06c6eeb166f822ee6f48c5e36bd18923d0b6ce76b09affc5c5c21cf5b132752 4 (address topic0 topicCount)
+OK        2 reactive tx (Lasna 5318007)                success
+OK          watch emitted logs in this tx              2 log(s) from 0xab242cdf96b5826a495fd648c03e66713f265d92 (Seen / Requested)
+OK          CallbackRequest emitted by system contract 1 request(s)
+NOTE      3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means 'not recorded yet'. Delivery is proven by the proxy row below.
+OK        4 destination tx (Base Sepolia 84532)        success, block 67048127
+OK          delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK          Wracklined receipt from the gate           commitment 0xd15ac1bcb72d.. event 0x3aae93060f62..
+OK          beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x798f07d29c8913266d2ab58f8bcca2e58bc4a271  payout 1200000
+OK          origin amount reported                     340000000000000000000000 (origin units, NOT the payout)
+OK          direct delivery                            true: beneficiary was paid in this tx
+OK          receipt names the origin tx we cited       matches
+OK          state delta (beneficiary balance)          +1200000  (3500000 -> 4700000)  equals the receipt's payout
+OK        5 gate trusts exactly this watch             0xab242cDf96b5826A495fD648c03e66713F265D92
+OK          watch points at this gate                  0x0119A8A24870Ce3C671233dC347458B10325340C
+
+RESULT: every hop verified from chain state.

@@ -115,7 +115,8 @@ These were one-off runs, not a standing tool. Re-run them by editing the gate by
 - **Independence.** The live runs used origins that the same operator deployed and controls. See `docs/EVIDENCE.md`.
 - **`getCallbacks`.** The system contract's delivery getter returned empty for deliveries that the proxy row proves
   happened. It is not relied on. The cause is unknown.
-- **Failure under live conditions.** No unfunded-watch run. The reclaim path was exercised live (`docs/EVIDENCE.md` Run D).
+- **Gate-side failure live.** The watch-side failure (an unfunded watch, `docs/EVIDENCE.md` Run E) and the reclaim path (Run D) were exercised live. A gate in debt, a callback under 100,000 gas and a reverting recipient were not.
+- **`preflight.sh health` during a real failure.** It reads debt, so it should flag one, but it was not run while watch2 was in debt.
 - **The harness is a model of the proxy.** `MockCallbackProxy` implements the three behaviours the docs describe
   (slot overwrite, 100,000 gas minimum, debt blocks delivery). Two live deliveries (`docs/EVIDENCE.md`) went through the
   real proxy and behaved consistently with it, but the 100,000-gas and debt behaviours were not exercised live.
