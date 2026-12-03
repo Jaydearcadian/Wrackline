@@ -13,7 +13,8 @@ export interface ClientOptions {
 }
 
 /**
- * Read-only clients for the three chains. The SDK never creates a wallet client and never reads a private key.
+ * Read clients for the three chains. The SDK never creates a wallet client and never reads a private key. The one write
+ * path is `sendSignedTransaction` (relay.ts), which broadcasts bytes the caller already signed.
  * Anything that must be signed is returned as an unsigned `PreparedTx` for the caller's own wallet.
  */
 export function createClients(opts: ClientOptions = {}): Clients {

@@ -1,7 +1,7 @@
 {
   "name": "@wrackline/api",
   "version": "0.1.0",
-  "description": "Read-only HTTP/REST API over the Wrackline SDK, with an OpenAPI document. Never holds a private key.",
+  "description": "HTTP/REST API over the Wrackline SDK, with an OpenAPI document. Reads, prepare and simulate, plus an opt-in write that broadcasts only transactions you signed. Never holds a private key.",
   "license": "MIT",
   "type": "module",
   "bin": {

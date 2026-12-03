@@ -6,17 +6,27 @@ import { createClients, type Clients, type ClientOptions, LIMITS } from "@wrackl
 import { TOOLS, type ToolDef, toJson } from "@wrackline/mcp";
 
 /**
- * Read-only HTTP/REST API over the Wrackline SDK.
+ * HTTP/REST API over the Wrackline SDK.
  *
- * What it will never do: sign, send, hold a key, accept a private key, or accept an RPC URL from a caller (that would
- * be a server-side request forgery vector, so RPC endpoints come from the operator's environment only).
- * "prepare" routes return UNSIGNED transactions as data.
+ * What it will never do: sign, hold a key, accept a private key, or accept an RPC URL from a caller (that would be a
+ * server-side request forgery vector, so RPC endpoints come from the operator's environment only).
+ *
+ * Reads and "prepare" routes (unsigned transactions as data) are always available.
+ * The one WRITE route, `POST /v1/transactions/send`, is OFF unless the operator enables it. When on, it broadcasts only a
+ * transaction the caller already signed, and only calls to allowlisted functions of allowlisted contracts. The sender
+ * pays their own gas. The server holds no key.
  */
 export interface AppOptions extends ClientOptions {
-  /** Allowed CORS origins. Default: none (same-origin only). Use ["*"] only for a public read-only deployment. */
+  /** Allowed CORS origins. Default: none (same-origin only). Use ["*"] only for a deployment with writes off. */
   corsOrigins?: string[];
   /** Inject clients (tests). */
   clients?: Clients;
+  /** Enable the write route. Default: WRACKLINE_ENABLE_WRITE=1, else off. */
+  enableWrite?: boolean;
+  /** Writes allowed per client per minute. Default 10. */
+  writesPerMinute?: number;
+  /** Trust X-Forwarded-For for the rate-limit key. Only set this behind a proxy you control. */
+  trustProxy?: boolean;
 }
 
 export interface RouteSpec {
@@ -38,6 +48,9 @@ export const ROUTES: RouteSpec[] = [
   { method: "POST", path: "/v1/runs/verify", tool: "wrackline_verify_run", summary: "Verify an end-to-end run from chain state" },
   { method: "GET", path: "/v1/talos/saga", tool: "talos_get_saga", summary: "Read a Talos saga (recoverability slice)" },
   { method: "GET", path: "/v1/cleara/authorization", tool: "cleara_get_authorization", summary: "Read a Cleara settlement authorization (settlement slice only)" },
+  { method: "POST", path: "/v1/transactions/simulate", tool: "wrackline_simulate_transaction", summary: "Simulate a transaction before anyone signs it (decoded revert, gas, nonce)" },
+  { method: "GET", path: "/v1/transaction", tool: "wrackline_get_transaction", summary: "Status of a transaction: success, reverted, pending or not-found" },
+  { method: "POST", path: "/v1/transactions/send", tool: "wrackline_send_signed_transaction", summary: "WRITE: broadcast a transaction you already signed (off unless the operator enables it)" },
   { method: "POST", path: "/v1/prepare/commit", tool: "wrackline_prepare_commit", summary: "Prepare unsigned approve + commit transactions" },
   { method: "POST", path: "/v1/prepare/reclaim", tool: "wrackline_prepare_reclaim", summary: "Prepare an unsigned reclaim" },
   { method: "POST", path: "/v1/prepare/claim", tool: "wrackline_prepare_claim", summary: "Prepare an unsigned claim of escrowed payout" },
@@ -45,7 +58,7 @@ export const ROUTES: RouteSpec[] = [
   { method: "POST", path: "/v1/prepare/fund-gate", tool: "wrackline_prepare_fund_gate", summary: "Prepare an unsigned ETH deposit for a gate" },
 ];
 
-const MAX_BODY_BYTES = 8 * 1024;
+const MAX_BODY_BYTES = 20 * 1024;
 
 /** Query strings are all strings. Coerce only the shapes the tool schemas ask for. */
 function coerceQuery(raw: Record<string, string>, shape: z.ZodRawShape): Record<string, unknown> {
@@ -66,8 +79,23 @@ function problem(status: number, code: string, message: string, extra: Record<st
   return { status, body: { error: { code, message, ...extra }, limits: LIMITS.map((l) => l.text) } };
 }
 
+/** A small fixed-window limiter. In memory, per process. Enough to stop a loop, not a substitute for a real gateway. */
+function makeLimiter(perMinute: number) {
+  const hits = new Map<string, { n: number; reset: number }>();
+  return (key: string, now = Date.now()): { ok: boolean; retryAfter: number } => {
+    const h = hits.get(key);
+    if (!h || now >= h.reset) { hits.set(key, { n: 1, reset: now + 60_000 }); return { ok: true, retryAfter: 0 }; }
+    if (h.n >= perMinute) return { ok: false, retryAfter: Math.ceil((h.reset - now) / 1000) };
+    h.n++;
+    if (hits.size > 5_000) for (const [k, v] of hits) if (now >= v.reset) hits.delete(k);
+    return { ok: true, retryAfter: 0 };
+  };
+}
+
 export function createApp(opts: AppOptions = {}): Hono {
   const clients = opts.clients ?? createClients(opts);
+  const writeEnabled = opts.enableWrite ?? process.env.WRACKLINE_ENABLE_WRITE === "1";
+  const limiter = makeLimiter(opts.writesPerMinute ?? 10);
   const app = new Hono();
 
   app.use("*", async (c, next) => {
@@ -87,6 +115,20 @@ export function createApp(opts: AppOptions = {}): Hono {
     const schema = z.object(tool.input).strict();
 
     app.on(r.method, r.path, async (c) => {
+      if (tool.kind === "write") {
+        if (!writeEnabled) {
+          const p = problem(403, "writes_disabled", "Writes are disabled on this server. The operator can enable them with WRACKLINE_ENABLE_WRITE=1. Reads and prepare routes are unaffected.");
+          return c.json(p.body, 403);
+        }
+        const fwd = opts.trustProxy ? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() : undefined;
+        const remote = (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)?.incoming?.socket?.remoteAddress;
+        const rl = limiter(fwd ?? remote ?? "unknown");
+        if (!rl.ok) {
+          c.header("Retry-After", String(rl.retryAfter));
+          const p = problem(429, "rate_limited", `Too many write requests. Try again in ${rl.retryAfter}s.`);
+          return c.json(p.body, 429);
+        }
+      }
       let input: unknown;
       if (r.method === "GET") {
         input = coerceQuery(c.req.query(), tool.input);
@@ -113,7 +155,7 @@ export function createApp(opts: AppOptions = {}): Hono {
     });
   }
 
-  app.get("/healthz", (c) => c.json({ ok: true, service: "wrackline-api", network: "testnet", signs: false, holdsKeys: false }));
+  app.get("/healthz", (c) => c.json({ ok: true, service: "wrackline-api", network: "testnet", signs: false, holdsKeys: false, writes: writeEnabled ? "enabled (broadcasts caller-signed, allowlisted transactions only)" : "disabled" }));
   app.get("/v1/limits", (c) => c.json({ limits: LIMITS }));
   app.notFound((c) => { const p = problem(404, "not_found", "No such route. See /openapi.json."); return c.json(p.body, 404); });
   app.onError((_e, c) => { const p = problem(500, "internal_error", "Unexpected error."); return c.json(p.body, 500); });

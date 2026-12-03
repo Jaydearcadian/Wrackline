@@ -1,13 +1,14 @@
 import { z } from "zod";
 import {
   type Clients, type Address, type Hex, DEPLOYMENTS, LIMITS, diagnoseWatch, getCommitment, getGateState, getWatchState, verifyRun, findWracklined,
-  talos, cleara, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, clearaObligationKey, talosSagaKey, commitmentIdOf,
+  talos, cleara, simulateTransaction, sendSignedTransaction, getTransactionStatus, RelayRejected, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, clearaObligationKey, talosSagaKey, commitmentIdOf,
 } from "@wrackline/sdk";
 import { toJson } from "./serialize.js";
 
 /**
- * One definition per tool, shared by the MCP server and (by shape) the HTTP API. None of these signs or sends a
- * transaction. The `prepare_*` tools return an UNSIGNED transaction for the caller's own wallet.
+ * One definition per tool, shared by the MCP server and the HTTP API. None of these signs a transaction. The `prepare_*`
+ * tools return an UNSIGNED transaction for the caller's own wallet. The single `write` tool broadcasts a transaction the
+ * caller already signed, and only when the operator enabled writes.
  */
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/, "a 20-byte hex address");
 const bytes32 = z.string().regex(/^0x[0-9a-fA-F]{64}$/, "a 32-byte hex value");
@@ -18,8 +19,12 @@ export interface ToolDef {
   name: string;
   title: string;
   description: string;
-  /** "read" tools only read chains. "prepare" tools build an unsigned transaction. Neither signs. */
-  kind: "read" | "prepare";
+  /**
+   * "read" only reads chains. "prepare" builds an unsigned transaction. Neither writes. "write" broadcasts a transaction
+   * the CALLER already signed. It holds no key, only works if the operator enabled writes, and only for allowlisted
+   * contracts and functions.
+   */
+  kind: "read" | "prepare" | "write";
   input: z.ZodRawShape;
   run: (clients: Clients, args: any) => Promise<unknown>;
 }
@@ -137,6 +142,41 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "wrackline_simulate_transaction",
+    title: "Simulate a transaction before anyone signs it",
+    kind: "read",
+    description:
+      "Run a prepared transaction as `from` against the chain's current state WITHOUT sending it. Returns whether it would succeed, a gas estimate, the sender's nonce, and, on failure, the revert decoded to its name and arguments (for example ReclaimLocked(1796330859) or NotSponsor). Only contracts and functions in this stack are allowed. Simulating is not a way around that policy. Use it on the output of a prepare tool, then have the user sign.",
+    input: { chain: z.enum(["sepolia", "baseSepolia", "lasna"]), from: address, to: address, data: z.string().regex(/^0x([0-9a-fA-F]{2})*$/).max(16_384), value: uint.optional() },
+    run: async (c, a: { chain: "sepolia" | "baseSepolia" | "lasna"; from: string; to: string; data: string; value?: string }) =>
+      withLimits(await simulateTransaction(c, { chain: a.chain, from: a.from as Address, to: a.to as Address, data: a.data as Hex, value: a.value ? BigInt(a.value) : undefined })),
+  },
+  {
+    name: "wrackline_get_transaction",
+    title: "Status of a transaction",
+    kind: "read",
+    description: "Return whether a transaction is success, reverted, pending or not-found on a chain. Use it after sending, and never treat pending or not-found as success.",
+    input: { chain: z.enum(["sepolia", "baseSepolia", "lasna"]), hash: bytes32 },
+    run: async (c, a: { chain: "sepolia" | "baseSepolia" | "lasna"; hash: string }) => withLimits(await getTransactionStatus(c, a.chain, a.hash as Hex)),
+  },
+  {
+    name: "wrackline_send_signed_transaction",
+    title: "Broadcast a transaction YOU already signed",
+    kind: "write",
+    description:
+      "WRITE. Broadcast a transaction the caller has already signed with their own wallet. This holds no key and signs nothing. It is available only if the operator enabled writes, and it refuses anything that is not a signed, chain-id-protected call to an allowlisted function of an allowlisted contract in this stack (no transfers, no mint, no contract creation, no plain value sends). The sender pays their own gas. Idempotent: sending the same bytes twice returns the same hash. A returned status of pending is not success. Read the transaction afterwards. The signed bytes name their own chain, so there is no chain argument to get wrong.",
+    input: { signedTransaction: z.string().regex(/^0x([0-9a-fA-F]{2})+$/, "a signed, serialized transaction as hex").max(16_384), waitSeconds: z.number().int().min(0).max(60).optional() },
+    run: async (c, a: { signedTransaction: string; waitSeconds?: number }) => {
+      try {
+        const r = await sendSignedTransaction(c, a.signedTransaction as Hex, { waitSeconds: a.waitSeconds });
+        return withLimits({ ...r, note: r.status.status === "success" ? "Mined successfully." : r.status.status === "reverted" ? "Mined but REVERTED. Funds were not moved by this call." : "Not yet confirmed. This is not success. Check wrackline_get_transaction." });
+      } catch (e) {
+        if (e instanceof RelayRejected) return withLimits({ refused: true, reasons: e.inspection.reasons, inspection: e.inspection });
+        throw e;
+      }
+    },
+  },
+  {
     name: "wrackline_prepare_commit",
     title: "Prepare an unsigned commit (approve + commit)",
     kind: "prepare",
@@ -190,3 +230,4 @@ export const TOOLS: ToolDef[] = [
 ];
 
 export const TOOL_NAMES = TOOLS.map((t) => t.name);
+export const WRITE_TOOL_NAMES = TOOLS.filter((t) => t.kind === "write").map((t) => t.name);

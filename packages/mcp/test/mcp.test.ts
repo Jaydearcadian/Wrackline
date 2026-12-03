@@ -3,14 +3,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
-import { createWracklineServer, TOOLS, TOOL_NAMES, SERVER_INSTRUCTIONS } from "../src/index.js";
+import { createWracklineServer, TOOLS, TOOL_NAMES, WRITE_TOOL_NAMES, SERVER_INSTRUCTIONS } from "../src/index.js";
 
 const LIVE = process.env.WRACKLINE_LIVE === "1";
 const live = LIVE ? it : it.skip;
 
 let client: Client;
 beforeAll(async () => {
-  const server = createWracklineServer();
+  const server = createWracklineServer({ enableWrite: false });
   const [a, b] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: "test", version: "0" });
   await Promise.all([server.connect(a), client.connect(b)]);
@@ -21,28 +21,37 @@ const text = (r: any): string => r.content[0].text;
 const json = (r: any): any => JSON.parse(text(r));
 
 describe("tool surface", () => {
-  it("lists every defined tool, with a description and an input schema", async () => {
+  it("lists every NON-write tool, with a description and an input schema. The write tool is absent when writes are off", async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_NAMES].sort());
+    expect(tools.map((t) => t.name).sort()).toEqual(TOOL_NAMES.filter((n) => !WRITE_TOOL_NAMES.includes(n)).sort());
+    expect(tools.map((t) => t.name)).not.toContain("wrackline_send_signed_transaction");
     for (const t of tools) {
       expect(t.description!.length).toBeGreaterThan(40);
       expect(t.inputSchema.type).toBe("object");
     }
   });
-  it("every tool is annotated read-only and non-destructive (nothing signs or sends)", async () => {
+  it("with writes off, every listed tool is annotated read-only and non-destructive", async () => {
     const { tools } = await client.listTools();
     for (const t of tools) {
       expect(t.annotations?.readOnlyHint, t.name).toBe(true);
       expect(t.annotations?.destructiveHint, t.name).toBe(false);
     }
   });
-  it("no tool accepts a private key, mnemonic or signature as input", () => {
+  it("exactly one tool is a write tool, and its kind is declared in the definition", () => {
+    expect(WRITE_TOOL_NAMES).toEqual(["wrackline_send_signed_transaction"]);
+    expect(TOOLS.filter((t) => t.kind === "write")).toHaveLength(1);
+  });
+  it("no tool accepts a private key, mnemonic, seed, password or keystore as input", () => {
     for (const t of TOOLS) {
-      for (const k of Object.keys(t.input)) expect(k, `${t.name}.${k}`).not.toMatch(/priv|secret|mnemonic|seed|password|signature|keystore/i);
+      for (const k of Object.keys(t.input)) expect(k, `${t.name}.${k}`).not.toMatch(/priv|secret|mnemonic|seed|password|keystore/i);
     }
   });
+  it("the write tool takes only already-signed bytes, never anything that could sign", () => {
+    const w = TOOLS.find((t) => t.kind === "write")!;
+    expect(Object.keys(w.input).sort()).toEqual(["signedTransaction", "waitSeconds"]);
+  });
   it("the server instructions carry the limits an agent must repeat", () => {
-    for (const phrase of ["ROUTED is not SETTLED", "BEFORE the event", "not replayed", "independent", "SETTLEMENT adapter only", "UNVERIFIED"]) {
+    for (const phrase of ["ROUTED is not SETTLED", "BEFORE the event", "not replayed", "independent", "SETTLEMENT adapter only", "UNVERIFIED", "ALREADY signed", "pending or not-found is not success"]) {
       expect(SERVER_INSTRUCTIONS).toContain(phrase);
     }
   });
@@ -150,7 +159,50 @@ describe("the shipped stdio binary speaks MCP", () => {
     expect(init.result.serverInfo.name).toBe("wrackline");
     expect(init.result.instructions).toContain("ROUTED is not SETTLED");
     const list = lines.map((l) => JSON.parse(l)).find((m) => m.id === 2);
-    expect(list.result.tools.length).toBe(TOOLS.length);
-    expect(err).toMatch(/read-only, no keys/);
+    expect(list.result.tools.length).toBe(TOOLS.length - WRITE_TOOL_NAMES.length); // the write tool is hidden unless enabled
+    expect(list.result.tools.map((t: any) => t.name)).not.toContain("wrackline_send_signed_transaction");
+    expect(err).toMatch(/no keys/);
+    expect(err).toMatch(/writes disabled/);
   }, 20_000);
+});
+
+describe("the write tool, when the operator enables it", () => {
+  it("is listed, honestly annotated as a non-read-only, destructive (irreversible) tool, and says it holds no key", async () => {
+    const server = createWracklineServer({ enableWrite: true });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const c = new Client({ name: "w", version: "0" });
+    await Promise.all([server.connect(a), c.connect(b)]);
+    const { tools } = await c.listTools();
+    const w = tools.find((t) => t.name === "wrackline_send_signed_transaction")!;
+    expect(w).toBeDefined();
+    expect(w.annotations?.readOnlyHint).toBe(false);
+    expect(w.annotations?.destructiveHint).toBe(true);
+    expect(w.description).toMatch(/holds no key and signs nothing/);
+    expect(w.description).toMatch(/pending is not success/);
+    // Every other tool is still read-only.
+    for (const t of tools.filter((x) => x.name !== w.name)) expect(t.annotations?.readOnlyHint, t.name).toBe(true);
+    await c.close();
+  });
+  it("refuses a transaction outside the allowlist and says why, without any network call", async () => {
+    const { privateKeyToAccount, generatePrivateKey } = await import("viem/accounts");
+    const acct = privateKeyToAccount(generatePrivateKey());
+    const raw = await acct.signTransaction({ chainId: 84532, nonce: 0, to: "0x00000000000000000000000000000000000000A1", data: "0x12345678", value: 0n, gas: 100_000n, maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, type: "eip1559" } as never);
+    const server = createWracklineServer({ enableWrite: true, rpc: { baseSepolia: "http://127.0.0.1:9", sepolia: "http://127.0.0.1:9", lasna: "http://127.0.0.1:9" }, timeoutMs: 500, retryCount: 0 });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const c = new Client({ name: "w", version: "0" });
+    await Promise.all([server.connect(a), c.connect(b)]);
+    const r: any = await c.callTool({ name: "wrackline_send_signed_transaction", arguments: { signedTransaction: raw } });
+    const out = JSON.parse(r.content[0].text);
+    expect(out.result.refused).toBe(true);
+    expect(out.result.reasons.join()).toMatch(/not an allowed contract/);
+    await c.close();
+  });
+  it("the stdio binary starts with writes disabled by default and says so on stderr", async () => {
+    const child = spawn("node", [resolve(__dirname, "../dist/cli.js")], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, WRACKLINE_ENABLE_WRITE: "" } });
+    let err = "";
+    child.stderr.on("data", (d) => (err += d));
+    await new Promise((r) => setTimeout(r, 1200));
+    child.kill();
+    expect(err).toMatch(/writes disabled/);
+  }, 10_000);
 });

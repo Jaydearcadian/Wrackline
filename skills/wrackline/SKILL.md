@@ -1,6 +1,6 @@
 ---
 name: wrackline
-description: Inspect, verify and prepare transactions for Wrackline, which releases a pre-funded payout on Base Sepolia when a Cleara settlement or Talos recovery is proven on another chain via Reactive Network. Use when asked to check whether a Wrackline watch or gate is healthy, why a payout did not arrive, whether a run really worked, how to fund or reclaim a commitment, or how to read a Talos saga or Cleara settlement authorization. Testnet only, unaudited.
+description: Inspect, verify, prepare, simulate and (when enabled) send caller-signed transactions for Wrackline, which releases a pre-funded payout on Base Sepolia when a Cleara settlement or Talos recovery is proven on another chain via Reactive Network. Use when asked to check whether a Wrackline watch or gate is healthy, why a payout did not arrive, whether a run really worked, how to fund or reclaim a commitment, or how to read a Talos saga or Cleara settlement authorization. Testnet only, unaudited.
 ---
 
 # Wrackline
@@ -11,8 +11,14 @@ Wrackline locks a payout on one chain and releases it when a named event is prov
 pays the beneficiary and emits `Wracklined`. If no event comes, the sponsor reclaims after a delay.
 
 This skill works through the **`wrackline` MCP server** (or the HTTP API, same operations). Everything it can do either
-**reads a chain** or **builds an unsigned transaction**. Nothing signs, nothing sends, and no key is ever involved. If
-you are asked to sign or send, say you cannot and hand over the prepared transaction for the user's own wallet.
+**reads a chain**, **builds an unsigned transaction**, or, only if the operator enabled writes, **broadcasts a transaction
+the user already signed**. Nothing signs, and no key is ever involved. If you are asked to sign, say you cannot: hand over
+the prepared transaction for the user's own wallet. Never ask for or accept a private key.
+
+**Writing, in this order, always:** prepare, then simulate, then the user signs in their own wallet, then send, then read
+the transaction. Never skip simulate. Never report a send as done until `wrackline_get_transaction` says `success`:
+`pending` and `not-found` are not success. The send tool is **not listed at all** when writes are off, so if it is
+missing, say writes are disabled on this server and stop.
 
 ## Say these every time they apply
 
@@ -55,8 +61,16 @@ Read (no side effects):
 | `wrackline_get_commitment` | read one commitment: status, amounts, whether reclaimable by the chain's clock |
 | `wrackline_find_receipts` | list recent `Wracklined` receipts. Walks block windows for you |
 | `wrackline_verify_run` | check an end-to-end run from three transaction hashes |
+| `wrackline_simulate_transaction` | see whether a prepared transaction would succeed **before** anyone signs it. Reverts come back decoded, such as `ReclaimLocked(…)` |
+| `wrackline_get_transaction` | whether a transaction is `success`, `reverted`, `pending` or `not-found` |
 | `talos_get_saga` | read a Talos saga: state, escrowed, forwarded, fees, remaining |
 | `cleara_get_authorization` | read a Cleara settlement authorization: status, parties, amount, expiry |
+
+Write (only when the operator enabled it; irreversible once mined):
+
+| Tool | Does |
+|---|---|
+| `wrackline_send_signed_transaction` | broadcasts a transaction the **user already signed**. Refuses anything outside this stack's allowlisted contracts and functions (no transfers, no mint, no contract creation, no plain value sends). The sender pays their own gas |
 
 Prepare (unsigned transactions for the user's wallet):
 
@@ -94,6 +108,17 @@ Call `wrackline_verify_run` with the origin tx, the Lasna reactive tx and the Ba
 - If the origin was the mock emitter, pass `mock: true` and state that it proves the loop and the gate, not Cleara or Talos
   integration.
 
+### "Send it for me"
+
+1. Use the matching `wrackline_prepare_*` tool.
+2. `wrackline_simulate_transaction` with the user's address as `from`. If it reverts, **stop** and explain the decoded
+   revert in plain words (`ReclaimLocked` means too early, `NotSponsor` means the wrong wallet, `NotFunded` means it was
+   already released or reclaimed). Do not ask the user to sign something that will revert.
+3. Ask the user to sign it in their own wallet and give you the signed bytes. Use the nonce the simulation returned.
+4. `wrackline_send_signed_transaction`. If the result says `refused`, report the reasons. Do not try to reshape the
+   transaction to get past the allowlist.
+5. `wrackline_get_transaction` until `success` or `reverted`. A `reverted` transaction moved nothing.
+
 ### "Fund a commitment" / "Reclaim"
 
 - Use `wrackline_prepare_commit`. `amount` is in the **token's** units, never the origin's. `reclaimAfter` is unix seconds
@@ -119,4 +144,6 @@ Call `wrackline_verify_run` with the origin tx, the Lasna reactive tx and the Ba
 - Do not report `UNVERIFIED` or a debt warning as a pass.
 - Do not ask for, accept, store or echo a private key, mnemonic or keystore. If one is pasted, tell the user to treat it as
   compromised.
+- Do not send without simulating first, and do not call a send successful before `wrackline_get_transaction` says `success`.
+- Do not try to widen what the send tool accepts, or work around a refusal.
 - Do not invent addresses. Use `wrackline_get_deployments`.

@@ -184,6 +184,32 @@ until the second event, and the failure then leaves no on-chain trace beyond a d
 Unedited tool output for the two deliveries: [`failure-event-1.txt`](evidence/failure-event-1.txt),
 [`failure-event-3.txt`](evidence/failure-event-3.txt). Event 2 has no destination transaction, because none occurred.
 
+## Run F: the write path, through the shipped API binary
+
+The HTTP API gained a write route that broadcasts a transaction **you already signed**. It holds no key. This run
+exercised it for real, once, with the real binary started with `WRACKLINE_ENABLE_WRITE=1`.
+
+| Step | What happened |
+|---|---|
+| 1. Start | `wrackline-api` bound to `127.0.0.1:28788`, `/healthz` reported `signs:false, holdsKeys:false, writes: enabled` |
+| 2. Prepare | `approve(gate, 0)` on the Talos demo USDC. A no-op by design: it proves the path and moves nothing |
+| 3. Simulate | `POST /v1/transactions/simulate` returned `ok:true, allowed:true`, gas estimate 26,523, nonce 26 |
+| 4. Sign | `cast mktx` signed it locally with the deployer keystore. `mktx` never sends. The API never saw a key |
+| 5. Send | `POST /v1/transactions/send` returned hash `0x1c69cec841125209964ec9d9591c437f9bc1e69aed7aa94078328c50176e7693`, outcome `submitted`, status `success` |
+| 6. Read back | `cast receipt`: status 1, Base Sepolia block 67067926, `to` = the demo token. `GET /v1/transaction` agreed |
+| 7. Resend the same bytes | outcome `already-known`, same hash, status `success`. Idempotent |
+| 8. Forbidden transaction | The same real key signed a plain 1 wei ETH send to `0x…dEaD`. The relay answered `refused: true` ("not an allowed contract"). **The deployer's nonce stayed at 27**, so it never reached the chain |
+
+**What this shows.** A signed transaction travels through the real API binary to a real chain and is mined. The same key's
+forbidden transaction is refused before the node. Resending is safe.
+
+**What this does not show.**
+- It sent a no-op approval, not a commit, reclaim or deposit. Those take the same code path and are covered by
+  `packages/sdk/test/relay.test.ts` (signed transactions on every allowed route, with a stubbed node), but they were not
+  each sent live.
+- One caller, from loopback. It says nothing about the rate limiter under real traffic or behaviour behind a proxy.
+- It is not a security audit of the allowlist. The allowlist was mutation-tested (9 of 9 caught) and is deliberately narrow.
+
 ## Reproduce
 
 ```bash

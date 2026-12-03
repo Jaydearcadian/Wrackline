@@ -40,7 +40,7 @@ Read this before anything else. Every claim below is also enforced in code or te
 | **Live end to end, real Talos** | **Done.** A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
 | Reclaim path live | **Done.** A commitment no event could match was reclaimed by the sponsor after the delay | `docs/EVIDENCE.md` Run D |
 | Failure demonstration (unfunded watch) | **Done.** A watch in debt silently stopped receiving events. Funding fixed it going forward only, and the stranded commitment was reclaimed | `docs/EVIDENCE.md` Run E |
-| Developer tools | **Built and tested.** SDK, MCP server (13 tools), HTTP API with OpenAPI, agent skill. None signs or holds a key | `docs/DEVELOPERS.md`, `npm test` |
+| Developer tools | **Built and tested.** SDK, MCP server (16 tools, plus 1 opt-in write), HTTP API with OpenAPI, agent skill. None signs or holds a key. The write path broadcasts only transactions you already signed, is off by default, and was exercised live (`docs/EVIDENCE.md` Run F) | `docs/DEVELOPERS.md`, `npm test` |
 | Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 
 "Real origin" here means the owner's unmodified Cleara and Talos code, freshly deployed for this buildathon. It is not
@@ -64,7 +64,7 @@ live-chain fork tests skipped because no RPC was configured. With the fork RPCs 
 git clone --recurse-submodules https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
 forge build
 origins/build.sh                             # build the vendored Cleara and Talos contracts
-npm install && npm test                      # 88 TypeScript tests (SDK, MCP, API, skill), no network needed
+npm install && npm test                      # 136 TypeScript tests (SDK, MCP, API, skill), no network needed
 forge test                                   # 94 offline tests, deterministic, no network
 script/preflight.sh origins                  # live read-only check of both origins and Reactive infrastructure
 
@@ -84,8 +84,8 @@ src/libraries/              OriginEvents: event identities, each re-derived by t
 script/                     deploy, commit, emit, reclaim, preflight.sh, evidence.sh
 origins/                    the owner's Cleara and Talos contracts, vendored unmodified, plus the deploy/drive script
 packages/sdk                TypeScript SDK: three slices (wrackline, talos, cleara settlement), diagnose, verify
-packages/mcp                MCP server over the SDK (read and prepare-unsigned-transaction tools only)
-packages/api                read-only HTTP/REST API and OpenAPI document
+packages/mcp                MCP server over the SDK. Read, prepare and simulate tools, plus one opt-in write tool that broadcasts only transactions you signed
+packages/api                HTTP/REST API and OpenAPI document. Reads, prepare, simulate, and an opt-in write that broadcasts only transactions you signed
 skills/wrackline            agent skill (SKILL.md)
 test/                       unit, end-to-end, real-origin, fork, invariants, gas budget
 docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_PLAN, VERIFICATION, EVIDENCE,

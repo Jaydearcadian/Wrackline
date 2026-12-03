@@ -6,7 +6,8 @@ import { toJson } from "./serialize.js";
 
 export const SERVER_INSTRUCTIONS = [
   "Wrackline releases a pre-funded payout on one chain when a named event is proven on another. Testnet only. Not audited.",
-  "These tools only READ chains or build UNSIGNED transactions. Nothing here signs or sends, and no key is ever held.",
+  "These tools READ chains or build UNSIGNED transactions. Nothing here signs and no key is ever held.",
+  "Writing is off unless the operator enabled it. When on, the only write is broadcasting a transaction the CALLER has ALREADY signed, and only calls to this stack's allowlisted contracts and functions. Simulate first, then have the user sign, then send, then read the transaction. pending or not-found is not success.",
   "State the limits when you report a result: ROUTED is not SETTLED; absence of an event cannot be detected; callback delivery has no acknowledgement; commit BEFORE the event; a watch or gate that owes money goes silent and missed events are not replayed.",
   "The live Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator. Never describe a result against them as an independent third party's event.",
   "The Cleara slice is the source-chain SETTLEMENT adapter only. It is not Cleara's clearing engine.",
@@ -14,17 +15,31 @@ export const SERVER_INSTRUCTIONS = [
 ].join("\n");
 
 /** Build the server. Exported so tests can drive it over an in-memory transport. */
-export function createWracklineServer(opts: ClientOptions = {}): McpServer {
+export interface ServerOptions extends ClientOptions {
+  /** Register the write tool. Default: the WRACKLINE_ENABLE_WRITE=1 environment variable, else off. */
+  enableWrite?: boolean;
+}
+
+export function writesEnabled(opts: { enableWrite?: boolean } = {}): boolean {
+  return opts.enableWrite ?? process.env.WRACKLINE_ENABLE_WRITE === "1";
+}
+
+export function createWracklineServer(opts: ServerOptions = {}): McpServer {
   const clients = createClients(opts);
+  const write = writesEnabled(opts);
   const server = new McpServer({ name: "wrackline", version: "0.1.0" }, { instructions: SERVER_INSTRUCTIONS });
   for (const t of TOOLS) {
+    if (t.kind === "write" && !write) continue; // not even listed when writes are off
     server.registerTool(
       t.name,
       {
         title: t.title,
         description: t.description,
         inputSchema: t.input,
-        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+        annotations:
+          t.kind === "write"
+            ? { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true } // irreversible once mined
+            : { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
       },
       async (args: Record<string, unknown>) => {
         try {

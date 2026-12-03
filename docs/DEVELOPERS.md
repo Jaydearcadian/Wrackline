@@ -35,14 +35,39 @@ your own product.
 7. **Testnet, unaudited.**
 8. **The live origins are not independent.**
 
-## No keys, anywhere
+## No keys, anywhere, and how writing works anyway
 
-The SDK, MCP server and API **never create a wallet, never read a private key, and never sign or send**. Anything that
-must be signed comes back as an unsigned `PreparedTx` (`to`, `data`, `value`, `chainId`, a plain-language description, and
-what must be true for it to succeed). Your wallet signs it.
+The SDK, MCP server and API **never create a wallet, never read a private key, and never sign**. Anything that must be
+signed comes back as an unsigned `PreparedTx` (`to`, `data`, `value`, `chainId`, a plain-language description, and what
+must be true for it to succeed). Your wallet signs it.
 
-The only signing helper is `cleara.signAuthorization(account, …)`, and it takes an account object *you* already hold. The
-SDK does not store or log it.
+**Writing is still possible, without custody.** The flow is:
+
+```
+prepare  ->  simulate  ->  YOU sign in your own wallet  ->  send the signed bytes  ->  read the transaction
+```
+
+`sendSignedTransaction` (SDK), `wrackline_send_signed_transaction` (MCP) and `POST /v1/transactions/send` (API) broadcast
+bytes you already signed. They are **off unless the operator enables them** (`WRACKLINE_ENABLE_WRITE=1`), so a server you
+did not configure for writes cannot be asked to write. When on, the relay:
+
+- accepts only a **signed, chain-id-protected** transaction, and recovers the sender from the signature;
+- allows only the **contracts and functions in this stack** (an allowlist per chain). The gate's `commit`, `reclaim`,
+  `claim` and `coverDebt`; the watch's `coverDebt`, `pause`, `resume`, `setGate`; `depositTo` on the Reactive system
+  contract and callback proxies; `approve` on the two demo tokens; the Talos vault's four lifecycle calls; Cleara's
+  `authorizeSettlement` and `executeSettlement`. **No** transfers, no mint, no contract creation, no plain value sends, no
+  gate `route`, no ownership or upgrade functions;
+- refuses the right address on the wrong chain, value on a non-payable function, and calldata that does not decode;
+- never lets the caller name a chain, an RPC URL or a key: the signed bytes name their own chain, and unknown fields are
+  rejected;
+- is **idempotent** (the same bytes twice give the same hash), and rate limited per client on the API.
+
+The sender pays their own gas, so it is not a gas sponsor, and the server never holds anything that could move funds. If
+you want the server to sign on your behalf (an "operator signer"), that is a different trust model with real risk: anyone
+who can reach the API could then spend from that key. It is not built, and it should be a separate, deliberate decision.
+
+The only signing helper in the SDK is `cleara.signAuthorization(account, ...)`, and it takes an account object *you* already
+hold. The SDK does not store or log it.
 
 Both servers refuse to accept an RPC URL from a caller. That would let a request point your server at an internal address.
 RPC endpoints come from the operator's environment (`WRACKLINE_RPC_SEPOLIA`, `WRACKLINE_RPC_BASE_SEPOLIA`,
@@ -143,6 +168,28 @@ const { receipts } = await findWracklined(clients, gate, { lookbackSeconds: 3600
 Base Sepolia makes about **5 blocks per second** and the public RPC allows **200 blocks per query**, so one query covers
 about 40 seconds. Guessing a window is how a receipt gets missed. This walks back in windows the RPC accepts.
 
+### Simulate, sign, send (the write path)
+
+```ts
+import { prepareReclaim, simulateTransaction, sendSignedTransaction, getTransactionStatus } from "@wrackline/sdk";
+
+const tx = prepareReclaim(gate, commitmentId);
+
+// 1. See whether it would work BEFORE anyone signs. A revert comes back decoded.
+const sim = await simulateTransaction(clients, { chain: tx.chain, from: myAddress, to: tx.to, data: tx.data });
+if (!sim.ok) throw new Error(sim.revert?.message ?? sim.reasons.join());   // e.g. "ReclaimLocked(1796330859)", "NotFunded(0x8a11.., 3)"
+
+// 2. Sign with YOUR wallet, using sim.nonce. (viem, a browser wallet, a hardware wallet, `cast mktx`...)
+const signed = await myWallet.signTransaction({ ...tx, nonce: sim.nonce /* , gas, fees */ });
+
+// 3. Send the signed bytes. Refused unless it matches the allowlist.
+const r = await sendSignedTransaction(clients, signed, { waitSeconds: 20 });
+r.status.status;   // "success" | "reverted" | "pending" | "not-found"   (pending is NOT success)
+```
+
+`sendSignedTransaction` throws `RelayRejected` (with `.inspection.reasons`) for anything outside the policy, and a refused
+transaction never reaches the node. Use `inspectSignedTransaction` to check without sending.
+
 ### Talos and Cleara
 
 ```ts
@@ -169,7 +216,7 @@ fails if the committed `abis.ts` is stale.
 
 ## MCP server: `@wrackline/mcp`
 
-Thirteen tools over stdio. Every tool is annotated `readOnlyHint: true`, `destructiveHint: false`. Eight read, five prepare.
+Sixteen tools over stdio by default, plus one write tool that is **not even listed** unless the operator sets `WRACKLINE_ENABLE_WRITE=1`. The sixteen are annotated `readOnlyHint: true`, `destructiveHint: false`. The write tool is annotated `readOnlyHint: false`, `destructiveHint: true` (a mined transaction cannot be undone), so a client that asks for confirmation will.
 
 ```json
 {
@@ -198,6 +245,9 @@ After `npm install && npm run build`. The `env` block is optional: public RPC de
 | `wrackline_prepare_commit` | prepare | Unsigned approve + commit |
 | `wrackline_prepare_reclaim` / `_claim` | prepare | Unsigned reclaim / escrow claim |
 | `wrackline_prepare_fund_watch` / `_fund_gate` | prepare | Unsigned REACT / ETH deposits |
+| `wrackline_simulate_transaction` | read | Would it succeed? Gas, nonce, and a decoded revert, before anyone signs |
+| `wrackline_get_transaction` | read | `success`, `reverted`, `pending` or `not-found` |
+| `wrackline_send_signed_transaction` | **write**, off by default | Broadcast a transaction you already signed, if it passes the allowlist |
 
 The server's `instructions` carry the limits, so a client that surfaces them tells the agent. Amounts are decimal strings
 because JSON cannot hold big integers.
@@ -217,7 +267,7 @@ npm run build
 node packages/api/dist/cli.js          # http://127.0.0.1:8787
 ```
 
-It binds to **loopback** by default. To expose it, set `HOST=0.0.0.0` and put it behind your own proxy. CORS is closed by
+It binds to **loopback** by default. Writes are **off** by default (`WRACKLINE_ENABLE_WRITE=1` to enable). To expose it, set `HOST=0.0.0.0` and put it behind your own proxy. CORS is closed by
 default. Set `WRACKLINE_CORS_ORIGINS=https://app.example` to open it for specific origins. The OpenAPI 3.0.3 document is
 [`packages/api/openapi.json`](../packages/api/openapi.json), generated from the same route table and schemas the server
 uses, validated with an independent OpenAPI validator, and checked by a test against the routes the app serves.
@@ -233,6 +283,9 @@ uses, validated with an independent OpenAPI validator, and checked by a test aga
 | `GET /v1/talos/saga?label=live-2` | `talos_get_saga` |
 | `GET /v1/cleara/authorization?label=live-1` | `cleara_get_authorization` |
 | `POST /v1/prepare/commit`, `/reclaim`, `/claim`, `/fund-watch`, `/fund-gate` | the prepare tools |
+| `POST /v1/transactions/simulate` | `wrackline_simulate_transaction` |
+| `GET /v1/transaction?chain=&hash=` | `wrackline_get_transaction` |
+| `POST /v1/transactions/send` | **write.** `wrackline_send_signed_transaction`. `403 writes_disabled` unless enabled |
 | `GET /healthz`, `GET /v1/limits` | liveness (states `signs: false, holdsKeys: false`), the limits |
 
 ```bash
@@ -240,6 +293,11 @@ curl -s "http://127.0.0.1:8787/v1/watch/diagnose" | jq '.result | {healthy, find
 curl -s "http://127.0.0.1:8787/v1/commitment?origin=cleara&label=live-1" | jq '.result | {status, amount}'
 curl -s -X POST http://127.0.0.1:8787/v1/prepare/fund-watch \
   -H 'content-type: application/json' -d '{"valueWei":"1000000000000000000"}'
+
+# Write path (start the server with WRACKLINE_ENABLE_WRITE=1). Sign locally, then send the bytes:
+RAW=$(cast mktx $TOKEN 'approve(address,uint256)' $GATE 0 --account myaccount --rpc-url $RPC --chain 84532)
+curl -s -X POST http://127.0.0.1:8787/v1/transactions/send \
+  -H 'content-type: application/json' -d "{\"signedTransaction\":\"$RAW\",\"waitSeconds\":20}"
 ```
 
 Behaviour you can rely on:
@@ -247,8 +305,10 @@ Behaviour you can rely on:
 - Every `200` is `{ "result": …, "limits": […] }`. Every error is `{ "error": { "code", "message" }, "limits": […] }`.
 - Input is validated by the same strict schemas the MCP tools use. **Unknown fields are rejected**, not ignored, which also
   rejects a smuggled `rpcUrl` or `privateKey`.
-- `400` caller error, `413` body over 8 KiB, `415` wrong content type, `502` a chain call failed (detail capped at 300
-  characters, never a stack trace).
+- `400` caller error, `403` writes disabled, `413` body over 20 KiB, `415` wrong content type, `429` write rate limit (10 per
+  minute per client, with `Retry-After`), `502` a chain call failed (detail capped at 300 characters, never a stack trace).
+- The rate-limit key is the connection's address. `X-Forwarded-For` is ignored unless `WRACKLINE_TRUST_PROXY=1`, so a client
+  cannot dodge the limit by sending its own header.
 - Responses carry `Cache-Control: no-store` and `X-Wrackline-Network: testnet`.
 
 ---
@@ -261,12 +321,13 @@ Behaviour you can rely on:
 | SDK reads | 20 live tests against the deployed contracts, including the EIP-712 digest equal to the chain's |
 | `diagnoseWatch` | 20 stubbed-chain tests covering every branch, with 9 mutants all caught. The debt branch uses the exact figure from the live failure, because the one live watch that was in debt has since been funded and can no longer be read in that state |
 | `verifyRun` | Reproduces `evidence.sh`'s verdicts on both live runs, and fails closed on a direct tx, a mismatched pair and invented hashes |
-| MCP | 18 tests over an in-memory transport and the real stdio binary, including that no tool accepts a key-shaped input |
-| API | 30 tests in-process, over a real socket and through the real binary. OpenAPI validated independently |
+| Relay | 27 tests: signed transactions on every allowed path, 14 refusal reasons, a refused transaction never reaches the node, idempotency, simulate. 9 policy mutants all caught |
+| MCP | 23 tests over an in-memory transport and the real stdio binary, including that no tool accepts a key-shaped input and that the write tool is hidden unless enabled |
+| API | 48 tests in-process, over a real socket and through the real binary, including writes off by default, rate limiting and the 403 gate. OpenAPI validated independently |
+| Live write | A real transaction, signed by the deployer keystore, sent through the shipped binary, mined and read back, resent idempotently, with a forbidden transaction refused and never sent (`docs/EVIDENCE.md` Run F) |
 | Skill | 7 mechanical checks against the tool list and the limits |
 
-Totals: **88 tests offline, 117 with `WRACKLINE_LIVE=1`** (`npm test`, `npm run test:live`). Live tests only read public testnet RPCs. None sends a transaction.
+Totals: **136 tests offline, 168 with `WRACKLINE_LIVE=1`** (`npm test`, `npm run test:live`). The live tests only read public testnet RPCs and send nothing. The one real write (Run F) was a separate, recorded run, not part of the suite.
 
 **Not verified:** a client in the wild (I tested MCP with the SDK's own client and raw JSON-RPC, not a specific agent
-product), the API behind a real proxy, load or rate behaviour, authentication (there is none: it is read-only and meant for
-loopback or a trusted network), and anything on a network other than the three testnets.
+product), the API behind a real proxy, load or rate behaviour, authentication (there is none: bind it to loopback or a trusted network, and keep writes off unless you need them), and anything on a network other than the three testnets.

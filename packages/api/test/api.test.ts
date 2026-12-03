@@ -19,7 +19,7 @@ describe("meta routes and safety headers", () => {
   it("healthz states the safety properties, and every response says testnet and no-store", async () => {
     const r = await get("/healthz");
     expect(r.status).toBe(200);
-    expect(await r.json()).toMatchObject({ ok: true, network: "testnet", signs: false, holdsKeys: false });
+    expect(await r.json()).toMatchObject({ ok: true, network: "testnet", signs: false, holdsKeys: false, writes: "disabled" });
     expect(r.headers.get("x-wrackline-network")).toBe("testnet");
     expect(r.headers.get("cache-control")).toBe("no-store");
     expect(r.headers.get("x-content-type-options")).toBe("nosniff");
@@ -103,7 +103,7 @@ describe("validation and error mapping", () => {
     expect((await post("/v1/prepare/claim", "{nope")).status).toBe(400);
   });
   it("oversized bodies are refused with 413", async () => {
-    const r = await post("/v1/prepare/claim", { pad: "x".repeat(20_000) });
+    const r = await post("/v1/prepare/claim", { pad: "x".repeat(30_000) });
     expect(r.status).toBe(413);
   });
   it("a failing upstream becomes 502 with a bounded detail, never a stack trace", async () => {
@@ -132,14 +132,27 @@ describe("OpenAPI document", () => {
     for (const r of ROUTES) expect(names.has(r.tool), r.tool).toBe(true);
     expect(new Set(ROUTES.map((r) => r.tool))).toEqual(names);
   });
-  it("states that nothing signs, in the description of every operation", () => {
+  it("states that nothing signs, in every operation. Only the write route says it broadcasts, and only YOUR signed transaction", () => {
     for (const [p, o] of Object.entries<any>(spec.paths)) for (const op of Object.values<any>(o)) {
-      if (p.startsWith("/v1/") && p !== "/v1/limits") expect(op.description, p).toMatch(/never signs or sends/);
+      if (!p.startsWith("/v1/") || p === "/v1/limits") continue;
+      if (p === "/v1/transactions/send") {
+        expect(op.description, p).toMatch(/never signs and holds no key/);
+        expect(op.description, p).toMatch(/only a transaction YOU already signed/);
+        expect(op.description, p).toMatch(/writes_disabled/);
+        expect(Object.keys(op.responses)).toEqual(expect.arrayContaining(["403", "429"]));
+      } else {
+        expect(op.description, p).toMatch(/never signs or sends/);
+      }
     }
+  });
+  it("exactly one operation is a write, and it is the only one with a 403 response", () => {
+    const writes = Object.entries<any>(spec.paths).flatMap(([p, o]) => Object.values<any>(o).map((op) => [p, op] as const)).filter(([, op]) => op.tags?.[0]?.startsWith("write"));
+    expect(writes.map(([p]) => p)).toEqual(["/v1/transactions/send"]);
   });
   it("carries the limits and the clearing-engine caveat in its description", () => {
     expect(spec.info.description).toMatch(/not independent/);
     expect(spec.info.description).toMatch(/not Cleara's clearing engine/);
+    expect(spec.info.description).toMatch(/off unless the operator enables it/);
     expect(spec["x-limits"].length).toBeGreaterThanOrEqual(8);
   });
   it("GET parameters mark required fields", () => {
@@ -204,7 +217,7 @@ describe("the shipped wrackline-api binary", () => {
       }
       expect(res?.status).toBe(200);
       expect(err).toMatch(/127\.0\.0\.1/);
-      expect(err).toMatch(/read-only, no keys, testnet/);
+      expect(err).toMatch(/no keys, testnet, writes disabled/);
       const dep: any = await (await fetch(`http://127.0.0.1:${port}/v1/deployments`)).json();
       expect(dep.result.live.lasna.watch).toBe("0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271");
       const bad = await fetch(`http://127.0.0.1:${port}/v1/gate?gate=zzz`);
@@ -213,4 +226,163 @@ describe("the shipped wrackline-api binary", () => {
       child.kill();
     }
   }, 20_000);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Write path
+// ---------------------------------------------------------------------------------------------------------------
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { keccak256, type Hex } from "viem";
+import { DEPLOYMENTS, prepareReclaim } from "@wrackline/sdk";
+
+const acct = privateKeyToAccount(generatePrivateKey());
+const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n, type: "eip1559" as const };
+const signed = (o: { chainId: number; to: `0x${string}`; data: Hex; value?: bigint }) => acct.signTransaction({ ...fee, nonce: 0, value: 0n, ...o } as never);
+const GATE = DEPLOYMENTS.live.baseSepolia.gate;
+const reclaimData = prepareReclaim(GATE, ("0x" + "11".repeat(32)) as Hex).data;
+
+function writeApp(extra: Record<string, unknown> = {}) {
+  const sends: unknown[] = [];
+  const mk = () => ({
+    request: async (a: { params: [Hex] }) => { sends.push(a); return keccak256(a.params[0]); },
+    getTransactionReceipt: async () => ({ status: "success", blockNumber: 9n, gasUsed: 1n }),
+    getTransaction: async () => { throw new Error("nf"); },
+  });
+  const clients = { sepolia: mk(), baseSepolia: mk(), lasna: mk() } as never;
+  return { app: createApp({ enableWrite: true, clients, ...extra }), sends };
+}
+
+describe("writes are off by default", () => {
+  it("POST /v1/transactions/send returns 403 writes_disabled, and nothing reaches any node", async () => {
+    const raw = await signed({ chainId: 84532, to: GATE, data: reclaimData });
+    const r = await post("/v1/transactions/send", { signedTransaction: raw });
+    expect(r.status).toBe(403);
+    const j: any = await r.json();
+    expect(j.error.code).toBe("writes_disabled");
+    expect(j.error.message).toMatch(/WRACKLINE_ENABLE_WRITE=1/);
+    expect(j.limits.length).toBeGreaterThanOrEqual(8);
+  });
+  it("the gate is checked before the body: a malformed body still gets 403, not a validation hint", async () => {
+    expect((await post("/v1/transactions/send", { nonsense: true })).status).toBe(403);
+  });
+  it("read and prepare routes are unaffected", async () => {
+    expect((await get("/v1/deployments")).status).toBe(200);
+    expect((await post("/v1/prepare/fund-watch", { valueWei: "1" })).status).toBe(200);
+  });
+});
+
+describe("POST /v1/transactions/send, when enabled", () => {
+  it("broadcasts a signed, allowlisted transaction and returns its hash and status", async () => {
+    const { app: a, sends } = writeApp();
+    const raw = await signed({ chainId: 84532, to: GATE, data: reclaimData });
+    const r = await a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction: raw }) });
+    expect(r.status).toBe(200);
+    const j: any = await r.json();
+    expect(j.result.hash).toBe(keccak256(raw));
+    expect(j.result.outcome).toBe("submitted");
+    expect(j.result.inspection.functionName).toBe("reclaim");
+    expect(j.result.inspection.from).toBe(acct.address);
+    expect(sends).toHaveLength(1);
+    expect(j.limits.length).toBeGreaterThanOrEqual(8);
+  });
+  it("a refused transaction returns 200 with refused:true and reasons, and never reaches the node", async () => {
+    const { app: a, sends } = writeApp();
+    const raw = await signed({ chainId: 84532, to: "0x00000000000000000000000000000000000000A1", data: reclaimData });
+    const j: any = await (await a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction: raw }) })).json();
+    expect(j.result.refused).toBe(true);
+    expect(j.result.reasons.join()).toMatch(/not an allowed contract/);
+    expect(sends).toHaveLength(0);
+  });
+  it("rejects unknown fields: there is no way to pass a key, an RPC URL or a chain override", async () => {
+    const { app: a, sends } = writeApp();
+    const raw = await signed({ chainId: 84532, to: GATE, data: reclaimData });
+    for (const extra of [{ privateKey: "0x" + "22".repeat(32) }, { rpcUrl: "http://127.0.0.1:9" }, { chain: "sepolia" }]) {
+      const r = await a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction: raw, ...extra }) });
+      expect(r.status).toBe(400);
+    }
+    expect(sends).toHaveLength(0);
+  });
+  it("rejects a value that is not signed-transaction hex", async () => {
+    const { app: a } = writeApp();
+    expect((await a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction: "not hex" }) })).status).toBe(400);
+  });
+  it("is rate limited per client, with Retry-After, and the limit does not affect reads", async () => {
+    const { app: a } = writeApp({ writesPerMinute: 2 });
+    const raw = await signed({ chainId: 84532, to: GATE, data: reclaimData });
+    const send = () => a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction: raw }) });
+    expect((await send()).status).toBe(200);
+    expect((await send()).status).toBe(200);
+    const third = await send();
+    expect(third.status).toBe(429);
+    expect(third.headers.get("retry-after")).toMatch(/^\d+$/);
+    expect(((await third.json()) as any).error.code).toBe("rate_limited");
+    expect((await a.request("/v1/deployments")).status).toBe(200);
+  });
+  it("the rate limit key honours X-Forwarded-For only when the operator says to trust the proxy", async () => {
+    const run = async (trustProxy: boolean) => {
+      const { app: a } = writeApp({ writesPerMinute: 1, trustProxy });
+      const raw = await signed({ chainId: 84532, to: GATE, data: reclaimData });
+      const send = (ip: string) => a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: JSON.stringify({ signedTransaction: raw }) });
+      await send("1.1.1.1");
+      return (await send("2.2.2.2")).status;
+    };
+    expect(await run(false)).toBe(429); // header ignored: both calls share one key, so a spoofed header cannot dodge the limit
+    expect(await run(true)).toBe(200);  // trusted proxy: the two clients are separate
+  });
+  it("healthz states writes are enabled, and still that the server signs nothing and holds no key", async () => {
+    const { app: a } = writeApp();
+    const j: any = await (await a.request("/healthz")).json();
+    expect(j.signs).toBe(false);
+    expect(j.holdsKeys).toBe(false);
+    expect(j.writes).toMatch(/^enabled/);
+  });
+});
+
+describe("simulate and transaction status", () => {
+  it("simulate refuses a target outside the allowlist with allowed:false", async () => {
+    const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from: acct.address, to: "0x00000000000000000000000000000000000000A1", data: "0x12345678" })).json();
+    expect(j.result.allowed).toBe(false);
+    expect(j.result.ok).toBe(false);
+  });
+  it("simulate rejects bad calldata and unknown fields", async () => {
+    expect((await post("/v1/transactions/simulate", { chain: "baseSepolia", from: acct.address, to: GATE, data: "zzz" })).status).toBe(400);
+    expect((await post("/v1/transactions/simulate", { chain: "baseSepolia", from: acct.address, to: GATE, data: reclaimData, rpc: "http://x" })).status).toBe(400);
+  });
+  it("GET /v1/transaction validates chain and hash", async () => {
+    expect((await get("/v1/transaction?chain=mainnet&hash=0x" + "11".repeat(32))).status).toBe(400);
+    expect((await get("/v1/transaction?chain=baseSepolia&hash=0x12")).status).toBe(400);
+  });
+  it("body limit still admits a realistic signed transaction (about 200 bytes), and refuses 30 KB", async () => {
+    const { app: a } = writeApp();
+    const raw = await signed({ chainId: 84532, to: GATE, data: reclaimData });
+    expect(raw.length).toBeLessThan(2000);
+    expect((await a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction: raw }) })).status).toBe(200);
+    expect((await a.request("/v1/transactions/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction: "0x" + "ab".repeat(15_000) }) })).status).toBe(413);
+  });
+});
+
+describe("live write-adjacent reads (public RPC, nothing is sent)", () => {
+  live("simulate decodes a real revert: reclaiming an already-reclaimed commitment is NotFunded(.., 3)", async () => {
+    const id = "0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6" as Hex;
+    const sponsor = "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e";
+    const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from: sponsor, to: GATE, data: prepareReclaim(GATE, id).data })).json();
+    expect(j.result.ok).toBe(false);
+    expect(j.result.allowed).toBe(true);
+    expect(j.result.revert.name).toBe("NotFunded");
+    expect(j.result.revert.message).toContain(id);
+    expect(j.result.revert.message).toMatch(/, 3\)$/);
+  });
+  live("simulate reports the SAME revert for the wrong wallet: the gate checks status before sponsor, so NotFunded wins", async () => {
+    // The commitment is already Reclaimed, so every caller sees NotFunded. NotSponsor appears only for a still-Funded one,
+    // and none is Funded now. The sponsor check itself is covered by the Solidity tests (test_reclaimIsSponsorOnly).
+    const id = "0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6" as Hex;
+    const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from: "0x1d771Ec828755949f4D3701647667F1F17051239", to: GATE, data: prepareReclaim(GATE, id).data })).json();
+    expect(j.result.revert.name).toBe("NotFunded");
+  });
+  live("GET /v1/transaction reports a real mined transaction as success and an invented one as not-found", async () => {
+    const ok: any = await (await get("/v1/transaction?chain=baseSepolia&hash=0xe050febe2aa2a0a5b955eaf5090e64f85d6516dd1c75ce39e5fb6275b337282c")).json();
+    expect(ok.result.status).toBe("success");
+    const nf: any = await (await get("/v1/transaction?chain=baseSepolia&hash=0x" + "11".repeat(32))).json();
+    expect(nf.result.status).toBe("not-found");
+  });
 });

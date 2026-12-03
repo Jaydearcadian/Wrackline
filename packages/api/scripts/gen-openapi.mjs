@@ -27,8 +27,11 @@ for (const r of ROUTES) {
   const op = {
     operationId: r.tool,
     summary: r.summary,
-    description: `${tool.description}\n\nKind: **${tool.kind}**. This route never signs or sends a transaction and never holds a key.`,
-    tags: [tool.kind === "prepare" ? "prepare (unsigned transactions)" : "read"],
+    description:
+      tool.kind === "write"
+        ? `${tool.description}\n\nKind: **write**. This route never signs and holds no key. It broadcasts only a transaction YOU already signed, only if the operator enabled writes (otherwise 403 \`writes_disabled\`), and only for allowlisted functions of allowlisted contracts. It is rate-limited per client (429).`
+        : `${tool.description}\n\nKind: **${tool.kind}**. This route never signs or sends a transaction and never holds a key.`,
+    tags: [tool.kind === "write" ? "write (broadcast a transaction you signed)" : tool.kind === "prepare" ? "prepare (unsigned transactions)" : "read"],
     responses: {
       "200": { description: "Result plus the limits every consumer must repeat.", content: { "application/json": { schema: { $ref: "#/components/schemas/Envelope" } } } },
       "400": errorResponse("Invalid input."),
@@ -36,6 +39,10 @@ for (const r of ROUTES) {
       "502": errorResponse("A chain RPC call failed."),
     },
   };
+  if (tool.kind === "write") {
+    op.responses["403"] = errorResponse("Writes are disabled on this server.");
+    op.responses["429"] = errorResponse("Rate limited.");
+  }
   if (r.method === "GET") {
     op.parameters = Object.entries(schema.properties ?? {}).map(([name, s]) => ({
       name, in: "query", required: (schema.required ?? []).includes(name), schema: s, description: s.description,
@@ -55,7 +62,7 @@ const doc = {
     title: "Wrackline API",
     version: "0.1.0",
     description:
-      "Read-only HTTP API over the Wrackline SDK. **Testnet only. Not audited.** It never signs, never sends, never holds a key, and never accepts an RPC URL from a caller. `prepare` routes return UNSIGNED transactions for your own wallet.\n\nEvery 200 response carries `limits`. Repeat them: ROUTED is not SETTLED; absent events cannot be detected; callback delivery has no acknowledgement; commit BEFORE the event; a watch or gate that owes money goes silent and missed events are not replayed. The live Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent. The Cleara slice is the source-chain SETTLEMENT adapter only, not Cleara's clearing engine.",
+      "HTTP API over the Wrackline SDK. **Testnet only. Not audited.** It never signs, never holds a key, and never accepts an RPC URL from a caller. Reads and `prepare` routes (UNSIGNED transactions for your own wallet) are always on. The one write route, `POST /v1/transactions/send`, is **off unless the operator enables it**, and when on it broadcasts only a transaction you already signed, only to allowlisted functions of allowlisted contracts. The intended flow is prepare, simulate, sign in your own wallet, send, then read the transaction.\n\nEvery 200 response carries `limits`. Repeat them: ROUTED is not SETTLED; absent events cannot be detected; callback delivery has no acknowledgement; commit BEFORE the event; a watch or gate that owes money goes silent and missed events are not replayed. The live Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent. The Cleara slice is the source-chain SETTLEMENT adapter only, not Cleara's clearing engine.",
     license: { name: "MIT" },
   },
   servers: [{ url: "http://127.0.0.1:8787", description: "Default local bind" }],
@@ -69,7 +76,7 @@ const doc = {
       Error: {
         type: "object", required: ["error", "limits"],
         properties: {
-          error: { type: "object", required: ["code", "message"], properties: { code: { type: "string", enum: ["invalid_input", "invalid_json", "unsupported_media_type", "payload_too_large", "upstream_error", "not_found", "internal_error"] }, message: { type: "string" }, issues: { type: "array", items: { type: "object", properties: { path: { type: "string" }, message: { type: "string" } } } } } },
+          error: { type: "object", required: ["code", "message"], properties: { code: { type: "string", enum: ["invalid_input", "invalid_json", "unsupported_media_type", "payload_too_large", "writes_disabled", "rate_limited", "upstream_error", "not_found", "internal_error"] }, message: { type: "string" }, issues: { type: "array", items: { type: "object", properties: { path: { type: "string" }, message: { type: "string" } } } } } },
           limits: { type: "array", items: { type: "string" } },
         },
       },

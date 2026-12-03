@@ -34,9 +34,16 @@ describe("SKILL.md stays true to the tools and the limits", () => {
     expect(skill).toMatch(/not\*\* Cleara's clearing\s+engine/);
     expect(skill).toMatch(/Do not call the Cleara slice "clearing"/);
   });
-  it("forbids handling keys, and states nothing signs or sends", () => {
-    expect(skill).toMatch(/Nothing signs, nothing sends/);
+  it("forbids handling keys, and states nothing signs", () => {
+    expect(skill).toMatch(/Nothing signs, and no key is ever involved/);
+    expect(skill).toMatch(/Never ask for or accept a private key/);
     expect(skill).toMatch(/Do not ask for, accept, store or echo a private key/);
+  });
+  it("teaches the safe write order, and that pending is not success", () => {
+    expect(skill).toMatch(/prepare, then simulate, then the user signs/);
+    expect(skill).toMatch(/`pending` and `not-found` are not success/);
+    expect(skill).toMatch(/Do not send without simulating first/);
+    expect(skill).toMatch(/not listed at all\*\* when writes are off|not listed at all` when writes are off|is \*\*not listed at all\*\* when writes are off/);
   });
   it("does not use words the project refuses to claim, except to forbid them", () => {
     const stripped = skill.replace(/Do not call a run independent, trustless, secure, or production-ready\./, "").replace(/or that Wrackline "guarantees" anything/, "");
