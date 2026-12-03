@@ -11,7 +11,7 @@ Confirm the track and required fields on the DoraHacks page before relying on an
 - [ ] `forge test` passes on a clean clone (`git clone --recurse-submodules`)
 - [ ] `script/preflight.sh origins` exits 0
 - [x] `docs/EVIDENCE.md` contains output from `script/evidence.sh` (runs 1 and 2, both exit 0)
-- [ ] Run D (reclaim) completed and recorded, or its section left clearly marked pending
+- [x] Run D (reclaim) completed and recorded in `docs/EVIDENCE.md`
 - [ ] `README.md` status table matches reality (re-read every row against `docs/EVIDENCE.md`)
 - [ ] No private key, keystore or `.env` in the repository (`git log -p | grep -i "private"` and `git status`)
 - [ ] Repository is public and the submission links to it

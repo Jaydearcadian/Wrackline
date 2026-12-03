@@ -37,7 +37,7 @@ Read this before anything else. Every claim below is also enforced in code or te
 | Live deployment | **Done** on Sepolia, Base Sepolia and Lasna. Addresses in `docs/EVIDENCE.md` | `script/preflight.sh all` (19 checks) |
 | **Live end to end, real Cleara** | **Done.** A settlement through Cleara's own adapter released a payout via the real Reactive network | `docs/evidence/run-1-cleara.txt` |
 | **Live end to end, real Talos** | **Done.** A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
-| Reclaim path live | **Pending.** Funded, unlocks 2026-12-03 20:47 UTC | `docs/EVIDENCE.md` Run D |
+| Reclaim path live | **Done.** A commitment no event could match was reclaimed by the sponsor after the delay | `docs/EVIDENCE.md` Run D |
 | Failure demonstration (unfunded watch) | **Not done** | |
 | Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 

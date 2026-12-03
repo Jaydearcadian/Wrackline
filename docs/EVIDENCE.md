@@ -96,16 +96,35 @@ Unedited tool output: [`docs/evidence/run-2-talos.txt`](evidence/run-2-talos.txt
   It stayed empty, so it is not used as the delivery proof and `evidence.sh` prints it as a non-gating `NOTE`. The cause
   is not known: the getter may be unpopulated on Lasna, or keyed differently from what is documented.
 - **Independence.** See the top of this file.
-- **Failure and recovery under live conditions.** No unfunded-watch run has been done.
-- **The reclaim path live.** See Run D below.
+- **Failure and recovery under live conditions.** No unfunded-watch run has been done. The reclaim path has (Run D).
 
-## Run D: reclaim (pending)
+## Run D: reclaim, the only recovery when no event comes
 
-A commitment keyed to a Cleara obligation that will never exist was funded on Base Sepolia with a one-hour minimum delay.
-It can be reclaimed at or after **2026-12-03 20:47:39 UTC**.
+A commitment keyed to a Cleara obligation that was never created was funded on Base Sepolia with the gate's one-hour
+minimum delay. No event could ever match it. The sponsor then reclaimed it once the delay had passed.
 
-- Commitment id: `0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6` (1,000,000 units), funded in tx `0x96dee1901a3ce8bdc8c0c59ee92a94cbaad3b4bb9d478622fed8bd5124bf2711`
-- Status at the time of writing: **funded, not yet reclaimable, not yet reclaimed.** Nothing below this line is a result.
+- Commitment id: `0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6`, 1,000,000 units,
+  funded in tx `0x96dee1901a3ce8bdc8c0c59ee92a94cbaad3b4bb9d478622fed8bd5124bf2711`, `reclaimAfter` = 1796330859
+  (2026-12-03 20:47:39 UTC)
+- **Reclaim transaction:** `0xe050febe2aa2a0a5b955eaf5090e64f85d6516dd1c75ce39e5fb6275b337282c`, Base Sepolia block
+  67045137, status 1, containing the gate's `Reclaimed` event. The chain's block time was 1796330893, 34 seconds past
+  the unlock.
+- Balances read from the chain before and after: gate 1,000,000 to 0, sponsor 129,500,000 to 130,500,000. Exactly
+  +1,000,000.
+- On-chain status afterwards: `3` (Reclaimed).
+
+Read-only simulations (`cast call`, no transaction) made against the live gate. These are not transactions and are listed
+as simulations on purpose:
+
+| Simulation | Result |
+|---|---|
+| Sponsor reclaims before the unlock | reverts `ReclaimLocked(1796330859)`, the unlock time stored on-chain |
+| The beneficiary (not the sponsor) attempts to reclaim | reverts `NotSponsor(0x1d77…1239, 0xE295…bF6e)` |
+| Sponsor reclaims a second time, after the real reclaim | reverts `NotFunded(0x8a11…510b6, 3)` |
+
+What this shows: with no origin event, the sponsor gets the money back, once, only after the delay, and nobody else can
+touch it. What it does not show: the interaction of a late event with a reclaimed commitment live. That is covered by
+`test_eventAfterReclaimPaysNothing`.
 
 ## Reproduce
 

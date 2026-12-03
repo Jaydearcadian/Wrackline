@@ -115,7 +115,7 @@ These were one-off runs, not a standing tool. Re-run them by editing the gate by
 - **Independence.** The live runs used origins that the same operator deployed and controls. See `docs/EVIDENCE.md`.
 - **`getCallbacks`.** The system contract's delivery getter returned empty for deliveries that the proxy row proves
   happened. It is not relied on. The cause is unknown.
-- **Failure under live conditions.** No unfunded-watch run, and the live reclaim is still pending.
+- **Failure under live conditions.** No unfunded-watch run. The reclaim path was exercised live (`docs/EVIDENCE.md` Run D).
 - **The harness is a model of the proxy.** `MockCallbackProxy` implements the three behaviours the docs describe
   (slot overwrite, 100,000 gas minimum, debt blocks delivery). Two live deliveries (`docs/EVIDENCE.md`) went through the
   real proxy and behaved consistently with it, but the 100,000-gas and debt behaviours were not exercised live.

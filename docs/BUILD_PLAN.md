@@ -11,11 +11,11 @@ the platform, not for work. If anything slips, cut from the bottom of each gate.
 
 | Done and verified | Not done |
 |---|---|
-| Contracts, 94 offline tests, 11 fork tests, three invariants, mutation checks | Reclaim run (funded, unlocks 20:47 UTC) |
-| Live deployment on Sepolia, Base Sepolia and Lasna, 19 preflight checks passing | Failure demonstration (Gate 4, optional) |
-| Two live end-to-end runs with REAL origin code (Cleara, Talos), both verified by `evidence.sh` | GitHub repo created and pushed |
-| Delivery through the real callback proxy confirmed | Demo video |
-| Full documentation set | DoraHacks submission, and reading its required fields |
+| Contracts, 94 offline tests, 11 fork tests, three invariants, mutation checks | Failure demonstration (Gate 4, optional) |
+| Live deployment on Sepolia, Base Sepolia and Lasna, 19 preflight checks passing | Demo video |
+| Two live end-to-end runs with REAL origin code (Cleara, Talos), both verified by `evidence.sh` | DoraHacks submission, and reading its required fields |
+| Delivery through the real callback proxy confirmed. Live reclaim done. Repo pushed | |
+| Full documentation set | |
 
 ## Gates
 
