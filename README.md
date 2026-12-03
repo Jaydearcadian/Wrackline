@@ -48,7 +48,7 @@ not read back from a chain.
 ## Quick start
 
 ```bash
-git clone --recurse-submodules <this repo> && cd wrackline
+git clone --recurse-submodules https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
 forge build
 origins/build.sh                             # build the vendored Cleara and Talos contracts
 forge test                                   # 94 offline tests, deterministic, no network

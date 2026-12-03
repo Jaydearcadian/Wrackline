@@ -7,7 +7,7 @@ bug surfaced and was fixed on the way (`origins.sh` mis-parsed `forge create` ou
 
 ```bash
 # Foundry >= 1.10, bash, python3
-git clone --recurse-submodules <repo> && cd wrackline
+git clone --recurse-submodules https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
 forge build && forge test                         # expect all offline tests to pass
 
 # A throwaway key in an encrypted keystore. Never put a private key in a file, a shell history or a chat.
