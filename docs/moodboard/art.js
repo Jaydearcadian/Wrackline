@@ -1,7 +1,7 @@
 // Wrackline moodboard v2: drawn assets (mark, Pip, icons, status dots). Plain SVG strings so the same paths move into the
 // app as components. Same drawings as v1, recoloured for the neutral + pop system, with a dark variant for dark cards.
 export const C = {
-  ink: "#141414", ink2: "#5C5C5C", ink3: "#8A8A8A", white: "#FFFFFF", dark: "#1C1C1C", onDark: "#F2F2F2",
+  ink: "#141414", ink2: "#5C5C5C", ink3: "#8A8A8A", white: "#FFFFFF", card: "#FBFBFA", dark: "#1C1C1C", dark2: "#262626", onDark: "#F2F2F2", onDark2: "#A6A6A6",
   red: "#FF4A2B", green: "#2BD566", amber: "#FFB020", teal: "#12C2CF", blue: "#0052FF", eth: "#627EEA", grey: "#9A9A9A",
 };
 let uid = 0;
@@ -148,6 +148,7 @@ export function paint(root = document) {
     else if (kind === "status") el.innerHTML = statusPill(arg, el.dataset.text);
     // data-decorative: the chain's name is printed next to the mark, so the image needs no name of its own.
     else if (kind === "chain") el.outerHTML = chainLogo(arg, Number(extra || 26), { label: !("decorative" in el.dataset) });
+    else if (kind === "story") el.innerHTML = storyStage();
   });
 }
 
@@ -161,6 +162,33 @@ export function pauseOffscreen(selector = "main > section, .story") {
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("off-screen", !e.isIntersecting)), { rootMargin: "120px 0px" });
   document.querySelectorAll(selector).forEach((el) => io.observe(el));
 }
+
+// ---------------------------------------------------------------- The Run E stage (landing and moodboard share it)
+// The dark SVG beside the pinned story's captions. Its ids (#ev, #s-awake, #s-asleep, #s-tube, #s-fuel, #s-debt, #s-card)
+// are what storyTimeline() in shared.js animates. The tube starts empty: Run E's watch was deployed with 0 REACT.
+export const storyStage = () => `<svg viewBox="0 0 640 360" role="img" aria-label="A watch deployed with no REACT hears one event, falls into debt and falls asleep, and the next event passes it by">
+  <rect width="640" height="360" rx="18" fill="${C.dark}"/>
+  <path d="M0 262 C 80 250, 160 272, 240 262 S 400 250, 480 262 S 600 272, 640 262" fill="none" stroke="${C.onDark}" stroke-width="2"/>
+  <path d="M0 300 C 120 290, 260 310, 380 298 S 560 290, 640 300" fill="none" stroke="${C.teal}" stroke-width="1.2" opacity=".4"/>
+  <g id="ev"><circle class="e" cx="-20" cy="255" r="7" fill="${C.blue}"/><circle class="e" cx="-20" cy="255" r="7" fill="${C.blue}"/></g>
+  <g id="s-awake" class="pip" transform="translate(262 128) scale(1.5)"></g>
+  <g id="s-asleep" class="pip" transform="translate(262 128) scale(1.5)" opacity="0"></g>
+  <g transform="translate(548 92)">
+    <rect id="s-tube" x="0" y="0" width="28" height="170" rx="14" fill="${C.dark2}" stroke="${C.onDark}" stroke-width="1.5"/>
+    <clipPath id="tubeclip"><rect x="2" y="2" width="24" height="166" rx="12"/></clipPath>
+    <rect id="s-fuel" x="0" y="170" width="28" height="0" fill="${C.onDark}" clip-path="url(#tubeclip)"/>
+    <line x1="-6" x2="34" y1="140" y2="140" stroke="${C.red}" stroke-width="2"/>
+    <text x="14" y="194" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="${C.onDark2}" letter-spacing=".8">0 REACT</text>
+    <text id="s-debt" x="14" y="212" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="${C.red}" opacity="0">owes 0.0188</text>
+  </g>
+  <g id="s-card" opacity="0" transform="translate(36 34)">
+    <rect width="300" height="92" rx="16" fill="${C.card}"/>
+    <rect x="16" y="16" width="10" height="10" rx="1.5" fill="${C.red}"/>
+    <text x="34" y="25.5" font-family="Geist" font-size="10.5" font-weight="600" letter-spacing="1" fill="${C.ink}">CRITICAL</text>
+    <text x="16" y="52" font-family="Geist" font-size="16" font-weight="600" fill="${C.ink}">Wrackline (failure demo)</text>
+    <text x="16" y="74" font-family="Geist" font-size="12.5" fill="${C.ink2}">Owes 0.0188 REACT. Run E's fix: top up 1 REACT</text>
+  </g>
+</svg>`;
 
 // ---------------------------------------------------------------- Hero row tiles (landing): the three uses, drawn light
 // Light on purpose: the hero frame's one dark surface is the scene itself (decision A1 in the skill: at most one dark card per view).

@@ -11,6 +11,23 @@ Status values:
 - **default:** proposed and not objected to.
 - **open:** waiting for an answer.
 
+## 2026-12-04 (audit close-out: F-12, F-13, F-17, F-18, F-25, F-26, F-31, F-34)
+
+The agent made these calls while closing the remaining audit findings. They are `default` until the user says otherwise.
+
+| # | Decision | Status | Notes |
+|---|---|---|---|
+| A9 | Vendor all third-party code into `docs/moodboard/vendor/` (GSAP 3.15.1, ScrollTrigger, Lenis 1.3.30, a minimal three.js 0.187.0 build, Geist and Geist Mono) with licences and sha384s, instead of CDN tags with SRI or an import map | default | F-12. Works offline, removes jsDelivr and Google Fonts from the trust chain and from visitors' IP trail (F-16), and makes `script-src 'self'` possible. GSAP's licence is the GSAP Standard "no charge" licence, not an OSI licence; vendoring keeps its notices, as it requires |
+| A10 | Each page has a CSP `<meta>` (`default-src 'self'`, `script-src 'self'`, `connect-src` only the two public RPCs on the landing and `'none'` on the moodboard) and `referrer: no-referrer`. `style-src` keeps `'unsafe-inline'` for `style=""` attributes. The inline head script moved to `boot.js`; the panel became a `<section>` | default | F-13. `frame-ancestors`, HSTS and the other headers need a real host; they are listed in `pages.md` |
+| A11 | The hero scene (and the moodboard's water) loads after the load event, only in view and when idle, and **not at all** with `?scene=0`, Calm water, reduced motion, Save-Data or no WebGL; those get the static hero with the receipts row | default | F-17. Before, reduced motion still downloaded three.js to render one still frame. A scene already running when Calm water switches on freezes on its last frame |
+| A12 | Geist is self-hosted (Google Fonts' latin and latin-ext subsets), `geist-latin.woff2` is preloaded, and `--sans` gains a size-adjusted `"Geist Fallback"` face (`local("Arial")`/Liberation Sans) before the system fonts. Hero widths use `em`, not `ch` | default | F-18. A second face for Noto Sans was tried and dropped: `local()` picks one weight, so medium text came out narrower and the swap moved more |
+| A13 | `docs/moodboard/shared.js` is the one home for addresses, chain constants, selectors and recorded runs, and for the code both pages share. HTML shows addresses through `data-addr` | default | F-34 and the redeploy: the integrator edits one block. The CSP's `connect-src` repeats the RPC origins and must change with them |
+| A14 | The Calm water toggle applies at once, without a reload, and the OS reduced-motion setting is followed live | default | F-34. Was: the toggle reloaded the page, and the OS setting was read once at load |
+| A15 | The board has one polite live region (`role="status"`) that speaks only when a station's or the overall status changes; it is silent on the first read | default | F-25. Announcing the first read would repeat the visible board on every page load |
+| A16 | `scroll-padding-top: 96px` and `scroll-padding-bottom: 72px` on `html` replace the sections' `scroll-margin-top: 90px`; Lenis's anchor offset is −96 px to match | default | F-26 |
+| A17 | `check-tokens.mjs` runs in CI (`.github/workflows/design-tokens.yml`, actions pinned by commit SHA, `contents: read`) on changes to `docs/moodboard/**` or the skill. It skips `vendor/` | default | |
+| A18 | Copy: the release diagram's line says what is drawn ("Drawn from Run 1 (Cleara on Sepolia). Run 2 did the same from a Talos recovery on Base Sepolia"); the story names the SDK call (`prepareDepositToWatch`); the SDK snippet starts `// from the repo until npm`; the FAQ says the web app doesn't show "not seen yet" yet | default | F-31. The old "Prepare a fix: top up" link to `#board` went in the A5 rewrite; the story card is plain text |
+
 ## 2026-12-04 (audit fixes)
 
 From the frontend audit (`.tools/audit/frontend.md`, findings F-01 to F-35). The agent made these calls while fixing it;
@@ -54,11 +71,11 @@ they are `default` until the user says otherwise.
 
 ## Open
 
-- **Audit decisions A1–A8:** made by the agent on 2026-12-04; waiting for the user to approve or overrule them.
-- **Left from the audit:** a size-adjusted Geist fallback face (CLS 0.066, budget 0.05), a lighter or deferred three.js
-  load (F-17), vendoring the CDN scripts or pinning three.js with an import map (F-12; the four static CDN tags now
-  carry SRI), a shared `docs/moodboard/shared.js` for the code `landing.js` and `main.js` duplicate (F-34), and running
-  `check-tokens.mjs` in CI.
+- **Audit decisions A1–A18:** made by the agent on 2026-12-04; waiting for the user to approve or overrule them.
+- **Left from the audit:** on SwiftShader the scene's first draw is still one long task of about 420 ms (budget 200 ms);
+  real GPUs with parallel shader compile should be under it, but nobody has measured one. Android and other systems
+  without Arial get no metric-matched fallback face. `style-src` still needs `'unsafe-inline'` until the `style=""`
+  attributes move into classes.
 - **Public API writes and MCP writes:** the user asked whether the API should be writable and what the concerns are for a writable MCP. Recommendation given; awaiting a decision.
 
 - **D3:** Geist or Inter? Geist is shipped.

@@ -52,9 +52,12 @@ const WAVES = /* glsl */ `
   float runUp(vec2 p, float t) { float s = p.y - shoreZ(p.x); return .045 * pow(max(sin(t * .85 - s * 1.9), 0.), 3.) * smoothstep(-6., 0., s); }
 `;
 
-export async function startScene({ canvas, beads, calm, onFrame, placeAt }) {
+// three.js is the vendored minimal build (../vendor/three, 16 classes, about 132 KB gzip). landing.js imports this module
+// only after first paint, once the hero is on screen and the browser is idle, and never with ?scene=0, Calm water,
+// reduced motion, Save-Data or no WebGL (skill pages.md, "Hero scene spec").
+export async function startScene({ canvas, beads, onFrame, placeAt }) {
   let THREE;
-  try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/+esm"); } catch { return null; }
+  try { THREE = await import("../vendor/three/three.min.js"); } catch { return null; }
   let renderer;
   // "default", not "high-performance": a decorative hero shouldn't wake a laptop's discrete GPU. DPR 1 on phones (audit F-17).
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" }); } catch { return null; }
@@ -193,7 +196,14 @@ export async function startScene({ canvas, beads, calm, onFrame, placeAt }) {
     renderer.render(scene, camera);
     onFrame?.({ t, project, beads: beadObjs, camera });
   };
-  if (calm) { frame(); addEventListener("resize", frame); }
-  else renderer.setAnimationLoop(() => visible && frame());
-  return { beads: beadObjs, project, frame, setHot: (id) => beadObjs.forEach((b) => (b.hot = b.id === id)) };
+  // Where the browser has KHR_parallel_shader_compile, compile the shaders off the main thread before the first frame.
+  // Elsewhere the first render compiles them, as before.
+  if (renderer.extensions.has("KHR_parallel_shader_compile")) { try { await renderer.compileAsync(scene, camera); } catch { /* the first render compiles */ } }
+  let playing = false;
+  const play = () => { if (playing) return; playing = true; renderer.setAnimationLoop(() => visible && frame()); };
+  // Paused (Calm water or reduced motion switched on while the scene runs): the last frame stays as a still image.
+  const pause = () => { playing = false; renderer.setAnimationLoop(null); frame(); };
+  addEventListener("resize", () => { if (!playing) frame(); });
+  // Nothing is drawn until the caller calls play(), or pause() for a single still frame.
+  return { beads: beadObjs, project, frame, play, pause, setHot: (id) => beadObjs.forEach((b) => (b.hot = b.id === id)) };
 }

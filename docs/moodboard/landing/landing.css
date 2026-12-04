@@ -56,11 +56,13 @@
 /* Landing page prototype. Builds on ../styles.css (the moodboard v2 system); only page-specific pieces live here. */
 
 /* ---------------- Hero: a framed, full-bleed scene (the reference's photo card), a floating panel, a bento row ---------------- */
-.hero-frame { max-width: 1280px; margin: 0 auto 28px; background: var(--white); border-radius: 32px; padding: 14px; box-shadow: var(--shadow-box); scroll-margin-top: 90px; }
+.hero-frame { max-width: 1280px; margin: 0 auto 28px; background: var(--white); border-radius: 32px; padding: 14px; box-shadow: var(--shadow-box); }
 .hero-card { position: relative; border-radius: 24px; overflow: hidden; height: clamp(600px, calc(100vh - 220px), 760px); background:
   radial-gradient(60% 50% at 30% 30%, color-mix(in srgb, var(--white) 22%, var(--dark)) 0%, transparent 70%),
   linear-gradient(var(--ink) 0%, color-mix(in srgb, var(--white) 4%, var(--dark2)) 52%, var(--ink) 53%, var(--ink) 100%); isolation: isolate; }
-#beach { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The canvas fades in over the static gradient once the scene has drawn its first frame (it loads lazily, after first paint). */
+#beach { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity var(--tide) var(--foam-ease); }
+.hero-card.scene-on #beach { opacity: 1; }
 .hero-scrim { position: absolute; inset: 0; pointer-events: none; z-index: 1;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 45%, transparent) 0%, transparent 42%),
     linear-gradient(to right, color-mix(in srgb, var(--ink) 30%, transparent), transparent 50%); }
@@ -68,10 +70,12 @@
 .hero-text h1 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.05em; font-weight: 500; margin: 18px 0 0; }
 .hero-text h1 .g { color: color-mix(in srgb, var(--white) 62%, transparent); display: block; }
 @media (min-width: 861px) { .hero-text h1 span { white-space: nowrap; } }
-.hero-text p { font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--white) 78%, transparent); margin: 18px 0 0; max-width: 52ch; }
+/* Widths in em, not ch: ch is measured in whatever font is showing, so a ch width rewraps when Geist swaps in (audit F-18). */
+.hero-text p { font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--white) 78%, transparent); margin: 18px 0 0; max-width: 33.4em; }
 .hero-text p b { color: var(--white); font-weight: 600; }
 .crowd { display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px 5px 6px; border-radius: 999px; background: color-mix(in srgb, var(--white) 14%, transparent);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 12.5px; color: var(--white); border: 1px solid color-mix(in srgb, var(--white) 16%, transparent); }
+.crowd .chains { min-width: 68px; min-height: 28px; } /* room for the three 28 px marks before art.js draws them */
 .crowd .chains .cmark { box-shadow: 0 0 0 2px color-mix(in srgb, var(--white) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 30%, transparent); }
 
 /* Map-style pins above each bead (the reference's avatar pins). Each is a link to the receipt. Pins and Pip stay hidden
@@ -123,7 +127,7 @@
 .sel .v { flex: 1; }
 .sel .cnt { font-size: 12px; color: var(--ink2); }
 .sel .cnt a { color: var(--ink2); }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0; min-height: 34px; } /* one row, reserved before the first read */
 .chip { font-size: 12.5px; font-weight: 500; padding: 8px 12px; border-radius: 999px; background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
 .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bx { display: flex; align-items: center; gap: 8px; height: 46px; border: 1px solid var(--line2); border-radius: 14px; padding: 0 12px; font-variant-numeric: tabular-nums; }
@@ -238,7 +242,7 @@ pre.code .c { color: var(--on-dark2); } pre.code .k { color: var(--teal); } pre.
 /* ---------------- Runs on (inside the hero frame) ---------------- */
 .runs-on { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 16px 10px 6px; }
 .ro-chain { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
-.ro-note { margin-left: auto; max-width: 52ch; }
+.ro-note { margin-left: auto; max-width: 36em; }
 
 /* ---------------- Problem ---------------- */
 .prob .card { min-height: 330px; display: flex; flex-direction: column; }

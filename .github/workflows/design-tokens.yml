@@ -1,0 +1,39 @@
+name: Design tokens
+
+# The design-system skill's check: docs/moodboard/styles.css carries the same tokens as the skill's assets/tokens.css,
+# and no colour literal appears outside :root in docs/moodboard (see .kiro/skills/wrackline-design-system/SKILL.md).
+# It needs nothing but Node: no install step, no secrets.
+
+permissions: {}
+
+on:
+  push:
+    paths:
+      - "docs/moodboard/**"
+      - ".kiro/skills/wrackline-design-system/**"
+      - ".github/workflows/design-tokens.yml"
+  pull_request:
+    paths:
+      - "docs/moodboard/**"
+      - ".kiro/skills/wrackline-design-system/**"
+      - ".github/workflows/design-tokens.yml"
+  workflow_dispatch:
+
+jobs:
+  check-tokens:
+    name: Tokens in sync, no colour literals
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Run check-tokens
+        run: node .kiro/skills/wrackline-design-system/scripts/check-tokens.mjs

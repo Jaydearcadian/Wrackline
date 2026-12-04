@@ -6,13 +6,16 @@
 <title>Wrackline · when it happens there, it happens here</title>
 <meta name="description" content="Release, freeze or net across chains on Reactive Network. No bot to run, and a receipt you can check. Landing page prototype." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css" integrity="sha384-gvLq/iOMNnPchdosgVym5huSVkKipHCQaqSw2Eg0V52Mzmlf169ZOsXcNc2cNu8x" crossorigin="anonymous" />
+<!-- Security policy (audit F-13). Everything is served from this site (docs/moodboard/vendor); the only other origins are the
+     two public RPCs the board reads. If an RPC URL in shared.js changes, change connect-src here too. style-src keeps
+     'unsafe-inline' for style="" attributes; no inline script runs. Hosting headers we can't set here: skill pages.md. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://lasna-rpc.rnk.dev https://sepolia.base.org; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../vendor/lenis/lenis.css" />
 <link rel="stylesheet" href="../styles.css" />
 <link rel="stylesheet" href="landing.css" />
-<script>try { if (localStorage.getItem("wl-calm") === "1") document.documentElement.dataset.calm = ""; } catch {}</script>
+<script src="../boot.js"></script>
 </head>
 <body>
 
@@ -98,8 +101,8 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       <p>Release, freeze or net across chains on Reactive Network. No bot to run, and every result leaves a receipt you can check. A <b>wrack line</b> is the line a tide leaves on the beach: proof the water got there.</p>
     </div>
 
-    <form class="panel" id="panel" onsubmit="return false" aria-label="Read a watcher, live">
-      <h2>Read a watcher,<br/>live.</h2>
+    <section class="panel" id="panel" aria-labelledby="panel-title">
+      <h2 id="panel-title">Read a watcher,<br/>live.</h2>
       <p class="muted small">Pick one. Your browser reads it from the chains right now.</p>
       <label class="fld"><span>Watcher</span>
         <span class="sel"><span class="ico" id="p-dot"></span><select id="p-watcher" aria-label="Watcher"></select></span></label>
@@ -114,7 +117,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       <p class="small muted" id="p-read" style="margin:auto 0 0">Reading Lasna and Base Sepolia…</p>
       <a class="btn dark wide" href="#board" id="p-go">Open the board</a>
       <a class="btn wide" href="#evidence" id="p-alt">See the receipts</a>
-    </form>
+    </section>
   </div>
 
   <div class="hero-row">
@@ -127,7 +130,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
         <div style="display:flex;justify-content:space-between;align-items:center"><span class="micro muted">Read now</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
         <div class="grow"></div>
         <span class="small muted" id="row-cap">Watchers healthy</span>
-        <div class="num" id="row-healthy">–<small>/5</small></div>
+        <div class="num" id="row-healthy">–<small>/4</small></div>
         <span class="small note" id="row-note">Reading…</span>
       </div>
     </div>
@@ -170,7 +173,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <div class="how-bar">
     <div class="tabs" role="tablist" id="how-tabs" aria-label="Pick a use"><span class="hl"></span>
       <button role="tab" id="how-tab-release" aria-controls="how-flow" aria-selected="true" tabindex="0" data-use="release">Release</button><button role="tab" id="how-tab-freeze" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="freeze">Freeze</button><button role="tab" id="how-tab-net" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="net">Net</button></div>
-    <span class="small muted" id="how-run">Recorded as Run 1</span>
+    <span class="small muted" id="how-run">Drawn from Run 1 (Cleara on Sepolia). Run 2 did the same from a Talos recovery on Base Sepolia</span>
   </div>
   <div class="how" id="how-flow" role="tabpanel" aria-labelledby="how-tab-release">
     <div class="stage card" data-stage="a">
@@ -209,7 +212,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
         <rect class="gate-l" x="66" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="#141414" stroke-width="2"/>
         <rect class="gate-r" x="110" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="#141414" stroke-width="2"/>
         <circle class="coin" cx="110" cy="61" r="9" fill="#2BD566" opacity="0"/></svg></div>
-      <h3>Release</h3><p>A sponsor locks a payout on Base. When the matching event is proven on another chain, the gate pays out and leaves a receipt.</p>
+      <h3>Release</h3><p>A sponsor locks a payout on Base. When the matching event is proven on another chain, the gate records the proof and anyone can release the payout, which leaves a receipt.</p>
       <div class="foot"><div><div class="num">2</div><div class="num-cap small">real origins released payouts</div></div><span class="micro muted">Runs 1, 2</span></div>
     </div>
     <div class="card dark" data-use="freeze">
@@ -246,32 +249,9 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       <div class="cap"><span class="tag">2</span><h3><span class="g">It was deployed with no REACT.</span>Nothing says so.</h3><p>Run E's watch started with 0 REACT. No warning on-chain, no error in any log.</p></div>
       <div class="cap"><span class="tag">3</span><h3><span class="g">The first event still lands.</span>Now it owes.</h3><p>Observed live: it ran once, then owed 0.0188 REACT.</p></div>
       <div class="cap"><span class="tag">4</span><h3><span class="g">Then it</span>stops hearing.</h3><p>The next event was lost. No error, no alert, and it was never replayed. A 1 REACT top-up brought back new events only.</p></div>
-      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, and the SDK prepares the top-up for your wallet to sign. Silence is the failure, so we look for it.</p></div>
+      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, and the SDK prepares the top-up (<span class="mono small">prepareDepositToWatch</span>) for your wallet to sign. Silence is the failure, so we look for it.</p></div>
     </div>
-    <div class="story-stage">
-      <svg viewBox="0 0 640 360" role="img" aria-label="A watch deployed with no REACT hears one event, falls into debt and falls asleep, and the next event passes it by">
-        <rect width="640" height="360" rx="18" fill="#1C1C1C"/>
-        <path d="M0 262 C 80 250, 160 272, 240 262 S 400 250, 480 262 S 600 272, 640 262" fill="none" stroke="#F2F2F2" stroke-width="2"/>
-        <path d="M0 300 C 120 290, 260 310, 380 298 S 560 290, 640 300" fill="none" stroke="#12C2CF" stroke-width="1.2" opacity=".4"/>
-        <g id="ev"><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/></g>
-        <g id="s-awake" class="pip" transform="translate(262 128) scale(1.5)"></g>
-        <g id="s-asleep" class="pip" transform="translate(262 128) scale(1.5)" opacity="0"></g>
-        <g transform="translate(548 92)">
-          <rect id="s-tube" width="28" height="170" rx="14" fill="#262626" stroke="#F2F2F2" stroke-width="1.5"/>
-          <clipPath id="tubeclip"><rect x="2" y="2" width="24" height="166" rx="12"/></clipPath>
-          <rect id="s-fuel" x="0" y="170" width="28" height="0" fill="#F2F2F2" clip-path="url(#tubeclip)"/>
-          <line x1="-6" x2="34" y1="140" y2="140" stroke="#FF4A2B" stroke-width="2"/>
-          <text x="14" y="194" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#A6A6A6" letter-spacing=".8">0 REACT</text>
-          <text id="s-debt" x="14" y="212" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#FF4A2B" opacity="0">owes 0.0188</text>
-        </g>
-        <g id="s-card" opacity="0" transform="translate(36 34)">
-          <rect width="300" height="92" rx="16" fill="#FBFBFA"/><rect x="16" y="16" width="10" height="10" rx="1.5" fill="#FF4A2B"/>
-          <text x="34" y="25.5" font-family="Geist" font-size="10.5" font-weight="600" letter-spacing="1" fill="#141414">CRITICAL</text>
-          <text x="16" y="52" font-family="Geist" font-size="16" font-weight="600" fill="#141414">Wrackline (failure demo)</text>
-          <text x="16" y="74" font-family="Geist" font-size="12.5" fill="#5C5C5C">Owes 0.0188 REACT. Run E's fix: top up 1 REACT</text>
-        </g>
-      </svg>
-    </div>
+    <div class="story-stage" data-art="story"></div><!-- art.js storyStage(), shared with the moodboard -->
   </div>
 </section>
 
@@ -281,6 +261,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <div class="head-row"><h2 class="h2"><span class="g">Five watchers.</span>Read right now.</h2>
     <p>Each card below is read in your browser from Reactive Lasna and Base Sepolia's public RPCs. A card that can't be read says so. It never shows as healthy.</p></div>
   <div class="board-l" id="board-grid"></div>
+  <p class="sr-only" id="board-live" role="status"></p><!-- the board's one polite live region: status changes only (shared.js statusAnnouncer) -->
   <p class="why" id="board-note"><b>Prototype</b>This page runs a simplified version of the SDK's monitorAll: funding and debt for each reactive contract, whether the detector is latched, and whether the guarded vaults are frozen. The app uses the full check.</p>
 </section>
 
@@ -349,15 +330,16 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
 <!-- LIMITS -->
 <section class="box" id="limits">
   <span class="tag">What it doesn't do</span>
-  <div class="head-row"><h2 class="h2"><span class="g">Said plainly,</span>before you ask.</h2><p>All eight limits from the SDK's <span class="mono small">limits.ts</span>. Every surface of the product carries them: the SDK, the MCP tools, the API, the app.</p></div>
+  <div class="head-row"><h2 class="h2"><span class="g">Said plainly,</span>before you ask.</h2><p>All nine limits from the SDK's <span class="mono small">limits.ts</span>. Every surface of the product carries them: the SDK, the MCP tools, the API, the app.</p></div>
   <div class="limits-l">
     <div class="card"><span data-art="status:warning" data-text="Routed"></span><b>Routed is not settled</b><p>A release proves an origin event happened. It doesn't prove the obligation behind it is economically complete.</p></div>
     <div class="card"><span data-art="status:warning" data-text="Absence"></span><b>It can't see what never happens</b><p>No event, no trigger. The sponsor's timelocked reclaim is the only remedy.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Delivery"></span><b>No delivery confirmation</b><p>Reactive Network doesn't acknowledge callbacks. The receipt on the destination chain is the proof.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Order"></span><b>Commit before the event</b><p>An event that arrives before a funded commitment is consumed. It is never released later.</p></div>
+    <div class="card"><span data-art="status:warning" data-text="Delivery"></span><b>No delivery confirmation</b><p>Reactive Network doesn't acknowledge callbacks. The gate's Proven event is the proof one landed. It moves no money: the payout is a separate release, whose receipt is the record.</p></div>
+    <div class="card"><span data-art="status:warning" data-text="Order"></span><b>Commit before the event</b><p>A proof only releases commitments funded before it was recorded. A proof from before the commit never will.</p></div>
+    <div class="card"><span data-art="status:warning" data-text="Race"></span><b>Leave time before the reclaim</b><p>Once a proof that would release a commitment is on the gate, the sponsor can't reclaim it. Until then, from the reclaim time, the sponsor still can.</p></div>
     <div class="card"><span data-art="status:critical" data-text="Silent"></span><b>Debt is silent</b><p>A contract that owes REACT stops hearing events, with no error. Missed events are never replayed.</p></div>
     <div class="card"><span data-art="status:warning" data-text="Amount"></span><b>The payout is what was committed</b><p>The gate pays the committed amount in the committed token. The origin's own amount is in its units (18 decimals for Cleara's mock token, 6 for Talos') and is never the payout.</p></div>
-    <div class="card"><span data-art="status:unknown" data-text="Testnet"></span><b>Testnet, unaudited</b><p>Not for real funds.</p></div>
+    <div class="card"><span data-art="status:unknown" data-text="Testnet"></span><b>Testnet, not independently audited</b><p>An internal review found and fixed a Critical and a High in clearing before the contracts were redeployed. Not for real funds.</p></div>
     <div class="card"><span data-art="status:unknown" data-text="One operator"></span><b>Not independent</b><p>One operator deployed and controls every contract here, including the Cleara and Talos origins.</p></div>
   </div>
 </section>
@@ -374,7 +356,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>What does it cost?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a3" hidden><div><p>A reactive contract pays REACT for each event it handles. We measured about 0.02 REACT per event. Each destination contract pays ETH at the callback proxy for its callbacks, and every user pays their own gas.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>What if a callback never arrives?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
-      <div class="ans" id="faq-a4" hidden><div><p>Reactive Network gives no delivery acknowledgement, so the receipt is the only proof. A payout that isn't released can be reclaimed by its sponsor after a timelock. In the app, a freeze that hasn't been read back yet will show as "not seen yet", never as done. A netting epoch waits until every obligation has arrived.</p></div></div></div>
+      <div class="ans" id="faq-a4" hidden><div><p>Reactive Network gives no delivery acknowledgement, so the receipt is the only proof. A payout that isn't released can be reclaimed by its sponsor after a timelock. The web app doesn't show this yet. It is planned to show a freeze that hasn't been read back as "not seen yet", never as done. A netting epoch waits until every obligation has arrived.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>Can Wrackline move my funds?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a5" hidden><div><p>Nothing in Wrackline holds a key. Funds move only by the contracts' own rules: a release pays exactly what a sponsor committed, settlement moves only the net, and a guardian can freeze a guarded contract. Every transaction you send, you sign.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span>Can I use it with my own contracts?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
@@ -392,12 +374,13 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
 </section>
 </main>
 
-<footer><span>Landing page prototype, 4 Dec 2026. Built on <a href="../index.html">moodboard draft v2</a>. Testnet only, not audited. Your browser reads Lasna and Base Sepolia directly from their public RPCs; nothing goes through a Wrackline server.</span></footer>
+<footer><span>Landing page prototype, 4 Dec 2026. Built on <a href="../index.html">moodboard draft v2</a>. Testnet only, not audited. Your browser reads Lasna and Base Sepolia directly from their public RPCs; nothing goes through a Wrackline server. Fonts and scripts come from this site, not a CDN.</span></footer>
 <button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" integrity="sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj" crossorigin="anonymous"></script>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="../vendor/lenis/lenis.min.js"></script>
 <script type="module" src="landing.js"></script>
 </body>
 </html>

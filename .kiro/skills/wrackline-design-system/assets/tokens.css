@@ -11,7 +11,7 @@
   --amber: #FFB020; --amber-ink: #9A5B00;
   --teal: #12C2CF; --teal-ink: #0B7A84;
   --blue: #0052FF; --eth: #627EEA;
-  --sans: "Geist", "Inter", system-ui, sans-serif;
+  --sans: "Geist", "Geist Fallback", "Inter", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, monospace;
   --ripple: 90ms; --swell: 180ms; --wave: 280ms; --tide: 520ms;
   --foam-ease: cubic-bezier(.22, 1, .36, 1); --undertow: cubic-bezier(.64, 0, .78, 0); --slack: cubic-bezier(.45, 0, .55, 1);

@@ -6,12 +6,14 @@
 <title>Wrackline · moodboard · draft v2</title>
 <meta name="description" content="Brand moodboard for Wrackline, draft v2, for review." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css" integrity="sha384-gvLq/iOMNnPchdosgVym5huSVkKipHCQaqSw2Eg0V52Mzmlf169ZOsXcNc2cNu8x" crossorigin="anonymous" />
+<!-- Security policy (audit F-13): everything is served from this site (vendor/), and this page makes no network requests
+     of its own (connect-src 'none'). style-src keeps 'unsafe-inline' for style="" attributes; no inline script runs. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="vendor/lenis/lenis.css" />
 <link rel="stylesheet" href="styles.css" />
-<script>try { if (localStorage.getItem("wl-calm") === "1") document.documentElement.dataset.calm = ""; } catch {}</script>
+<script src="boot.js"></script>
 </head>
 <body>
 
@@ -126,7 +128,7 @@
       <div class="nav-demo"><nav class="nav" aria-label="App navigation preview">
         <span class="logo"><span data-art="mark:moon:30"></span></span>
         <div class="links demo-links"><span class="hl"></span><a href="#components">Board</a><a href="#components">Release</a><a href="#components">Freeze</a><a href="#components">Net</a><a href="#deck">Evidence</a></div>
-        <span class="cta"><span class="chain-dot" style="background:var(--blue)"></span><span class="mono" style="font-size:13.5px">0x1d77…1239</span></span>
+        <span class="cta"><span class="chain-dot" style="background:var(--blue)"></span><span class="mono" style="font-size:13.5px" data-addr="wallet"></span></span>
       </nav></div>
       <p class="why" style="text-align:center;margin:12px auto 0"><b>In the app</b>the white pill is the wallet: your address and a dot for the chain your wallet is on. Before connecting it reads "Connect wallet". Hover the links: a soft highlight slides between them.</p></div>
     <div class="card"><span class="micro muted">Sizes · favicon drops the moon</span>
@@ -219,7 +221,7 @@
         <div><span class="k">H2 60</span><span style="font-size:34px;letter-spacing:-.045em;font-weight:500">Slack water</span></div>
         <div><span class="k">Lead 17</span><span style="font-size:17px">Withdrawals are blocked until a guardian unfreezes it.</span></div>
         <div><span class="k">Micro 10.5</span><span class="micro">Unfreeze delay</span></div>
-        <div><span class="k">Mono 13</span><span class="mono" style="font-size:13px">0x4CAc…da77 · 0.581889 REACT</span></div>
+        <div><span class="k">Mono 13</span><span class="mono" style="font-size:13px"><span data-addr="decision" data-head="6"></span> · 0.581889 REACT</span></div>
       </div></div>
   </div>
 </section>
@@ -329,7 +331,7 @@
       <div class="notice" style="margin-top:12px"><span data-art="status:warning" data-text="Limits"></span><span>Routed is not settled. Testnet only. Not audited.</span></div></div>
 
     <div class="card"><span class="micro muted">Toasts + empty state</span>
-      <div style="margin-top:12px"><button class="btn sm" id="copy"><span class="mono">0x4CAc…da77</span> Copy</button></div>
+      <div style="margin-top:12px"><button class="btn sm" id="copy"><span class="mono" data-addr="decision" data-head="6"></span> Copy</button></div>
       <div class="toast-stack" id="toasts" style="margin-top:12px" aria-live="polite"></div>
       <div class="empty"><span data-art="pip:alone"></span><p>Nothing owed this epoch. Calm water.</p></div></div>
   </div>
@@ -382,33 +384,9 @@
       <div class="cap"><span class="tag">2</span><h3><span class="g">It was deployed with no REACT.</span>Nothing says so.</h3><p>Run E's watch started with 0 REACT. No warning on-chain, no error in any log.</p></div>
       <div class="cap"><span class="tag">3</span><h3><span class="g">The first event still lands.</span>Now it owes.</h3><p>Observed live: it ran once, then owed 0.0188 REACT.</p></div>
       <div class="cap"><span class="tag">4</span><h3><span class="g">Then it</span>stops hearing.</h3><p>The next event was lost. No error, no alert, and it was never replayed. A 1 REACT top-up brought back new events only.</p></div>
-      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, and the SDK prepares the top-up for your wallet to sign. Silence is the failure, so we look for it.</p></div>
+      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, and the SDK prepares the top-up (<span class="mono small">prepareDepositToWatch</span>) for your wallet to sign. Silence is the failure, so we look for it.</p></div>
     </div>
-    <div class="story-stage">
-      <svg viewBox="0 0 640 360" role="img" aria-label="A watch deployed with no REACT hears one event, falls into debt and falls asleep, and the next event passes it by">
-        <rect width="640" height="360" rx="18" fill="#1C1C1C"/>
-        <path d="M0 262 C 80 250, 160 272, 240 262 S 400 250, 480 262 S 600 272, 640 262" fill="none" stroke="#F2F2F2" stroke-width="2"/>
-        <path d="M0 300 C 120 290, 260 310, 380 298 S 560 290, 640 300" fill="none" stroke="#12C2CF" stroke-width="1.2" opacity=".4"/>
-        <g id="ev"><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/></g>
-        <g id="s-awake" class="pip" transform="translate(262 128) scale(1.5)"></g>
-        <g id="s-asleep" class="pip" transform="translate(262 128) scale(1.5)" opacity="0"></g>
-        <g transform="translate(548 92)">
-          <rect id="s-tube" x="0" y="0" width="28" height="170" rx="14" fill="#262626" stroke="#F2F2F2" stroke-width="1.5"/>
-          <clipPath id="tubeclip"><rect x="2" y="2" width="24" height="166" rx="12"/></clipPath>
-          <rect id="s-fuel" x="0" y="170" width="28" height="0" fill="#F2F2F2" clip-path="url(#tubeclip)"/>
-          <line x1="-6" x2="34" y1="140" y2="140" stroke="#FF4A2B" stroke-width="2"/>
-          <text x="14" y="194" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#A6A6A6" letter-spacing=".8">0 REACT</text>
-          <text id="s-debt" x="14" y="212" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#FF4A2B" opacity="0">owes 0.0188</text>
-        </g>
-        <g id="s-card" opacity="0" transform="translate(36 34)">
-          <rect width="300" height="92" rx="16" fill="#FBFBFA"/>
-          <rect x="16" y="16" width="10" height="10" rx="1.5" fill="#FF4A2B"/>
-          <text x="34" y="25.5" font-family="Geist" font-size="10.5" font-weight="600" letter-spacing="1" fill="#141414">CRITICAL</text>
-          <text x="16" y="52" font-family="Geist" font-size="16" font-weight="600" fill="#141414">Wrackline (failure demo)</text>
-          <text x="16" y="74" font-family="Geist" font-size="12.5" fill="#5C5C5C">Owes 0.0188 REACT. Run E's fix: top up 1 REACT</text>
-        </g>
-      </svg>
-    </div>
+    <div class="story-stage" data-art="story"></div><!-- art.js storyStage(), shared with the landing page -->
   </div>
 </section>
 <section class="box">
@@ -509,12 +487,13 @@
 </section>
 </main>
 
-<footer><span>Wrackline moodboard, draft v2, 4 Dec 2026. <a href="landing/index.html">Landing page prototype</a> · <a href="v1/index.html">See draft v1</a>. Fonts: Geist and Geist Mono (SIL OFL), from Google Fonts for this preview. GSAP, ScrollTrigger, Lenis and three.js from jsDelivr.</span></footer>
+<footer><span>Wrackline moodboard, draft v2, 4 Dec 2026. <a href="landing/index.html">Landing page prototype</a> · <a href="v1/index.html">See draft v1</a>. Fonts: Geist and Geist Mono (SIL OFL), self-hosted. GSAP, ScrollTrigger, Lenis and a minimal three.js build are vendored in <span class="mono">vendor/</span> with their licences.</span></footer>
 <button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" integrity="sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj" crossorigin="anonymous"></script>
+<!-- Vendored at pinned versions, with their licences: vendor/README.md (audit F-12). -->
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis/lenis.min.js"></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

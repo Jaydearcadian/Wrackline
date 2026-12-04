@@ -5,7 +5,8 @@
 // 2. No colour literals outside :root: hex, rgb(), rgba(), hsl() and hsla() are banned in docs/moodboard/**/*.{css,js,html},
 //    so every colour comes from a token (or color-mix() of tokens). Scripts take colours from `C` in art.js.
 //    Exempt, because they are drawings or official files, not UI styling:
-//      - art.js (the drawn assets: mark, Pip, icons, tiles) and assets/logos/ (official chain marks)
+//      - art.js (the drawn assets: mark, Pip, icons, tiles, the Run E stage) and assets/logos/ (official chain marks)
+//      - vendor/ (third-party code at pinned versions: GSAP, Lenis, three.js, fonts; see vendor/README.md)
 //      - v1/ (draft v1, archived for comparison and not maintained)
 //      - inline <svg> art in HTML, and GLSL template literals (/* glsl */ `...`) in JS
 //      - any line carrying a `tokens-allow: <reason>` comment
@@ -20,7 +21,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const canonical = resolve(here, "../assets/tokens.css");
 const site = resolve(process.argv[2] ?? resolve(here, "../../../../docs/moodboard"));
 const styles = join(site, "styles.css");
-const EXEMPT = [/^v1\//, /^assets\/logos\//, /(^|\/)art\.js$/, /(^|\/)node_modules\//];
+const EXEMPT = [/^v1\//, /^assets\/logos\//, /^vendor\//, /(^|\/)art\.js$/, /(^|\/)node_modules\//];
 
 // ---------------------------------------------------------------- 1. token sync
 function tokens(file) {

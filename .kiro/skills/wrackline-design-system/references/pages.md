@@ -6,7 +6,8 @@
    14 px padding) around a full-bleed scene card (`.hero-card`, 24 px radius). On it:
    - **Top-left text:** a glass pill with the three chain marks and "8 receipts on the line". Below it the two-tone
      white headline (the grey line is white at 62%), then the support line with the wrack line definition.
-   - **Right:** the floating white live panel ("Read a watcher, live.").
+   - **Right:** the floating white live panel ("Read a watcher, live."), a `<section>` labelled by its `h2` (not a
+     `<form>`: there is nothing to submit, and an inline `onsubmit` would need `'unsafe-inline'` in the CSP).
    - **The scene:** receipt pins over the beads, and Pip running to the newest bead.
    - **Bento row under the card:** "One stack, three uses." with a "No keys, anywhere" pill, a white card with the live
      healthy count and its note, and light tiles for Release, Freeze and Net with dark round arrow buttons (light
@@ -20,8 +21,11 @@
 4. **Three uses** (`#uses`): Release, Freeze (dark), Net, each with an illustration, a real number and its runs.
 5. **The failure nobody sees:** the Run E pinned story, told as `docs/EVIDENCE.md` records it: deployed with 0 REACT,
    event 1 delivered and then 0.0188 REACT owed, event 2 lost and never replayed, a 1 REACT top-up restoring new events
-   only.
-6. **The board** (`#board`): five live stations plus the dark summary, whose Overall is the worst station.
+   only. The stage SVG is `storyStage()` in `art.js` and the timeline is `storyTimeline()` in `shared.js`; the moodboard
+   uses the same two.
+6. **The board** (`#board`): five live stations plus the dark summary, whose Overall is the worst station. A visually
+   hidden `role="status"` paragraph (`#board-live`) announces status changes (see `components.md`, "Board status
+   announcer").
 7. **Why it's different** (`#why`): "Nothing to run. Nothing to trust blindly." One dark feature card spanning two
    rows, six light ones, then an honest comparison table: your own keeper bot vs Wrackline, including what Wrackline
    can't do.
@@ -66,8 +70,21 @@ and text there would cover them. "The sky holds the promise, the beach holds the
   - Placement: solved so they land at fixed fractions of the frame's width, 7%–67% on desktop (clear of the panel)
     and 10%–90% on mobile.
   - Look: a bright core plus an additive glow. The hovered bead's glow grows.
-- **Renderer:** `powerPreference: "default"`, DPR ≤ 1.75 (1 on phones).
-- **Fallback:** without a WebGL context, or with `?scene=0`, the card gets `.no-webgl`:
+- **Renderer:** `powerPreference: "default"`, DPR ≤ 1.75 (1 on phones). three.js is the vendored minimal build
+  (`vendor/three/three.min.js`, see "Third-party code" below). Where `KHR_parallel_shader_compile` exists, the shaders
+  compile with `compileAsync` before the first frame.
+- **Loading (audit F-17):** the scene is decoration, so it never competes with first paint or the first live read.
+  `landing.js` imports `scene.js`'s renderer only when all of these hold:
+  - the page's `load` event has fired, the hero card is on screen (IntersectionObserver), and the browser is idle
+    (`requestIdleCallback`, 2 s timeout); `idleAndVisible()` in `shared.js`;
+  - `sceneAllowed()` in `shared.js`: no `?scene=0`, no Calm water, no `prefers-reduced-motion: reduce`, no Save-Data, and
+    a WebGL constructor exists.
+
+  While it loads, the card shows the static night gradient (no pins, no receipts row); the canvas fades in (`--tide`)
+  once the first frame has placed the pins (`.scene-on`). If Calm water or reduced motion switches on while the scene
+  runs, it freezes on its last frame; switching back resumes it, or starts loading it if it never loaded.
+- **Static hero:** without a WebGL context, with `?scene=0`, under Calm water or reduced motion, or with Save-Data, the
+  card gets `.no-webgl` and three.js is never downloaded:
   - the card shows a static night gradient made from tokens (`--ink`, `--dark2`, a `--white` tint);
   - the pins, Pip and the tooltip are removed (`display: none`, so they also leave the tab order);
   - a static receipts row (`.receipts`) shows the same eight runs as small links with their colour dots, bottom-left,
@@ -76,6 +93,80 @@ and text there would cover them. "The sky holds the promise, the beach holds the
 
   Until the scene places its first frame (`.scene-on`), pins and Pip are hidden, so nothing stacks in a corner while
   three.js loads.
+
+The moodboard hero's water contours (`main.js`) follow the same loading rules, including `?scene=0`; on phones its card
+is below the fold, so it loads only when scrolled to.
+
+## Addresses and chain constants (`docs/moodboard/shared.js`)
+
+Every contract address, RPC URL, explorer URL, selector and recorded run hash used by the landing page and the moodboard
+lives in section 1 of `shared.js`, and nowhere else. HTML never types an address: it carries `data-addr="<key>"`
+(`decision`, `scope`, `wallet`, …, optional `data-head="6"` for the short form's length) and `fillAddresses()` fills it.
+After a redeploy, edit `WATCHERS`, `BREAKER_SCOPE` and `SYSTEM` there; the recorded `RUNS` are historical and don't
+change. One exception: the RPC origins are repeated in `connect-src` of the landing page's CSP `<meta>`, which can't
+read JavaScript; change both together.
+
+## Third-party code (audit F-12)
+
+No page loads code, styles or fonts from a CDN or font host. Everything third-party is in `docs/moodboard/vendor/` at
+an exact version, with its licence and sha384 in `vendor/README.md`:
+- GSAP 3.15.1 and ScrollTrigger (GSAP Standard "no charge" licence), Lenis 1.3.30 (MIT): the upstream npm files, byte
+  for byte.
+- three.js 0.187.0 (MIT): an esbuild bundle of only the 16 classes in `vendor/three/entry.js`, 132 KB gzip against
+  186 KB for the full library. To use another class, add it to `entry.js` and rebuild with the command in the README.
+- Geist and Geist Mono (SIL OFL): Google Fonts' variable latin and latin-ext subsets.
+
+`check-tokens.mjs` skips `vendor/`. To update a library: `npm pack`, copy the file and its licence, update the README's
+table, render both pages. Never add a `<script src="https://…">`: the CSP blocks it.
+
+## Font loading (audit F-18)
+
+- `@font-face` for Geist and Geist Mono is at the top of `styles.css`, `font-display: swap`, `unicode-range` per subset.
+- Each page preloads only `geist-latin.woff2` (`<link rel="preload" as="font" type="font/woff2" crossorigin>`). Mono and
+  latin-ext load on demand.
+- `--sans` puts a size-adjusted local face before the system fonts: `"Geist", "Geist Fallback", "Inter", system-ui`.
+  `Geist Fallback` is `local("Arial")` (or Liberation Sans, which has Arial's metrics) with `size-adjust: 102.24%`,
+  `ascent-override: 98.3%`, `descent-override: 28.86%`, `line-gap-override: 0%`, measured by comparing Geist 400 with
+  Liberation Sans 400 over the hero copy at 1000 px in Chromium (canvas `measureText`). Re-measure if the font files
+  change. Where Arial is missing (Android, some Linux), text falls through to `system-ui` unadjusted.
+- Widths that must not rewrap during the swap use `em`, not `ch` (`ch` is measured in whatever font is showing).
+- Script-drawn content reserves its size before it is drawn: `[data-arrow]:empty` is 14×9 px, `.crowd .chains` keeps
+  room for its three marks, and the panel's chip row has a one-row `min-height`.
+- Measured (headless Chromium, landing at 1440×900): CLS 0.0001 with fonts on time, 0.0002–0.0021 with the font files
+  held back 1.5 s (with and without an Arial-metric font installed), against 0.011–0.019 before (0.066 in the audit's run).
+
+## Security headers and CSP (audit F-13)
+
+Each page carries a CSP `<meta>` and `<meta name="referrer" content="no-referrer">`. The landing page's policy:
+
+```
+default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';
+connect-src https://lasna-rpc.rnk.dev https://sepolia.base.org; object-src 'none'; base-uri 'none';
+form-action 'none'; worker-src 'none'
+```
+
+The moodboard's is the same with `connect-src 'none'` (it reads no chain). Rules that keep it working:
+- **No inline script.** The Calm water boot line is `docs/moodboard/boot.js`, a blocking `<script src>` in `<head>`. No
+  `on…=""` attributes; listeners go in the modules.
+- **Styles:** `'unsafe-inline'` stays in `style-src` because the markup and the templates carry `style=""` attributes.
+  Script-set styles (`el.style`, GSAP) go through the CSSOM and need no exception. Removing the attributes would let the
+  policy drop it.
+- **Images:** `data:` is only for the inline SVG favicon. Chain marks are same-origin files.
+- **A new RPC or origin** means a new `connect-src` entry, in the same change.
+
+The review links on `rawcdn.githack.com` can't send headers, and that origin is shared with every repo it serves, so
+`'self'` and `localStorage` are shared too. A public deployment (GitHub Pages behind a CDN, Netlify, Cloudflare Pages)
+should send these as HTTP headers:
+
+| Header | Value |
+|---|---|
+| `Content-Security-Policy` | the policy above, plus `frame-ancestors 'none'; upgrade-insecure-requests` (neither works in a `<meta>`) |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `no-referrer` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
+| `Cross-Origin-Opener-Policy` | `same-origin` |
+| `Cache-Control` for `vendor/**` | `public, max-age=31536000, immutable` (rename a file when its version changes) |
 
 ## Moodboard (`docs/moodboard/index.html`, draft v2)
 

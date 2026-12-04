@@ -2,7 +2,7 @@
 name: wrackline-design-system
 description: Wrackline's design system and brand rules. Covers colour tokens and the "colour only as pops" rule, Geist typography with two-tone headlines, the floating dark pill nav, bento cards and dark cards, status pills with shaped dots, chain logos, Pip the sanderling mascot, the moonlit-beach hero scene, motion tokens, which animation library owns which job, microcopy and accessibility. Use when building, styling, reviewing or changing any Wrackline UI: the landing page, the moodboard, the web app (apps/web), the pitch deck, social graphics, or when choosing colours, fonts, icons, animations or copy. Also use when the user approves or rejects a design decision, so the decision log stays current.
 metadata:
-  version: "0.4"
+  version: "0.5"
   status: "draft, refined as the landing page and app UI are finished"
 ---
 
@@ -13,7 +13,10 @@ The design system is in progress. Its live reference is the moodboard and the la
 - `docs/moodboard/index.html` (draft v2) and `docs/moodboard/landing/index.html` (landing prototype)
 - `docs/moodboard/styles.css` (tokens and shared components), `docs/moodboard/landing/landing.css` (landing-only pieces)
 - `docs/moodboard/art.js` (mark, Pip, icons, status dots, chain marks, hero tiles, `alpha()`, `pauseOffscreen()`)
+- `docs/moodboard/shared.js` (code both pages share: addresses and chain constants, motion and Calm water, Lenis, nav
+  highlight, RPC batches, station and summary cards, the board announcer, the Run E story, when to load a scene)
 - `docs/moodboard/landing/landing.js` (nav, live board, panel, carousel, tabs, FAQ) and `landing/scene.js` (the three.js beach)
+- `docs/moodboard/vendor/` (GSAP, Lenis, minimal three.js, Geist fonts, pinned, with licences) and `boot.js` (Calm water before paint)
 
 Published for review at `https://rawcdn.githack.com/Jaydearcadian/Wrackline/<commit>/docs/moodboard/...` (branch `design-moodboard`).
 
@@ -23,7 +26,8 @@ Published for review at `https://rawcdn.githack.com/Jaydearcadian/Wrackline/<com
 2. `references/brand.md`: the concept, the five metaphors, voice and microcopy, the eight limits, logo, Pip and chain marks.
 3. `references/components.md`: every component with its anatomy, states, interactions and keyboard contract.
 4. `references/motion.md`: motion tokens, which library owns which job, the observed-fact rule, reduced motion, budgets.
-5. `references/pages.md`: the landing page structure, the hero scene and its no-WebGL fallback.
+5. `references/pages.md`: the landing page structure, the hero scene, its lazy loading and static fallback, where
+   addresses live, vendoring, font loading, and the CSP and hosting headers.
 6. `references/decisions.md`: what the user approved, rejected or left open. **It overrides everything else here.**
 
 Read only the files the task needs. For a quick fix, the rules below may be enough.
@@ -68,21 +72,30 @@ Read only the files the task needs. For a quick fix, the rules below may be enou
 ## Workflow
 
 1. Check `references/decisions.md` for anything that changes the defaults.
-2. Build with the tokens and the components in `docs/moodboard/styles.css` and `art.js`. Extend them; don't fork them.
+2. Build with the tokens and the components in `docs/moodboard/styles.css`, `art.js` and `shared.js`. Extend them;
+   don't fork them. Code both pages need goes in `shared.js`; an address or chain constant goes only in its first block.
+   No CDN: third-party code goes in `vendor/` (`references/pages.md`). No inline `<script>` or `on…=""`: the CSP blocks
+   them. Values from a chain reach the DOM as text (`h()`, `textContent`). Read `motion.calm` when animating, and
+   subscribe long-lived motion to `motion.onChange`.
    Scripts take colours from `C` in `art.js` (`alpha(C.teal, .35)` for an alpha); CSS derives tints with
    `color-mix(in srgb, var(--token) N%, transparent)`.
 3. Run `node .kiro/skills/wrackline-design-system/scripts/check-tokens.mjs`. It fails if `styles.css` and
    `assets/tokens.css` drift apart, or if any hex, `rgb()`, `rgba()` or `hsl()` colour appears outside `:root` in
-   `docs/moodboard/**/*.{css,js,html}`. Exempt: `art.js`, `assets/logos/`, the archived `v1/`, inline `<svg>` art, GLSL
-   strings, and lines marked `tokens-allow: <reason>`. It isn't in CI yet; run it before every commit.
+   `docs/moodboard/**/*.{css,js,html}`. Exempt: `art.js`, `assets/logos/`, `vendor/`, the archived `v1/`, inline `<svg>`
+   art, GLSL strings, and lines marked `tokens-allow: <reason>`. CI runs it (`.github/workflows/design-tokens.yml`); run
+   it before every commit too.
 4. Render the page in a headless browser (Playwright with Chromium; SwiftShader is enough for WebGL), serving
    `docs/moodboard` from a local static server that the script starts and stops. Look at it at 1440×900 and 390×844, with
    and without `?scene=0`, and check:
    - no console errors, and no horizontal overflow on mobile;
    - fonts loaded (Geist, Geist Mono), and WebGL up where it's used;
    - `?scene=0`: no pins or Pip stacked in a corner, and the static receipts row is shown;
-   - axe-core (WCAG 2.2 AA tags) reports no violations;
-   - a keyboard pass: nav drop-downs, tabs, FAQ, carousel, pins, the panel's select, hold-to-confirm.
+   - axe-core (WCAG 2.2 AA tags) reports no violations (inject it through the DevTools protocol, e.g. Playwright's
+     `page.evaluate(source)`: `addScriptTag` is an inline script, which the CSP blocks);
+   - no CSP violations (`securitypolicyviolation` events);
+   - a keyboard pass: nav drop-downs, tabs, FAQ, carousel, pins, the panel's select, hold-to-confirm, and a full Tab and
+     Shift+Tab walk with no focused element under the nav or the Calm water button;
+   - CLS with the font files held back (≤ 0.05), and three.js not requested with `?scene=0` or reduced motion.
 5. Publish by pushing the branch. Give the user the pinned `rawcdn.githack.com/.../<commit>/...` link: the branch link
    on `raw.githack.com` is cached and can serve an old version for minutes.
 
@@ -107,7 +120,9 @@ This skill is meant to be refined until the landing page and the app UI are fini
 - [ ] Contrast: body and small text meet 4.5:1; `--ink3` only at 24 px or larger; `-ink` pops for coloured text on light.
 - [ ] Keyboard: everything interactive is focusable in a sensible order, the focus ring is visible (`--blue` on light,
       `--on-dark` on dark), and hover-only information also appears on focus.
-- [ ] Reduced motion: the page is complete and correct with Calm water on, and holds still take 1.2 s.
+- [ ] Reduced motion: the page is complete and correct with Calm water on, switching it live works both ways, and holds
+      still take 1.2 s.
 - [ ] Without WebGL (`?scene=0`) the hero still makes sense.
 - [ ] Numbers are live reads or labelled recorded figures with hashes; links point where the claim is true.
-- [ ] Rendered and inspected at desktop and phone sizes; axe and the keyboard pass done.
+- [ ] Rendered and inspected at desktop and phone sizes; axe, CSP and the keyboard pass done.
+- [ ] No CDN, no inline script, no address outside `shared.js`.
