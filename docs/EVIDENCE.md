@@ -1,6 +1,6 @@
 # Evidence
 
-Everything here was produced on **2026-12-03** and read back from the chains by `script/evidence.sh`, which exits 0
+Everything here was produced on **2026-12-03 to 2026-12-04 (UTC)** and read back from the chains by `script/evidence.sh`, which exits 0
 only if every gating hop verifies. The unedited tool output is saved in `docs/evidence/` and reproduced below.
 Re-run any run with the commands in the last section.
 
