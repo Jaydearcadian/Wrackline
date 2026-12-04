@@ -13,6 +13,8 @@ Status values:
 
 | # | Decision | Status | Notes |
 |---|---|---|---|
+| P2 | The in-app read/write UI with wallet connect comes later, after the landing page and docs | directed | "an in app with read and write and wallet connect will be a task for later" |
+| P1 | Build a docs site in the style of docs.base.org, docs.genlayer.com and docs.theinterfold.com | directed | "yes, docs page". The footer reference is still to come from the user |
 | H3 | Replace the E / B / R letter discs with the real chain logos | directed | "replace the E, B, R with actual logos of base, ethereum and reactive network". Official marks, unmodified, on white discs. See `docs/moodboard/assets/logos/SOURCES.md` |
 | H2 | Hero backdrop rebuilt as a live 3D night beach, after the user's architecture-site reference: framed full-bleed scene, floating white panel, pins on the image, bento row under it | directed | "the backdrop in the hero card lacks a lot. the design, the backdrop pure/animation itself." |
 | H1 | Headline top-left over the sky, not bottom-left as in the reference | default | So the text doesn't cover the receipts along the beach |
