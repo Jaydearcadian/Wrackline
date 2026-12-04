@@ -110,3 +110,9 @@ pre.code .c { color: #8A8A8A; } pre.code .k { color: var(--teal); } pre.code .s 
 .close .pipc { width: 150px; margin: 0 auto; }
 .close .ctas { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
 .note-proto { max-width: 1240px; margin: 0 auto 12px; display: flex; justify-content: center; }
+@media (max-width: 860px) {
+  .tide-zone { min-height: 200px; }
+  .tide-hint { bottom: 10px; }
+  .tide-hint > span:last-child { display: none; }
+  .moon { left: auto; right: 24px; top: 0; }
+}
