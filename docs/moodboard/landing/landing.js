@@ -1,4 +1,5 @@
-import { C, mark, paint, pip, statusPill } from "../art.js";
+import { C, dot, paint, pip, statusPill } from "../art.js";
+import { sandY, wrackZ } from "./scene.js";
 
 const root = document.documentElement;
 const calm = "calm" in root.dataset || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -88,117 +89,116 @@ function drawLogo(svg) {
 drawLogo(navMark);
 const dropNavBead = () => gsap && !calm && gsap.fromTo(navMark.querySelector(".mk-bead"), { y: -14 }, { y: 0, duration: 0.6, ease: "bounce.out" });
 
-// ---------------------------------------------------------------- Hero: the tide line, its beads, and Pip
-const hero = $("#top"), zone = $("#tide-zone"), svg = $("#tide"), tip = $("#tip"), heroPip = $("#hero-pip");
-const NS = "http://www.w3.org/2000/svg";
-const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-const line = el("path", { class: "line" }), line2 = el("path", { class: "line2" });
-svg.append(line2, line);
-const beads = RUNS.map((r, i) => {
-  const a = el("a", { href: EXP[r.receipt[0]] + r.receipt[1], target: "_blank", rel: "noreferrer", "aria-label": `Run ${r.id}: ${r.title}. Open the receipt in the explorer.` });
-  const halo = el("circle", { class: "halo", r: 15 });
-  const c = el("circle", { class: "bead", r: 8, fill: r.color, style: `--glow:${r.color}` });
-  a.append(halo, c);
-  if (i === RUNS.length - 1) a.prepend(el("circle", { class: "new", r: 9, stroke: r.color }));
-  svg.append(a);
-  return { r, a, frac: 0.1 + (0.8 * i) / (RUNS.length - 1), drop: calm ? 0 : -60, opacity: calm ? 1 : 0, x: 0, y: 0 };
+// ---------------------------------------------------------------- Hero: the beach scene, its pins, Pip and the panel
+const card = $(".hero-card"), canvas = $("#beach"), pinsEl = $("#pins"), tip = $("#tip"), heroPip = $("#hero-pip");
+const mobile = () => card.clientWidth < 700;
+// Where the beads sit across the frame: clear of the panel on the right.
+const FRACS = () => RUNS.map((_, i) => (mobile() ? 0.1 + (0.8 * i) / (RUNS.length - 1) : 0.07 + (0.6 * i) / (RUNS.length - 1)));
+const pins = RUNS.map((r) => {
+  const a = document.createElement("a");
+  a.className = "pin"; a.href = EXP[r.receipt[0]] + r.receipt[1]; a.target = "_blank"; a.rel = "noreferrer";
+  a.setAttribute("aria-label", `Run ${r.id}: ${r.title}. Open the receipt in the explorer.`);
+  a.innerHTML = `<span class="bub"><span><i style="background:${r.color};box-shadow:0 0 6px ${r.color}"></i>${r.id}</span></span><span class="stem"></span>`;
+  pinsEl.appendChild(a);
+  return a;
 });
-const geo = { w: 0, cy: 0, phase: 0, A: 11, lambda: 520 };
-const waveY = (x, dy = 0) => geo.cy + dy + geo.A * Math.sin((2 * Math.PI * x) / geo.lambda + geo.phase) + geo.A * 0.45 * Math.sin((2 * Math.PI * x) / (geo.lambda * 0.43) - geo.phase * 1.6);
-function layout() {
-  const h = hero.getBoundingClientRect(), z = zone.getBoundingClientRect();
-  geo.w = h.width; geo.cy = z.top - h.top + z.height * 0.42; geo.lambda = Math.max(360, h.width / 2.6);
-  svg.setAttribute("viewBox", `0 0 ${h.width} ${h.height}`);
-}
-function pathD(dy) {
-  let d = "";
-  for (let i = 0; i <= 160; i++) { const x = -20 + ((geo.w + 40) * i) / 160; d += `${i ? "L" : "M"}${x.toFixed(1)} ${waveY(x, dy).toFixed(1)}`; }
-  return d;
-}
-const pipState = { x: -120, standing: false };
-function render() {
-  line.setAttribute("d", pathD(0));
-  line2.setAttribute("d", pathD(26));
-  for (const b of beads) {
-    b.x = geo.w * b.frac; b.y = waveY(b.x);
-    b.a.setAttribute("transform", `translate(${b.x.toFixed(1)} ${(b.y + b.drop).toFixed(1)})`);
-    b.a.style.opacity = b.opacity;
-  }
-  const px = pipState.x, py = waveY(px);
-  heroPip.style.transform = `translate(${(px - 37).toFixed(1)}px, ${(py - 60).toFixed(1)}px)`;
-}
-layout(); render();
-addEventListener("resize", () => { layout(); render(); });
-heroPip.innerHTML = pip("run", { label: "" });
-const last = beads[beads.length - 1];
-const pipTarget = () => last.x - 58;
-if (gsap && !calm) {
-  const len = line.getTotalLength();
-  gsap.timeline({ delay: 0.3 })
-    .fromTo(line, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut", onComplete: () => line.removeAttribute("stroke-dasharray") })
-    .to(beads, { drop: 0, opacity: 1, duration: 0.7, ease: "bounce.out", stagger: 0.12 }, 0.7)
-    .to(pipState, { x: () => pipTarget(), duration: 3, ease: "power2.out", onComplete: () => { pipState.standing = true; heroPip.innerHTML = pip("one", { label: "" }); } }, 0.9);
-  // The tide keeps moving, slowly. Beads and Pip ride the same curve.
-  gsap.ticker.add(() => { geo.phase += 0.004; if (pipState.standing) pipState.x = pipTarget(); render(); });
-} else { pipState.x = pipTarget(); heroPip.innerHTML = pip("one", { label: "" }); render(); }
-
-function showTip(b) {
-  const [chain, hash] = b.r.receipt, [cname, ccol] = CHAIN[chain];
-  tip.innerHTML = `${statusPill(b.r.status, `Run ${b.r.id} · ${b.r.use}`)}<div class="t">${b.r.title}</div><div class="d">${b.r.detail}</div>
-    <div class="h">${dotHtml(chain === "lasna" ? "#F2F2F2" : ccol)}${cname} · <span class="mono">${short(hash)}</span></div>`;
-  let x = b.x; x = Math.max(156, Math.min(geo.w - 156, x));
-  tip.style.left = `${x}px`; tip.style.top = `${b.y - 6}px`;
+let scene = null, hotId = null;
+function showTip(i, x, y) {
+  const r = RUNS[i], [chain, hash] = r.receipt, [cname, ccol] = CHAIN[chain];
+  tip.innerHTML = `${statusPill(r.status, `Run ${r.id} · ${r.use}`)}<div class="t">${r.title}</div><div class="d">${r.detail}</div>
+    <div class="h">${dotHtml(ccol)}${cname} · <span class="mono">${short(hash)}</span></div>`;
   tip.classList.add("show");
-  beads.forEach((o) => o.a.classList.toggle("on", o === b));
+  pins.forEach((p, j) => p.classList.toggle("on", j === i));
+  hotId = r.id; scene?.setHot(r.id);
 }
-const hideTip = () => { tip.classList.remove("show"); beads.forEach((o) => o.a.classList.remove("on")); };
-beads.forEach((b) => {
-  b.a.addEventListener("mouseenter", () => showTip(b));
-  b.a.addEventListener("focus", () => showTip(b));
-  b.a.addEventListener("mouseleave", hideTip);
-  b.a.addEventListener("blur", hideTip);
-  // On touch, the first tap shows what the bead is; the second opens the explorer.
-  b.a.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !b.a.classList.contains("on")) { b.a.dataset.peek = "1"; showTip(b); } });
-  b.a.addEventListener("click", (e) => { if (b.a.dataset.peek) { e.preventDefault(); delete b.a.dataset.peek; } });
+const hideTip = () => { tip.classList.remove("show"); pins.forEach((p) => p.classList.remove("on")); hotId = null; scene?.setHot(null); };
+pins.forEach((p, i) => {
+  p.addEventListener("mouseenter", () => showTip(i)); p.addEventListener("focus", () => showTip(i));
+  p.addEventListener("mouseleave", hideTip); p.addEventListener("blur", hideTip);
+  // On touch, the first tap explains the pin; the second opens the explorer.
+  p.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !p.classList.contains("on")) { p.dataset.peek = "1"; showTip(i); } });
+  p.addEventListener("click", (e) => { if (p.dataset.peek) { e.preventDefault(); delete p.dataset.peek; } });
 });
 
-// Water: faint chart contours behind the tide line (three.js). If WebGL is missing, the hero is still complete.
-async function startWater() {
-  const canvas = $("#water");
-  let THREE, renderer;
-  try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/+esm"); } catch { return; }
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-  camera.position.set(0, 3.2, 9); camera.lookAt(0, 0, -2);
-  const uniforms = { uTime: { value: 0 } };
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, uniforms,
-    vertexShader: `uniform float uTime; varying float vH; varying float vZ; varying vec2 vUv;
-      void main() { vec3 p = position;
-        float h = sin(p.x * .5 + uTime * .4) * .22 + sin(p.y * .75 - uTime * .3) * .18 + sin((p.x + p.y) * 1.25 + uTime * .65) * .06;
-        p.z += h; vH = h; vUv = uv; vec4 mv = modelViewMatrix * vec4(p, 1.); vZ = -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying float vH; varying float vZ; varying vec2 vUv;
-      void main() {
-        float k = vH * 7.; float f = abs(fract(k + .5) - .5); float fw = fwidth(k);
-        float line = 1. - smoothstep(fw * .6, fw * 1.6, f);
-        float hi = smoothstep(.26, .42, vH);
-        vec3 c = mix(vec3(.08), vec3(.07, .76, .81), hi);
-        float fade = smoothstep(18., 6., vZ) * smoothstep(0., .2, vUv.y);
-        gl_FragColor = vec4(c, line * fade * mix(.22, .6, hi)); }`,
+// Pip runs up the wrack line once, then stands beside the newest receipt.
+const pipState = { x: null, standing: false };
+heroPip.innerHTML = pip("run", { dark: true, label: "" });
+function placeOverlays({ project, beads }) {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  beads.forEach((b, i) => {
+    const s = project(b.pos), pin = pins[i];
+    const intro = b.intro ?? 1;
+    pin.style.transform = `translate(${(s.x - 17).toFixed(1)}px, ${(s.y - 66 - (1 - intro) * 30).toFixed(1)}px)`;
+    pin.style.opacity = s.behind || s.x < -20 || s.x > W + 20 ? 0 : intro;
+    if (RUNS[i].id === hotId) { tip.style.left = `${Math.max(150, Math.min(W - 150, s.x))}px`; tip.style.top = `${s.y}px`; }
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(34, 18, 240, 140), mat);
-  mesh.rotation.x = -Math.PI / 2; mesh.position.z = -3; scene.add(mesh);
-  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-  resize(); addEventListener("resize", resize);
-  let visible = true; new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
-  const t0 = performance.now();
-  const frame = () => { uniforms.uTime.value = (performance.now() - t0) / 1000; renderer.render(scene, camera); };
-  if (calm) { frame(); return; }
-  renderer.setAnimationLoop(() => visible && frame());
-  root.dataset.webgl = "ok";
+  const last = beads[beads.length - 1];
+  if (pipState.x === null) pipState.x = beads[0].pos.x - 0.6;
+  const px = pipState.standing ? last.pos.x - 0.28 : pipState.x;
+  const z = wrackZ(px) + 0.18, p = { x: px, y: sandY(px, z), z };
+  const s = project(p), dist = Math.hypot(p.x - 0.2, p.y - 1.35, p.z - 6.2), k = Math.min(1.6, 5.2 / dist);
+  heroPip.style.transform = `translate(${(s.x - 30).toFixed(1)}px, ${(s.y - 50).toFixed(1)}px) scale(${k.toFixed(3)})`;
+  heroPip.style.opacity = s.behind ? 0 : 1;
 }
-startWater();
+(async () => {
+  // Bead positions: solve, on the wrack line, for the world x that lands at each screen fraction.
+  const { startScene: start } = await import("./scene.js");
+  scene = await start({
+    canvas, calm,
+    beads: RUNS.map((r) => ({ id: r.id, color: r.color, x: 0 })),
+    placeAt: FRACS(),
+    onFrame: placeOverlays,
+  });
+  if (!scene) { card.classList.add("no-webgl"); return; }
+  root.dataset.webgl = "ok";
+  if (gsap && !calm) {
+    scene.beads.forEach((b) => (b.intro = 0));
+    gsap.to(scene.beads, { intro: 1, duration: 0.8, ease: "back.out(2)", stagger: 0.1, delay: 0.4 });
+    const last = scene.beads[scene.beads.length - 1];
+    gsap.to(pipState, { x: last.pos.x - 0.28, duration: 3.4, ease: "power2.out", delay: 0.5, onComplete: () => { pipState.standing = true; heroPip.innerHTML = pip("one", { dark: true, label: "" }); } });
+  } else { pipState.standing = true; heroPip.innerHTML = pip("one", { dark: true, label: "" }); }
+})();
+
+// The panel: pick a watcher, see what the chains say about it now.
+const sel = $("#p-watcher");
+let lastBoard = null;
+function renderPanel() {
+  if (!sel.options.length) WATCHERS.forEach((w) => sel.add(new Option(w.name, w.id)));
+  const d = lastBoard, w = d?.watchers.find((x) => x.id === sel.value) ?? WATCHERS.find((x) => x.id === sel.value);
+  const status = w?.status ?? "unknown";
+  $("#p-dot").innerHTML = dot(status);
+  $("#p-addr").textContent = `Lasna · ${short(w.addr)}`;
+  $("#p-explorer").innerHTML = `<a href="https://lasna.reactscan.net/address/${w.addr}" target="_blank" rel="noreferrer">explorer</a>`;
+  const chips = [statusPill(status)];
+  if (w.events !== undefined && w.events !== null) chips.push(`<span class="chip">${w.events} events left</span>`);
+  if (w.id === "detection" && w.latched) chips.push(`<span class="chip">Latched</span>`);
+  if (w.vaultFrozen) chips.push(`<span class="chip">Vault frozen</span>`);
+  if (!d) chips.push(`<span class="chip">Reading…</span>`);
+  $("#p-chips").innerHTML = chips.join("");
+  $("#p-fuel").textContent = w.fuel ?? "–";
+  $("#p-debt").textContent = w.debt ?? "–";
+  const alt = $("#p-alt");
+  if (status === "critical") { alt.textContent = "Prepare a fix: top up"; alt.href = "#board"; } else { alt.textContent = "See the receipts"; alt.href = "#evidence"; }
+}
+sel.addEventListener("change", () => { renderPanel(); if (gsap && !calm) gsap.fromTo("#p-chips, .boxes", { opacity: 0.3, y: 4 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", stagger: 0.05 }); });
+
+// Dark tiles under the hero reuse the three uses' drawings, inverted.
+const ILL = {
+  release: `<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="230" fill="#1C1C1C"/>
+    <path d="M0 150 q 18 -7 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" stroke="#12C2CF" stroke-width="2" fill="none" opacity=".5"/>
+    <rect x="58" y="54" width="7" height="110" rx="2" fill="#F2F2F2"/><rect x="155" y="54" width="7" height="110" rx="2" fill="#F2F2F2"/><rect x="52" y="48" width="116" height="8" rx="4" fill="#F2F2F2"/>
+    <rect class="gl" x="65" y="68" width="45" height="64" rx="3" fill="#262626" stroke="#F2F2F2" stroke-width="1.6"/><rect class="gr" x="110" y="68" width="45" height="64" rx="3" fill="#262626" stroke="#F2F2F2" stroke-width="1.6"/>
+    <circle cx="110" cy="100" r="9" fill="#2BD566" style="filter:drop-shadow(0 0 8px #2BD566)"/></svg>`,
+  freeze: `<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="230" fill="#1C1C1C"/>
+    <rect x="0" y="96" width="104" height="134" fill="#2E2E2E"/><rect x="116" y="138" width="104" height="92" fill="#2E2E2E"/>
+    <rect x="98" y="30" width="7" height="200" rx="2" fill="#F2F2F2"/><rect x="115" y="30" width="7" height="200" rx="2" fill="#F2F2F2"/>
+    <rect class="gt" x="105" y="92" width="10" height="56" rx="2" fill="#FF4A2B" style="filter:drop-shadow(0 0 8px #FF4A2B)"/></svg>`,
+  net: `<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="230" fill="#1C1C1C"/>
+    <g stroke="#5C5C5C" stroke-width="2" fill="none"><path d="M44 80 C 90 50, 130 50, 176 80"/><path d="M182 98 C 176 136, 136 148, 116 146"/><path d="M104 146 C 72 146, 42 130, 38 98"/></g>
+    <g stroke="#12C2CF" stroke-width="3" fill="none" style="filter:drop-shadow(0 0 6px #12C2CF)"><path d="M48 86 C 92 74, 128 74, 172 84"/><path d="M44 100 C 62 128, 82 138, 104 140"/></g>
+    <g fill="#262626" stroke="#F2F2F2" stroke-width="1.6"><circle cx="38" cy="88" r="12"/><circle cx="182" cy="88" r="12"/><circle cx="110" cy="146" r="12" fill="#F2F2F2"/></g></svg>`,
+};
+document.querySelectorAll("[data-ill]").forEach((el) => (el.innerHTML = ILL[el.dataset.ill]));
 
 // ---------------------------------------------------------------- Live reads (public RPCs, straight from the browser)
 const RPC = { lasna: "https://lasna-rpc.rnk.dev/", base: "https://sepolia.base.org" };
@@ -214,6 +214,7 @@ const WATCHERS = [
 ];
 const GATES = ["0xab242cDf96b5826A495fD648c03e66713F265D92", "0x0119A8A24870Ce3C671233dC347458B10325340C"];
 const COST = 20000000000000000n; // ~0.02 REACT per event, measured live
+renderPanel();
 
 async function batch(url, calls) {
   const body = calls.map((c, id) => ({ jsonrpc: "2.0", id, method: c[0], params: c[1] }));
@@ -241,7 +242,8 @@ async function readBoard() {
     const base = { ...w, events: null, level: 0 };
     if (bal === null || debt === null || res === null) return { ...base, status: "unknown", head: "Couldn't read this. We won't call it healthy." };
     const fuel = bal + res, events = debt > 0n ? 0n : fuel / COST;
-    const r = { ...base, events: Number(events), level: Math.min(100, Number(events) / 1.5) };
+    const r = { ...base, events: Number(events), level: Math.min(100, Number(events) / 1.5), fuel: fmt(fuel), debt: fmt(debt),
+      latched: w.id === "detection" ? latched : undefined, vaultFrozen: w.vault ? frozen[w.id] : undefined };
     if (debt > 0n) return { ...r, status: "critical", head: `Owes ${fmt(debt)} REACT. It hears nothing, and nothing else will tell you.` };
     if (fuel === 0n) return { ...r, status: "critical", head: "No REACT. It may hear one event, then go silent." };
     if (w.vault && frozen[w.id] === null) return { ...r, status: "unknown", head: "Couldn't read the guarded vault on Base." };
@@ -261,9 +263,9 @@ const grid = $("#board-grid");
 function renderLive(d, animate) {
   const healthy = d.watchers.filter((w) => w.status === "ok").length;
   const time = d.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  $("#live-pill").innerHTML = d.anyRead ? statusPill("ok", `Live · ${time}`) : statusPill("unknown", "Couldn't read");
-  $("#live-healthy").innerHTML = `${d.anyRead ? healthy : "–"}<small>/5</small>`;
-  $("#live-released").textContent = d.released === null ? "–" : String(d.released);
+  $("#row-healthy").innerHTML = `${d.anyRead ? healthy : "–"}<small>/5</small>`;
+  lastBoard = d; renderPanel();
+  $("#p-read").textContent = d.anyRead ? `Read ${time} from Lasna and Base Sepolia. Again in 30 s.` : "Couldn't reach the chains. Nothing is shown as healthy.";
   const before = new Map([...grid.children].map((c) => [c.dataset.id, c.getBoundingClientRect()]));
   grid.innerHTML = "";
   [...d.watchers].sort((a, b) => RANK[b.status] - RANK[a.status]).forEach((w) => {
@@ -392,4 +394,4 @@ $("#tabs").addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); setTab(n); }
 });
 code.innerHTML = SNIP.sdk;
-document.fonts?.ready.then(() => { tabHl.set(tabs[0]); layout(); render(); ST?.refresh(); });
+document.fonts?.ready.then(() => { tabHl.set(tabs[0]); ST?.refresh(); });
