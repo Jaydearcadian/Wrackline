@@ -5,7 +5,7 @@ import { ReactiveFunding } from "../components/Funding";
 import { TxRunner } from "../components/TxRunner";
 import { Addr, Badge, Card, Field, Findings, KV, ReadState, yes } from "../components/ui";
 import { useApp } from "../lib/context";
-import { errorText, fmtAmount, InputError, parseAddress, parseAmount, parseUint, short } from "../lib/format";
+import { amountSummary, errorText, fmtAmount, InputError, parseAddress, parseAmount, parseUint, short, withAmount } from "../lib/format";
 import { prepareMintTestUsdc } from "../lib/harness";
 import { readToken } from "../lib/token";
 import { useAsync } from "../lib/useAsync";
@@ -82,7 +82,7 @@ export function NetPage() {
           <EpochView currentEpoch={d.ledger.currentEpoch} decimals={dec} symbol={d.token.symbol} />
 
           <Card title="Register and close">
-            <RegisterForm decimals={dec} onDone={r.refresh} />
+            <RegisterForm decimals={dec} symbol={d.token.symbol} onDone={r.refresh} />
             <h4>Close the open epoch</h4>
             <p className="small muted">Clearer only. The engine clears once it has seen every obligation the close announces, in any order.</p>
             <TxRunner label={`close epoch ${d.ledger.currentEpoch}`} build={() => [clearing.prepareRequestClearing(LEDGER)]} onDone={r.refresh} />
@@ -204,7 +204,7 @@ function Payments({ payments, decimals }: { payments: clearing.Payment[]; decima
   );
 }
 
-function RegisterForm({ decimals, onDone }: { decimals: number; onDone: () => void }) {
+function RegisterForm({ decimals, symbol, onDone }: { decimals: number; symbol: string; onDone: () => void }) {
   const [creditor, setCreditor] = useState("");
   const [amount, setAmount] = useState("10");
   return (
@@ -212,7 +212,7 @@ function RegisterForm({ decimals, onDone }: { decimals: number; onDone: () => vo
       <p className="small muted">You register what YOU owe. Nobody can register a debt in someone else's name.</p>
       <Field label="Creditor" value={creditor} onChange={setCreditor} placeholder="0x…" />
       <Field label="Amount you owe" value={amount} onChange={setAmount} />
-      <TxRunner label="register an obligation" build={() => [clearing.prepareRegisterObligation(LEDGER, parseAddress(creditor, "creditor"), parseAmount(amount, decimals))]} onDone={onDone} />
+      <TxRunner label="register an obligation" summary={withAmount("You owe", amountSummary(amount, decimals, symbol))} build={() => [clearing.prepareRegisterObligation(LEDGER, parseAddress(creditor, "creditor"), parseAmount(amount, decimals))]} onDone={onDone} />
     </div>
   );
 }
@@ -232,11 +232,11 @@ function VaultForm({ token, decimals, symbol, walletBalance, onDone }: { token: 
         ["Your wallet balance", walletBalance === undefined ? "connect a wallet" : `${fmtAmount(walletBalance, decimals)} ${symbol}`],
       ]} />
       <Field label={`Mint ${symbol} (demo harness)`} value={mint} onChange={setMint} />
-      <TxRunner label={`mint ${symbol}`} build={() => { if (!account) throw new InputError("Connect a wallet first."); return [prepareMintTestUsdc(account, parseAmount(mint, decimals))]; }} onDone={refresh} />
+      <TxRunner label={`mint ${symbol}`} summary={withAmount("Mint", amountSummary(mint, decimals, symbol))} build={() => { if (!account) throw new InputError("Connect a wallet first."); return [prepareMintTestUsdc(account, parseAmount(mint, decimals))]; }} onDone={refresh} />
       <Field label="Deposit collateral" value={dep} onChange={setDep} hint="Settlement pays from deposited balances. Without enough, a shortfall is recorded." />
-      <TxRunner label="deposit (approve, then deposit)" build={() => clearing.prepareSettlementDeposit(VAULT, token, parseAmount(dep, decimals))} onDone={refresh} />
+      <TxRunner label="deposit (approve, then deposit)" summary={withAmount("Deposit", amountSummary(dep, decimals, symbol))} build={() => clearing.prepareSettlementDeposit(VAULT, token, parseAmount(dep, decimals))} onDone={refresh} />
       <Field label="Withdraw" value={wd} onChange={setWd} />
-      <TxRunner label="withdraw" build={() => [clearing.prepareSettlementWithdraw(VAULT, parseAmount(wd, decimals))]} onDone={refresh} />
+      <TxRunner label="withdraw" summary={withAmount("Withdraw", amountSummary(wd, decimals, symbol))} build={() => [clearing.prepareSettlementWithdraw(VAULT, parseAmount(wd, decimals))]} onDone={refresh} />
     </div>
   );
 }

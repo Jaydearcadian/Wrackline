@@ -161,10 +161,15 @@ d("verifyRun reproduces evidence.sh's verdicts", () => {
     expect(v.rows.filter((r) => r.status === "UNVERIFIED").length).toBeGreaterThanOrEqual(3);
     expect(v.rows.some((r) => r.status === "OK" && /origin tx|reactive tx|destination tx/.test(r.hop) && !r.hop.startsWith("5") && !r.hop.startsWith(" "))).toBe(false);
   });
-  it("a mock-origin run carries the notice", async () => {
+  // Changed with audit S-06: the label is derived from the origin log's emitter. The old test asserted that passing
+  // mock:true on a REAL run relabelled it MOCK, i.e. that the caller's flag decided the label, which was the bug.
+  // Mock-emitter runs (MOCK ORIGIN plus the notice) are covered offline in audit-fixes.test.ts.
+  it("the label comes from the emitter: mock:true on a real Cleara run is a contradiction, not a relabel", async () => {
     const v = await verifyRun(clients, { ...RUN1, originChain: "sepolia", gate: L.baseSepolia.gate, watch: L.lasna.watch, mock: true });
-    expect(v.origin).toBe("MOCK ORIGIN");
-    expect(v.notice).toMatch(/does NOT prove/);
+    expect(v.origin).toBe("REAL ORIGIN");
+    expect(v.originEmitter).toBe(L.sepolia.clearaSettlementAdapter);
+    expect(v.rows.find((r) => r.hop.includes("mock flag"))!.status).toBe("FAIL");
+    expect(v.verified).toBe(false);
   });
 });
 

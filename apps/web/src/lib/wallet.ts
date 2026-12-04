@@ -87,12 +87,49 @@ export async function ensureChain(p: Eip1193, key: ChainKey): Promise<void> {
   }
 }
 
-/** Ask the wallet to sign and send one prepared transaction. Returns the hash the wallet reports. */
+/**
+ * Re-read the wallet's selected account and network immediately before a send. The run simulated as `from` on
+ * `tx.chain`; if the user switched either in the wallet since then, a wallet that ignores the `from` or `chainId` fields
+ * would sign something that was never simulated, so stop instead.
+ */
+export async function assertWalletReady(p: Eip1193, from: Address, tx: PreparedTx): Promise<void> {
+  const now = await readAccount(p);
+  if (!now || now.toLowerCase() !== from.toLowerCase()) {
+    throw new WalletError(`The wallet's account is now ${now ?? "not connected"}, but the transaction was simulated as ${from}. Nothing was sent. Switch back, or review and run again.`);
+  }
+  const want = CHAINS[tx.chain].chain.id;
+  if (tx.chainId !== want) throw new WalletError(`The step says chain ${tx.chainId} but targets ${CHAINS[tx.chain].chain.name} (${want}). Nothing was sent.`);
+  const id = await readChainId(p);
+  if (id !== want) {
+    const name = CHAIN_BY_ID[id]?.chain.name ?? `chain ${id}`;
+    throw new WalletError(`The wallet switched to ${name} before sending; this step is for ${CHAINS[tx.chain].chain.name}. Nothing was sent.`);
+  }
+}
+
+/**
+ * Ask the wallet to sign and send one prepared transaction, after checking the wallet is still on the simulated account
+ * and the step's chain. Returns the hash the wallet reports.
+ */
 export async function sendPrepared(p: Eip1193, from: Address, tx: PreparedTx): Promise<Hex> {
+  await assertWalletReady(p, from, tx);
   const hash = (await p.request({
     method: "eth_sendTransaction",
     params: [{ from, to: tx.to, data: tx.data, value: toHex(tx.value), chainId: toHex(tx.chainId) }],
   })) as Hex;
   if (typeof hash !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(hash)) throw new WalletError(`The wallet returned an unexpected result: ${String(hash).slice(0, 80)}`);
   return hash;
+}
+
+/** The fields of a transaction as the chain reports it (viem's `getTransaction`) that must equal what was simulated. */
+export interface SeenTx { from: Address; to: Address | null; input: Hex; value: bigint; chainId?: number }
+
+/** Every way the transaction the chain holds under the wallet's hash differs from the reviewed step. Empty if it matches. */
+export function sentTxMismatches(got: SeenTx, tx: PreparedTx, from: Address): string[] {
+  const out: string[] = [];
+  if (got.from.toLowerCase() !== from.toLowerCase()) out.push(`sent from ${got.from}, simulated as ${from}`);
+  if ((got.to ?? "").toLowerCase() !== tx.to.toLowerCase()) out.push(`sent to ${got.to ?? "no address"}, reviewed ${tx.to}`);
+  if (got.input.toLowerCase() !== tx.data.toLowerCase()) out.push("the calldata differs from the reviewed step");
+  if (got.value !== tx.value) out.push(`value ${got.value} wei, reviewed ${tx.value} wei`);
+  if (got.chainId !== undefined && got.chainId !== tx.chainId) out.push(`chain id ${got.chainId}, reviewed ${tx.chainId}`);
+  return out;
 }

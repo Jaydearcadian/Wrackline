@@ -1,9 +1,10 @@
+import { isIP } from "node:net";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { createClients, type Clients, type ClientOptions, LIMITS } from "@wrackline/sdk";
-import { TOOLS, type ToolDef, toJson } from "@wrackline/mcp";
+import { TOOLS, type ToolDef, toJson, toolErrorBody } from "@wrackline/mcp";
 
 /**
  * HTTP/REST API over the Wrackline SDK.
@@ -25,8 +26,15 @@ export interface AppOptions extends ClientOptions {
   enableWrite?: boolean;
   /** Writes allowed per client per minute. Default 10. */
   writesPerMinute?: number;
-  /** Trust X-Forwarded-For for the rate-limit key. Only set this behind a proxy you control. */
+  /**
+   * Trust X-Forwarded-For for the rate-limit key. Only set this behind a proxy you control. The key is then the entry
+   * `trustedProxyHops` from the RIGHT (the address your own proxy appended), never the leftmost, client-written one.
+   */
   trustProxy?: boolean;
+  /** How many trusted proxies append to X-Forwarded-For in front of this server. Default 1. Used only with `trustProxy`. */
+  trustedProxyHops?: number;
+  /** Most clients the write limiter remembers at once. The oldest are evicted first. Default 50,000. */
+  rateLimitMaxKeys?: number;
 }
 
 export interface RouteSpec {
@@ -82,7 +90,8 @@ function coerceQuery(raw: Record<string, string>, shape: z.ZodRawShape): Record<
     if (!field) { out[k] = v; continue; } // unknown keys are rejected by the strict schema below
     let inner: z.ZodTypeAny = field as z.ZodTypeAny;
     while (inner instanceof z.ZodOptional || inner instanceof z.ZodNullable || inner instanceof z.ZodDefault) inner = inner._def.innerType;
-    if (inner instanceof z.ZodNumber) out[k] = v === "" ? v : Number(v);
+    // Only plain decimal integers become numbers: "1e3", "0x3c" and " 60" stay strings and fail validation.
+    if (inner instanceof z.ZodNumber) out[k] = /^-?[0-9]{1,16}$/.test(v) ? Number(v) : v;
     else if (inner instanceof z.ZodBoolean) out[k] = v === "true" ? true : v === "false" ? false : v;
     else out[k] = v;
   }
@@ -93,23 +102,101 @@ function problem(status: number, code: string, message: string, extra: Record<st
   return { status, body: { error: { code, message, ...extra }, limits: LIMITS.map((l) => l.text) } };
 }
 
-/** A small fixed-window limiter. In memory, per process. Enough to stop a loop, not a substitute for a real gateway. */
-function makeLimiter(perMinute: number) {
+/** `application/json`, optionally with `charset=utf-8`. Nothing else: a substring match lets `text/plain;x=application/json` through. */
+export function isJsonContentType(ct: string | undefined): boolean {
+  if (!ct) return false;
+  const [essence, ...params] = ct.split(";");
+  if (essence!.trim().toLowerCase() !== "application/json") return false;
+  return params.every((p) => {
+    if (!p.trim()) return true;
+    const i = p.indexOf("=");
+    const key = (i < 0 ? p : p.slice(0, i)).trim().toLowerCase();
+    const val = (i < 0 ? "" : p.slice(i + 1)).trim().replace(/^"(.*)"$/, "$1").toLowerCase();
+    return key === "charset" && (val === "utf-8" || val === "utf8");
+  });
+}
+
+function expandIPv6(addr: string): number[] {
+  let s = addr;
+  const last = s.slice(s.lastIndexOf(":") + 1);
+  if (last.includes(".")) {
+    const p = last.split(".").map(Number);
+    s = `${s.slice(0, s.lastIndexOf(":") + 1)}${((p[0]! << 8) | p[1]!).toString(16)}:${((p[2]! << 8) | p[3]!).toString(16)}`;
+  }
+  const [head, rest] = s.split("::") as [string, string | undefined];
+  const h = head ? head.split(":") : [];
+  const r = rest === undefined ? [] : rest ? rest.split(":") : [];
+  const groups = rest === undefined ? h : [...h, ...Array<string>(8 - h.length - r.length).fill("0"), ...r];
+  return groups.map((g) => parseInt(g, 16));
+}
+
+/**
+ * Rate-limit key for an address: IPv4 as is, IPv4-mapped IPv6 unmapped, any other IPv6 address reduced to its /64 (one
+ * host commonly holds a whole /64, so per-/128 keys would give it 2^64 buckets). Anything that is not an IP is `null`.
+ */
+export function normalizeClientKey(ip: string | undefined | null): string | null {
+  if (!ip) return null;
+  let s = ip.trim();
+  if (s.startsWith("[")) s = s.slice(1, s.indexOf("]") > 0 ? s.indexOf("]") : undefined);
+  else if (/^\d{1,3}(\.\d{1,3}){3}:\d+$/.test(s)) s = s.slice(0, s.lastIndexOf(":"));
+  const zone = s.indexOf("%");
+  if (zone >= 0) s = s.slice(0, zone);
+  const v = isIP(s);
+  if (v === 4) return s;
+  if (v !== 6) return null;
+  const g = expandIPv6(s);
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return `${g[6]! >> 8}.${g[6]! & 255}.${g[7]! >> 8}.${g[7]! & 255}`;
+  return `${g.slice(0, 4).map((x) => x.toString(16)).join(":")}::/64`;
+}
+
+/**
+ * The client a request is from. Without a trusted proxy: the socket address. Behind `hops` trusted proxies that each
+ * APPEND to X-Forwarded-For: the entry `hops` from the right. Entries further left were written by the client and are
+ * ignored. A missing or malformed entry falls back to the socket address (the proxy), which can only make the limit stricter.
+ */
+export function clientKeyOf(remoteAddress: string | undefined, forwardedFor: string | undefined, trustProxy: boolean, hops = 1): string {
+  const socket = normalizeClientKey(remoteAddress) ?? "unknown";
+  if (!trustProxy || !forwardedFor) return socket;
+  const entries = forwardedFor.split(",").map((x) => x.trim()).filter(Boolean);
+  const n = Math.max(1, Math.floor(hops));
+  return normalizeClientKey(entries[entries.length - n]) ?? socket;
+}
+
+/**
+ * A small fixed-window limiter. In memory, per process. Enough to stop a loop, not a substitute for a real gateway.
+ * Bounded: at most `maxKeys` clients are remembered (oldest evicted first), and expired windows are swept from the front
+ * of the map on every call. The map is in window-start order, so the sweep stops at the first live entry: O(1) amortised.
+ */
+export function makeLimiter(perMinute: number, maxKeys = 50_000) {
   const hits = new Map<string, { n: number; reset: number }>();
-  return (key: string, now = Date.now()): { ok: boolean; retryAfter: number } => {
+  const limiter = (key: string, now = Date.now()): { ok: boolean; retryAfter: number } => {
+    for (const [k, v] of hits) {
+      if (now >= v.reset) hits.delete(k);
+      else break;
+    }
     const h = hits.get(key);
-    if (!h || now >= h.reset) { hits.set(key, { n: 1, reset: now + 60_000 }); return { ok: true, retryAfter: 0 }; }
-    if (h.n >= perMinute) return { ok: false, retryAfter: Math.ceil((h.reset - now) / 1000) };
+    if (!h) {
+      while (hits.size >= maxKeys) {
+        const oldest = hits.keys().next().value;
+        if (oldest === undefined) break;
+        hits.delete(oldest);
+      }
+      hits.set(key, { n: 1, reset: now + 60_000 });
+      return { ok: true, retryAfter: 0 };
+    }
+    if (h.n >= perMinute) return { ok: false, retryAfter: Math.max(1, Math.ceil((h.reset - now) / 1000)) };
     h.n++;
-    if (hits.size > 5_000) for (const [k, v] of hits) if (now >= v.reset) hits.delete(k);
     return { ok: true, retryAfter: 0 };
   };
+  return Object.assign(limiter, { size: () => hits.size });
 }
+
+const MAX_ISSUES = 10;
 
 export function createApp(opts: AppOptions = {}): Hono {
   const clients = opts.clients ?? createClients(opts);
   const writeEnabled = opts.enableWrite ?? process.env.WRACKLINE_ENABLE_WRITE === "1";
-  const limiter = makeLimiter(opts.writesPerMinute ?? 10);
+  const limiter = makeLimiter(opts.writesPerMinute ?? 10, opts.rateLimitMaxKeys ?? 50_000);
   const app = new Hono();
 
   app.use("*", async (c, next) => {
@@ -134,9 +221,8 @@ export function createApp(opts: AppOptions = {}): Hono {
           const p = problem(403, "writes_disabled", "Writes are disabled on this server. The operator can enable them with WRACKLINE_ENABLE_WRITE=1. Reads and prepare routes are unaffected.");
           return c.json(p.body, 403);
         }
-        const fwd = opts.trustProxy ? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() : undefined;
         const remote = (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)?.incoming?.socket?.remoteAddress;
-        const rl = limiter(fwd ?? remote ?? "unknown");
+        const rl = limiter(clientKeyOf(remote, c.req.header("x-forwarded-for"), !!opts.trustProxy, opts.trustedProxyHops ?? 1));
         if (!rl.ok) {
           c.header("Retry-After", String(rl.retryAfter));
           const p = problem(429, "rate_limited", `Too many write requests. Try again in ${rl.retryAfter}s.`);
@@ -147,23 +233,28 @@ export function createApp(opts: AppOptions = {}): Hono {
       if (r.method === "GET") {
         input = coerceQuery(c.req.query(), tool.input);
       } else {
-        const ct = c.req.header("content-type") ?? "";
-        if (!ct.includes("application/json")) { const p = problem(415, "unsupported_media_type", "Send Content-Type: application/json."); return c.json(p.body, 415); }
+        if (!isJsonContentType(c.req.header("content-type"))) { const p = problem(415, "unsupported_media_type", "Send Content-Type: application/json (optionally ; charset=utf-8)."); return c.json(p.body, 415); }
         try { input = await c.req.json(); } catch { const p = problem(400, "invalid_json", "The request body is not valid JSON."); return c.json(p.body, 400); }
       }
       const parsed = schema.safeParse(input);
       if (!parsed.success) {
-        const p = problem(400, "invalid_input", "The input did not match the schema.", { issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) });
+        // Bounded: a small body with many bad elements must not produce a large response.
+        const all = parsed.error.issues;
+        const issues = all.slice(0, MAX_ISSUES).map((i) => ({ path: i.path.join(".").slice(0, 100), message: i.message.slice(0, 200) }));
+        const p = problem(400, "invalid_input", "The input did not match the schema.", all.length > MAX_ISSUES ? { issues, issuesTruncated: all.length - MAX_ISSUES } : { issues });
         return c.json(p.body, 400);
       }
       try {
         const out = await tool.run(clients, parsed.data);
         return c.json(toJson(out) as object);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        // Input-shaped failures raised by tools ("Provide ...") are the caller's, everything else is upstream.
-        const callerError = /^Provide /.test(msg);
-        const p = callerError ? problem(400, "invalid_input", msg) : problem(502, "upstream_error", "A chain RPC call failed or returned something unexpected.", { detail: msg.slice(0, 300) });
+        // Never forward the raw message: viem's transport errors carry the RPC URL (and any API key in it), and revert
+        // reasons are contract-written text. `detail` is SDK-authored; on-chain text goes under a labelled `untrusted`.
+        const b = toolErrorBody(tool.name, e);
+        const callerError = b.error.code === "invalid_input" || b.error.code === "invalid_argument";
+        const p = callerError
+          ? problem(400, "invalid_input", b.error.message)
+          : problem(502, "upstream_error", "A chain RPC call failed or returned something unexpected.", { reason: b.error.code, detail: b.error.message, ...(b.untrusted ? { untrusted: b.untrusted } : {}) });
         return c.json(p.body, p.status as 400 | 502);
       }
     });
@@ -171,7 +262,7 @@ export function createApp(opts: AppOptions = {}): Hono {
 
   app.get("/healthz", (c) => c.json({ ok: true, service: "wrackline-api", network: "testnet", signs: false, holdsKeys: false, writes: writeEnabled ? "enabled (broadcasts caller-signed, allowlisted transactions only)" : "disabled" }));
   app.get("/v1/limits", (c) => c.json({ limits: LIMITS }));
-  app.notFound((c) => { const p = problem(404, "not_found", "No such route. See /openapi.json."); return c.json(p.body, 404); });
+  app.notFound((c) => { const p = problem(404, "not_found", "No such route. GET /healthz and GET /v1/limits always exist; every route is listed in the package's openapi.json."); return c.json(p.body, 404); });
   app.onError((_e, c) => { const p = problem(500, "internal_error", "Unexpected error."); return c.json(p.body, 500); });
   return app;
 }

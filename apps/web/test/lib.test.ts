@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { encodeFunctionData } from "viem";
 import { CHAINS, DEPLOYMENTS, abis, compileRules, simulateTransaction, type Clients, type PreparedTx } from "@wrackline/sdk";
-import { chainOfRole, fmtAmount, InputError, parseAmount, parseBytes32 } from "../src/lib/format";
+import { amountSummary, chainOfRole, fmtAmount, InputError, parseAddress, parseAmount, parseBytes32 } from "../src/lib/format";
 import { WEB_RULES, prepareEmitMetric, prepareMintTestUsdc } from "../src/lib/harness";
-import { addChainParams, ensureChain, sendPrepared, walletErrorText, type Eip1193 } from "../src/lib/wallet";
+import { addChainParams, ensureChain, sendPrepared, sentTxMismatches, walletErrorText, type Eip1193 } from "../src/lib/wallet";
 import { parseScratch } from "../src/pages/Net";
 import { clearing } from "@wrackline/sdk";
 
@@ -28,6 +28,23 @@ describe("format", () => {
     expect(chainOfRole("controller")).toBe("sepolia");
     expect(chainOfRole("metric")).toBe("sepolia");
     for (const r of ["gate", "receiver", "vault", "ledger"]) expect(chainOfRole(r)).toBe("baseSepolia");
+  });
+  it("enforces the address checksum (W-06)", () => {
+    const good = "0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8";
+    expect(parseAddress(good)).toBe(good);
+    // No checksum to check: all-lowercase and all-uppercase hex are accepted and returned checksummed.
+    expect(parseAddress(good.toLowerCase())).toBe(good);
+    expect(parseAddress(`0x${good.slice(2).toUpperCase()}`)).toBe(good);
+    expect(parseAddress(`  ${good}  `)).toBe(good);
+    // One case-flipped character: a typo the checksum exists to catch.
+    expect(() => parseAddress(good.replace("Fc8", "fC8"), "beneficiary")).toThrow("beneficiary: checksum does not match; re-copy the address");
+    expect(() => parseAddress("0x1234", "creditor")).toThrow("creditor: not a valid address");
+    expect(() => parseAddress(`${good}00`)).toThrow(/not a valid address/);
+  });
+  it("summarises amounts in token units for review", () => {
+    expect(amountSummary("1.5", 6, "tUSDC")).toBe("1.5 tUSDC (1500000 base units)");
+    expect(amountSummary("0.000001", 6, "tUSDC")).toBe("0.000001 tUSDC (1 base units)");
+    expect(amountSummary("x", 6, "tUSDC")).toBeUndefined();
   });
   it("checks bytes32", () => {
     expect(() => parseBytes32("0x12")).toThrow(InputError);
@@ -67,14 +84,16 @@ describe("harness rules", () => {
   });
 });
 
-function fakeWallet(opts: { chainId: number; knows?: number[] }) {
+function fakeWallet(opts: { chainId: number; knows?: number[]; account?: string }) {
   let chain = opts.chainId;
+  let account = opts.account ?? ME;
   const known = new Set([chain, ...(opts.knows ?? [])]);
   const calls: { method: string; params?: unknown[] }[] = [];
   const p: Eip1193 = {
     request: vi.fn(async (a: { method: string; params?: unknown[] }) => {
       calls.push(a);
       if (a.method === "eth_chainId") return `0x${chain.toString(16)}`;
+      if (a.method === "eth_accounts") return [account];
       if (a.method === "wallet_switchEthereumChain") {
         const id = Number((a.params![0] as { chainId: string }).chainId);
         if (!known.has(id)) throw Object.assign(new Error("Unrecognized chain"), { code: 4902 });
@@ -89,7 +108,7 @@ function fakeWallet(opts: { chainId: number; knows?: number[] }) {
       throw new Error(`unexpected ${a.method}`);
     }),
   };
-  return { p, calls, chain: () => chain };
+  return { p, calls, chain: () => chain, setChain: (id: number) => { chain = id; }, setAccount: (a: string) => { account = a; } };
 }
 
 describe("wallet", () => {
@@ -113,6 +132,40 @@ describe("wallet", () => {
     const tx: PreparedTx = { chain: "lasna", chainId: 5_318_007, to: DEPLOYMENTS.infrastructure.system, data: "0x1234", value: 10n ** 18n, description: "", requires: [] };
     await sendPrepared(w.p, ME, tx);
     expect(w.calls.at(-1)!.params![0]).toEqual({ from: ME, to: tx.to, data: "0x1234", value: "0xde0b6b3a7640000", chainId: "0x512577" });
+  });
+
+  it("re-reads the account and chain right before sending, and refuses a switch (W-03)", async () => {
+    const tx: PreparedTx = { chain: "baseSepolia", chainId: 84532, to: DEPLOYMENTS.breaker.baseSepolia.vault, data: "0x1234", value: 0n, description: "", requires: [] };
+    const w = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id });
+    w.setAccount("0x2e882Fd939866A5Af5e4812758778F2F28162340");
+    await expect(sendPrepared(w.p, ME, tx)).rejects.toThrow(/account is now 0x2e882fd939866a5af5e4812758778f2f28162340.*simulated as 0x1d77.*Nothing was sent/i);
+    expect(w.calls.map((c) => c.method)).not.toContain("eth_sendTransaction");
+
+    const v = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id });
+    v.setChain(CHAINS.sepolia.chain.id);
+    await expect(sendPrepared(v.p, ME, tx)).rejects.toThrow(/switched to Sepolia.*for Base Sepolia\. Nothing was sent/);
+    expect(v.calls.map((c) => c.method)).not.toContain("eth_sendTransaction");
+
+    // The account check is case-insensitive: a wallet may report lowercase.
+    const u = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id, account: ME.toLowerCase() });
+    await sendPrepared(u.p, ME, tx);
+    expect(u.calls.map((c) => c.method)).toEqual(["eth_accounts", "eth_chainId", "eth_sendTransaction"]);
+  });
+
+  it("refuses a step whose chain id does not match its chain", async () => {
+    const w = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id });
+    const tx: PreparedTx = { chain: "baseSepolia", chainId: 11155111, to: DEPLOYMENTS.breaker.baseSepolia.vault, data: "0x1234", value: 0n, description: "", requires: [] };
+    await expect(sendPrepared(w.p, ME, tx)).rejects.toThrow(/says chain 11155111/);
+  });
+
+  it("compares the transaction the chain holds with the reviewed step (W-04)", () => {
+    const tx: PreparedTx = { chain: "baseSepolia", chainId: 84532, to: DEPLOYMENTS.breaker.baseSepolia.vault, data: "0x1234", value: 5n, description: "", requires: [] };
+    const same = { from: ME, to: tx.to.toLowerCase() as `0x${string}`, input: "0x1234" as const, value: 5n, chainId: 84532 };
+    expect(sentTxMismatches(same, tx, ME)).toEqual([]);
+    expect(sentTxMismatches({ ...same, chainId: undefined }, tx, ME)).toEqual([]);
+    const bad = sentTxMismatches({ ...same, to: DEPLOYMENTS.infrastructure.system, input: "0xabcd", value: 0n, chainId: 5318007, from: "0x2e882Fd939866A5Af5e4812758778F2F28162340" }, tx, ME);
+    expect(bad).toHaveLength(5);
+    expect(bad.join("; ")).toMatch(/sent from .* sent to .* calldata .* value 0 wei, reviewed 5 wei; chain id 5318007, reviewed 84532/);
   });
 
   it("explains a rejection in plain words", () => {

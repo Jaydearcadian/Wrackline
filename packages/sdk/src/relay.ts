@@ -1,5 +1,5 @@
 import {
-  decodeErrorResult, decodeFunctionData, erc20Abi, getAbiItem, keccak256, parseTransaction, recoverTransactionAddress, toFunctionSelector,
+  decodeErrorResult, decodeFunctionData, encodeFunctionData, erc20Abi, getAbiItem, keccak256, parseTransaction, recoverTransactionAddress, toFunctionSelector,
   type Abi, type Address, type Hex,
 } from "viem";
 import {
@@ -9,6 +9,7 @@ import {
 import { CHAINS, CHAIN_BY_ID, type ChainKey } from "./chains.js";
 import type { Clients } from "./clients.js";
 import { DEPLOYMENTS } from "./deployments.js";
+import { cleanUntrustedText, describeError, scrubErrorText } from "./errors.js";
 import { callbackProxyAbi, systemContractAbi } from "./wrackline.js";
 
 /**
@@ -98,9 +99,36 @@ export interface RelayInspection {
   value?: bigint;
 }
 
+/** Transaction types the relay broadcasts. Blob (EIP-4844) and set-code (EIP-7702) transactions are refused. */
+export const ALLOWED_TX_TYPES = ["legacy", "eip2930", "eip1559"] as const;
+
+/**
+ * The call-level policy shared by inspection and simulation: an allowed function, value only where payable and never
+ * negative, and calldata that decodes AND re-encodes to exactly the same bytes (no trailing payload, no dirty padding).
+ * Returns the reasons it fails; empty means allowed.
+ */
+export function checkCall(rule: CompiledRule, data: Hex, value: bigint): { reasons: string[]; functionName?: string; selector?: Hex } {
+  const reasons: string[] = [];
+  if (typeof data !== "string" || !/^0x([0-9a-fA-F]{2})*$/.test(data)) return { reasons: ["the calldata is not hex"] };
+  const sel = data.slice(0, 10).toLowerCase() as Hex;
+  const fn = rule.selectors.get(sel);
+  if (!fn) return { reasons: [`function ${data.slice(0, 10)} is not allowed on ${rule.label}. Allowed: ${rule.functions.join(", ")}`] };
+  if (value < 0n) reasons.push("value is negative");
+  if (value > 0n && !fn.payable) reasons.push(`${fn.name} is not payable, but the transaction sends value`);
+  try {
+    const dec = decodeFunctionData({ abi: rule.abi, data });
+    const again = encodeFunctionData({ abi: rule.abi, functionName: dec.functionName, args: dec.args } as never);
+    if (again.toLowerCase() !== data.toLowerCase()) reasons.push(`the calldata is not the canonical ABI encoding of ${fn.name} (trailing bytes or non-zero padding)`);
+  } catch {
+    reasons.push(`the calldata does not decode as ${fn.name}`);
+  }
+  return { reasons, functionName: fn.name, selector: sel };
+}
+
 /** Decide, without sending anything, whether a signed transaction is one this relay will broadcast. */
 export async function inspectSignedTransaction(raw: Hex, rules: CompiledRule[] = compileRules()): Promise<RelayInspection> {
   const reasons: string[] = [];
+  if (typeof raw !== "string") return { ok: false, reasons: ["not a hex string"], txHash: "0x" };
   const base: RelayInspection = { ok: false, reasons, txHash: keccak256(raw.startsWith("0x") ? raw : (`0x${raw}` as Hex)) };
 
   if (!/^0x[0-9a-fA-F]+$/.test(raw) || raw.length % 2 !== 0) return { ...base, reasons: ["not a hex string"] };
@@ -113,11 +141,21 @@ export async function inspectSignedTransaction(raw: Hex, rules: CompiledRule[] =
     return { ...base, reasons: ["not a parseable serialized transaction"] };
   }
 
+  // Transaction type. Only plain calls: a 7702 authorization list would write delegation code onto every authority's
+  // account, pointing at contracts outside the allowlist, and blob transactions have no place here.
+  const t = tx as { type?: string; authorizationList?: readonly unknown[]; blobVersionedHashes?: readonly unknown[]; sidecars?: unknown; maxFeePerBlobGas?: bigint };
+  if (t.type === "eip7702") reasons.push("EIP-7702 (type 4, set-code) transactions are not allowed: their authorization list delegates accounts to code outside the allowlist");
+  else if (t.type === "eip4844") reasons.push("EIP-4844 (type 3, blob) transactions are not allowed");
+  else if (!(ALLOWED_TX_TYPES as readonly string[]).includes(t.type ?? "")) reasons.push(`transaction type ${t.type ?? "unknown"} is not allowed (allowed: ${ALLOWED_TX_TYPES.join(", ")})`);
+  if (Array.isArray(t.authorizationList) && t.authorizationList.length > 0) reasons.push("an authorization list is not allowed");
+  if (Array.isArray(t.blobVersionedHashes) && t.blobVersionedHashes.length > 0) reasons.push("blob versioned hashes are not allowed");
+  if (t.sidecars !== undefined && t.sidecars !== false && !(Array.isArray(t.sidecars) && t.sidecars.length === 0)) reasons.push("blob sidecars are not allowed");
+
   let from: Address;
   try {
     from = await recoverTransactionAddress({ serializedTransaction: raw as never });
   } catch {
-    return { ...base, reasons: ["not signed, or the signature is invalid"] };
+    return { ...base, reasons: [...reasons, "not signed, or the signature is invalid"] };
   }
 
   const info = tx.chainId !== undefined ? CHAIN_BY_ID[Number(tx.chainId)] : undefined;
@@ -132,20 +170,9 @@ export async function inspectSignedTransaction(raw: Hex, rules: CompiledRule[] =
       reasons.push(`${tx.to} on ${info.key} is not an allowed contract`);
     } else {
       out.contract = rule.label;
-      const sel = (tx.data ?? "0x").slice(0, 10) as Hex;
-      const fn = rule.selectors.get(sel);
-      if (!fn) {
-        reasons.push(`function ${sel} is not allowed on ${rule.label}. Allowed: ${rule.functions.join(", ")}`);
-      } else {
-        out.functionName = fn.name;
-        out.selector = sel;
-        if ((tx.value ?? 0n) > 0n && !fn.payable) reasons.push(`${fn.name} is not payable, but the transaction sends value`);
-        try {
-          decodeFunctionData({ abi: rule.abi, data: tx.data as Hex });
-        } catch {
-          reasons.push(`the calldata does not decode as ${fn.name}`);
-        }
-      }
+      const call = checkCall(rule, (tx.data ?? "0x") as Hex, tx.value ?? 0n);
+      reasons.push(...call.reasons);
+      if (call.functionName) { out.functionName = call.functionName; out.selector = call.selector; }
     }
   }
   return { ...out, ok: reasons.length === 0, reasons };
@@ -174,6 +201,15 @@ export async function getTransactionStatus(clients: Clients, chain: ChainKey, ha
   } catch {
     return { chain, hash, status: "not-found" };
   }
+}
+
+/** The node's own words for a failed broadcast, without the transport URL or request body (they may carry an API key). */
+function nodeText(e: unknown, max: number): string {
+  const d = describeError(e);
+  if (d.code === "upstream_http" || d.code === "upstream_timeout") return d.message;
+  const n = e as { details?: unknown; shortMessage?: unknown; message?: unknown };
+  const text = typeof n?.details === "string" && n.details ? n.details : typeof n?.shortMessage === "string" ? n.shortMessage : e instanceof Error ? e.message : String(e);
+  return scrubErrorText(text, max);
 }
 
 export interface SendResult {
@@ -206,10 +242,10 @@ export async function sendSignedTransaction(
     const msg = e instanceof Error ? e.message : String(e);
     if (/already known|known transaction|already imported|nonce too low|replacement transaction/i.test(msg)) {
       const st = await getTransactionStatus(clients, chain, hash);
-      if (st.status === "not-found") throw new Error(`the node reported "${msg.slice(0, 120)}", and the transaction ${hash} is not known. Another transaction probably used this nonce.`);
+      if (st.status === "not-found") throw new Error(`the node reported "${nodeText(e, 120)}", and the transaction ${hash} is not known. Another transaction probably used this nonce.`);
       outcome = "already-known";
     } else {
-      throw new Error(`broadcast failed: ${msg.slice(0, 200)}`);
+      throw new Error(`broadcast failed: ${nodeText(e, 200)}`);
     }
   }
 
@@ -244,7 +280,8 @@ function findRevertData(e: unknown): Hex | undefined {
 export function decodeRevert(raw: Hex): Revert {
   try {
     const dec = decodeErrorResult({ abi: errorAbi, data: raw });
-    return { raw, name: dec.errorName, args: dec.args as unknown[] | undefined, message: `${dec.errorName}${dec.args?.length ? `(${dec.args.map(String).join(", ")})` : ""}` };
+    // Decoded arguments can be contract-written strings: clean and bound them (they stay untrusted data).
+    return { raw, name: dec.errorName, args: dec.args as unknown[] | undefined, message: cleanUntrustedText(`${dec.errorName}${dec.args?.length ? `(${dec.args.map(String).join(", ")})` : ""}`, 240) };
   } catch {
     return { raw, message: `reverted with unrecognised data ${raw.slice(0, 18)}` };
   }
@@ -269,13 +306,12 @@ export async function simulateTransaction(
   args: { chain: ChainKey; from: Address; to: Address; data: Hex; value?: bigint },
   rules: CompiledRule[] = compileRules(),
 ): Promise<Simulation> {
-  const reasons: string[] = [];
   const rule = rules.find((r) => r.chain === args.chain && lc(r.address) === lc(args.to));
   if (!rule) return { ok: false, allowed: false, reasons: [`${args.to} on ${args.chain} is not an allowed contract`] };
-  const fn = rule.selectors.get(args.data.slice(0, 10) as Hex);
-  if (!fn) return { ok: false, allowed: false, reasons: [`function ${args.data.slice(0, 10)} is not allowed on ${rule.label}`] };
-  if ((args.value ?? 0n) > 0n && !fn.payable) reasons.push(`${fn.name} is not payable`);
-  if (reasons.length) return { ok: false, allowed: false, reasons };
+  // The same call-level policy the relay applies to signed bytes. The transaction type cannot be checked here: a
+  // simulation has none. inspectSignedTransaction refuses blob and set-code transactions at send time.
+  const call = checkCall(rule, args.data, args.value ?? 0n);
+  if (call.reasons.length) return { ok: false, allowed: false, reasons: call.reasons };
 
   const c = clients[args.chain];
   const nonce = await c.getTransactionCount({ address: args.from, blockTag: "pending" }).catch(() => undefined);
@@ -285,6 +321,9 @@ export async function simulateTransaction(
     return { ok: true, allowed: true, reasons: [], gasEstimate, nonce };
   } catch (e) {
     const data = findRevertData(e);
-    return { ok: false, allowed: true, reasons: [], revert: data ? decodeRevert(data) : { raw: "0x", message: (e instanceof Error ? e.message : String(e)).slice(0, 200) }, nonce };
+    if (data) return { ok: false, allowed: true, reasons: [], revert: decodeRevert(data), nonce };
+    // No revert data: say what kind of failure it was, never the transport's text (it can carry the RPC URL).
+    const d = describeError(e);
+    return { ok: false, allowed: true, reasons: [], revert: { raw: "0x", message: d.untrusted ? `${d.message} ${d.untrusted}` : d.message }, nonce };
   }
 }

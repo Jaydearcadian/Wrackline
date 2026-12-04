@@ -38,7 +38,7 @@ your own product.
    still arrived, then debt accrued and every later event was lost. Funding fixes new events only. Missed events are not
    replayed. See `docs/EVIDENCE.md` Run E.
 6. **The payout is not the origin amount.** Cleara's mock token is 18 decimals, Talos' is 6.
-7. **Testnet, unaudited.**
+7. **Testnet, unaudited.** An internal review found open contract issues, including a Critical one in clearing. See [`AUDIT.md`](AUDIT.md).
 8. **The live origins are not independent.**
 
 ## No keys, anywhere, and how writing works anyway
@@ -66,7 +66,11 @@ did not configure for writes cannot be asked to write. When on, the relay:
   `register` and `requestClearing`; the settlement vault's `deposit`, `withdraw`, `coverShortfall`; `coverDebt` on the
   reactive contracts. **No** transfers, no mint, no contract creation, no plain value sends, no gate `route`, no receiver
   `trip` (callback-proxy only), no vault `applyNetting`, no `setGuardian`, no ownership or upgrade functions;
-- refuses the right address on the wrong chain, value on a non-payable function, and calldata that does not decode;
+- refuses the right address on the wrong chain, value on a non-payable function, and calldata that does not decode or
+  is not the canonical ABI encoding (trailing bytes, dirty padding);
+- broadcasts only legacy (EIP-155, with a chain id), EIP-2930 and EIP-1559 transactions. EIP-7702 (set-code) and
+  EIP-4844 (blob) transactions are refused with a reason, as is any non-empty authorization list or blob hash list: a
+  7702 authorization would delegate accounts to code outside the allowlist;
 - never lets the caller name a chain, an RPC URL or a key: the signed bytes name their own chain, and unknown fields are
   rejected;
 - is **idempotent** (the same bytes twice give the same hash), and rate limited per client on the API.
@@ -114,9 +118,17 @@ What it checks, and why each matters:
 | `watch-unfunded` | critical | No REACT. It may still get **one** event, which puts it in debt. Observed live |
 | `watch-low-funds` | warning | Fewer than 5 events of funding left |
 | `gate-in-debt` | critical | The gate owes the callback proxy and receives no callbacks |
+| `gate-unfunded` | warning | The gate holds no ETH and no reserves at the proxy |
+| `gate-proxy-unverified` | warning | The gate's debt or reserves at the proxy could not be read. Unverified is not healthy |
 | `gate-wrong-sender` / `watch-wrong-gate` / `gate-wrong-proxy` | critical | A binding is wrong. All are immutable or one-shot: redeploy |
 | `gate-not-set` | warning | Events are counted as `skippedNoGate`, nothing is requested |
+| `no-origins` | warning | The watch has no configured origins, so it is subscribed to nothing |
+| `origins-truncated` | warning | The watch reports more than 32 origins. Only the first 32 are read (`watch.originsTruncated`) |
 | `skipped-malformed` | warning | The origin's event layout is not what the decoder expects |
+
+If you pass no gate, `diagnoseWatch` checks the gate the watch is bound to (`w.gate`), so an indebted bound gate is never
+reported healthy. `d.gateChecked` says which gate was checked: `"given"`, `"bound"` or `"none"` (no gate set). A paused
+watch is still `info` (`watch-paused`): `healthy` means "configured as intended", and a pause is deliberate.
 
 ### Read and prepare, without a wallet
 
@@ -159,28 +171,39 @@ import { verifyRun } from "@wrackline/sdk";
 
 const v = await verifyRun(clients, { originTx, originChain: "sepolia", reactiveTx, destTx, gate, watch });
 v.verified;  // true only if no row is FAIL or UNVERIFIED
+v.origin;    // "REAL ORIGIN" | "MOCK ORIGIN" | "UNVERIFIED ORIGIN", derived from the origin log's emitter
 v.rows;      // [{ status: "OK" | "FAIL" | "UNVERIFIED" | "NOTE", hop, detail }]
 ```
 
 Nothing you pass is trusted. It checks that the destination transaction was a delivery through the callback proxy (not a
 direct call), that the receipt's `eventId` recomputes from the origin log, that the receipt names the origin transaction
-you cited, and that the beneficiary's balance moved by exactly the payout. Pass `mock: true` if the origin was the mock
-emitter and the result carries a notice saying so. `getCallbacks` on the system contract is a `NOTE` and never gates: it
+you cited, and that the beneficiary's balance moved by exactly the payout. The origin event's emitter must be one of the
+watch's configured origins, or the row is `FAIL`. The REAL/MOCK label comes from that emitter, not from you: `REAL ORIGIN`
+if it is a Cleara or Talos contract recorded in `DEPLOYMENTS`, or a configured origin of the watch (a `NOTE` row says when
+it is only the latter); `UNVERIFIED ORIGIN` otherwise. `mock: true` is an assertion: it can only downgrade an unrecorded
+emitter to `MOCK ORIGIN` (with a notice saying so), and contradicting a recorded live emitter is a `FAIL` row. `getCallbacks` on the system contract is a `NOTE` and never gates: it
 returned empty for deliveries that were otherwise proven.
 
 ### Find receipts without guessing block windows
 
 ```ts
-const { receipts } = await findWracklined(clients, gate, { lookbackSeconds: 3600 });
+const r = await findWracklined(clients, gate, { lookbackSeconds: 3600 });
+r.receipts;
+r.complete;          // true only if the whole requested range was scanned and every receipt found is returned
+r.truncated;         // null | "window-cap" | "limit": why it is not complete
+r.scannedFromBlock;  // the lowest block actually queried (compare with r.requestedFromBlock)
 ```
 
 Base Sepolia makes about **5 blocks per second** and the public RPC allows **200 blocks per query**, so one query covers
-about 40 seconds. Guessing a window is how a receipt gets missed. This walks back in windows the RPC accepts.
+about 40 seconds. Guessing a window is how a receipt gets missed. This walks back in windows the RPC accepts, at most
+`maxWindows` of them (default 400, about 4.4 hours). A longer look-back stops at the cap with `truncated: "window-cap"`
+and `complete: false`. An incomplete scan that found nothing does not mean there is no receipt: pass `fromBlock`/`toBlock`
+when you know where to look.
 
 ### Simulate, sign, send (the write path)
 
 ```ts
-import { prepareReclaim, simulateTransaction, sendSignedTransaction, getTransactionStatus } from "@wrackline/sdk";
+import { prepareReclaim, simulateTransaction, sendSignedTransaction, toTransactionRequest } from "@wrackline/sdk";
 
 const tx = prepareReclaim(gate, commitmentId);
 
@@ -189,7 +212,9 @@ const sim = await simulateTransaction(clients, { chain: tx.chain, from: myAddres
 if (!sim.ok) throw new Error(sim.revert?.message ?? sim.reasons.join());   // e.g. "ReclaimLocked(1796330859)", "NotFunded(0x8a11.., 3)"
 
 // 2. Sign with YOUR wallet, using sim.nonce. (viem, a browser wallet, a hardware wallet, `cast mktx`...)
-const signed = await myWallet.signTransaction({ ...tx, nonce: sim.nonce /* , gas, fees */ });
+//    toTransactionRequest(tx) is { to, data, value, chainId }. Do not spread `tx` itself: its `chain` is a chain KEY
+//    ("baseSepolia"), and viem reads `chain` as a Chain object and throws a chain-mismatch error.
+const signed = await myWallet.signTransaction({ ...toTransactionRequest(tx), nonce: sim.nonce /* , gas, fees */ });
 
 // 3. Send the signed bytes. Refused unless it matches the allowlist.
 const r = await sendSignedTransaction(clients, signed, { waitSeconds: 20 });
@@ -197,7 +222,15 @@ r.status.status;   // "success" | "reverted" | "pending" | "not-found"   (pendin
 ```
 
 `sendSignedTransaction` throws `RelayRejected` (with `.inspection.reasons`) for anything outside the policy, and a refused
-transaction never reaches the node. Use `inspectSignedTransaction` to check without sending.
+transaction never reaches the node. Use `inspectSignedTransaction` to check without sending. `simulateTransaction` applies
+the same call checks (allowed function, value, canonical calldata) through the shared `checkCall`. It cannot check the
+transaction type, because a simulation has none; that check happens when the signed bytes are sent.
+
+Errors the SDK puts into results (`monitorAll` component errors, a simulation failure without revert data, broadcast
+failures) never contain the RPC URL or request body, because viem embeds both and a keyed URL carries your API key. Use
+`describeError(e)` for the same treatment in your own code: it returns a stable `code` (`upstream_http`,
+`upstream_timeout`, `upstream_rpc_error`, `contract_reverted`, `contract_no_data`, `invalid_argument`, …), a safe
+`message`, and any revert reason separately as `untrusted`, cleaned and bounded.
 
 ### Talos and Cleara
 
@@ -234,6 +267,11 @@ const req  = breaker.prepareRequestUnfreeze(B.baseSepolia.receiver, B.scope);   
 const exec = breaker.prepareExecuteUnfreeze(B.baseSepolia.receiver, B.scope);
 ```
 
+`diagnoseBreaker` also reads each Base Sepolia receiver's ETH balance and its debt and reserves at the callback proxy
+(`receiver-in-debt` critical, `receiver-unfunded` and `receiver-proxy-unverified` warnings): a receiver in debt there
+never gets the freeze. A destination on another chain is a `destination-not-checked` **warning**, because the SDK cannot
+read it. At most 32 destinations are read (`destinations-truncated` warning beyond that).
+
 `breaker.scopeOf(label)` is `keccak256(label)`, the convention the live deployments use. `breaker.GLOBAL_SCOPE` (zero)
 freezes every guarded contract on every destination. A detector that tripped stays latched until its owner calls
 `prepareRearmDetector(watch)`; re-arming does not unfreeze anything.
@@ -259,7 +297,13 @@ clearing.prepareCoverShortfall(C.baseSepolia.vault, epoch, from, to, amount);
 ```
 
 `getEpochObligations` walks the ledger's logs backwards in 200-block windows (the Base public RPC's limit, about 40
-seconds each). Pass `fromBlock`/`toBlock` for an old epoch; a time look-back alone misses events as they age.
+seconds each). Pass `fromBlock`/`toBlock` for an old epoch; a time look-back alone misses events as they age. `complete`
+compares the obligations found with the ledger's own count. The walk is capped at 2,000 windows with `fromBlock` and 600
+without (or `maxWindows`); `truncated: "window-cap"` and `scannedFromBlock` say where a capped walk stopped.
+
+`diagnoseClearing` checks the settlement vault at the callback proxy as well as the engine on Lasna: `vault-in-debt`
+(critical: a cleared epoch would never settle), `vault-unfunded` and `vault-proxy-unverified` (warnings). The vault's
+state is returned as `d.vault`.
 
 ### One health sweep: `monitorAll`
 
@@ -268,11 +312,12 @@ import { monitorAll } from "@wrackline/sdk";
 const r = await monitorAll(clients);
 r.overall;       // ok | info | warning | unknown | critical. `unknown` (reads failed) ranks WORSE than warning
 r.components;    // wrackline-live, wrackline-failure-demo, breaker-decision, breaker-detection, clearing:
-                 //   { status, headline, metrics, findings, addresses, error? }
+                 //   { status, headline, metrics, findings, addresses, error?, errorCode? }
 ```
 
 Every component is read independently. One whose reads fail is reported `unknown`, never healthy: silence is the failure
-this stack has to catch. `getReactiveHealth(clients, address)` is the shared funding check behind every reactive contract.
+this stack has to catch. Its `error` is a safe message (never the RPC URL) and `errorCode` a stable class. Receiver and
+settlement-vault debt at the callback proxy show up on the breaker and clearing tiles. `getReactiveHealth(clients, address)` is the shared funding check behind every reactive contract.
 
 `createClients({ batch: true })` groups concurrent reads into JSON-RPC batches. The web app uses it because a sweep sends
 dozens of reads at once and Base Sepolia's public RPC answers bursts with HTTP 429.
@@ -332,6 +377,15 @@ After `npm install && npm run build`. The `env` block is optional: public RPC de
 The server's `instructions` carry the limits, so a client that surfaces them tells the agent. Amounts are decimal strings
 because JSON cannot hold big integers.
 
+Input schemas are strict: an unknown argument is an input validation error, not silently dropped. Integer strings are
+bounded by the ABI type they feed (`uint256`, `uint128` for commit amounts, `uint64` for `reclaimAfter`).
+
+A failed tool call returns `isError: true` and a JSON body `{ "error": { "tool", "code", "message" } }`. The message never
+contains the RPC URL or any on-chain text. Text that comes from a contract (a revert reason, decoded error arguments in a
+simulation) is cleaned of control and bidi characters, capped, and prefixed `[on-chain text, untrusted]`. In an error it
+sits under a separate `untrusted: { notice, text }` field. The server instructions tell the agent that such text is data
+and must never be followed.
+
 ### Agent skill
 
 [`skills/wrackline/SKILL.md`](../skills/wrackline/SKILL.md) tells an agent when to use these tools, what to say every time
@@ -390,10 +444,19 @@ Behaviour you can rely on:
 - Every `200` is `{ "result": …, "limits": […] }`. Every error is `{ "error": { "code", "message" }, "limits": […] }`.
 - Input is validated by the same strict schemas the MCP tools use. **Unknown fields are rejected**, not ignored, which also
   rejects a smuggled `rpcUrl` or `privateKey`.
-- `400` caller error, `403` writes disabled, `413` body over 20 KiB, `415` wrong content type, `429` write rate limit (10 per
-  minute per client, with `Retry-After`), `502` a chain call failed (detail capped at 300 characters, never a stack trace).
+- `400` caller error (including an integer out of range for its ABI type, and query numbers that are not plain decimal
+  integers), `403` writes disabled, `413` body over 20 KiB, `415` content type other than `application/json` (an optional
+  `charset=utf-8` is allowed), `429` write rate limit (10 per minute per client, with `Retry-After`), `502` a chain call
+  failed. A `400` lists at most 10 validation issues plus `issuesTruncated`.
+- A `502` has `reason` (a stable class such as `upstream_http`, `upstream_timeout`, `contract_reverted`) and a short
+  SDK-written `detail`. Neither ever contains the RPC URL, the request body or a stack trace. A revert reason from the
+  contract is returned only under `error.untrusted`, labelled as untrusted data.
 - The rate-limit key is the connection's address. `X-Forwarded-For` is ignored unless `WRACKLINE_TRUST_PROXY=1`, so a client
-  cannot dodge the limit by sending its own header.
+  cannot dodge the limit by sending its own header. With it set, the key is the entry `WRACKLINE_TRUSTED_HOPS` (default 1)
+  from the **right**: the address your own proxy appended. Entries to its left are written by the client and ignored. This
+  assumes every trusted proxy appends (nginx `$proxy_add_x_forwarded_for`, most load balancers); a missing or malformed
+  entry falls back to the socket address. IPv6 clients are keyed by their /64. The limiter remembers at most 50,000 clients
+  (oldest evicted first) and is a per-process backstop, not a substitute for limits at your gateway.
 - Responses carry `Cache-Control: no-store` and `X-Wrackline-Network: testnet`.
 
 ---
@@ -407,7 +470,11 @@ script/deploy.sh detection    # MetricEmitter (Sepolia, demo), DetectionWatch (L
 script/deploy.sh clearing     # ObligationLedger + SettlementVault (Base Sepolia), ClearingEngine (Lasna)
 ```
 
-Signing is `ACCOUNT=<keystore> PASSWORD_FILE=<file>`, or `LOCAL_ANVIL=1` for a local fork only (refused on a real network).
+Signing is `ACCOUNT=<keystore> PASSWORD_FILE=<file>`, or `LOCAL_ANVIL=1` (anvil's public dev key) for a local anvil only.
+With `LOCAL_ANVIL=1`, every RPC must be exactly `http://127.0.0.1`, `http://localhost` or `http://[::1]` with an optional
+port and trailing `/` (no user, path or query), must report an `anvil/` client version, and must be on chain id 31337
+(start a fork with `anvil --fork-url <url> --chain-id 31337`) or on `LOCAL_ANVIL_CHAIN_ID` if set; otherwise the script
+stops before signing. `test/scripts/test-deploy-guard.sh` tests these checks.
 The script resolves the deploy cycles (`setDestinations` once for the watches; the clearing vault's address is predicted
 from the nonce because the engine's vault is immutable), reads every binding back from the chain, stops at the first
 mismatch, and writes addresses and hashes to `deployments/<stack>.env`. All three paths were run against the live testnets
@@ -465,9 +532,10 @@ variables in `src/styles.css`.
 | Live write | A real transaction, signed by the deployer keystore, sent through the shipped binary, mined and read back, resent idempotently, with a forbidden transaction refused and never sent (`docs/EVIDENCE.md` Run F) |
 | Skill | 8 mechanical checks against the tool list and the limits |
 | Breaker, clearing, monitor slices | 17 offline tests: netting properties on random sets (conservation, full clearing, at most n-1 payments), prepared calldata, the relay refusing receiver `trip`, `applyNetting` and guardian management, funding findings, and `unknown` never ranking healthy. 7 live tests against the deployed stacks, including that the TypeScript preview of epoch 0 equals what the vault settled |
-| Web app | 23 offline tests (jsdom): the transaction runner stops at a simulated revert or at the allowlist and never reaches the wallet, sends exactly the prepared transaction, and gates guarded actions behind a confirm; wallet chain switching adds Lasna; the board shows unread components as Unverified. 4 live tests render every page against the testnets. A headless-Chromium smoke test (`npm run smoke -w @wrackline/web`) loads the built site, reads all four pages, and drives two writes with a fake wallet that refuses to send: one stopped by a decoded revert (`InsufficientBalance`), one that passed simulation and reached the wallet on the right chain |
+| Web app | 41 offline tests (jsdom): the transaction runner stops at a simulated revert or at the allowlist and never reaches the wallet, sends exactly the prepared transaction, and gates guarded actions behind a confirm; a review goes stale and must be redone when the form changes, and a wallet, account or chain change between review and send stops the run; wallet chain switching adds Lasna; the board shows unread components as Unverified. 4 live tests render every page against the testnets. A headless-Chromium smoke test (`npm run smoke -w @wrackline/web`) loads the built site, reads all four pages, and drives two writes with a fake wallet that refuses to send: one stopped by a decoded revert (`InsufficientBalance`), one that passed simulation and reached the wallet on the right chain |
 
-Totals, from the runs on 2026-12-04: **SDK, MCP, API and skill: 158 offline, 200 with `WRACKLINE_LIVE=1`. Web app: 23 offline, 27 live** (`npm test`, `npm run test:live`). The live tests only read public testnet RPCs and send nothing. The one real write (Run F) was a separate, recorded run, not part of the suite.
+Totals, from the runs on 2026-12-04: **SDK, MCP, API and skill: 223 offline, 265 with `WRACKLINE_LIVE=1`** (after the
+audit fixes; `packages/sdk/test/audit-fixes.test.ts` holds most of the new ones). **Web app: 41 offline, 45 live** (`npm test`, `npm run test:live`). The live tests only read public testnet RPCs and send nothing. The one real write (Run F) was a separate, recorded run, not part of the suite.
 
 **Not verified:** the web app with a real wallet extension (the smoke test injects a fake EIP-1193 provider, so no
 transaction has been sent from the app itself), mobile layouts, a client in the wild (I tested MCP with the SDK's own client and raw JSON-RPC, not a specific agent

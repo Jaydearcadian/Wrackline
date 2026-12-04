@@ -5,6 +5,7 @@ import type { Clients } from "./clients.js";
 import { LIMITS } from "./limits.js";
 import { fundingFindings, getReactiveHealth, type ReactiveHealth } from "./reactive.js";
 import type { Finding, PreparedTx, Severity } from "./types.js";
+import { getProxyFunding, proxyFundingFindings, type ProxyFunding } from "./wrackline.js";
 
 /**
  * Reactive multilateral clearing slice.
@@ -92,13 +93,41 @@ export async function getLedgerState(clients: Clients, ledger: Address): Promise
 
 const REGISTERED = parseAbiItem("event ObligationRegistered(uint256 indexed epoch, uint256 indexed seq, address indexed debtor, address creditor, uint256 amount)");
 
+/** Window caps for getEpochObligations: with a `fromBlock` floor (the ledger's deployment block) and without one. */
+export const EPOCH_SCAN_MAX_WINDOWS = { withFromBlock: 2000, withoutFromBlock: 600 } as const;
+
+export interface EpochObligations {
+  obligations: Obligation[];
+  /** True only if every obligation the ledger counts for this epoch was found. */
+  complete: boolean;
+  /** `obligationCount(epoch)` read from the ledger. */
+  expected: bigint;
+  /** The lowest block actually queried (the scan walks backwards from `scannedToBlock`). */
+  scannedFromBlock: bigint;
+  scannedToBlock: bigint;
+  /** The floor the scan was asked to reach. */
+  requestedFromBlock: bigint;
+  windows: number;
+  /** "window-cap": the scan stopped at its window cap before reaching `requestedFromBlock`. null: it was not cut short. */
+  truncated: "window-cap" | null;
+}
+
+function checkLookback(v: number | undefined, name = "lookbackSeconds"): void {
+  if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < 0)) throw new Error(`${name} must be a finite, non-negative number of seconds`);
+}
+
 /**
  * Read an epoch's obligations from the ledger's logs, walking back in windows the RPC accepts (Base Sepolia's public RPC
- * allows 200 blocks per query, about 40 seconds). `lookbackSeconds` bounds how far back to look.
+ * allows 200 blocks per query, about 40 seconds). `lookbackSeconds` bounds how far back to look. The walk is capped at
+ * `maxWindows` RPC calls (default 2,000 with `fromBlock`, 600 without, which covers the 6 h default look-back). If the cap
+ * stops it, `truncated` is "window-cap" and `scannedFromBlock` says how far back it got.
  */
-export async function getEpochObligations(clients: Clients, ledger: Address, epoch: bigint, opts: { lookbackSeconds?: number; fromBlock?: bigint; toBlock?: bigint } = {}): Promise<{ obligations: Obligation[]; complete: boolean; expected: bigint }> {
+export async function getEpochObligations(clients: Clients, ledger: Address, epoch: bigint, opts: { lookbackSeconds?: number; fromBlock?: bigint; toBlock?: bigint; maxWindows?: number } = {}): Promise<EpochObligations> {
+  checkLookback(opts.lookbackSeconds);
   const c = clients.baseSepolia;
   const info = CHAINS.baseSepolia;
+  const maxWindows = opts.maxWindows ?? (opts.fromBlock !== undefined ? EPOCH_SCAN_MAX_WINDOWS.withFromBlock : EPOCH_SCAN_MAX_WINDOWS.withoutFromBlock);
+  if (!Number.isInteger(maxWindows) || maxWindows < 1) throw new Error("maxWindows must be a positive integer");
   const expected = await c.readContract({ address: ledger, abi: obligationLedgerAbi, functionName: "obligationCount", args: [epoch] });
   const head = opts.toBlock ?? (await c.getBlockNumber());
   const lookback = BigInt(Math.ceil((opts.lookbackSeconds ?? 6 * 3600) * info.blocksPerSecond));
@@ -109,10 +138,14 @@ export async function getEpochObligations(clients: Clients, ledger: Address, epo
   const found = new Map<bigint, Obligation>();
   let to = head;
   let windows = 0;
-  while (to >= floor && BigInt(found.size) < expected && windows < 2000) {
+  let lowest = head + 1n;
+  let truncated: EpochObligations["truncated"] = null;
+  while (to >= floor && BigInt(found.size) < expected) {
+    if (windows >= maxWindows) { truncated = "window-cap"; break; }
     const from = to - info.maxLogRange + 1n > floor ? to - info.maxLogRange + 1n : floor;
     windows++;
     const logs = await c.getLogs({ address: ledger, event: REGISTERED, args: { epoch }, fromBlock: from, toBlock: to });
+    lowest = from;
     for (const l of logs) {
       const a = l.args as { epoch: bigint; seq: bigint; debtor: Address; creditor: Address; amount: bigint };
       found.set(a.seq, { epoch: a.epoch, seq: a.seq, debtor: a.debtor, creditor: a.creditor, amount: a.amount });
@@ -121,7 +154,10 @@ export async function getEpochObligations(clients: Clients, ledger: Address, epo
     to = from - 1n;
   }
   const obligations = [...found.values()].sort((x, y) => (x.seq < y.seq ? -1 : 1));
-  return { obligations, complete: BigInt(obligations.length) === expected, expected };
+  return {
+    obligations, complete: BigInt(obligations.length) === expected, expected,
+    scannedFromBlock: windows > 0 ? lowest : floor, scannedToBlock: head, requestedFromBlock: floor, windows, truncated,
+  };
 }
 
 export interface EngineEpochState {
@@ -191,31 +227,50 @@ export async function getSettlement(clients: Clients, vault: Address, epoch: big
 
 const RANK: Record<Severity, number> = { ok: 0, info: 1, warning: 2, critical: 3 };
 
+/** The settlement vault as diagnoseClearing reads it: its binding and its callback funding at the proxy. */
+export interface VaultCallbackState extends ProxyFunding {
+  vault: Address;
+  hasCode: boolean;
+  callbackSender: Address;
+}
+
 export interface ClearingDiagnosis {
   severity: Severity;
   healthy: boolean;
   findings: Finding[];
   engine: EngineState;
+  /** The vault the engine settles into, when the engine could be read. */
+  vault?: VaultCallbackState;
   limits: typeof LIMITS;
 }
 
-/** Check a clearing engine: funding, and that the engine, ledger and vault are bound to each other. */
+/**
+ * Check a clearing engine: its REACT funding on Lasna, that the engine, ledger and vault are bound to each other, and the
+ * vault's callback funding at the Base Sepolia proxy (a vault in debt there never receives the settlement callback).
+ */
 export async function diagnoseClearing(clients: Clients, engine: Address, expected?: { ledger?: Address; vault?: Address }): Promise<ClearingDiagnosis> {
   const e = await getEngineState(clients, engine);
   const f: Finding[] = [...fundingFindings(e.health, "clearing engine", "a closed epoch would never clear and nothing would settle")];
+  let vault: VaultCallbackState | undefined;
   if (e.health.hasCode) {
     if (expected?.ledger && e.ledger.toLowerCase() !== expected.ledger.toLowerCase()) f.push({ severity: "critical", code: "engine-wrong-ledger", message: `The engine watches ledger ${e.ledger}, not ${expected.ledger}.` });
     if (expected?.vault && e.vault.toLowerCase() !== expected.vault.toLowerCase()) f.push({ severity: "critical", code: "engine-wrong-vault", message: `The engine settles into ${e.vault}, not ${expected.vault}.` });
     const vaultCode = await clients.baseSepolia.getCode({ address: e.vault });
     if (!vaultCode || vaultCode === "0x") {
       f.push({ severity: "critical", code: "vault-no-code", message: `No settlement vault at ${e.vault} on Base Sepolia: settlements would fail.` });
+      vault = { vault: e.vault, hasCode: false, callbackSender: "0x0000000000000000000000000000000000000000", ethBalance: 0n, proxyDebt: null, proxyReserves: null };
     } else {
-      const sender = await clients.baseSepolia.readContract({ address: e.vault, abi: settlementVaultAbi, functionName: "_CALLBACK_SENDER" });
+      const [sender, funding] = await Promise.all([
+        clients.baseSepolia.readContract({ address: e.vault, abi: settlementVaultAbi, functionName: "_CALLBACK_SENDER" }),
+        getProxyFunding(clients, e.vault),
+      ]);
+      vault = { vault: e.vault, hasCode: true, callbackSender: sender as Address, ...funding };
       if ((sender as string).toLowerCase() !== engine.toLowerCase()) f.push({ severity: "critical", code: "vault-wrong-engine", message: `The vault trusts ${sender}, not this engine. Every settlement would be rejected.` });
+      f.push(...proxyFundingFindings("vault", `The settlement vault ${e.vault}`, funding, "a cleared epoch would never settle"));
     }
   }
   const severity = f.reduce<Severity>((w, x) => (RANK[x.severity] > RANK[w] ? x.severity : w), "ok");
-  return { severity, healthy: RANK[severity] < RANK.warning, findings: f, engine: e, limits: LIMITS };
+  return { severity, healthy: RANK[severity] < RANK.warning, findings: f, engine: e, vault, limits: LIMITS };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -3,6 +3,7 @@ import { diagnoseBreaker, getGuardedVault, getScopeState } from "./breaker.js";
 import { diagnoseClearing, getLedgerState } from "./clearing.js";
 import type { Clients } from "./clients.js";
 import { DEPLOYMENTS } from "./deployments.js";
+import { describeError, type ErrorCode } from "./errors.js";
 import { LIMITS } from "./limits.js";
 import type { Finding, Severity } from "./types.js";
 import { diagnoseWatch } from "./wrackline.js";
@@ -27,7 +28,10 @@ export interface ComponentReport {
   metrics: Record<string, string | number | boolean>;
   findings: Finding[];
   addresses: Record<string, Address>;
+  /** Why the component could not be read. Safe to display: never contains the RPC URL or on-chain text. */
   error?: string;
+  /** Stable class of `error` (for example "upstream_http", "upstream_timeout", "contract_reverted"). */
+  errorCode?: ErrorCode;
 }
 
 export interface MonitorReport {
@@ -51,7 +55,9 @@ async function guard(base: Omit<ComponentReport, "status" | "headline" | "metric
   try {
     return { ...base, ...(await run()) };
   } catch (e) {
-    return { ...base, status: "unknown", headline: "Could not read this component. Treat it as unverified, not healthy.", metrics: {}, findings: [], error: (e instanceof Error ? e.message : String(e)).slice(0, 200) };
+    // Never forward the transport's message: viem puts the RPC URL (and any API key in it) there.
+    const d = describeError(e);
+    return { ...base, status: "unknown", headline: "Could not read this component. Treat it as unverified, not healthy.", metrics: {}, findings: [], error: d.message, errorCode: d.code };
   }
 }
 

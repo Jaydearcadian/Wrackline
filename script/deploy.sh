@@ -9,8 +9,16 @@
 #
 # Signing. Either:
 #   ACCOUNT=<foundry keystore name> PASSWORD_FILE=<file>      a keystore (cast wallet import ...). Recommended.
-#   LOCAL_ANVIL=1                                            anvil's well-known dev key, for local forks ONLY. Refused on
-#                                                           a real network (checked by chain id + empty dev-account history).
+#   LOCAL_ANVIL=1                                            anvil's well-known dev key, for a local anvil ONLY. Before
+#                                                           anything is signed, every one of the three RPCs must
+#     1. be exactly http://127.0.0.1, http://localhost or http://[::1], with an optional :port (1-65535) and an optional
+#        trailing "/", and nothing else: no user or password, path, query or other host;
+#     2. answer web3_clientVersion with "anvil/...";
+#     3. report chain id 31337 (anvil's default; start a fork with `anvil --fork-url <url> --chain-id 31337`), or
+#        LOCAL_ANVIL_CHAIN_ID if you set it (the same id is then required on all three RPCs).
+#   Check 1 runs on all three URLs before any request is made. In this mode check 3 replaces the real-network chain-id
+#   check (11155111, 84532, 5318007) that keystore signing gets. There is no dev-account history or nonce check: on a
+#   fork that account carries the forked chain's real history, so it cannot tell a fork from the real network.
 # A raw private key is never accepted.
 #
 # Networks (defaults are the public endpoints): RPC_SEPOLIA, RPC_BASE_SEPOLIA, RPC_LASNA
@@ -26,10 +34,46 @@
 #
 # Fund the watch or engine generously: a reactive contract that owes REACT goes silent with no error (Run E). Then
 # monitor it: `wrackline_monitor`, `GET /v1/monitor`, or the web app's board.
+
+# local_rpc_url_ok <url>: succeeds only for http://127.0.0.1, http://localhost or http://[::1], with an optional
+# :port (1-65535) and an optional trailing "/". No network access. Anything else, including userinfo
+# (http://127.0.0.1:x@host), another scheme, a path, a query or trailing characters, fails.
+local_rpc_url_ok() {
+  local re='^http://(127\.0\.0\.1|localhost|\[::1\])(:([0-9]{1,5}))?/?$' port
+  [[ "$1" =~ $re ]] || return 1
+  port="${BASH_REMATCH[3]}"
+  [ -z "$port" ] || { [ "$((10#$port))" -ge 1 ] && [ "$((10#$port))" -le 65535 ]; }
+}
+
+# local_anvil_node_ok <name> <url>: the node behind <url> is anvil (web3_clientVersion "anvil/...") on chain id 31337,
+# or LOCAL_ANVIL_CHAIN_ID if set. Uses cast.
+local_anvil_node_ok() {
+  local name="$1" rpc="$2" want="${LOCAL_ANVIL_CHAIN_ID:-31337}" client id
+  [[ "$want" =~ ^[0-9]+$ ]] || { echo "LOCAL_ANVIL_CHAIN_ID must be a decimal chain id (got $want)" >&2; return 1; }
+  client="$(cast client --rpc-url "$rpc" 2>/dev/null)" || { echo "$name: no answer from $rpc" >&2; return 1; }
+  case "$client" in anvil/*) ;; *) echo "$name: $rpc is not anvil (client version: ${client:-none}). LOCAL_ANVIL=1 is for a local anvil only" >&2; return 1 ;; esac
+  id="$(cast chain-id --rpc-url "$rpc" 2>/dev/null)" || { echo "$name: could not read the chain id from $rpc" >&2; return 1; }
+  [ "$id" = "$want" ] || { echo "$name: chain id ${id:-none}, but LOCAL_ANVIL=1 requires $want (start anvil with --chain-id $want, or set LOCAL_ANVIL_CHAIN_ID)" >&2; return 1; }
+}
+
+# local_anvil_guard: every RPC passes local_rpc_url_ok (all checked before any request), then local_anvil_node_ok.
+local_anvil_guard() {
+  local name
+  for name in RPC_SEPOLIA RPC_BASE_SEPOLIA RPC_LASNA; do
+    local_rpc_url_ok "${!name}" || { echo "LOCAL_ANVIL=1 needs $name to be exactly http://127.0.0.1[:port], http://localhost[:port] or http://[::1][:port] (got ${!name})" >&2; return 2; }
+  done
+  for name in RPC_SEPOLIA RPC_BASE_SEPOLIA RPC_LASNA; do
+    local_anvil_node_ok "$name" "${!name}" || return 1
+  done
+}
+
+# Sourced (by test/scripts/test-deploy-guard.sh): define the functions above and stop.
+if [ "${BASH_SOURCE[0]}" != "$0" ]; then return 0; fi
+
 set -euo pipefail
 
 STACK="${1:-}"
-case "$STACK" in breaker|detection|clearing) ;; *) sed -n 2,30p "$0"; exit 2 ;; esac
+case "$STACK" in breaker|detection|clearing) ;; *) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0"; exit 2 ;; esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RPC_SEPOLIA="${RPC_SEPOLIA:-https://ethereum-sepolia-rpc.publicnode.com}"
@@ -55,17 +99,17 @@ else
 fi
 ME="$(cast wallet address "${auth[@]}")"
 
-# The anvil key is public. Refuse it anywhere it could hold real value: on a real network its address already has history.
+# The anvil key is public, so anything it deploys on a real network can be controlled by anyone. Refuse it unless every
+# RPC is a loopback URL served by anvil on the local chain id (see the header). Nothing has been sent before this point.
 if [ "${LOCAL_ANVIL:-0}" = "1" ]; then
-  for rpc in "$RPC_SEPOLIA" "$RPC_BASE_SEPOLIA" "$RPC_LASNA"; do
-    case "$rpc" in http://127.0.0.1:*|http://localhost:*) ;; *) echo "LOCAL_ANVIL=1 needs every RPC on 127.0.0.1 or localhost (got $rpc)" >&2; exit 2 ;; esac
-  done
+  rc=0; local_anvil_guard || rc=$?
+  [ "$rc" -eq 0 ] || exit "$rc"
+else
+  expect_chain() { local id; id="$(cast chain-id --rpc-url "$1")"; [ "$id" = "$2" ] || { echo "$3: expected chain id $2, got $id" >&2; exit 1; }; }
+  expect_chain "$RPC_SEPOLIA" 11155111 "RPC_SEPOLIA"
+  expect_chain "$RPC_BASE_SEPOLIA" 84532 "RPC_BASE_SEPOLIA"
+  expect_chain "$RPC_LASNA" 5318007 "RPC_LASNA"
 fi
-
-expect_chain() { local id; id="$(cast chain-id --rpc-url "$1")"; [ "$id" = "$2" ] || { echo "$3: expected chain id $2, got $id" >&2; exit 1; }; }
-expect_chain "$RPC_SEPOLIA" 11155111 "RPC_SEPOLIA"
-expect_chain "$RPC_BASE_SEPOLIA" 84532 "RPC_BASE_SEPOLIA"
-expect_chain "$RPC_LASNA" 5318007 "RPC_LASNA"
 
 log() { printf '%s\n' "$*" >&2; }
 put() { printf '%s=%s\n' "$1" "$2" >> "$OUT"; }

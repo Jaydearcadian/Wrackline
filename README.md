@@ -54,6 +54,7 @@ Read this before anything else. Every claim below is also enforced in code or te
 | Reactive clearing | **Built and run live.** A 3-party ring owing 240 gross was netted on Lasna and the vault moved 40 | `docs/CLEARING_DESIGN.md`, `docs/EVIDENCE.md` Run I |
 | Developer tools | **Built and tested for all three uses.** SDK slices (`wrackline`, `breaker`, `clearing`, `monitorAll`), MCP server (30 tools, plus 1 opt-in write), HTTP API with OpenAPI (33 paths), agent skill, `script/deploy.sh` for your own breaker, detection or clearing stack, `.env.example`. None signs or holds a key. The write path broadcasts only transactions you already signed, is off by default, and was exercised live (`docs/EVIDENCE.md` Run F) | `docs/DEVELOPERS.md`, `npm test` |
 | Web app and monitoring board | **Built and tested.** Static site (`apps/web`): a board that reads every component every 30 s, and read/write pages for release, freeze and net. Writes go through the visitor's own wallet after an in-browser simulation. Tested in jsdom and in headless Chromium against the live testnets, with a fake wallet; no transaction has been sent from the app itself yet | `docs/DEVELOPERS.md#web-app-appsweb` |
+| Security review | **Internal only, not an independent audit.** Open contract findings include a Critical (C-01) and a High (C-03) in clearing, so do not put real value in `SettlementVault`. SDK, API, MCP, web app and script fixes are in; the contract fixes need a redeploy | `docs/AUDIT.md` |
 | Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 
 "Real origin" here means the owner's unmodified Cleara and Talos code, freshly deployed for this buildathon. It is not
@@ -77,8 +78,8 @@ live-chain fork tests skipped because no RPC was configured. With the fork RPCs 
 git clone --recurse-submodules https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
 forge build
 origins/build.sh                             # build the vendored Cleara and Talos contracts
-npm install && npm test                      # 158 TypeScript tests (SDK, MCP, API, skill) + 23 web app tests, no network
-forge test                                   # 164 offline tests, deterministic, no network
+npm install && npm test                      # 223 TypeScript tests (SDK, MCP, API, skill) + 41 web app tests, no network
+forge test                                   # 172 offline tests, deterministic, no network
 npm run build -w @wrackline/web              # the web app, as a static site in apps/web/dist
 script/preflight.sh origins                  # live read-only check of both origins and Reactive infrastructure
 
@@ -124,6 +125,7 @@ docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_P
 | [`docs/CLEARING_DESIGN.md`](docs/CLEARING_DESIGN.md) | reactive multilateral clearing, designed on Reactive Network. Built and run live (Run I) |
 | [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) | the SDK, MCP server, HTTP API, agent skill, deploy script and web app, with runnable examples |
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | the live runs, with every hash and the unedited tool output |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | the internal security review: every finding and whether it is fixed |
 | [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) | where this build departs from the earlier planning notes, and why |
 
 ## Licence

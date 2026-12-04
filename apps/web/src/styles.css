@@ -107,6 +107,7 @@ textarea { width: 100%; font-family: ui-monospace, monospace; }
 .txrunner.danger { border-top-color: var(--critical); }
 .txrunner-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .steps { padding-left: 18px; margin: 8px 0; font-size: 0.88em; }
+.txrunner .summary { margin: 8px 0 0; font-size: 0.88em; font-weight: 600; }
 .step { margin-bottom: 8px; }
 .requires { margin: 2px 0; color: var(--muted); }
 .step-status { margin-top: 2px; }

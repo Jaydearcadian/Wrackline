@@ -4,6 +4,7 @@ import {
   talos, cleara, breaker, clearing, monitorAll, simulateTransaction, sendSignedTransaction, getTransactionStatus, RelayRejected, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, clearaObligationKey, talosSagaKey, commitmentIdOf,
 } from "@wrackline/sdk";
 import { toJson } from "./serialize.js";
+import { ToolInputError, labelUntrusted } from "./untrusted.js";
 
 /**
  * One definition per tool, shared by the MCP server and the HTTP API. None of these signs a transaction. The `prepare_*`
@@ -12,7 +13,20 @@ import { toJson } from "./serialize.js";
  */
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/, "a 20-byte hex address");
 const bytes32 = z.string().regex(/^0x[0-9a-fA-F]{64}$/, "a 32-byte hex value");
-const uint = z.string().regex(/^[0-9]+$/, "a non-negative integer as a decimal string");
+/** A non-negative decimal integer string that fits `bits` bits. Out-of-range input is the caller's error (400), not an RPC failure. */
+const uintBits = (bits: number) => {
+  const max = 2n ** BigInt(bits) - 1n;
+  const digits = max.toString().length;
+  return z
+    .string()
+    .regex(/^[0-9]+$/, "a non-negative integer as a decimal string")
+    .max(digits, `at most ${digits} digits (uint${bits})`)
+    .refine((v) => !/^[0-9]+$/.test(v) || v.length > digits || BigInt(v) <= max, `must fit in uint${bits} (at most ${max})`);
+};
+const uint = uintBits(256);
+const uint128 = uintBits(128);
+const uint64 = uintBits(64);
+const chainIdNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const originChain = z.enum(["sepolia", "baseSepolia"]);
 
 export interface ToolDef {
@@ -78,7 +92,7 @@ export const TOOLS: ToolDef[] = [
       "Read one commitment on a gate. Identify it by (originChainId, originContract, key) where key is the origin event's topic1 (a Cleara obligationId or a Talos sagaId), or by `label` plus `origin` to use the repo's label convention. Returns its status (None, Funded, Released, Reclaimed), amounts, and whether it is reclaimable by the CHAIN's clock.",
     input: {
       gate: address.optional(),
-      originChainId: z.number().int().positive().optional(),
+      originChainId: chainIdNumber.optional(),
       originContract: address.optional(),
       key: bytes32.optional(),
       origin: z.enum(["cleara", "talos"]).optional().describe("With `label`: derive the key as the repo's origins.sh does."),
@@ -92,7 +106,7 @@ export const TOOLS: ToolDef[] = [
         originChainId ??= a.origin === "cleara" ? 11155111 : 84532;
         originContract ??= a.origin === "cleara" ? DEPLOYMENTS.live.sepolia.clearaSettlementAdapter : DEPLOYMENTS.live.baseSepolia.talosSagaVault;
       }
-      if (!originChainId || !originContract || !key) throw new Error("Provide originChainId, originContract and key, or origin and label.");
+      if (!originChainId || !originContract || !key) throw new ToolInputError("Provide originChainId, originContract and key, or origin and label.");
       return withLimits(await getCommitment(c, { gate, originChainId, originContract, key }));
     },
   },
@@ -101,7 +115,7 @@ export const TOOLS: ToolDef[] = [
     title: "Verify an end-to-end run from chain state",
     kind: "read",
     description:
-      "Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, and the gate's destination tx. Nothing you pass is trusted. Every hop is checked, including that the destination tx was a delivery through the callback proxy, that the receipt's eventId recomputes from the origin log, and that the beneficiary's balance moved by exactly the payout. Anything it cannot confirm is UNVERIFIED, never OK. Set mock=true if the origin was the mock emitter.",
+      "Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, and the gate's destination tx. Nothing you pass is trusted. Every hop is checked, including that the destination tx was a delivery through the callback proxy, that the receipt's eventId recomputes from the origin log, and that the beneficiary's balance moved by exactly the payout. Anything it cannot confirm is UNVERIFIED, never OK. The REAL/MOCK origin label is derived from the origin log's emitter (a recorded live Cleara or Talos contract, or a configured origin of the watch), never from the caller; an emitter that is not a configured origin of the watch is a FAIL. Set mock=true if the origin was the mock emitter: it can only downgrade the label, and it is a FAIL if it contradicts a recorded live emitter.",
     input: { originTx: bytes32, originChain, reactiveTx: bytes32, destTx: bytes32, gate: address.optional(), watch: address.optional(), mock: z.boolean().optional() },
     run: async (c, a: { originTx: string; originChain: "sepolia" | "baseSepolia"; reactiveTx: string; destTx: string; gate?: string; watch?: string; mock?: boolean }) =>
       withLimits(await verifyRun(c, { originTx: a.originTx as Hex, originChain: a.originChain, reactiveTx: a.reactiveTx as Hex, destTx: a.destTx as Hex, gate: (a.gate ?? DEPLOYMENTS.live.baseSepolia.gate) as Address, watch: (a.watch ?? DEPLOYMENTS.live.lasna.watch) as Address, mock: a.mock })),
@@ -111,7 +125,7 @@ export const TOOLS: ToolDef[] = [
     title: "Find Wracklined receipts on a gate",
     kind: "read",
     description:
-      "List recent Wracklined receipts on a gate by walking block windows the RPC accepts. Base Sepolia makes about 5 blocks per second and the public RPC allows 200 blocks per query, so guessing a window misses receipts. Optionally filter by commitmentId.",
+      "List recent Wracklined receipts on a gate by walking block windows the RPC accepts. Base Sepolia makes about 5 blocks per second and the public RPC allows 200 blocks per query, so guessing a window misses receipts. Optionally filter by commitmentId. The walk is capped at 400 queries (about 4.4 hours of blocks). `complete` is true only if the whole requested range was scanned; otherwise `truncated` says why (window-cap or limit) and `scannedFromBlock` says how far back it actually got. An incomplete scan that found nothing does NOT mean no receipt exists.",
     input: { gate: address.optional(), lookbackSeconds: z.number().int().min(60).max(86_400).optional(), limit: z.number().int().min(1).max(100).optional(), commitmentId: bytes32.optional() },
     run: async (c, a: { gate?: string; lookbackSeconds?: number; limit?: number; commitmentId?: string }) =>
       withLimits(await findWracklined(c, (a.gate ?? DEPLOYMENTS.live.baseSepolia.gate) as Address, { lookbackSeconds: a.lookbackSeconds, limit: a.limit, commitmentId: a.commitmentId as Hex | undefined })),
@@ -124,7 +138,7 @@ export const TOOLS: ToolDef[] = [
     input: { vault: address.optional(), sagaId: bytes32.optional(), label: z.string().min(1).max(64).optional() },
     run: async (c, a: { vault?: string; sagaId?: string; label?: string }) => {
       const id = (a.sagaId ?? (a.label ? talosSagaKey(a.label) : undefined)) as Hex | undefined;
-      if (!id) throw new Error("Provide sagaId or label.");
+      if (!id) throw new ToolInputError("Provide sagaId or label.");
       return withLimits(await talos.getSaga(c, (a.vault ?? DEPLOYMENTS.live.baseSepolia.talosSagaVault) as Address, id));
     },
   },
@@ -137,7 +151,7 @@ export const TOOLS: ToolDef[] = [
     input: { adapter: address.optional(), obligationId: bytes32.optional(), label: z.string().min(1).max(64).optional() },
     run: async (c, a: { adapter?: string; obligationId?: string; label?: string }) => {
       const id = (a.obligationId ?? (a.label ? clearaObligationKey(a.label) : undefined)) as Hex | undefined;
-      if (!id) throw new Error("Provide obligationId or label.");
+      if (!id) throw new ToolInputError("Provide obligationId or label.");
       return withLimits(await cleara.getAuthorization(c, (a.adapter ?? DEPLOYMENTS.live.sepolia.clearaSettlementAdapter) as Address, id));
     },
   },
@@ -148,8 +162,14 @@ export const TOOLS: ToolDef[] = [
     description:
       "Run a prepared transaction as `from` against the chain's current state WITHOUT sending it. Returns whether it would succeed, a gas estimate, the sender's nonce, and, on failure, the revert decoded to its name and arguments (for example ReclaimLocked(1796330859) or NotSponsor). Only contracts and functions in this stack are allowed. Simulating is not a way around that policy. Use it on the output of a prepare tool, then have the user sign.",
     input: { chain: z.enum(["sepolia", "baseSepolia", "lasna"]), from: address, to: address, data: z.string().regex(/^0x([0-9a-fA-F]{2})*$/).max(16_384), value: uint.optional() },
-    run: async (c, a: { chain: "sepolia" | "baseSepolia" | "lasna"; from: string; to: string; data: string; value?: string }) =>
-      withLimits(await simulateTransaction(c, { chain: a.chain, from: a.from as Address, to: a.to as Address, data: a.data as Hex, value: a.value ? BigInt(a.value) : undefined })),
+    run: async (c, a: { chain: "sepolia" | "baseSepolia" | "lasna"; from: string; to: string; data: string; value?: string }) => {
+      const sim = await simulateTransaction(c, { chain: a.chain, from: a.from as Address, to: a.to as Address, data: a.data as Hex, value: a.value ? BigInt(a.value) : undefined });
+      if (!sim.revert) return withLimits(sim);
+      // A revert's message and decoded arguments come from the contract (and anything it called): label them as data.
+      const r = sim.revert;
+      const args = r.args?.map((x) => (typeof x === "string" ? labelUntrusted(x) : x));
+      return withLimits({ ...sim, revert: { raw: r.raw, name: r.name, args, message: labelUntrusted(r.message, 240), untrusted: true } });
+    },
   },
   {
     name: "wrackline_get_transaction",
@@ -272,7 +292,7 @@ export const TOOLS: ToolDef[] = [
     title: "Read a clearing epoch end to end",
     kind: "read",
     description:
-      "Read one epoch: its obligations from the ledger, the expected netting (gross, net per participant, the payments, the amount moved), the engine's progress (close seen, obligations seen, cleared), and the vault's settlement (settled, participant balances). Defaults to the ledger's current epoch. Single token, single chain.",
+      "Read one epoch: its obligations from the ledger, the expected netting (gross, net per participant, the payments, the amount moved), the engine's progress (close seen, obligations seen, cleared), and the vault's settlement (settled, participant balances). Defaults to the ledger's current epoch. Single token, single chain. If `obligationsComplete` is false the netting preview is partial; `obligationsScan.truncated` says whether the log walk hit its window cap.",
     input: { epoch: uint.optional(), lookbackSeconds: z.number().int().min(60).max(86_400).optional() },
     run: async (c, a: { epoch?: string; lookbackSeconds?: number }) => {
       const D = DEPLOYMENTS.clearing;
@@ -283,7 +303,7 @@ export const TOOLS: ToolDef[] = [
       const engine = await clearing.getEngineEpoch(c, D.lasna.engine, epoch);
       const participants = [...preview.net.keys()];
       const settlement = await clearing.getSettlement(c, D.baseSepolia.vault, epoch, participants, preview.payments.map((p) => ({ from: p.from, to: p.to })));
-      return withLimits({ ledger, epoch, obligations: ob.obligations, obligationsComplete: ob.complete, expectedCount: ob.expected, preview: { gross: preview.gross, moved: preview.moved, payments: preview.payments, net: Object.fromEntries(preview.net) }, engine, settlement });
+      return withLimits({ ledger, epoch, obligations: ob.obligations, obligationsComplete: ob.complete, expectedCount: ob.expected, obligationsScan: { scannedFromBlock: ob.scannedFromBlock, scannedToBlock: ob.scannedToBlock, requestedFromBlock: ob.requestedFromBlock, windows: ob.windows, truncated: ob.truncated }, preview: { gross: preview.gross, moved: preview.moved, payments: preview.payments, net: Object.fromEntries(preview.net) }, engine, settlement });
     },
   },
   {
@@ -339,8 +359,8 @@ export const TOOLS: ToolDef[] = [
     description:
       "Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet. COMMIT BEFORE THE ORIGIN EVENT: an event that arrives first is consumed and is not retroactively released. `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay.",
     input: {
-      gate: address.optional(), originChainId: z.number().int().positive(), originContract: address, key: bytes32, beneficiary: address,
-      token: address.optional().describe("Default: Talos' 6-decimal demo USDC on Base Sepolia."), amount: uint, minOriginAmount: uint.optional(), reclaimAfter: uint,
+      gate: address.optional(), originChainId: chainIdNumber, originContract: address, key: bytes32, beneficiary: address,
+      token: address.optional().describe("Default: Talos' 6-decimal demo USDC on Base Sepolia."), amount: uint128, minOriginAmount: uint128.optional(), reclaimAfter: uint64,
     },
     run: async (_c, a: { gate?: string; originChainId: number; originContract: string; key: string; beneficiary: string; token?: string; amount: string; minOriginAmount?: string; reclaimAfter: string }) =>
       withLimits({

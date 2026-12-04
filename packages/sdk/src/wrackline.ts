@@ -81,9 +81,75 @@ export interface GateState {
   releasedCount: bigint;
   /** ETH the gate holds to pay for callbacks. */
   ethBalance: bigint;
-  /** What the gate owes the callback proxy. Non-zero means it receives no callbacks. */
+  /** What the gate owes the callback proxy. Non-zero means it receives no callbacks. `null`: the read failed (unverified). */
   proxyDebt: bigint | null;
   proxyReserves: bigint | null;
+}
+
+/** How many entries of an on-chain list (origins, destinations) are read at most. The count comes from a contract the caller names. */
+export const MAX_ENUMERATED = 32;
+
+/**
+ * Callback funding of any destination-side reactive callback contract (a gate, a breaker receiver, a settlement vault).
+ * They all extend AbstractCallback and pay the Base Sepolia callback proxy for every callback. One that owes the proxy
+ * receives no callbacks, with no error anywhere.
+ */
+export interface ProxyFunding {
+  /** ETH the contract holds. */
+  ethBalance: bigint;
+  /** What it owes the callback proxy. `null` if the read failed: unverified, never "zero". */
+  proxyDebt: bigint | null;
+  /** Its reserves at the callback proxy. `null` if the read failed. */
+  proxyReserves: bigint | null;
+}
+
+/** Read a contract's ETH balance and its debt and reserves at the Base Sepolia callback proxy. A failed proxy read is `null`. */
+export async function getProxyFunding(clients: Clients, contract: Address): Promise<ProxyFunding> {
+  const c = clients.baseSepolia;
+  const proxy = DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia;
+  const optional = async (fn: "debt" | "reserves"): Promise<bigint | null> => {
+    try {
+      return await c.readContract({ address: proxy, abi: callbackProxyAbi, functionName: fn, args: [contract] });
+    } catch {
+      return null;
+    }
+  };
+  const [ethBalance, proxyDebt, proxyReserves] = await Promise.all([c.getBalance({ address: contract }), optional("debt"), optional("reserves")]);
+  return { ethBalance, proxyDebt, proxyReserves };
+}
+
+/**
+ * Findings for a callback contract's funding at the proxy. Codes are `<role>-in-debt` (critical), `<role>-unfunded`
+ * (warning: no ETH and no reserves) and `<role>-proxy-unverified` (warning: the debt or reserves could not be read, so
+ * the contract is not known to be able to receive callbacks).
+ */
+export function proxyFundingFindings(role: string, label: string, p: ProxyFunding, silentMeaning: string): Finding[] {
+  const f: Finding[] = [];
+  if (p.proxyDebt === null || p.proxyReserves === null) {
+    f.push({
+      severity: "warning",
+      code: `${role}-proxy-unverified`,
+      message: `Could not read ${label}'s debt or reserves at the Base Sepolia callback proxy. Whether it can still receive callbacks is UNVERIFIED, not healthy.`,
+      fix: "Retry, or read debt(address) and reserves(address) on the callback proxy directly.",
+    });
+  }
+  if (p.proxyDebt !== null && p.proxyDebt > 0n) {
+    f.push({
+      severity: "critical",
+      code: `${role}-in-debt`,
+      message: `${label} owes the callback proxy ${p.proxyDebt} wei. It receives NO callbacks and nothing announces this: ${silentMeaning}.`,
+      fix: "Call depositTo(address) on the callback proxy (prepareDepositToGate works for any callback contract), then coverDebt() on the contract.",
+    });
+  }
+  if (p.proxyReserves !== null && p.ethBalance + p.proxyReserves === 0n) {
+    f.push({
+      severity: "warning",
+      code: `${role}-unfunded`,
+      message: `${label} holds no ETH and no reserves at the callback proxy. It pays for every callback and will go into debt.`,
+      fix: "Fund it at the callback proxy (prepareDepositToGate works for any callback contract).",
+    });
+  }
+  return f;
 }
 
 export async function getGateState(clients: Clients, gate: Address): Promise<GateState> {
@@ -93,23 +159,14 @@ export async function getGateState(clients: Clients, gate: Address): Promise<Gat
   if (!hasCode) {
     return { gate, hasCode, callbackSender: "0x0000000000000000000000000000000000000000", serviceProvider: "0x0000000000000000000000000000000000000000", minReclaimDelaySeconds: 0n, releasedCount: 0n, ethBalance: 0n, proxyDebt: null, proxyReserves: null };
   }
-  const proxy = DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia;
-  const [callbackSender, serviceProvider, minDelay, releasedCount, ethBalance] = await Promise.all([
+  const [callbackSender, serviceProvider, minDelay, releasedCount, funding] = await Promise.all([
     c.readContract({ address: gate, abi: wracklineGateAbi, functionName: "_CALLBACK_SENDER" }),
     c.readContract({ address: gate, abi: wracklineGateAbi, functionName: "_SERVICE_PROVIDER" }),
     c.readContract({ address: gate, abi: wracklineGateAbi, functionName: "MIN_RECLAIM_DELAY" }),
     c.readContract({ address: gate, abi: wracklineGateAbi, functionName: "releasedCount" }),
-    c.getBalance({ address: gate }),
+    getProxyFunding(clients, gate),
   ]);
-  const optional = async (fn: "debt" | "reserves"): Promise<bigint | null> => {
-    try {
-      return await c.readContract({ address: proxy, abi: callbackProxyAbi, functionName: fn, args: [gate] });
-    } catch {
-      return null;
-    }
-  };
-  const [proxyDebt, proxyReserves] = await Promise.all([optional("debt"), optional("reserves")]);
-  return { gate, hasCode, callbackSender, serviceProvider, minReclaimDelaySeconds: BigInt(minDelay), releasedCount, ethBalance, proxyDebt, proxyReserves };
+  return { gate, hasCode, callbackSender, serviceProvider, minReclaimDelaySeconds: BigInt(minDelay), releasedCount, ...funding };
 }
 
 export interface WatchOriginInfo {
@@ -125,7 +182,12 @@ export interface WatchState {
   hasCode: boolean;
   active: boolean;
   gate: Address;
+  /** The configured origins, at most MAX_ENUMERATED of them. */
   origins: WatchOriginInfo[];
+  /** The count the contract reports. */
+  originCount: bigint;
+  /** True if `originCount` exceeds MAX_ENUMERATED and only the first MAX_ENUMERATED origins were read. */
+  originsTruncated: boolean;
   counters: {
     seen: bigint;
     requested: bigint;
@@ -148,7 +210,7 @@ export async function getWatchState(clients: Clients, watch: Address): Promise<W
   const hasCode = !!code && code !== "0x";
   const zero = "0x0000000000000000000000000000000000000000" as Address;
   if (!hasCode) {
-    return { watch, hasCode, active: false, gate: zero, origins: [], counters: { seen: 0n, requested: 0n, skippedUnrecognised: 0n, skippedMalformed: 0n, skippedDust: 0n, skippedNoGate: 0n }, balance: 0n, reserves: 0n, debt: 0n };
+    return { watch, hasCode, active: false, gate: zero, origins: [], originCount: 0n, originsTruncated: false, counters: { seen: 0n, requested: 0n, skippedUnrecognised: 0n, skippedMalformed: 0n, skippedDust: 0n, skippedNoGate: 0n }, balance: 0n, reserves: 0n, debt: 0n };
   }
   const sys = DEPLOYMENTS.infrastructure.system;
   const rd = <F extends "seen" | "requested" | "skippedUnrecognised" | "skippedMalformed" | "skippedDust" | "skippedNoGate">(fn: F) =>
@@ -162,12 +224,15 @@ export async function getWatchState(clients: Clients, watch: Address): Promise<W
     l.readContract({ address: sys, abi: systemContractAbi, functionName: "reserves", args: [watch] }),
     l.readContract({ address: sys, abi: systemContractAbi, functionName: "debt", args: [watch] }),
   ]);
-  const origins: WatchOriginInfo[] = [];
-  for (let i = 0n; i < originCount; i++) {
-    const o = await l.readContract({ address: watch, abi: wracklineWatchAbi, functionName: "originAt", args: [i] });
-    origins.push({ chainId: o.chainId, emitter: o.emitter, topic0: `0x${o.topic0.toString(16).padStart(64, "0")}` as Hex, kind: o.kind, minOriginAmount: o.minOriginAmount });
-  }
-  return { watch, hasCode, active, gate, origins, counters: { seen, requested, skippedUnrecognised: su, skippedMalformed: sm, skippedDust: sd, skippedNoGate: sg }, balance, reserves, debt };
+  // The count comes from the contract at a caller-chosen address: never let it drive an unbounded loop.
+  const n = originCount > BigInt(MAX_ENUMERATED) ? MAX_ENUMERATED : Number(originCount);
+  const origins: WatchOriginInfo[] = await Promise.all(
+    Array.from({ length: n }, async (_, i) => {
+      const o = await l.readContract({ address: watch, abi: wracklineWatchAbi, functionName: "originAt", args: [BigInt(i)] });
+      return { chainId: o.chainId, emitter: o.emitter, topic0: `0x${o.topic0.toString(16).padStart(64, "0")}` as Hex, kind: o.kind, minOriginAmount: o.minOriginAmount };
+    }),
+  );
+  return { watch, hasCode, active, gate, origins, originCount, originsTruncated: originCount > BigInt(MAX_ENUMERATED), counters: { seen, requested, skippedUnrecognised: su, skippedMalformed: sm, skippedDust: sd, skippedNoGate: sg }, balance, reserves, debt };
 }
 
 export interface Diagnosis {
@@ -178,11 +243,14 @@ export interface Diagnosis {
   findings: Finding[];
   watch: WatchState;
   gate?: GateState;
+  /** Which gate was checked: the one passed in, the one the watch is bound to (no gate passed), or none. */
+  gateChecked: "given" | "bound" | "none";
   /** Rough count of further events the watch can pay for. An estimate from live measurements, not a quote. */
   estimatedEventsRemaining: bigint;
   limits: readonly { id: string; text: string }[];
 }
 
+const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 const RANK: Record<Severity, number> = { ok: 0, info: 1, warning: 2, critical: 3 };
 const worst = (fs: Finding[]): Severity => fs.reduce<Severity>((w, f) => (RANK[f.severity] > RANK[w] ? f.severity : w), "ok");
 
@@ -196,12 +264,15 @@ const worst = (fs: Finding[]): Severity => fs.reduce<Severity>((w, f) => (RANK[f
  */
 export async function diagnoseWatch(clients: Clients, watch: Address, gate?: Address): Promise<Diagnosis> {
   const w = await getWatchState(clients, watch);
-  const g = gate ? await getGateState(clients, gate) : undefined;
+  // With no gate given, check the gate the watch is actually bound to: a bound gate in debt must not read as healthy.
+  const gateAddr = gate ?? (w.hasCode && w.gate !== ZERO ? w.gate : undefined);
+  const gateChecked: Diagnosis["gateChecked"] = gate ? "given" : gateAddr ? "bound" : "none";
+  const g = gateAddr ? await getGateState(clients, gateAddr) : undefined;
   const f: Finding[] = [];
 
   if (!w.hasCode) {
     f.push({ severity: "critical", code: "no-code", message: `No contract at ${watch} on Reactive Lasna. Wrong address or wrong chain.` });
-    return { severity: "critical", healthy: false, findings: f, watch: w, gate: g, estimatedEventsRemaining: 0n, limits: LIMITS };
+    return { severity: "critical", healthy: false, findings: f, watch: w, gate: g, gateChecked, estimatedEventsRemaining: 0n, limits: LIMITS };
   }
 
   const funds = w.reserves + w.balance;
@@ -237,36 +308,37 @@ export async function diagnoseWatch(clients: Clients, watch: Address, gate?: Add
   if (w.gate === "0x0000000000000000000000000000000000000000") {
     f.push({ severity: "warning", code: "gate-not-set", message: "No gate is bound. Events are counted as skippedNoGate and no callback is requested.", fix: "Call setGate once, after deploying the gate with this watch as its callback sender." });
   }
+  if (w.originCount === 0n) {
+    f.push({ severity: "warning", code: "no-origins", message: "The watch has no configured origins. It is subscribed to nothing and can never request a callback." });
+  }
+  if (w.originsTruncated) {
+    f.push({ severity: "warning", code: "origins-truncated", message: `The watch reports ${w.originCount} origins. Only the first ${MAX_ENUMERATED} were read, so the rest are unchecked. A count this large is implausible for a real watch.` });
+  }
   const c = w.counters;
   if (c.skippedMalformed > 0n) f.push({ severity: "warning", code: "skipped-malformed", message: `${c.skippedMalformed} event(s) had a shape the decoder rejected. The origin's event layout may differ from what the watch expects.` });
   if (c.skippedUnrecognised > 0n) f.push({ severity: "info", code: "skipped-unrecognised", message: `${c.skippedUnrecognised} event(s) matched a subscription but not a configured (chain, emitter, topic).` });
   if (c.skippedDust > 0n) f.push({ severity: "info", code: "skipped-dust", message: `${c.skippedDust} event(s) were below the dust floor, in the origin's own units.` });
   if (c.seen === 0n) f.push({ severity: "info", code: "no-events-yet", message: "The watch has seen no events yet. If origin events have happened, its subscription may be dead (debt, wrong emitter, wrong topic)." });
 
-  if (g) {
+  if (g && gateAddr) {
     if (!g.hasCode) {
-      f.push({ severity: "critical", code: "gate-no-code", message: `No contract at ${gate} on Base Sepolia.` });
+      f.push({ severity: "critical", code: "gate-no-code", message: `No contract at ${gateAddr} on Base Sepolia.` });
     } else {
       if (g.callbackSender.toLowerCase() !== watch.toLowerCase()) {
         f.push({ severity: "critical", code: "gate-wrong-sender", message: `The gate trusts ${g.callbackSender}, not this watch. Every callback will be rejected. The gate's sender is immutable: redeploy the gate, then the watch.` });
       }
-      if (w.gate.toLowerCase() !== (gate as string).toLowerCase() && w.gate !== "0x0000000000000000000000000000000000000000") {
-        f.push({ severity: "critical", code: "watch-wrong-gate", message: `The watch points at ${w.gate}, not ${gate}. setGate is one-shot: redeploy the watch.` });
+      if (w.gate.toLowerCase() !== gateAddr.toLowerCase() && w.gate !== ZERO) {
+        f.push({ severity: "critical", code: "watch-wrong-gate", message: `The watch points at ${w.gate}, not ${gateAddr}. setGate is one-shot: redeploy the watch.` });
       }
       if (g.serviceProvider.toLowerCase() !== DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia.toLowerCase()) {
         f.push({ severity: "critical", code: "gate-wrong-proxy", message: `The gate's service provider is ${g.serviceProvider}, not the Base Sepolia callback proxy. Immutable: redeploy.` });
       }
-      if (g.proxyDebt !== null && g.proxyDebt > 0n) {
-        f.push({ severity: "critical", code: "gate-in-debt", message: `The gate owes the callback proxy ${g.proxyDebt} wei. It receives NO callbacks and nothing announces this.`, fix: "Call depositTo(gate) on the callback proxy, then coverDebt() on the gate." });
-      }
-      if (g.ethBalance === 0n && (g.proxyReserves ?? 0n) === 0n) {
-        f.push({ severity: "warning", code: "gate-unfunded", message: "The gate holds no ETH and no reserves at the proxy. It pays for every callback and will go into debt." });
-      }
+      f.push(...proxyFundingFindings("gate", `The gate ${gateAddr}`, g, "no payout is released"));
     }
   }
 
   const severity = worst(f);
-  return { severity, healthy: RANK[severity] < RANK.warning, findings: f, watch: w, gate: g, estimatedEventsRemaining: remaining, limits: LIMITS };
+  return { severity, healthy: RANK[severity] < RANK.warning, findings: f, watch: w, gate: g, gateChecked, estimatedEventsRemaining: remaining, limits: LIMITS };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

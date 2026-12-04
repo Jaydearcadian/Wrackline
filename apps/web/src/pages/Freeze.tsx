@@ -5,7 +5,7 @@ import { ReactiveFunding } from "../components/Funding";
 import { TxRunner } from "../components/TxRunner";
 import { Addr, Badge, Card, Field, Findings, KV, ReadState, TxLink, yes } from "../components/ui";
 import { useApp } from "../lib/context";
-import { fmtAmount, fmtDuration, fmtTime, InputError, parseAddress, parseAmount, parseBytes32, parseUint, short } from "../lib/format";
+import { amountSummary, fmtAmount, fmtDuration, fmtTime, InputError, parseAddress, parseAmount, parseBytes32, parseUint, short, withAmount } from "../lib/format";
 import { prepareEmitMetric } from "../lib/harness";
 import { readToken } from "../lib/token";
 import { useAsync } from "../lib/useAsync";
@@ -194,9 +194,9 @@ function VaultForm(props: { vault: Address; token: Address; decimals: number; sy
         ["Your wallet balance", props.walletBalance === undefined ? "connect a wallet" : `${fmtAmount(props.walletBalance, props.decimals)} ${props.symbol}`],
       ]} />
       <Field label="Deposit (always open, even while frozen)" value={dep} onChange={setDep} />
-      <TxRunner label="deposit (approve, then deposit)" build={() => breaker.prepareGuardedDeposit(props.vault, props.token, parseAmount(dep, props.decimals))} onDone={props.onDone} />
+      <TxRunner label="deposit (approve, then deposit)" summary={withAmount("Deposit", amountSummary(dep, props.decimals, props.symbol))} build={() => breaker.prepareGuardedDeposit(props.vault, props.token, parseAmount(dep, props.decimals))} onDone={props.onDone} />
       <Field label="Withdraw (refused while frozen)" value={wd} onChange={setWd} />
-      <TxRunner label="withdraw" build={() => [breaker.prepareGuardedWithdraw(props.vault, parseAmount(wd, props.decimals))]} onDone={props.onDone} />
+      <TxRunner label="withdraw" summary={withAmount("Withdraw", amountSummary(wd, props.decimals, props.symbol))} build={() => [breaker.prepareGuardedWithdraw(props.vault, parseAmount(wd, props.decimals))]} onDone={props.onDone} />
     </div>
   );
 }

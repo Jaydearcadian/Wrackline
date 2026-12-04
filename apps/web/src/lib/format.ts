@@ -49,10 +49,31 @@ export function fmtDuration(seconds: bigint): string {
 /** Thrown by the parsers below. The message is shown to the user as-is. */
 export class InputError extends Error {}
 
+/**
+ * A 20-byte address. Mixed case must carry a valid EIP-55 checksum (viem's strict default), so a mistyped character in a
+ * copied address is caught. All-lowercase and all-uppercase hex carry no checksum and are accepted.
+ */
 export function parseAddress(s: string, what = "address"): Address {
   const t = s.trim();
-  if (!isAddress(t, { strict: false })) throw new InputError(`${what}: not a valid address`);
+  if (!/^0x[0-9a-fA-F]{40}$/.test(t)) throw new InputError(`${what}: not a valid address`);
+  const hex = t.slice(2);
+  // viem's strict check accepts all-lowercase but not all-uppercase; both are checksum-free forms, so accept both.
+  if (hex === hex.toUpperCase()) return getAddress(`0x${hex.toLowerCase()}`);
+  if (!isAddress(t)) throw new InputError(`${what}: checksum does not match; re-copy the address`);
   return getAddress(t);
+}
+
+/** `${verb} ${amount}` when the amount is known, otherwise undefined. */
+export const withAmount = (verb: string, amount: string | undefined) => (amount ? `${verb} ${amount}` : undefined);
+
+/** "1.5 tUSDC (1500000 base units)" for a valid amount input, otherwise undefined. For review summaries only. */
+export function amountSummary(s: string, decimals: number, symbol: string): string | undefined {
+  try {
+    const v = parseAmount(s, decimals);
+    return `${fmtAmount(v, decimals, decimals)} ${symbol} (${v} base units)`;
+  } catch {
+    return undefined;
+  }
 }
 
 export function parseAmount(s: string, decimals: number, what = "amount"): bigint {

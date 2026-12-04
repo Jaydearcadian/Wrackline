@@ -6,6 +6,7 @@ import { DEPLOYMENTS } from "./deployments.js";
 import { LIMITS } from "./limits.js";
 import { fundingFindings, getReactiveHealth, type ReactiveHealth } from "./reactive.js";
 import type { Finding, PreparedTx, Severity } from "./types.js";
+import { MAX_ENUMERATED, getProxyFunding, proxyFundingFindings, type ProxyFunding } from "./wrackline.js";
 
 /**
  * Cross-chain circuit breaker slice.
@@ -61,7 +62,7 @@ export async function getScopeState(clients: Clients, receiver: Address, scope: 
   };
 }
 
-export interface ReceiverState {
+export interface ReceiverState extends ProxyFunding {
   receiver: Address;
   hasCode: boolean;
   callbackSender: Address;
@@ -76,14 +77,15 @@ export async function getReceiverState(clients: Clients, receiver: Address): Pro
   const c = clients.baseSepolia;
   const code = await c.getCode({ address: receiver });
   const zero = "0x0000000000000000000000000000000000000000" as Address;
-  if (!code || code === "0x") return { receiver, hasCode: false, callbackSender: zero, serviceProvider: zero, guardian: zero, unfreezeDelaySeconds: 0n, tripsReceived: 0n, globalFrozen: false };
+  if (!code || code === "0x") return { receiver, hasCode: false, callbackSender: zero, serviceProvider: zero, guardian: zero, unfreezeDelaySeconds: 0n, tripsReceived: 0n, globalFrozen: false, ethBalance: 0n, proxyDebt: null, proxyReserves: null };
   const r = (fn: "_CALLBACK_SENDER" | "_SERVICE_PROVIDER" | "guardian" | "UNFREEZE_DELAY" | "tripsReceived") =>
     c.readContract({ address: receiver, abi: breakerReceiverAbi, functionName: fn });
-  const [callbackSender, serviceProvider, guardian, delay, trips, globalFrozen] = await Promise.all([
+  const [callbackSender, serviceProvider, guardian, delay, trips, globalFrozen, funding] = await Promise.all([
     r("_CALLBACK_SENDER"), r("_SERVICE_PROVIDER"), r("guardian"), r("UNFREEZE_DELAY"), r("tripsReceived"),
     c.readContract({ address: receiver, abi: breakerReceiverAbi, functionName: "isFrozen", args: [GLOBAL_SCOPE] }),
+    getProxyFunding(clients, receiver),
   ]);
-  return { receiver, hasCode: true, callbackSender: callbackSender as Address, serviceProvider: serviceProvider as Address, guardian: guardian as Address, unfreezeDelaySeconds: BigInt(delay as number | bigint), tripsReceived: trips as bigint, globalFrozen };
+  return { receiver, hasCode: true, callbackSender: callbackSender as Address, serviceProvider: serviceProvider as Address, guardian: guardian as Address, unfreezeDelaySeconds: BigInt(delay as number | bigint), tripsReceived: trips as bigint, globalFrozen, ...funding };
 }
 
 export interface BreakerWatchState {
@@ -91,7 +93,12 @@ export interface BreakerWatchState {
   kind: "decision" | "detection";
   hasCode: boolean;
   destinationsSet: boolean;
+  /** At most MAX_ENUMERATED destinations. */
   destinations: { chainId: bigint; receiver: Address }[];
+  /** The count the contract reports. */
+  destinationCount: bigint;
+  /** True if `destinationCount` exceeds MAX_ENUMERATED and only the first MAX_ENUMERATED were read. */
+  destinationsTruncated: boolean;
   seen: bigint;
   /** decision: freeze callbacks requested. detection: trips. */
   fired: bigint;
@@ -107,18 +114,22 @@ export interface BreakerWatchState {
 export async function getBreakerWatchState(clients: Clients, watch: Address, kind: "decision" | "detection"): Promise<BreakerWatchState> {
   const l = clients.lasna;
   const health = await getReactiveHealth(clients, watch);
-  if (!health.hasCode) return { watch, kind, hasCode: false, destinationsSet: false, destinations: [], seen: 0n, fired: 0n, skipped: 0n, health };
+  if (!health.hasCode) return { watch, kind, hasCode: false, destinationsSet: false, destinations: [], destinationCount: 0n, destinationsTruncated: false, seen: 0n, fired: 0n, skipped: 0n, health };
   const abi = kind === "decision" ? breakerWatchAbi : detectionWatchAbi;
   const rd = (fn: string) => l.readContract({ address: watch, abi: abi as never, functionName: fn as never }) as Promise<unknown>;
   const [set, count, seen, fired, skipped] = await Promise.all([
     rd("destinationsSet"), rd("destinationCount"), rd("seen"), rd(kind === "decision" ? "requested" : "tripped"), rd("skipped"),
   ]);
-  const destinations: { chainId: bigint; receiver: Address }[] = [];
-  for (let i = 0n; i < (count as bigint); i++) {
-    const d = (await l.readContract({ address: watch, abi: abi as never, functionName: "destinationAt" as never, args: [i] as never })) as { chainId: bigint; receiver: Address };
-    destinations.push({ chainId: d.chainId, receiver: d.receiver });
-  }
-  const out: BreakerWatchState = { watch, kind, hasCode: true, destinationsSet: set as boolean, destinations, seen: seen as bigint, fired: fired as bigint, skipped: skipped as bigint, health };
+  // The count comes from the contract at a caller-chosen address: never let it drive an unbounded loop.
+  const destinationCount = BigInt(count as bigint);
+  const n = destinationCount > BigInt(MAX_ENUMERATED) ? MAX_ENUMERATED : Number(destinationCount);
+  const destinations = await Promise.all(
+    Array.from({ length: n }, async (_, i) => {
+      const d = (await l.readContract({ address: watch, abi: abi as never, functionName: "destinationAt" as never, args: [BigInt(i)] as never })) as { chainId: bigint; receiver: Address };
+      return { chainId: d.chainId, receiver: d.receiver };
+    }),
+  );
+  const out: BreakerWatchState = { watch, kind, hasCode: true, destinationsSet: set as boolean, destinations, destinationCount, destinationsTruncated: destinationCount > BigInt(MAX_ENUMERATED), seen: seen as bigint, fired: fired as bigint, skipped: skipped as bigint, health };
   if (kind === "detection") {
     const [latched, rule, windowSum, scope] = await Promise.all([rd("latched"), rd("rule"), rd("windowSum"), rd("SCOPE")]);
     const r = rule as readonly [bigint, bigint, bigint | number];
@@ -183,16 +194,24 @@ export async function diagnoseBreaker(clients: Clients, watch: Address, kind: "d
   if (w.hasCode) {
     if (!w.destinationsSet) f.push({ severity: "critical", code: "destinations-not-set", message: "The watch has no destinations. Every decision is counted and skipped, so nothing can be frozen.", fix: "Call setDestinations once, after deploying the receivers." });
     if (kind === "detection" && w.latched) f.push({ severity: "warning", code: "detector-latched", message: "The detector has tripped and is latched. It will not trip again until the owner re-arms it.", fix: "Handle the alert, then rearm() as the owner." });
+    if (w.destinationsTruncated) {
+      f.push({ severity: "warning", code: "destinations-truncated", message: `The watch reports ${w.destinationCount} destinations. Only the first ${MAX_ENUMERATED} were read, so the rest are unchecked. A count this large is implausible for a real breaker.` });
+    }
+    const base = w.destinations.filter((d) => Number(d.chainId) === CHAINS.baseSepolia.chain.id);
     for (const d of w.destinations) {
       if (Number(d.chainId) !== CHAINS.baseSepolia.chain.id) {
-        f.push({ severity: "info", code: "destination-not-checked", message: `Destination on chain ${d.chainId} was not checked: only Base Sepolia receivers are read by this SDK.` });
-        continue;
+        // Not checked is not healthy: a freeze on that chain may never land and nothing here would know.
+        f.push({ severity: "warning", code: "destination-not-checked", message: `Destination ${d.receiver} on chain ${d.chainId} was NOT checked: only Base Sepolia receivers are read by this SDK. Treat it as unverified.` });
       }
-      const r = await getReceiverState(clients, d.receiver);
+    }
+    const states = await Promise.all(base.map((d) => getReceiverState(clients, d.receiver)));
+    for (const [i, d] of base.entries()) {
+      const r = states[i]!;
       receivers.push(r);
       if (!r.hasCode) { f.push({ severity: "critical", code: "receiver-no-code", message: `No receiver contract at ${d.receiver} on Base Sepolia.` }); continue; }
       if (r.callbackSender.toLowerCase() !== watch.toLowerCase()) f.push({ severity: "critical", code: "receiver-wrong-sender", message: `Receiver ${d.receiver} trusts ${r.callbackSender}, not this watch. Every freeze would be rejected. Immutable: redeploy the receiver.` });
       if (r.serviceProvider.toLowerCase() !== DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia.toLowerCase()) f.push({ severity: "critical", code: "receiver-wrong-proxy", message: `Receiver ${d.receiver} has service provider ${r.serviceProvider}, not the Base Sepolia callback proxy.` });
+      f.push(...proxyFundingFindings("receiver", `Receiver ${d.receiver}`, r, "a trip would never freeze anything on this chain"));
       if (r.globalFrozen) f.push({ severity: "warning", code: "global-frozen", message: `Receiver ${d.receiver} has the GLOBAL scope frozen: every guarded contract on this chain is stopped.` });
     }
   }

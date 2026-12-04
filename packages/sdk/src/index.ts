@@ -20,6 +20,8 @@ export * from "./events.js";
 export * from "./ids.js";
 export * from "./limits.js";
 export * from "./types.js";
+export * from "./prepared.js";
+export * from "./errors.js";
 export * from "./wrackline.js";
 export * from "./evidence.js";
 export * from "./relay.js";

@@ -1,11 +1,11 @@
-import { decodeEventLog, encodeFunctionData, erc20Abi, toFunctionSelector, type Address, type Hex, type PublicClient, type TransactionReceipt } from "viem";
+import { decodeEventLog, encodeFunctionData, erc20Abi, getAddress, toFunctionSelector, type Address, type Hex, type PublicClient, type TransactionReceipt } from "viem";
 import { wracklineGateAbi, wracklineWatchAbi } from "./abis.js";
 import { CHAINS, type ChainKey } from "./chains.js";
 import type { Clients } from "./clients.js";
 import { DELIVER_CALLBACK_SELECTOR, DEPLOYMENTS } from "./deployments.js";
 import { TOPICS, WATCHED_ORIGIN_TOPICS, WRACKLINED_EVENT } from "./events.js";
 import { eventIdOf } from "./ids.js";
-import { systemContractAbi } from "./wrackline.js";
+import { getWatchState, systemContractAbi, type WatchOriginInfo } from "./wrackline.js";
 import type { CheckRow } from "./types.js";
 
 export interface VerifyRunArgs {
@@ -15,16 +15,37 @@ export interface VerifyRunArgs {
   destTx: Hex;
   gate: Address;
   watch: Address;
-  /** Set when the origin was the mock emitter. The result then carries a notice and must not be called an integration. */
+  /**
+   * Your assertion that the origin was the mock emitter. It never makes a run look more real: the label is derived from
+   * the origin log's emitter. `true` labels an unrecognised-but-configured emitter MOCK, and contradicting a recorded
+   * live Cleara or Talos emitter is a FAIL row.
+   */
   mock?: boolean;
 }
 
 export interface RunVerification {
   /** True only if no row is FAIL or UNVERIFIED. NOTE rows never gate. */
   verified: boolean;
-  origin: "REAL ORIGIN" | "MOCK ORIGIN";
+  /**
+   * Derived from the origin log's EMITTER, not from the caller. REAL: the emitter is a recorded live Cleara/Talos
+   * deployment, or a configured origin of the watch (see the NOTE row for the latter). MOCK: you said mock and the emitter
+   * is not a recorded live origin. UNVERIFIED: no origin log, or the emitter is not a configured origin of the watch.
+   */
+  origin: "REAL ORIGIN" | "MOCK ORIGIN" | "UNVERIFIED ORIGIN";
+  /** The address that emitted the origin event, when one was found. */
+  originEmitter?: Address;
   rows: CheckRow[];
   notice?: string;
+}
+
+/** The origin contracts recorded in DEPLOYMENTS (Cleara settlement adapters on Sepolia, Talos vaults on Base Sepolia). */
+export function knownOriginLabel(chain: "sepolia" | "baseSepolia", emitter: Address): string | undefined {
+  const D = DEPLOYMENTS;
+  const known: Record<"sepolia" | "baseSepolia", [Address, string][]> = {
+    sepolia: [[D.live.sepolia.clearaSettlementAdapter, "the live Cleara settlement adapter"], [D.preExisting.sepolia.clearaSettlementAdapter, "the pre-existing Cleara settlement adapter"]],
+    baseSepolia: [[D.live.baseSepolia.talosSagaVault, "the live Talos saga vault"], [D.preExisting.baseSepolia.talosSagaVault, "the pre-existing Talos saga vault"]],
+  };
+  return known[chain].find(([a]) => lc(a) === lc(emitter))?.[1];
 }
 
 const lc = (s: string) => s.toLowerCase();
@@ -60,17 +81,52 @@ export async function verifyRun(clients: Clients, a: VerifyRunArgs): Promise<Run
 
   // 1. Origin transaction -------------------------------------------------------------------------------------
   let originLog: { address: Address; logIndex: number } | null = null;
+  let originLabel: RunVerification["origin"] = a.mock ? "MOCK ORIGIN" : "UNVERIFIED ORIGIN";
+  let notice: string | undefined;
+  // The watch's configured origins decide which emitters count. Read once; a failed read is UNVERIFIED, never OK.
+  let configured: WatchOriginInfo[] | null = null;
+  let configuredTruncated = false;
+  try {
+    const ws = await getWatchState(clients, a.watch);
+    if (ws.hasCode) { configured = ws.origins; configuredTruncated = ws.originsTruncated; }
+  } catch {
+    configured = null;
+  }
+  const isConfigured = (emitter: Address, topic0?: Hex) =>
+    !!configured?.some((c) => Number(c.chainId) === originInfo.chain.id && same(c.emitter, emitter) && same(c.topic0, topic0));
+
   const o = await receiptOrNull(originClient, a.originTx);
   if (!o) {
     unv(`1 origin tx (${a.originChain})`, `no receipt for ${a.originTx}`);
   } else {
     o.status === "success" ? ok(`1 origin tx (${a.originChain}, chain ${originInfo.chain.id})`, `success, block ${o.blockNumber}`) : bad("1 origin tx", "reverted");
-    const hit = o.logs.find((l) => l.topics[0] && WATCHED_ORIGIN_TOPICS.some((t) => same(t, l.topics[0])));
+    const watchedTopic = (t?: Hex) => !!t && (WATCHED_ORIGIN_TOPICS.some((w) => same(w, t)) || !!configured?.some((c) => same(c.topic0, t)));
+    const candidates = o.logs.filter((l) => watchedTopic(l.topics[0]));
+    const hit = candidates.find((l) => isConfigured(l.address, l.topics[0])) ?? candidates[0];
     if (hit) {
       originLog = { address: hit.address, logIndex: Number(hit.logIndex) };
       ok("  origin event emitted", `${hit.address} ${hit.topics[0]} (${hit.topics.length} topics)`);
+      const known = knownOriginLabel(a.originChain, hit.address);
+      const conf = isConfigured(hit.address, hit.topics[0]);
+      if (configured === null) unv("  emitter is a configured origin of the watch", `could not read the configured origins of ${a.watch}`);
+      else if (conf) ok("  emitter is a configured origin of the watch", `${hit.address} on chain ${originInfo.chain.id} with topic ${hit.topics[0]}`);
+      else if (configuredTruncated) unv("  emitter is a configured origin of the watch", `not among the first ${configured.length} origins read; the watch reports more`);
+      else bad("  emitter is a configured origin of the watch", `${hit.address} on chain ${originInfo.chain.id} with topic ${hit.topics[0]} is not one of the watch's ${configured.length} configured origins`);
+
+      if (known) {
+        originLabel = "REAL ORIGIN";
+        if (a.mock) bad("  mock flag agrees with the emitter", `you said mock, but the emitter is ${known}`);
+      } else if (conf) {
+        originLabel = a.mock ? "MOCK ORIGIN" : "REAL ORIGIN";
+        if (!a.mock) {
+          note("  origin emitter is not a recorded Cleara/Talos deployment", `${hit.address} is configured on the watch but is not in DEPLOYMENTS. REAL here means only that the watch listens to it. If it is the mock emitter, pass mock: true`);
+          notice = `The origin emitter ${hit.address} is a configured origin of the watch but not a recorded Cleara or Talos deployment. Do not describe this as a Cleara or Talos integration without checking what that contract is.`;
+        }
+      } else {
+        originLabel = a.mock ? "MOCK ORIGIN" : "UNVERIFIED ORIGIN";
+      }
     } else {
-      bad("  origin event emitted", "no SettlementExecuted / SagaRecovered / SagaRolledBack log in this tx");
+      bad("  origin event emitted", "no SettlementExecuted / SagaRecovered / SagaRolledBack log (or configured origin topic) in this tx");
     }
   }
 
@@ -167,12 +223,9 @@ export async function verifyRun(clients: Clients, a: VerifyRunArgs): Promise<Run
   }
 
   const verified = !rows.some((x) => x.status === "FAIL" || x.status === "UNVERIFIED");
-  return {
-    verified,
-    origin: a.mock ? "MOCK ORIGIN" : "REAL ORIGIN",
-    rows,
-    notice: a.mock ? "The origin was the MOCK emitter. This proves the reactive loop and the gate. It does NOT prove Cleara or Talos integration. Do not describe it as one." : undefined,
-  };
+  if (originLabel === "MOCK ORIGIN") notice = "The origin was the MOCK emitter. This proves the reactive loop and the gate. It does NOT prove Cleara or Talos integration. Do not describe it as one.";
+  else if (originLabel === "UNVERIFIED ORIGIN") notice = "The origin emitter could not be confirmed as a configured origin of this watch. Do not describe this run as an integration.";
+  return { verified, origin: originLabel, originEmitter: originLog ? getAddress(originLog.address) : undefined, rows, notice };
 }
 
 export { toFunctionSelector, systemContractAbi };
@@ -194,16 +247,45 @@ export interface WracklinedReceipt {
   blockNumber: bigint;
 }
 
+/** Default cap on `eth_getLogs` calls per findWracklined scan: 400 windows of 200 blocks, about 4.4 hours of Base Sepolia. */
+export const RECEIPT_SCAN_MAX_WINDOWS = 400;
+
+export interface WracklinedScan {
+  receipts: WracklinedReceipt[];
+  /** The lowest block actually queried. Compare with `requestedFromBlock`: anything below this was NOT scanned. */
+  scannedFromBlock: bigint;
+  scannedToBlock: bigint;
+  /** The floor the scan was asked to reach (from `fromBlock` or the look-back). */
+  requestedFromBlock: bigint;
+  windows: number;
+  /** True only if the whole requested range was scanned and every receipt found in it is returned. */
+  complete: boolean;
+  /**
+   * Why the scan is incomplete. "window-cap": it stopped at `maxWindows` before reaching `requestedFromBlock`.
+   * "limit": it found more than `limit` receipts, or stopped at `limit` before reaching the floor. null: not cut short.
+   */
+  truncated: "window-cap" | "limit" | null;
+}
+
 /**
  * Find `Wracklined` receipts on a gate, scanning backwards in windows the RPC will accept. Base Sepolia produces about
  * 5 blocks per second and the public RPC allows 200 blocks per query, so one window covers only about 40 seconds.
- * Guessing a window is how a receipt gets missed. This walks back `lookbackSeconds`, stopping early after `limit`.
+ * Guessing a window is how a receipt gets missed. This walks back `lookbackSeconds` (or to `fromBlock`), stopping after
+ * `limit` receipts or `maxWindows` queries (default 400, about 4.4 h). It reports honestly where it stopped: `complete`
+ * is true only if the requested floor was reached, and `truncated` says why not.
  */
 export async function findWracklined(
   clients: Clients,
   gate: Address,
-  opts: { lookbackSeconds?: number; limit?: number; commitmentId?: Hex; fromBlock?: bigint; toBlock?: bigint } = {},
-): Promise<{ receipts: WracklinedReceipt[]; scannedFromBlock: bigint; scannedToBlock: bigint; windows: number; complete: boolean }> {
+  opts: { lookbackSeconds?: number; limit?: number; commitmentId?: Hex; fromBlock?: bigint; toBlock?: bigint; maxWindows?: number } = {},
+): Promise<WracklinedScan> {
+  if (opts.lookbackSeconds !== undefined && (typeof opts.lookbackSeconds !== "number" || !Number.isFinite(opts.lookbackSeconds) || opts.lookbackSeconds < 0)) {
+    throw new Error("lookbackSeconds must be a finite, non-negative number of seconds");
+  }
+  const limit = opts.limit ?? 50;
+  if (!Number.isInteger(limit) || limit < 1) throw new Error("limit must be a positive integer");
+  const maxWindows = opts.maxWindows ?? RECEIPT_SCAN_MAX_WINDOWS;
+  if (!Number.isInteger(maxWindows) || maxWindows < 1) throw new Error("maxWindows must be a positive integer");
   const info = CHAINS.baseSepolia;
   const client = clients.baseSepolia;
   // An explicit block range wins over a time-relative lookback. Use it when you know where to look: a lookback counted
@@ -211,14 +293,19 @@ export async function findWracklined(
   const head = opts.toBlock ?? (await client.getBlockNumber());
   const lookback = BigInt(Math.ceil((opts.lookbackSeconds ?? 900) * info.blocksPerSecond));
   const floor = opts.fromBlock ?? (head > lookback ? head - lookback : 0n);
-  const limit = opts.limit ?? 50;
   const out: WracklinedReceipt[] = [];
   let to = head;
   let windows = 0;
-  while (to >= floor && out.length < limit && windows < 400) {
+  let lowest = head + 1n;
+  let reachedFloor = to < floor; // an empty range is trivially fully scanned
+  let stoppedBy: "window-cap" | "limit" | null = null;
+  while (!reachedFloor) {
+    if (out.length >= limit) { stoppedBy = "limit"; break; }
+    if (windows >= maxWindows) { stoppedBy = "window-cap"; break; }
     const from = to - info.maxLogRange + 1n > floor ? to - info.maxLogRange + 1n : floor;
     windows++;
     const logs = await client.getLogs({ address: gate, event: WRACKLINED_EVENT, fromBlock: from, toBlock: to, args: opts.commitmentId ? { commitmentId: opts.commitmentId } : undefined });
+    lowest = from;
     for (const l of logs.reverse()) {
       const v = l.args as Record<string, unknown>;
       out.push({
@@ -227,10 +314,20 @@ export async function findWracklined(
         txHash: l.transactionHash as Hex, blockNumber: l.blockNumber as bigint,
       });
     }
-    if (from === floor) break;
+    if (from === floor) { reachedFloor = true; break; }
     to = from - 1n;
   }
-  return { receipts: out.slice(0, limit), scannedFromBlock: floor, scannedToBlock: head, windows, complete: to < floor || out.length < limit };
+  const overLimit = out.length > limit;
+  const truncated: WracklinedScan["truncated"] = overLimit ? "limit" : stoppedBy;
+  return {
+    receipts: out.slice(0, limit),
+    scannedFromBlock: windows > 0 ? lowest : floor,
+    scannedToBlock: head,
+    requestedFromBlock: floor,
+    windows,
+    complete: reachedFloor && !overLimit,
+    truncated: reachedFloor && !overLimit ? null : truncated,
+  };
 }
 
 export type { ChainKey };

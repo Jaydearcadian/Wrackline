@@ -8,7 +8,7 @@ import { ReactiveFunding } from "../components/Funding";
 import { TxRunner } from "../components/TxRunner";
 import { Addr, Badge, Card, Field, Findings, KV, ReadState, yes } from "../components/ui";
 import { useApp } from "../lib/context";
-import { errorText, fmtAmount, fmtDuration, fmtTime, InputError, parseAddress, parseAmount, parseBytes32, parseUint } from "../lib/format";
+import { amountSummary, errorText, fmtAmount, fmtDuration, fmtTime, InputError, parseAddress, parseAmount, parseBytes32, parseUint, withAmount } from "../lib/format";
 import { prepareMintTestUsdc } from "../lib/harness";
 import { readToken } from "../lib/token";
 import { useAsync } from "../lib/useAsync";
@@ -88,7 +88,7 @@ export function ReleasePage() {
         <CommitmentLookup gate={s.gate} origins={origins} decimals={token.data?.decimals ?? 6} />
 
         <Card title="Commit a payout">
-          {d ? <CommitForm gate={s.gate} origins={origins} minDelay={d.gate?.minReclaimDelaySeconds ?? 0n} decimals={token.data?.decimals ?? 6} onDone={diag.refresh} /> : <p className="muted">Reading…</p>}
+          {d ? <CommitForm gate={s.gate} origins={origins} minDelay={d.gate?.minReclaimDelaySeconds ?? 0n} decimals={token.data?.decimals ?? 6} symbol={token.data?.symbol ?? "tUSDC"} onDone={diag.refresh} /> : <p className="muted">Reading…</p>}
         </Card>
 
         <Card title="Test tokens and gate funding">
@@ -164,7 +164,7 @@ function CommitmentLookup({ gate, origins, decimals }: { gate: Address; origins:
   );
 }
 
-function CommitForm({ gate, origins, minDelay, decimals, onDone }: { gate: Address; origins: WatchOriginInfo[]; minDelay: bigint; decimals: number; onDone: () => void }) {
+function CommitForm({ gate, origins, minDelay, decimals, symbol, onDone }: { gate: Address; origins: WatchOriginInfo[]; minDelay: bigint; decimals: number; symbol: string; onDone: () => void }) {
   const { account } = useApp();
   const [originIdx, setOriginIdx] = useState("0");
   const [key, setKey] = useState("");
@@ -187,7 +187,7 @@ function CommitForm({ gate, origins, minDelay, decimals, onDone }: { gate: Addre
       <Field label="Payout (test USDC)" value={amount} onChange={setAmount} />
       <Field label="Release only if the origin reports at least (origin units)" value={minOrigin} onChange={setMinOrigin} />
       <Field label="Reclaim after (minutes from now)" value={minutes} onChange={setMinutes} placeholder={String(minMinutes)} hint={`The gate requires at least ${fmtDuration(minDelay)}. A few extra minutes absorb clock drift.`} />
-      <TxRunner label="commit (approve, then commit)" build={() => {
+      <TxRunner label="commit (approve, then commit)" summary={withAmount("Commit a payout of", amountSummary(amount, decimals, symbol))} build={({ nowSeconds }) => {
         const o = origins[Number(originIdx)];
         if (!o) throw new InputError("origin: pick one");
         const mins = minutes.trim() ? Number(parseUint(minutes, "minutes")) : minMinutes;
@@ -197,7 +197,8 @@ function CommitForm({ gate, origins, minDelay, decimals, onDone }: { gate: Addre
           beneficiary: parseAddress(beneficiary || account || "", "beneficiary"),
           token: TOKEN, amount: parseAmount(amount, decimals),
           minOriginAmount: minOrigin.trim() ? parseUint(minOrigin, "minimum origin amount") : 0n,
-          reclaimAfter: BigInt(Math.floor(Date.now() / 1000) + mins * 60),
+          // Relative to the review time, so rebuilding the same inputs to check the review is still current is identical.
+          reclaimAfter: BigInt(nowSeconds + mins * 60),
         });
       }} onDone={onDone} />
     </div>
@@ -212,7 +213,7 @@ function TokenTools({ gate, balance, decimals, symbol, onDone }: { gate: Address
     <div>
       <KV rows={[["Your wallet balance", balance === undefined ? "connect a wallet" : `${fmtAmount(balance, decimals)} ${symbol}`]]} />
       <Field label={`Mint ${symbol} to yourself (demo harness)`} value={mint} onChange={setMint} />
-      <TxRunner label={`mint ${symbol}`} build={() => {
+      <TxRunner label={`mint ${symbol}`} summary={withAmount("Mint", amountSummary(mint, decimals, symbol))} build={() => {
         if (!account) throw new InputError("Connect a wallet first.");
         return [prepareMintTestUsdc(account, parseAmount(mint, decimals))];
       }} onDone={onDone} />
