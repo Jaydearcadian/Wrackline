@@ -242,6 +242,61 @@ Scope: `0xd6df59bafe95019fc9f1fc698877c99309263c072d0b00b8e11cdecaefcb65ae` (`ke
 trigger, not automatic *detection*. A demo vault, not a real protocol opting in. And, as everywhere here, the same operator
 controls every contract, and it is testnet and unaudited.
 
+## Run H: automatic detection, live (no human decision)
+
+The breaker's decision trigger (Run G) replaced by a reactive detector. A withdrawal event on Ethereum Sepolia breached a
+threshold and the detector froze a vault on Base Sepolia by itself, with no guardian call.
+
+| Contract | Chain | Address |
+|---|---|---|
+| `MetricEmitter` (demo metric source) | Ethereum Sepolia | `0xa321D59bFd7Df9664b1b196F6f39498130Fc888a` |
+| `DetectionWatch` | Reactive Lasna | `0x0197f535f1B2d03243e01F081D0C796223ad62Ee` |
+| `BreakerReceiver` | Base Sepolia | `0x938572Fac88015EE5C3752D464D5355D12a871cD` |
+| `FreezableVault` (target) | Base Sepolia | `0x116e9c780f25e59e2548778201e3551450aBe5B8` |
+
+Rule: per-event cap 1,000,000 (1 tUSDC at 6 decimals), no cumulative. Scope `0xefd9ed71…`.
+
+| Hop | Chain | Transaction | Result |
+|---|---|---|---|
+| Baseline | Base Sepolia | — | a withdrawal succeeded |
+| Metric event (`Withdrawal`, 2,000,000) | Ethereum Sepolia | `0x7c70d6131467511a78ffdb659f3fe6dceb8beec606f7ff00803981dac2a9c5fb` | over the 1,000,000 cap |
+| `react()` auto-trip + fan-out | Lasna | `0x1b5c062722f96c80c8e25c4a87a15f427cd79824c3e432672e9b673587f109e8` | `Seen` + `Tripped` + `FreezeRequested` |
+| Freeze delivered | Base Sepolia | `0x2ce101d99c0ce71594530c2609fee158865627440bb10d2dc8b18f97e3a007a2` | vault frozen within the first 15-second poll |
+
+After the freeze, `withdraw` reverted `Frozen(0xefd9ed71…)`. No human was in the loop: the detector decided from the
+observed event. **Caveat:** detection reacts *after* the metric event is mined, so it contains what comes next, it does
+not prevent the triggering transaction. A wrong threshold self-griefs, which is why it latches and the owner re-arms. It
+cannot see absence (a stopped feed). Same operator, testnet, unaudited.
+
+## Run I: reactive multilateral clearing, live
+
+An obligation ledger and a settlement vault on Base Sepolia, a clearing engine on Lasna. Three participants in a ring,
+240 tUSDC owed gross, netted to 40 actually moved. 83% less crossed the vault.
+
+| Contract | Chain | Address |
+|---|---|---|
+| `ObligationLedger` | Base Sepolia | `0x3fE7a43Da7FD805f42fad4Ad47B38eF9DDC643D5` |
+| `ClearingEngine` | Reactive Lasna | `0xa2509cd51B69da47837DfeF553231A3033efcB3B` |
+| `SettlementVault` | Base Sepolia | `0x7AE9D6887681B9187bC41627187306d65D62b40d` |
+| token (Talos test USDC, 6 dp) | Base Sepolia | `0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271` |
+
+Participants, each deposited 500 tUSDC: A `0xE2959B…bF6e`, B `0x2f3c23…d853`, C `0x1d771E…1239`.
+Ring: A owes B 100, B owes C 80, C owes A 60.
+
+| Hop | Chain | Transaction | Result |
+|---|---|---|---|
+| Register + close (epoch 0, count 3) | Base Sepolia | close `0x1741a400484c80f26ee5cde39ac7620834d8cf64cc6bade6870958710a53df1b` | engine saw 3 obligations and the close |
+| `react()` net + settle request | Lasna | `0xdc667663ff0e9f3dea518e7f83e7bfa14d4e5f986c05bd0744a24f0e102bbf99` | `EpochCleared(epoch 0, 3 obligations, 2 payments)` |
+| Settlement applied | Base Sepolia | `0xb60056c1d788d4a19b2f625335e744bc784e69ebb423a2baa1fd776fe82735dd` | vault moved the net: A→B 20, A→C 20 |
+
+Final vault balances: **A 460, B 520, C 520** tUSDC (from 500 each). Sum unchanged at 1,500 (conservation), every
+participant fully cleared, and only 40 moved against 240 gross.
+
+**Caveats.** Single token and single chain (ledger and vault both on Base; the engine is on Lasna). Same operator
+controls all three participants and every contract, so this shows the mechanism, not an arm's-length clearing house.
+Multi-token is multiple ledgers; cross-chain netting is deliberately not attempted (it would need a bridge and a price).
+Testnet, unaudited.
+
 ## Reproduce
 
 ```bash
