@@ -45,6 +45,29 @@ If time or bundle size forces cuts, drop in this order:
 3. Lottie: CSS or GSAP covers the bead and loader.
 4. three.js: fall back to the static hero gradient.
 
+## Nav drop-down (measured from the user's reference, frame by frame)
+
+The user's reference clip is 2 s at 30 fps. Each value below was measured from its frames, then the timeline was fitted
+to them. Our curve stays within ±7% of the reference at every frame between 67 and 300 ms.
+
+| Part | Reference | Ours (`landing.js`, `#nav`) |
+|---|---|---|
+| Shape | The bar itself grows downward into the panel. It's one surface, the page is not pushed, and the width never changes | Same. `.nav-panels` uses `contain: inline-size`; the radius stays 28 px |
+| Trigger | Opens ~70–100 ms after the pointer arrives | 80 ms hover intent. Leaving the nav closes it after 140 ms |
+| Page dim | Starts first, reaches ~32% black, 90% of the way by 200 ms | `opacity .32`, 360 ms, `power2.out`, at t=0 |
+| Panel open | 36% at 33 ms, 57% at 67 ms, 90% at 200 ms, done by ~370 ms | 400 ms, `power3.out`, starting at 33 ms |
+| Items in | Start ~100 ms after the dim, ~90% by 233 ms, settling a few px down | 200 ms, `power1.out`, from y −6 px and 2 px blur, 25 ms stagger, starting at 110 ms |
+| Chevron | Points up while open | Rotates 180°, 260 ms, `power3.out` |
+| Close | Items vanish in ~60 ms, then the panel collapses almost linearly in ~170 ms | Items 60 ms; panel 140 ms, linear, starting at 15 ms |
+| Switch menus | Closes fully, then reopens. The dim dips to ~25% and doesn't clear | A serialised state machine (`request(id)`): close, then open. The dim dips to .075 while switching |
+
+Also: Escape closes and returns focus to the trigger. ArrowDown opens and focuses the first item. Clicking the dim,
+scrolling or tabbing out closes. On phones, a menu button opens one combined panel with the same motion.
+
+**Implementation note:** Lenis needs `gsap.ticker.lagSmoothing(0)`. A heavy WebGL frame can starve the ticker, and a
+tween created on a stale clock jumps to its end. Call `gsap.ticker.tick()` before building each nav timeline, and keep
+the hero scene off the main thread's critical path.
+
 ## Reduced motion
 
 `prefers-reduced-motion: reduce`, or Calm water, gives:

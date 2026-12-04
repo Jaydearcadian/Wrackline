@@ -16,17 +16,65 @@
 </head>
 <body>
 
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
 <div class="nav-wrap">
-  <nav class="nav" aria-label="Main">
-    <a class="logo" href="#top" aria-label="Wrackline, back to top">
-      <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
-      <span data-art="mark:moon:30"></span>
-    </a>
-    <div class="links" id="nav-links">
-      <span class="hl"></span>
-      <a href="#uses">Uses</a><a href="#story-intro">Story</a><a href="#board">Board</a><a href="#evidence">Evidence</a><a href="#builders">Builders</a>
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="#top" aria-label="Wrackline, back to top">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span data-art="mark:moon:30"></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="#uses" data-nav>How it works</a>
+        <button type="button" class="trig" data-menu="uses" aria-expanded="false" aria-controls="np-uses">Use cases<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="dev" aria-expanded="false" aria-controls="np-dev">Developers<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="#evidence" data-nav>Evidence</a>
+      </div>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" target="_blank" rel="noreferrer" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="#board">Open the board <span data-arrow></span></a>
     </div>
-    <a class="cta" href="#board">Open the board <span data-arrow></span></a>
+
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-uses" role="region" aria-label="Use cases">
+        <div class="np-grid one">
+          <a class="mi" href="#uses"><span class="md" data-art="icon:Release"></span><span class="mt"><b>Release</b><small>A proven event on one chain pays out on another.</small></span><span class="mn"><span data-art="status:ok" data-text="Runs 1, 2"></span></span></a>
+          <a class="mi" href="#uses"><span class="md" data-art="icon:Freeze"></span><span class="mt"><b>Freeze</b><small>A decision or a detector there freezes contracts here.</small></span><span class="mn"><b>&lt;15<small>s</small></b></span></a>
+          <a class="mi" href="#uses"><span class="md" data-art="icon:Net"></span><span class="mt"><b>Net</b><small>Debts are netted on Lasna; only the difference moves.</small></span><span class="mn"><b style="color:var(--teal)">40<small>/240</small></b></span></a>
+        </div>
+        <a class="np-foot" href="#evidence"><span>All eight runs, with their receipts</span><span data-arrow></span></a>
+      </div>
+
+      <div class="np" id="np-dev" role="region" aria-label="Developers">
+        <div class="np-grid two">
+          <div class="np-col">
+            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/DEVELOPERS.md" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Docs</b><small>Guides, concepts and reference.</small></span></a>
+            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/tree/main/packages/sdk" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Chain"></span><span class="mt"><b>SDK</b><small>TypeScript. Read, prepare, simulate.</small></span></a>
+            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/api/openapi.json" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Explorer"></span><span class="mt"><b>HTTP API</b><small>REST with an OpenAPI spec.</small></span></a>
+            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/tree/main/packages/mcp" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Reactive"></span><span class="mt"><b>MCP server</b><small>30 tools for any agent.</small></span></a>
+            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/blob/main/skills/wrackline/SKILL.md" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Receipt"></span><span class="mt"><b>Agent skill</b><small>Teach an agent to use Wrackline.</small></span></a>
+          </div>
+          <div class="np-feat">
+            <span class="micro">Read the board in 3 lines</span>
+            <pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
+            <p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="np" id="np-all" role="region" aria-label="Menu">
+        <div class="np-grid one">
+          <a class="mi" href="#uses"><span class="md" data-art="icon:Release"></span><span class="mt"><b>How it works</b><small>Release, freeze and net.</small></span></a>
+          <a class="mi" href="#board"><span class="md" data-art="icon:Gauge"></span><span class="mt"><b>The board</b><small>Every watcher, read live.</small></span></a>
+          <a class="mi" href="#evidence"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Evidence</b><small>Eight runs, every hash clickable.</small></span></a>
+          <a class="mi" href="#builders"><span class="md" data-art="icon:Chain"></span><span class="mt"><b>Developers</b><small>SDK, API, MCP, agent skill.</small></span></a>
+          <a class="mi" href="https://github.com/Jaydearcadian/Wrackline" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Explorer"></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a>
+        </div>
+      </div>
+    </div>
   </nav>
 </div>
 

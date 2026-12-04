@@ -1,3 +1,62 @@
+/* ---------------- Drop-down nav ----------------
+   Motion measured frame by frame from the user's reference (2 s clip at 30 fps), see the design-system skill's motion.md:
+   - the bar itself grows downward into the panel (one surface, not a separate box); the page is not pushed;
+   - the page dims first (~1 frame ahead), to ~32% black over ~300 ms, ease-out;
+   - the panel opens in ~400 ms on a strong ease-out (36% of the height in the first 33 ms, 90% by 200 ms);
+   - items start ~70 ms after the panel, fading in over ~130 ms while settling 4–6 px down;
+   - closing is faster (~180 ms, ease-in-out); items vanish first (~60 ms); the dim fades out behind;
+   - switching menus closes, then reopens; the dim dips but does not clear;
+   - the chevron turns to point up while open. */
+.nav.drop { display: flex; flex-direction: column; align-items: stretch; gap: 0; border-radius: 28px; padding: 6px; }
+.nav-row { display: flex; align-items: center; gap: 4px; }
+.nav .links .trig { position: relative; z-index: 1; font: inherit; font-size: 14.5px; font-weight: 450; color: var(--on-dark); background: none; border: 0; cursor: pointer;
+  padding: 10px 12px 10px 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.nav .chev { width: 10px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transform-origin: 50% 50%; }
+.nav .gh { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--on-dark2); flex: none; transition: color var(--swell), background var(--swell); }
+.nav .gh:hover { color: var(--white); background: rgba(255, 255, 255, .08); }
+.nav .burger { display: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .08); cursor: pointer; flex: none; position: relative; }
+.nav .burger span { position: absolute; left: 14px; right: 14px; height: 1.6px; background: var(--on-dark); border-radius: 1px; transition: transform var(--wave) var(--foam-ease), top var(--wave) var(--foam-ease); }
+.nav .burger span:first-child { top: 18px; } .nav .burger span:last-child { top: 25px; }
+.nav .burger[aria-expanded="true"] span:first-child { top: 21.5px; transform: rotate(45deg); }
+.nav .burger[aria-expanded="true"] span:last-child { top: 21.5px; transform: rotate(-45deg); }
+.nav-panels { height: 0; overflow: hidden; contain: inline-size; } /* the panel never changes the bar's width */
+.np { display: none; padding: 10px 2px 2px; }
+.np.on { display: block; }
+.np-grid { display: grid; gap: 2px; }
+.np-grid.two { grid-template-columns: 1.15fr 1fr; gap: 8px; }
+.np-col { display: grid; gap: 2px; align-content: start; }
+.mi { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 9px 12px 9px 9px; border-radius: 18px; text-decoration: none; color: var(--on-dark);
+  transition: background var(--swell) var(--foam-ease); }
+.mi:hover, .mi:focus-visible { background: rgba(255, 255, 255, .07); outline: none; }
+.mi .md { width: 40px; height: 40px; border-radius: 50%; background: var(--dark2); display: grid; place-items: center; transition: background var(--swell); }
+.mi:hover .md { background: var(--white); }
+.mi .md svg { width: 20px; height: 20px; stroke: var(--on-dark); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--swell), transform var(--wave) var(--foam-ease); }
+.mi:hover .md svg { stroke: var(--ink); transform: scale(1.06); }
+.mi .mt { display: flex; flex-direction: column; min-width: 0; }
+.mi .mt b { font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; }
+.mi .mt small { font-size: 12.5px; color: var(--on-dark2); line-height: 1.35; }
+.mi .mn b { font-size: 22px; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mi .mn b small { font-size: .55em; color: var(--on-dark2); font-weight: 400; margin-left: 1px; }
+.np-foot { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 0; padding: 12px 14px; border-radius: 18px; background: var(--dark2);
+  color: var(--on-dark); text-decoration: none; font-size: 13.5px; transition: background var(--swell); }
+.np-foot:hover { background: #303030; }
+.np-foot [data-arrow] { transition: transform var(--swell) var(--foam-ease); }
+.np-foot:hover [data-arrow] { transform: translateX(3px); }
+.np-feat { background: var(--white); color: var(--ink); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.np-feat .micro { color: var(--ink); }
+.np-feat pre { margin: 0; background: var(--surface); border-radius: 12px; padding: 12px; font-family: var(--mono); font-size: 12px; line-height: 1.6; overflow-x: auto; }
+.np-feat pre .k { color: var(--teal-ink); } .np-feat pre .c { color: var(--ink3); }
+.np-feat p { margin: 0; color: var(--ink2); }
+.nav-dim { position: fixed; inset: 0; z-index: 58; background: #0A0A0A; opacity: 0; pointer-events: none; }
+.nav-dim.on { pointer-events: auto; }
+@media (max-width: 860px) {
+  .nav-wrap { left: 10px; right: 10px; }
+  .nav.drop { width: 100%; }
+  .nav .gh { display: none; }
+  .nav .burger { display: block; margin-left: auto; }
+  .np-grid.two { grid-template-columns: 1fr; }
+}
+
 /* Landing page prototype. Builds on ../styles.css (the moodboard v2 system); only page-specific pieces live here. */
 
 /* ---------------- Hero: a framed, full-bleed scene (the reference's photo card), a floating panel, a bento row ---------------- */

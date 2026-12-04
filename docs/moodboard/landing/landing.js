@@ -76,7 +76,86 @@ function slidingHighlight(container, items, { followScroll = false } = {}) {
   });
   return { set: (a) => { current = a; moveTo(a); } };
 }
-slidingHighlight($("#nav-links"), [...document.querySelectorAll("#nav-links a")], { followScroll: true });
+slidingHighlight($("#nav-links"), [...document.querySelectorAll("#nav-links a, #nav-links .trig")], { followScroll: true });
+// ---------------------------------------------------------------- Drop-down nav (motion measured from the user's reference)
+// One surface: the pill grows downward into the panel. A small state machine serialises the motion so switching menus
+// closes, then reopens, exactly as in the reference, and fast hovering never leaves two panels half open.
+(() => {
+  const nav = $("#nav"), wrap = $("#nav-panels"), dim = $("#nav-dim");
+  const trigs = [...nav.querySelectorAll(".trig")];
+  const panelOf = (id) => $(`#np-${id}`);
+  const D = calm || !gsap ? 0 : 1;
+  const M = { open: null, busy: false, want: undefined };
+  const itemsOf = (p) => p.querySelectorAll(".mi, .np-foot, .np-feat");
+  const trigOf = (id) => trigs.find((t) => t.dataset.menu === id);
+
+  function setTrig(id, on) {
+    const t = trigOf(id); if (!t) return;
+    t.setAttribute("aria-expanded", String(on));
+    const chev = t.querySelector(".chev");
+    if (chev && gsap) gsap.to(chev, { rotate: on ? 180 : 0, transformOrigin: "50% 50%", duration: 0.26 * D, ease: "power3.out" });
+  }
+  // Lenis needs gsap.ticker.lagSmoothing(0). If no frame ran for a while (an idle or throttled tab), the ticker's clock
+  // is stale and a new tween would jump to its end on the next frame. A tick first keeps every nav motion whole.
+  const fresh = () => gsap?.ticker.tick();
+  function openTl(id) {
+    fresh();
+    const p = panelOf(id);
+    p.classList.add("on");
+    const h = p.offsetHeight;
+    setTrig(id, true); dim.classList.add("on");
+    if (!gsap) { wrap.style.height = `${h}px`; dim.style.opacity = 0.32; return Promise.resolve(); }
+    return new Promise((done) => gsap.timeline({ onComplete: done })
+      .to(dim, { opacity: 0.32, duration: 0.36 * D, ease: "power2.out" }, 0)                // the page dims first
+      .fromTo(wrap, { height: 0 }, { height: h, duration: 0.4 * D, ease: "power3.out" }, 0.033 * D) // then the bar grows
+      .fromTo(itemsOf(p), { opacity: 0, y: -6, filter: "blur(2px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.2 * D, ease: "power1.out", stagger: 0.025 * D }, 0.11 * D));
+  }
+  function closeTl(id, { switching = false } = {}) {
+    fresh();
+    const p = panelOf(id);
+    setTrig(id, false);
+    if (!gsap) { wrap.style.height = "0px"; p.classList.remove("on"); if (!switching) { dim.style.opacity = 0; dim.classList.remove("on"); } return Promise.resolve(); }
+    return new Promise((done) => gsap.timeline({ onComplete: () => { p.classList.remove("on"); if (!switching) dim.classList.remove("on"); done(); } })
+      .to(itemsOf(p), { opacity: 0, duration: 0.06 * D, ease: "power1.in" }, 0)            // items go first
+      .to(wrap, { height: 0, duration: 0.14 * D, ease: "none" }, 0.015 * D)                // measured: close to linear
+      .to(dim, { opacity: switching ? 0.075 : 0, duration: (switching ? 0.17 : 0.26) * D, ease: "power1.out" }, 0.015 * D)); // the dim dips, not clears, between menus
+  }
+  async function run() {
+    if (M.busy) return;
+    while (M.want !== undefined && M.want !== M.open) {
+      const next = M.want; M.busy = true;
+      if (M.open) { const cur = M.open; M.open = null; await closeTl(cur, { switching: next !== null }); }
+      if (next && M.want === next) { M.open = next; await openTl(next); }
+      M.busy = false;
+    }
+    M.want = undefined;
+  }
+  const request = (id) => { M.want = id; run(); };
+
+  // Hover intent: open after 80 ms on a trigger, close 140 ms after leaving the whole nav (so a diagonal move into the
+  // panel never closes it). Hovering a plain link while a menu is open closes the menu.
+  let openT, closeT;
+  const hover = matchMedia("(hover: hover)").matches;
+  trigs.forEach((t) => {
+    const id = t.dataset.menu;
+    if (hover && id !== "all") t.addEventListener("mouseenter", () => { clearTimeout(closeT); clearTimeout(openT); openT = setTimeout(() => request(id), 80); });
+    t.addEventListener("click", () => request(M.open === id && M.want !== id ? null : (M.open === id ? null : id)));
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); request(id); setTimeout(() => panelOf(id).querySelector("a")?.focus(), 450 * D); }
+    });
+  });
+  nav.querySelectorAll("[data-nav], .cta, .gh, .logo").forEach((a) => a.addEventListener("mouseenter", () => { clearTimeout(openT); if (M.open) { clearTimeout(closeT); closeT = setTimeout(() => request(null), 140); } }));
+  nav.addEventListener("mouseleave", () => { clearTimeout(openT); closeT = setTimeout(() => request(null), 140); });
+  nav.addEventListener("mouseenter", () => clearTimeout(closeT));
+  wrap.addEventListener("click", (e) => { if (e.target.closest("a")) request(null); });
+  dim.addEventListener("click", () => request(null));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && M.open) { const t = trigOf(M.open); request(null); t?.focus(); } });
+  nav.addEventListener("focusout", (e) => { if (!nav.contains(e.relatedTarget)) request(null); });
+  addEventListener("scroll", () => { if (M.open && !M.busy) request(null); }, { passive: true });
+  window.__nav = { request, state: M };
+})();
+
 const navMark = $(".nav .logo .mark");
 function drawLogo(svg) {
   if (!gsap || !svg || calm) return;
@@ -142,6 +221,8 @@ function placeOverlays({ project, beads }) {
 }
 (async () => {
   // Bead positions: solve, on the wrack line, for the world x that lands at each screen fraction.
+  // ?scene=0 skips the 3D beach (for tests on machines without a GPU, and for very low-power devices).
+  if (new URLSearchParams(location.search).get("scene") === "0") { card.classList.add("no-webgl"); return; }
   const { startScene: start } = await import("./scene.js");
   scene = await start({
     canvas, calm,
