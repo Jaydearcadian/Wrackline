@@ -34,7 +34,11 @@ export interface Deployment {
     baseSepolia?: { talosTestUsdc?: Address; talosSagaVault?: Address; gate?: Address };
     lasna?: { watch?: Address };
   };
-  /** A second Wrackline stack (the recorded deployment uses it for the failure demonstration). */
+  /**
+   * A second Wrackline release stack, checked by `monitorAll` and allowlisted by the relay when present. The recorded
+   * deployment has none since the post-audit redeploy (the pre-audit failure-demonstration stack is in
+   * `PRE_AUDIT_DEPLOYMENTS`).
+   */
   failureDemo?: { baseSepolia: { gate: Address }; lasna: { watch: Address } };
   /** A decision-triggered circuit breaker. */
   breaker?: { sepolia: { controller: Address }; lasna: { watch: Address }; baseSepolia: { receiver: Address; vault: Address }; scope: Hex };

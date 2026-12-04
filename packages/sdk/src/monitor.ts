@@ -88,7 +88,7 @@ export async function monitorAll(clients: Clients, opts: DeploymentOptions = {})
       const d = await diagnoseWatch(clients, fd.lasna.watch, fd.baseSepolia.gate, opts);
       return {
         status: d.severity, findings: d.findings,
-        headline: headlineOf(d.findings, `Recovered from the Run E debt. ${d.gate?.releasedCount ?? 0n} payouts released.`),
+        headline: headlineOf(d.findings, `Watching ${d.watch.origins.length} origin events. ${d.gate?.releasedCount ?? 0n} payouts released.`),
         metrics: { active: d.watch.active, seen: s(d.watch.counters.seen), released: s(d.gate?.releasedCount ?? 0n), debt: s(d.watch.debt), eventsRemaining: s(d.estimatedEventsRemaining) },
       };
     }));

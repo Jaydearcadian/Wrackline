@@ -349,8 +349,9 @@ dig="$( source "$ROOT/origins/origins.sh"; cleara_digest 11155111 0x52Ee91dF0578
 if command -v python3 >/dev/null; then
   EMIT=0x52ee91df05783b31d5a12a8636c350499fab4316
   MOCKE=0x00000000000000000000000000000000000000aa
-  WATCH=0x798f07d29c8913266d2ab58f8bcca2e58bc4a271
-  GATE=0xab242cdf96b5826a495fd648c03e66713f265d92
+  # The current live release stack (deployments/release.env), lower-cased: the fake chain keys its state by address.
+  WATCH=0x5374c4df49a5dff4469e962cd3b28867c5e528a2
+  GATE=0x116faace9518ea4e42fa6fed50fc238a1a129b07
   OTX=0x$(printf '1%.0s' {1..64}); RTX=0x$(printf '2%.0s' {1..64}); DTX=0x$(printf '3%.0s' {1..64})
   KEY=0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248
   REALF="$TMP/real.env"; printf 'CLEARA_ADAPTER=%s\n' "$EMIT" > "$REALF"

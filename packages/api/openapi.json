@@ -3635,7 +3635,7 @@
       "post": {
         "operationId": "wrackline_prepare_release",
         "summary": "Prepare an unsigned release against the gate's proof (finds the proof if no eventId is given)",
-        "description": "Build the UNSIGNED release(commitmentId, eventId) that pays a funded commitment's beneficiary against the gate's recorded proof of the origin event. Anyone may send it; it can only pay the recorded beneficiary. Without `eventId` it searches the gate's Proven events for the commitment's key (and required outcome), walking back up to `lookbackSeconds` (default 6 h) or from `fromBlock`, and picks a proof recorded AFTER the commit with an origin amount at least the commitment's minimum. The result carries the commitment, the proof, `check` (the gate's own checks, run offline: NotFunded, NotProven, WrongKey, WrongOutcome, ProvenBeforeCommit, BelowMinimum) and `search` (where the scan stopped; an incomplete scan that found nothing does NOT mean there is no proof). No transaction is returned when the check fails. Release promptly: from reclaimAfter the sponsor can reclaim it.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 20 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
+        "description": "Build the UNSIGNED release(commitmentId, eventId) that pays a funded commitment's beneficiary against the gate's recorded proof of the origin event. Anyone may send it; it can only pay the recorded beneficiary. Without `eventId` it first asks the gate (`releasingProofOf`, one read); if the gate names no proof it searches the gate's Proven events for the commitment's key (and required outcome), walking back up to `lookbackSeconds` (default 6 h) or from `fromBlock`, and picks a proof recorded AFTER the commit with an origin amount at least the commitment's minimum. The result carries the commitment, the proof, `check` (the gate's own checks, run offline: NotFunded, NotProven, WrongKey, WrongOutcome, ProvenBeforeCommit, BelowMinimum) and `search` (where the scan stopped; an incomplete scan that found nothing does NOT mean there is no proof). No transaction is returned when the check fails. Once a releasing proof is on the gate the sponsor can no longer reclaim the commitment (ReleasableByProof); until the proof lands, the sponsor can reclaim it from reclaimAfter.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 20 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -3774,7 +3774,7 @@
       "post": {
         "operationId": "wrackline_prepare_reclaim",
         "summary": "Prepare an unsigned reclaim",
-        "description": "Build the UNSIGNED reclaim transaction for a commitment. The only recovery when no origin event comes. Sponsor only, only while Funded, only at or after reclaimAfter by the chain's clock.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
+        "description": "Build the UNSIGNED reclaim transaction for a commitment. The only recovery when no origin event comes. Sponsor only, only while Funded, only at or after reclaimAfter by the chain's clock, and only while no proof recorded on the gate would release it (otherwise the gate reverts ReleasableByProof(commitmentId, eventId): release it instead). Simulate before signing.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -4440,7 +4440,7 @@
     },
     {
       "id": "release-race",
-      "text": "Release promptly. From reclaimAfter the sponsor can reclaim a commitment that is still funded, even if its proof has landed and nobody has released it yet."
+      "text": "Leave time for delivery before reclaimAfter. Once a proof that would release a commitment is on the gate, the sponsor can no longer reclaim it (the gate reverts ReleasableByProof). Until that proof lands, from reclaimAfter the sponsor can still reclaim a funded commitment, even if the origin event has already happened."
     },
     {
       "id": "debt-is-silent",

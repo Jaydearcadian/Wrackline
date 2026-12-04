@@ -23,7 +23,8 @@ and *freezes*. Testnet, unaudited.
   fans out the same authenticated freeze callback, so the receiver, `Guardable` and the rest are reused unchanged. It
   latches after one trip and the owner re-arms, so a persistent condition cannot freeze-unfreeze in a costly loop. Bounded
   by the primitive: Reactive matches exact values, so the threshold is computed inside `react()`, and it can never react
-  to something *not* happening (a stopped price feed, a missed heartbeat). Proven live in `docs/EVIDENCE.md` Run H. It is
+  to something *not* happening (a stopped price feed, a missed heartbeat). Proven live in `docs/EVIDENCE.md` Run H, on the
+  pre-audit deployment. It is
   an EXPERIMENT on the `experiments` branch. The rule is fixed at deployment: there is no setter, so a new rule is a new
   watch.
 - **Detection trusts its metric, and the latch is a blind spot (audit C-09).** Whoever can emit the watched event can trip
@@ -93,9 +94,14 @@ Until step 4, a decision is counted and skipped as not-configured, never acted o
 
 ## Live proof
 
-See [`docs/EVIDENCE.md`](EVIDENCE.md) Run G: a real decision on Sepolia froze a real vault on Base Sepolia in under 15
-seconds, the frozen vault rejected a withdrawal while still accepting a deposit, and the local timelocked unfreeze brought
-it back.
+See [`docs/EVIDENCE.md`](EVIDENCE.md) Run G, on the pre-audit deployment: a real decision on Sepolia froze a real vault
+on Base Sepolia in under 15 seconds, the frozen vault rejected a withdrawal while still accepting a deposit, and the
+local timelocked unfreeze brought it back.
+
+The breaker and detection stacks were redeployed with the audit fixes on 2026-12-04 (`deployments/breaker.env`,
+`deployments/detection.env`; `DEPLOYMENTS.breaker` and `DEPLOYMENTS.detection` in the SDK). The decision stack's scope
+is now `keccak256("breaker.vault.base")`; the detection scope is unchanged. Runs G and H used the pre-audit contracts
+(`PRE_AUDIT_DEPLOYMENTS` in the SDK).
 
 ## Tests
 

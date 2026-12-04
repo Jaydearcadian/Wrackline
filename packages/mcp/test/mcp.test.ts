@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { createWracklineServer, TOOLS, TOOL_NAMES, WRITE_TOOL_NAMES, SERVER_INSTRUCTIONS } from "../src/index.js";
 import { LIVE_RUNS } from "../../sdk/test/live-runs.js";
+import { DEPLOYMENTS } from "@wrackline/sdk";
 
 const LIVE = process.env.WRACKLINE_LIVE === "1";
 const live = LIVE ? it : it.skip;
@@ -71,7 +72,7 @@ describe("tool surface", () => {
 describe("offline tool behaviour", () => {
   it("get_deployments returns addresses plus the limits, without any network call", async () => {
     const out = json(await client.callTool({ name: "wrackline_get_deployments", arguments: {} }));
-    expect(out.result.live.baseSepolia.gate).toBe("0xab242cDf96b5826A495fD648c03e66713F265D92");
+    expect(out.result.live.baseSepolia.gate).toBe(DEPLOYMENTS.live.baseSepolia.gate);
     expect(out.result.live.independent).toBe(false);
     expect(out.limits.join(" ")).toMatch(/not independent|unmodified code/i);
   });

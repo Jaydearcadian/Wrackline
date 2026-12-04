@@ -54,7 +54,7 @@ describe("meta routes and safety headers", () => {
 describe("offline routes", () => {
   it("GET /v1/deployments returns the addresses and the limits", async () => {
     const j: any = await (await get("/v1/deployments")).json();
-    expect(j.result.live.baseSepolia.gate).toBe("0xab242cDf96b5826A495fD648c03e66713F265D92");
+    expect(j.result.live.baseSepolia.gate).toBe(DEPLOYMENTS.live.baseSepolia.gate);
     expect(j.result.live.independent).toBe(false);
     expect(j.limits.length).toBeGreaterThanOrEqual(8);
   });
@@ -91,7 +91,7 @@ describe("validation and error mapping", () => {
     expect(j.error.issues[0].path).toBe("gate");
   });
   it("rejects unknown parameters rather than ignoring them (strict schema)", async () => {
-    const r = await get("/v1/gate?gate=0x0119A8A24870Ce3C671233dC347458B10325340C&rpc=http://169.254.169.254/");
+    const r = await get(`/v1/gate?gate=${DEPLOYMENTS.live.baseSepolia.gate}&rpc=http://169.254.169.254/`);
     expect(r.status).toBe(400);
   });
   it("never accepts an RPC URL from a caller, in query or body", async () => {
@@ -181,7 +181,8 @@ describe("live (public testnet RPC, read-only)", () => {
     expect(j.limits.length).toBeGreaterThanOrEqual(9);
   });
   live("a mis-paired watch and gate is reported critical, over HTTP", async () => {
-    const j: any = await (await get(`/v1/watch/diagnose?watch=${DEPLOYMENTS.live.lasna.watch}&gate=${DEPLOYMENTS.failureDemo.baseSepolia.gate}`)).json();
+    // The pre-audit gate trusts the pre-audit watch, not the live one.
+    const j: any = await (await get(`/v1/watch/diagnose?watch=${DEPLOYMENTS.live.lasna.watch}&gate=${PRE_AUDIT_DEPLOYMENTS.live.baseSepolia.gate}`)).json();
     expect(j.result.healthy).toBe(false);
     expect(j.result.findings.map((f: any) => f.code)).toContain("gate-wrong-sender");
   });
@@ -235,7 +236,7 @@ describe("the shipped wrackline-api binary", () => {
       expect(err).toMatch(/127\.0\.0\.1/);
       expect(err).toMatch(/no keys, testnet, writes disabled/);
       const dep: any = await (await fetch(`http://127.0.0.1:${port}/v1/deployments`)).json();
-      expect(dep.result.live.lasna.watch).toBe("0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271");
+      expect(dep.result.live.lasna.watch).toBe(DEPLOYMENTS.live.lasna.watch);
       const bad = await fetch(`http://127.0.0.1:${port}/v1/gate?gate=zzz`);
       expect(bad.status).toBe(400);
     } finally {
@@ -249,7 +250,7 @@ describe("the shipped wrackline-api binary", () => {
 // ---------------------------------------------------------------------------------------------------------------
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { keccak256, type Hex } from "viem";
-import { DEPLOYMENTS, clearaObligationKey, commitmentIdOf, prepareReclaim, prepareRelease, talosSagaKey } from "@wrackline/sdk";
+import { DEPLOYMENTS, PRE_AUDIT_DEPLOYMENTS, clearaObligationKey, commitmentIdOf, prepareReclaim, prepareRelease, talosSagaKey } from "@wrackline/sdk";
 
 const acct = privateKeyToAccount(generatePrivateKey());
 const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n, type: "eip1559" as const };
@@ -450,9 +451,9 @@ describe("breaker, clearing and monitor routes (offline)", () => {
 });
 
 describe("breaker, clearing and monitor routes (live, read-only)", () => {
-  live("GET /v1/monitor returns all five components with real data", async () => {
+  live("GET /v1/monitor returns all four components with real data", async () => {
     const j: any = await (await get("/v1/monitor")).json();
-    expect(j.result.components).toHaveLength(5);
+    expect(j.result.components).toHaveLength(4);
     expect(j.result.components.some((c: any) => c.status === "unknown")).toBe(false);
   });
   live("GET /v1/breaker/diagnose returns the controller's owner and, for detection, the metric emitter's owner", async () => {

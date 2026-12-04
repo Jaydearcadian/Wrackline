@@ -7,9 +7,29 @@ lists the changed addresses.
 ## Unreleased: contract audit fixes
 
 0.1.0 has not been published, so these changes ship in the first published version; "breaking" is relative to the
-0.1.0 entry below. Follows the contract changes of the 2026-12 audit (docs/audit/CONTRACT_CHANGES.md). **Every
-contract must be redeployed**: until the redeploy is recorded, the addresses in `DEPLOYMENTS` name the retired
-contracts, and reads against them fail to decode with these ABIs. Breaking changes are marked (breaking).
+0.1.0 entry below. Follows the contract changes of the 2026-12 audit (docs/audit/CONTRACT_CHANGES.md). Breaking
+changes are marked (breaking).
+
+### Deployments (redeployed 2026-12-04)
+
+- (breaking) Every Wrackline contract was redeployed with the fixes, and `DEPLOYMENTS` names the new ones
+  (`recordedAt: "2026-12-04"`; records in `deployments/*.env`). The Cleara and Talos origins did not change.
+  - `live`: gate `0xab24…5D92` -> `0x116F…9B07`; watch (Lasna) `0x798f…a271` -> `0x5374…28a2`. `talosTestUsdc` on
+    Base Sepolia is still `0x798f…a271`.
+  - `breaker`: controller `0xcD2d…3482` -> `0xC8AA…C0Ee`, watch `0x4CAc…da77` -> `0x8de9…3D43`, receiver
+    `0x39Cb…2b6D` -> `0xC1Ab…8799`, vault `0x85f3…0Fc8` -> `0x5f53…E757`; `scope` is now
+    `keccak256("breaker.vault.base")` = `0x6206…9f40`.
+  - `detection`: emitter `0xa321…888a` -> `0xDf3A…ee6D`, watch `0x0197…62Ee` -> `0x616e…B145`, receiver
+    `0x9385…71cD` -> `0xE54B…DF2B`, vault `0x116e…e5B8` -> `0x797D…608e`; `scope` unchanged.
+  - `clearing`: ledger `0x3fE7…43D5` -> `0xF004…A689`, vault `0x7AE9…b40d` -> `0x32FE…Ffdb`, engine `0xa250…cB3B` ->
+    `0xcD2d…3482` (on Lasna; the same address was the pre-audit breaker controller on Sepolia);
+    `ledgerDeployedAtBlock` `67177238` -> `67411278`.
+- (breaking) `DEPLOYMENTS.failureDemo` is removed: its pre-audit gate and watch do not fit these ABIs. `monitorAll`
+  therefore reports four components by default (no `wrackline-failure-demo`), and the relay's default allowlist no
+  longer lists a failure-demo gate or watch. The optional `failureDemo` section of `Deployment` is still honoured for
+  your own deployments.
+- New `PRE_AUDIT_DEPLOYMENTS` (frozen): the contracts of the first live runs (2026-12-03, docs/EVIDENCE.md), kept so the
+  evidence stays checkable. Do not drive them with this SDK.
 
 ### Release (gate)
 
@@ -34,6 +54,12 @@ contracts, and reads against them fail to decode with these ABIs. Breaking chang
   that proof; the released commitment's id must recompute from the origin key and its recorded sponsor and outcome).
   Without `releaseTx` the payout row is UNVERIFIED. Hop rows are renumbered (5 release, 6 binding).
 - `WatchState.counters.skippedPaused`. A paused watch is now a `warning` (was `info`).
+- Audit R-01: the gate keeps a per-key list of proofs and refuses a `reclaim` while a proof that would release the
+  commitment is recorded (`ReleasableByProof(commitmentId, eventId)`). New `getReleasingProof(clients, gate,
+  commitmentId)` (one `releasingProofOf` read; `null` if none or not Funded). `findProof` asks the gate first and
+  returns that proof without scanning logs (its `match.txHash` is then `0x` and `windows` 0); it falls back to the log
+  walk when the gate names none or the read fails. `prepareReclaim` lists the new requirement. ABIs gain
+  `proofsOfKey(bytes32)`, `releasingProofOf(bytes32)` and the `ReleasableByProof` error.
 
 ### Clearing
 
@@ -69,8 +95,9 @@ contracts, and reads against them fail to decode with these ABIs. Breaking chang
   `coverShortfall`); the controller allows `trip`, `acceptOwnership`; receivers allow `acceptGuardian`. The proposing
   steps (`transferOwnership`, receiver `setGuardian`) stay off the relay.
 - `LIMITS`: `no-delivery-ack` says the callback's proof is `Proven` and payout needs a release; `commit-before-event`
-  describes the exact ordering; new `release-race` (from `reclaimAfter` a funded commitment can be reclaimed even after
-  its proof landed).
+  describes the exact ordering; new `release-race`: leave time for delivery before `reclaimAfter`, because until the
+  proof lands the sponsor can reclaim a funded commitment even if the origin event happened (once a releasing proof is
+  on the gate, reclaim reverts, audit R-01).
 - `monitorAll` metrics: `active` on watch tiles, `skippedPaused`, and for clearing `epochsFailed`, `openParticipants`,
   `unwindableEpochs`, `vaultBound`.
 

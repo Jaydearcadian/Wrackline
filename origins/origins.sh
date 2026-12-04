@@ -129,7 +129,7 @@ send() {
     if wl_timed_out "$rc"; then echo "TIMEOUT: $h was broadcast but has no receipt after ${RECEIPT_TIMEOUT}s. It may still mine. Check it before re-running; a re-run sends it again." >&2; exit 3; fi
     echo "could not read the receipt of $h. Check it before re-running." >&2; exit 3
   fi
-  case "$st" in 1|0x1|"1 (success)") ;; *) echo "tx $h did not succeed (status $st)" >&2; exit 1 ;; esac
+  case "$st" in 1|0x1|true|"1 (success)") ;; *) echo "tx $h did not succeed (status $st)" >&2; exit 1 ;; esac
   printf '%s\n' "$h"
 }
 call() { cast call "$@"; }

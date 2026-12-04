@@ -88,7 +88,7 @@ describe("breaker and clearing prepared transactions are unsigned and encode the
     expect("prepareCoverShortfall" in clearing).toBe(false);
   });
   it("scopeOf matches the label convention of the live deployments", () => {
-    expect(breaker.scopeOf("wrackline.vault.base")).toBe(D.breaker.scope);
+    expect(breaker.scopeOf("breaker.vault.base")).toBe(D.breaker.scope); // deployments/breaker.env SCOPE_LABEL
     expect(breaker.scopeOf("detection.vault.base")).toBe(D.detection.scope);
   });
 });
@@ -161,7 +161,7 @@ describe("monitorAll fails closed", () => {
     const broken = new Proxy({}, { get: () => async () => { throw new Error("rpc down"); } });
     const clients = { sepolia: broken, baseSepolia: broken, lasna: broken } as unknown as Clients;
     const m = await monitorAll(clients);
-    expect(m.components).toHaveLength(5);
+    expect(m.components).toHaveLength(4);
     for (const c of m.components) {
       expect(c.status).toBe("unknown");
       expect(c.headline).toMatch(/unverified, not healthy/);
@@ -172,7 +172,7 @@ describe("monitorAll fails closed", () => {
   it("covers every deployed slice", async () => {
     const broken = new Proxy({}, { get: () => async () => { throw new Error("x"); } });
     const m = await monitorAll({ sepolia: broken, baseSepolia: broken, lasna: broken } as unknown as Clients);
-    expect(m.components.map((c) => c.id)).toEqual(["wrackline-live", "wrackline-failure-demo", "breaker-decision", "breaker-detection", "clearing"]);
+    expect(m.components.map((c) => c.id)).toEqual(["wrackline-live", "breaker-decision", "breaker-detection", "clearing"]);
   });
   it("keccak label helper is stable", () => {
     expect(keccak256(toHex("detection.vault.base"))).toBe(D.detection.scope);

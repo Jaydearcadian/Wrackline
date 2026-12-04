@@ -17,10 +17,10 @@ function at(path: string) {
 }
 
 describe.skipIf(!live)("web app against the live testnets", () => {
-  it("monitor board reads all five components", async () => {
+  it("monitor board reads all four components", async () => {
     at("monitor");
     await screen.findByRole("status", {}, { timeout: T });
-    for (const id of ["wrackline-live", "wrackline-failure-demo", "breaker-decision", "breaker-detection", "clearing"]) {
+    for (const id of ["wrackline-live", "breaker-decision", "breaker-detection", "clearing"]) {
       expect(screen.getByTestId(`tile-${id}`)).toBeTruthy();
     }
     // Every watch tile states whether it is active (paused watches are warnings since the audit fixes).

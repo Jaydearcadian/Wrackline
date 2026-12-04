@@ -55,8 +55,10 @@ Do not soften these, and do not omit them to make a result sound better. They ar
 8. **The live origins are not independent.** The Cleara and Talos contracts are the owner's unmodified code, freshly
    deployed by the same operator who runs Wrackline. A run against them shows the pieces working together. Never describe
    it as an unrelated third party's event releasing a payout.
-9. **Release promptly.** From `reclaimAfter` the sponsor can reclaim a commitment that is still funded, even if its proof
-   has landed and nobody has released it yet.
+9. **Leave time for delivery before `reclaimAfter`.** Once a proof that would release a commitment is on the gate, the
+   sponsor can no longer reclaim it: `reclaim` reverts `ReleasableByProof(commitmentId, eventId)` and the payout belongs
+   to the beneficiary. Until that proof lands, from `reclaimAfter` the sponsor can still reclaim a funded commitment, even
+   if the origin event has already happened.
 
 Two scope statements to repeat when relevant:
 
@@ -140,8 +142,9 @@ Prepare (unsigned transactions for the user's wallet):
 3. If healthy: `wrackline_get_commitment` (with the `sponsor`). Was one funded **before** the event? A proof recorded
    before the commit can never release it.
 4. Still `Funded`? The callback may have landed and nobody released it: `wrackline_prepare_release` with the
-   `commitmentId` finds the proof. If its `check` passes, the user (or anyone) signs and sends the release; do it before
-   `reclaimAfter`. If the check fails, explain the blocker (`WrongOutcome`: the event was the other outcome;
+   `commitmentId` finds the proof (it asks the gate's `releasingProofOf` first, then scans `Proven` logs). If its `check`
+   passes, the user (or anyone) signs and sends the release. While that proof is on the gate the sponsor cannot reclaim,
+   so there is no deadline race once it has landed. If the check fails, explain the blocker (`WrongOutcome`: the event was the other outcome;
    `BelowMinimum`: the origin reported too little; `ProvenBeforeCommit`: committed too late).
 5. `wrackline_find_receipts` to see whether a `Wracklined` receipt exists at all. Check `complete`: if it is false,
    `truncated` says why (`window-cap` or `limit`) and `scannedFromBlock` says how far back it got. "No receipt found" in
@@ -211,7 +214,8 @@ guardian role and makes the new owner a guardian.
 1. Use the matching `wrackline_prepare_*` tool.
 2. `wrackline_simulate_transaction` with the user's address as `from`. If it reverts, **stop** and explain the decoded
    revert in plain words (`ReclaimLocked` means too early, `NotSponsor` means the wrong wallet, `NotFunded` means it was
-   already released or reclaimed). Do not ask the user to sign something that will revert.
+   already released or reclaimed, `ReleasableByProof` means a proof that releases the commitment is on the gate, so it
+   can only be released). Do not ask the user to sign something that will revert.
 3. Ask the user to sign it in their own wallet and give you the signed bytes. Use the nonce the simulation returned.
 4. `wrackline_send_signed_transaction`. If the result says `refused`, report the reasons. Do not try to reshape the
    transaction to get past the allowlist.
@@ -229,8 +233,12 @@ guardian role and makes the new owner a guardian.
 - Keys: a Cleara commitment is keyed on the `obligationId` and a Talos one on the `sagaId`. Both are the origin event's
   `topic1`. `wrackline_get_commitment` accepts `origin` plus `label` to derive them the way this repo's scripts do, plus the
   `sponsor`.
-- Reclaim only works for the **sponsor**, only while `Funded`, and only when the **chain's** clock has passed
-  `reclaimAfter`. Judge `reclaimable` from the tool, never from your own clock.
+- Reclaim only works for the **sponsor**, only while `Funded`, only when the **chain's** clock has passed
+  `reclaimAfter`, and only while no proof recorded on the gate would release the commitment (otherwise
+  `ReleasableByProof`). Judge `reclaimable` from the tool, never from your own clock, and simulate the reclaim: a
+  `reclaimable` commitment can still be blocked by a recorded proof.
+- A commitment id is one-shot per sponsor, key and outcome. After a reclaim, the same sponsor cannot fund the same key with
+  the same `requiredTopic0` again (`AlreadyCommitted`); use another outcome filter or another sponsor account.
 
 ## Reading results correctly
 

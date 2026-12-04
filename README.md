@@ -41,8 +41,9 @@ Read this before anything else. Every claim below is also enforced in code or te
   transaction pays and emits `Wracklined`. `WracklineWatch.requested` means "requested", not "delivered".
 - **Commit before the event.** A proof releases only commitments funded before it was recorded. A proof recorded before
   the commit can never release it.
-- **Release promptly.** From `reclaimAfter` the sponsor can reclaim a commitment that is still funded, even after its
-  proof has landed.
+- **Leave time for delivery before `reclaimAfter`.** Once a proof that would release a commitment is on the gate, the
+  sponsor can no longer reclaim it (`ReleasableByProof`, audit R-01). Until that proof lands, from `reclaimAfter` the
+  sponsor can still reclaim a funded commitment, even if the origin event has already happened.
 - **The payout is not the origin amount.** The origin reports its own units (Cleara's mock token has 18 decimals,
   Talos' has 6). The gate pays the committed amount in the committed token.
 
@@ -52,17 +53,17 @@ Read this before anything else. Every claim below is also enforced in code or te
 |---|---|---|
 | Contracts | Written and compiled. 164 offline tests pass, 175 with the fork suites | `forge test` |
 | Origin event identities | Read back from deployed bytecode, and from logs the real contracts emit | `script/preflight.sh origins`, `test/RealOrigins.t.sol` |
-| Live deployment | **Done** on Sepolia, Base Sepolia and Lasna. Addresses in `docs/EVIDENCE.md` | `script/preflight.sh all` (19 checks) |
-| **Live end to end, real Cleara** | **Done.** A settlement through Cleara's own adapter released a payout via the real Reactive network | `docs/evidence/run-1-cleara.txt` |
-| **Live end to end, real Talos** | **Done.** A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
-| Reclaim path live | **Done.** A commitment no event could match was reclaimed by the sponsor after the delay | `docs/EVIDENCE.md` Run D |
-| Failure demonstration (unfunded watch) | **Done.** A watch in debt silently stopped receiving events. Funding fixed it going forward only, and the stranded commitment was reclaimed | `docs/EVIDENCE.md` Run E |
-| Cross-chain circuit breaker | **Built and run live.** A decision on Sepolia froze a vault on Base Sepolia in under 15s, then a local timelocked unfreeze lifted it. 42 tests | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run G |
-| Breaker with automatic detection | **Built and run live.** A metric event over the per-event cap on Sepolia tripped the detector on Lasna, which froze a vault on Base Sepolia. The detector was left latched and the vault frozen | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run H |
-| Reactive clearing | **Built and run live.** A 3-party ring owing 240 gross was netted on Lasna and the vault moved 40 | `docs/CLEARING_DESIGN.md`, `docs/EVIDENCE.md` Run I |
+| Live deployment | **Done** on Sepolia, Base Sepolia and Lasna. Every Wrackline contract was redeployed with the audit fixes on 2026-12-04: addresses in `packages/sdk/src/deployments.ts` (`DEPLOYMENTS`) and `deployments/*.env`. The pre-audit addresses of the runs below are in `docs/EVIDENCE.md` and `PRE_AUDIT_DEPLOYMENTS` | `script/preflight.sh all` (19 checks) |
+| **Live end to end, real Cleara** | **Done** (pre-audit deployment). A settlement through Cleara's own adapter released a payout via the real Reactive network | `docs/evidence/run-1-cleara.txt` |
+| **Live end to end, real Talos** | **Done** (pre-audit deployment). A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
+| Reclaim path live | **Done** (pre-audit deployment). A commitment no event could match was reclaimed by the sponsor after the delay | `docs/EVIDENCE.md` Run D |
+| Failure demonstration (unfunded watch) | **Done** (pre-audit deployment; that stack is not in `DEPLOYMENTS` any more). A watch in debt silently stopped receiving events. Funding fixed it going forward only, and the stranded commitment was reclaimed | `docs/EVIDENCE.md` Run E |
+| Cross-chain circuit breaker | **Built and run live** (pre-audit deployment). A decision on Sepolia froze a vault on Base Sepolia in under 15s, then a local timelocked unfreeze lifted it. 42 tests | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run G |
+| Breaker with automatic detection | **Built and run live** (pre-audit deployment). A metric event over the per-event cap on Sepolia tripped the detector on Lasna, which froze a vault on Base Sepolia. That pre-audit detector was left latched and its vault frozen | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run H |
+| Reactive clearing | **Built and run live** (pre-audit deployment). A 3-party ring owing 240 gross was netted on Lasna and the vault moved 40 | `docs/CLEARING_DESIGN.md`, `docs/EVIDENCE.md` Run I |
 | Developer tools | **Built and tested for all three uses.** SDK slices (`wrackline`, `breaker`, `clearing`, `monitorAll`), MCP server (32 tools, plus 1 opt-in write), HTTP API with OpenAPI (35 paths), agent skill, `script/deploy.sh` for your own breaker, detection or clearing stack, `.env.example`. None signs or holds a key. The write path broadcasts only transactions you already signed, is off by default, and was exercised live (`docs/EVIDENCE.md` Run F) | `docs/DEVELOPERS.md`, `npm test` |
 | Web app and monitoring board | **Built and tested.** Static site (`apps/web`): a board that reads every component every 30 s, and read/write pages for release, freeze and net. Writes go through the visitor's own wallet after an in-browser simulation. Tested in jsdom and in headless Chromium against the live testnets, with a fake wallet; no transaction has been sent from the app itself yet | `docs/DEVELOPERS.md#web-app-appsweb` |
-| Security review | **Internal only, not an independent audit.** The contract findings (C-01 to C-16) are fixed in `src/` and the SDK, MCP, API, web app and scripts follow the new contracts (`docs/audit/CONTRACT_CHANGES.md`), but **every contract must be redeployed**: the live addresses are still the pre-fix contracts, which the current tools cannot read. Until the redeploy, treat the live stack as retired | `docs/AUDIT.md`, `docs/audit/CONTRACT_CHANGES.md` |
+| Security review | **Internal only, not an independent audit.** The contract findings (C-01 to C-16) and the review finding R-01 are fixed in `src/`, the SDK, MCP, API, web app and scripts follow the new contracts (`docs/audit/CONTRACT_CHANGES.md`), and every Wrackline contract was redeployed on 2026-12-04. The live runs listed above were made on the pre-audit contracts | `docs/AUDIT.md`, `docs/audit/CONTRACT_CHANGES.md` |
 | Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 
 "Real origin" here means the owner's unmodified Cleara and Talos code, freshly deployed for this buildathon. It is not

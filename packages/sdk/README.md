@@ -6,8 +6,8 @@ obligations multilaterally), plus the Cleara settlement adapter and Talos saga v
 
 > **Testnet only. Not audited. Not for real funds.** An internal review found contract issues, including a Critical one
 > in clearing ([docs/AUDIT.md](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/AUDIT.md)). They are fixed in
-> the contracts this SDK's ABIs follow, and every contract must be redeployed: until the redeploy is recorded in
-> `DEPLOYMENTS`, its addresses are the retired contracts and reads against them fail to decode.
+> the contracts this SDK's ABIs follow, and every Wrackline contract was redeployed on 2026-12-04: `DEPLOYMENTS` names
+> the new contracts. None has had an independent audit.
 > The live Cleara and Talos contracts are the owner's unmodified code, deployed by the same operator: runs against them
 > are not an independent party's events.
 
@@ -43,7 +43,7 @@ if (!d.healthy) {
 
 | Import | What |
 |---|---|
-| `diagnoseWatch`, `getWatchState`, `getGateState`, `getCommitment`, `prepareCommit`, `findProof`, `prepareRelease`, `prepareReclaim`, ... (also as `wrackline.*`) | Release: commit (sponsor-bound id, optional required outcome), find the `Proven` proof, release, reclaim |
+| `diagnoseWatch`, `getWatchState`, `getGateState`, `getCommitment`, `prepareCommit`, `getReleasingProof`, `findProof`, `prepareRelease`, `prepareReclaim`, ... (also as `wrackline.*`) | Release: commit (sponsor-bound id, optional required outcome), find the `Proven` proof (the gate names it directly with `releasingProofOf`; `findProof` asks it first, then scans logs), release, reclaim. Once a releasing proof is on the gate, `reclaim` reverts `ReleasableByProof` |
 | `verifyRun`, `findWracklined` | Check a run hop by hop from chain state (callback with `Proven`, release with `Wracklined`); find receipts without guessing block windows |
 | `breaker.*` (`@wrackline/sdk/breaker`) | Cross-chain circuit breaker: diagnose, scope state, trip, local unfreeze |
 | `clearing.*` (`@wrackline/sdk/clearing`) | Multilateral clearing: preview netting offline, read an epoch, register, close, settle |
@@ -68,9 +68,13 @@ await monitorAll(clients, { deployments: mine });
 const rules = rulesFor({ deployments: mine });   // the relay allowlist for your contracts
 ```
 
-Chains are Ethereum Sepolia, Base Sepolia and Reactive Lasna. Note that three addresses are different contracts on
-different chains (for example `0x798f…a271` is the Talos USDC on Base Sepolia and the live watch on Lasna); the SDK keys
-on (chain, address), but an explorer on the wrong chain will mislead you.
+Chains are Ethereum Sepolia, Base Sepolia and Reactive Lasna. The same address can be different contracts on different
+chains (for example `0xcD2d…3482` is the clearing engine on Lasna in `DEPLOYMENTS` and the pre-audit breaker controller
+on Sepolia in `PRE_AUDIT_DEPLOYMENTS`); the SDK keys on (chain, address), but an explorer on the wrong chain will mislead
+you.
+
+`DEPLOYMENTS` is the post-audit stack, redeployed 2026-12-04. `PRE_AUDIT_DEPLOYMENTS` keeps the contracts of the first
+live runs so their evidence stays checkable on an explorer; this SDK's ABIs do not fit them, so do not drive them with it.
 
 ## Errors
 

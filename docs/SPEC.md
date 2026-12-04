@@ -103,6 +103,7 @@ struct Commitment { address sponsor; address beneficiary; address token; uint128
 struct Proof { bytes32 keyId; uint256 topic0; uint128 originAmount; uint64 seq; bytes32 originTxHash; }
 mapping(bytes32 commitmentId => Commitment) _commitments;
 mapping(bytes32 eventId => Proof) _proofs;               // routed(eventId) == (_proofs[eventId].seq != 0)
+mapping(bytes32 keyId => bytes32[] eventIds) _keyProofs; // every proof for a key, oldest first (audit R-01)
 mapping(address beneficiary => mapping(address token => uint256)) escrowed;
 ```
 
@@ -138,7 +139,9 @@ Body. O(1), touches no token, and **never reverts on a business miss**, because 
 | Condition | Result | Event |
 |---|---|---|
 | a proof for `eventId` already exists | return, first proof kept | `Duplicate` |
-| otherwise | store `Proof` (origin amount saturated at `uint128` max) | `Proven(eventId, keyId, topic0, originAmount, originTxHash)` |
+| otherwise | store `Proof` (origin amount saturated at `uint128` max) and append `eventId` to `_keyProofs[keyId]` | `Proven(eventId, keyId, topic0, originAmount, originTxHash)` |
+
+Only authenticated callbacks append, so a key's list holds only origin events the watch delivered.
 
 ### 4.4 `release(id, eventId)` (anyone)
 
@@ -155,14 +158,30 @@ returns `false`, burns gas or returns a huge payload does not fail the release. 
 
 ### 4.5 `reclaim(id)`
 
-Only the sponsor, only `Funded`, only at or after `reclaimAfter`. Marks `Reclaimed` before transferring. A late proof
-cannot release a reclaimed commitment (`test_eventAfterReclaimPaysNothing`).
+Only the sponsor, only `Funded`, only at or after `reclaimAfter`, and only while **no recorded proof would release the
+commitment** (audit R-01). Marks `Reclaimed` before transferring. A late proof cannot release a reclaimed commitment
+(`test_eventAfterReclaimPaysNothing`).
 
-**Reclaim races release at `reclaimAfter` (audit C-14).** From `reclaimAfter` on, a sponsor watching the origin chain can
-reclaim a still-funded commitment after the origin event was mined but before its proof landed or before anyone released.
-`MIN_RECLAIM_DELAY` (at least 10 minutes, `MIN_RECLAIM_DELAY_FLOOR`) only protects events well before `reclaimAfter`.
-Beneficiaries should treat `reclaimAfter` minus the delivery latency as the real deadline and release as soon as the
-proof lands.
+The proof check reads `_keyProofs[keyId]` from the newest entry back, and stops at the first proof recorded before the
+commit (seq only grows, so nothing older can qualify). If it meets a proof that `release` would accept (recorded after
+the commit, the required outcome if one is set, origin amount at least `minOriginAmount`), `reclaim` reverts
+`ReleasableByProof(id, eventId)`: the payout has been earned, and anyone can `release` it to the beneficiary. A proof
+recorded before the commit, of another outcome, or below the minimum does not block the reclaim. Tests:
+`test_R01_sponsorCannotReclaimAfterValidProofIsRecorded`, `test_R01_proofBeforeCommitDoesNotBlockReclaim`,
+`test_R01_proofsOfKeyListsEveryProofInOrder` (`test/review/GateReview.t.sol`).
+
+Views: `proofsOfKey(keyId)` returns every proof's event id for a key, oldest first. `releasingProofOf(id)` returns the
+newest proof that would release a `Funded` commitment now, or zero (also zero for any other status).
+
+**What is left of the reclaim race (audit C-14).** Before the proof lands, the sponsor can still reclaim from
+`reclaimAfter`, even if the origin event has already been mined: the gate cannot see an event whose callback has not
+arrived. `MIN_RECLAIM_DELAY` (at least 10 minutes, `MIN_RECLAIM_DELAY_FLOOR`) only protects events well before
+`reclaimAfter`. Sponsors and beneficiaries should leave at least the delivery latency between the expected event and
+`reclaimAfter`. Once the proof is on the gate, the race is over.
+
+A commitment id is one-shot per sponsor, key and `requiredTopic0` (audit R-03): after a reclaim (or a release) the same
+sponsor cannot commit to the same key with the same outcome filter again (`AlreadyCommitted`,
+`test_R03_sponsorCannotRecommitSameKeyAfterReclaim`).
 
 ### 4.6 `claim(token)`
 
@@ -170,7 +189,7 @@ Withdraws the caller's escrowed payout. Zeroes the balance before transferring.
 
 ### 4.7 No admin
 
-There is no owner, no pause, no rescue and no arbitrary call. The external surface is exactly 20 functions, pinned by
+There is no owner, no pause, no rescue and no arbitrary call. The external surface is exactly 22 functions, pinned by
 `test_externalSurfaceIsExactlyTheReviewedList`. A new function of any kind fails that test until reviewed.
 
 ## 5. Invariants
@@ -186,6 +205,7 @@ There is no owner, no pause, no rescue and no arbitrary call. The external surfa
 | I7 | No re-entry into `claim`, `reclaim`, `release` or `commit` during a payout | `test_reentryInto*IsBlockedByTheLock` assert the `Reentrancy` selector |
 | I10 | A proof never releases a commitment funded after it | `test_proofRecordedBeforeCommitCannotRelease` |
 | I11 | Nobody can occupy another sponsor's commitment id | `test_C05_*` in `test/audit_poc/GateAuditPoC.t.sol` |
+| I12 | A sponsor cannot reclaim a commitment that a recorded proof would release | `test_R01_*` in `test/review/GateReview.t.sol` |
 | I8 | `react()` never reverts | the two fuzz tests |
 | I9 | The gate's token balance equals the sum of `Funded` commitments plus unclaimed escrow | `Invariants.t.sol` (128 runs, 6,144 calls, mutation-tested) |
 
@@ -193,7 +213,7 @@ There is no owner, no pause, no rescue and no arbitrary call. The external surfa
 
 Gate: `InvalidParams`, `AlreadyCommitted`, `ReclaimTooSoon`, `TokenTransferFailed`, `NotFunded`, `NotSponsor`,
 `ReclaimLocked`, `NothingToClaim`, `Reentrancy`, `NotProven`, `WrongKey`, `WrongOutcome`, `ProvenBeforeCommit`,
-`BelowMinimum`. Inherited: `NotAuthorized` (wrong caller), `CallbackNotAuthorized`
+`BelowMinimum`, `ReleasableByProof(commitmentId, eventId)` (reclaim refused: a recorded proof releases it). Inherited: `NotAuthorized` (wrong caller), `CallbackNotAuthorized`
 (wrong injected sender), `InsufficientFunds`, `TransferFailed`.
 Watch: `InvalidConfig`, `NotOwner`, `GateAlreadySet`, `AlreadyPaused`, `NotPaused`. Inherited: `NotAuthorized`.
 
@@ -202,8 +222,8 @@ Watch: `InvalidConfig`, `NotOwner`, `GateAlreadySet`, `AlreadyPaused`, `NotPause
 - **Both contracts must hold funds.** The watch pays in REACT on Lasna, the gate pays in ETH on Base Sepolia. A
   contract in debt receives nothing, and nothing on-chain announces it. `script/preflight.sh health` reads debt.
 - **A failed callback still costs the gate.** Hence the no-revert rule in section 4.3.
-- **The callback gas limit is 400,000.** Measured: `route` about 122,000 in every case (it writes a fresh proof and touches
-  no token), duplicate about 33,000. `release`, an ordinary transaction, is about 202,000 with a token that burns its whole
+- **The callback gas limit is 400,000.** Measured: `route` about 166,000 for a fresh proof (it writes the proof, appends
+  its event id to the key's list and touches no token), duplicate about 33,000. `release`, an ordinary transaction, is about 202,000 with a token that burns its whole
   100,000 allowance (`test/GasBudget.t.sol`).
 - **Someone must call `release`.** The callback only records the proof. The beneficiary, the sponsor, or any keeper can
   release; `script/Release.s.sol` does it.

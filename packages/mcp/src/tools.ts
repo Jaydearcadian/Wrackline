@@ -466,7 +466,7 @@ const DEFS: Def[] = [
     title: "Prepare an unsigned release (auto-finds the proof)",
     kind: "prepare",
     description:
-      "Build the UNSIGNED release(commitmentId, eventId) that pays a funded commitment's beneficiary against the gate's recorded proof of the origin event. Anyone may send it; it can only pay the recorded beneficiary. Without `eventId` it searches the gate's Proven events for the commitment's key (and required outcome), walking back up to `lookbackSeconds` (default 6 h) or from `fromBlock`, and picks a proof recorded AFTER the commit with an origin amount at least the commitment's minimum. The result carries the commitment, the proof, `check` (the gate's own checks, run offline: NotFunded, NotProven, WrongKey, WrongOutcome, ProvenBeforeCommit, BelowMinimum) and `search` (where the scan stopped; an incomplete scan that found nothing does NOT mean there is no proof). No transaction is returned when the check fails. Release promptly: from reclaimAfter the sponsor can reclaim it.",
+      "Build the UNSIGNED release(commitmentId, eventId) that pays a funded commitment's beneficiary against the gate's recorded proof of the origin event. Anyone may send it; it can only pay the recorded beneficiary. Without `eventId` it first asks the gate (`releasingProofOf`, one read); if the gate names no proof it searches the gate's Proven events for the commitment's key (and required outcome), walking back up to `lookbackSeconds` (default 6 h) or from `fromBlock`, and picks a proof recorded AFTER the commit with an origin amount at least the commitment's minimum. The result carries the commitment, the proof, `check` (the gate's own checks, run offline: NotFunded, NotProven, WrongKey, WrongOutcome, ProvenBeforeCommit, BelowMinimum) and `search` (where the scan stopped; an incomplete scan that found nothing does NOT mean there is no proof). No transaction is returned when the check fails. Once a releasing proof is on the gate the sponsor can no longer reclaim the commitment (ReleasableByProof); until the proof lands, the sponsor can reclaim it from reclaimAfter.",
     input: { gate: address.optional(), commitmentId: bytes32, eventId: bytes32.optional(), lookbackSeconds: z.number().int().min(60).max(86_400).optional(), fromBlock: uint64.optional() },
     run: async (c, a: { gate?: string; commitmentId: string; eventId?: string; lookbackSeconds?: number; fromBlock?: string }, ctx) => {
       const gate = (a.gate ?? need(ctx.deployments.live?.baseSepolia?.gate, "gate")) as Address;
@@ -491,7 +491,7 @@ const DEFS: Def[] = [
     name: "wrackline_prepare_reclaim",
     title: "Prepare an unsigned reclaim",
     kind: "prepare",
-    description: "Build the UNSIGNED reclaim transaction for a commitment. The only recovery when no origin event comes. Sponsor only, only while Funded, only at or after reclaimAfter by the chain's clock.",
+    description: "Build the UNSIGNED reclaim transaction for a commitment. The only recovery when no origin event comes. Sponsor only, only while Funded, only at or after reclaimAfter by the chain's clock, and only while no proof recorded on the gate would release it (otherwise the gate reverts ReleasableByProof(commitmentId, eventId): release it instead). Simulate before signing.",
     input: { gate: address.optional(), commitmentId: bytes32 },
     run: async (_c, a: { gate?: string; commitmentId: string }, ctx) => withLimits(checkTargets(ctx, prepareReclaim((a.gate ?? need(ctx.deployments.live?.baseSepolia?.gate, "gate")) as Address, a.commitmentId as Hex))),
   },

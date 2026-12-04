@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getAddress, type Hex } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import {
-  createClients, DEPLOYMENTS, clearaObligationKey, talosSagaKey, getCommitment, getGateState, getWatchState, getProof,
+  createClients, DEPLOYMENTS, PRE_AUDIT_DEPLOYMENTS, clearaObligationKey, talosSagaKey, getCommitment, getGateState, getWatchState, getProof,
   diagnoseWatch, verifyRun, findWracklined, findProof, talos, cleara, TOPICS, eventIdOf, keyIdOf, checkRelease,
 } from "../src/index.js";
 import { LIVE_RUNS, type LiveReleaseRun } from "./live-runs.js";
@@ -47,8 +47,9 @@ d("diagnoseWatch (any healthy deployment)", () => {
     expect(dx.healthy).toBe(true);
     expect(dx.limits.length).toBeGreaterThanOrEqual(9);
   });
-  it("flags a wrong gate pairing as critical (live watch against the failure-demo gate)", async () => {
-    const dx = await diagnoseWatch(clients, L.lasna.watch, DEPLOYMENTS.failureDemo.baseSepolia.gate);
+  it("flags a wrong gate pairing as critical (live watch against the pre-audit gate)", async () => {
+    // The pre-audit gate is a real gate whose callback sender is the pre-audit watch, so both cross-checks must fail.
+    const dx = await diagnoseWatch(clients, L.lasna.watch, PRE_AUDIT_DEPLOYMENTS.live.baseSepolia.gate);
     expect(dx.healthy).toBe(false);
     const codes = dx.findings.map((f) => f.code);
     expect(codes).toContain("gate-wrong-sender");

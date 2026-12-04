@@ -1,7 +1,7 @@
 # Reactive-native clearing (EXPERIMENT: built and run live)
 
 **Status: built, offline-tested (fuzzed netting invariants in `test/clearing/`, audit regressions in `test/audit_poc/`), and run live once on
-testnet (`docs/EVIDENCE.md` Run I: a 3-party ring, 240 gross netted to 40 moved). Merged into `main` via PR #1. Not
+testnet (`docs/EVIDENCE.md` Run I, on the pre-audit deployment: a 3-party ring, 240 gross netted to 40 moved). Merged into `main` via PR #1. Not
 audited.** Tooling: the SDK's `clearing` slice, the `clearing_*` MCP tools and `/v1/clearing/*` routes, `script/deploy.sh
 clearing`, and the web app's Net page (`docs/DEVELOPERS.md`). The design choices below still stand; this header replaces the
 earlier "nothing is built yet" note. Contracts: `src/clearing/ClearingMath.sol`, `ObligationLedger.sol`,
@@ -10,8 +10,15 @@ earlier "nothing is built yet" note. Contracts: `src/clearing/ClearingMath.sol`,
 **Audit changes (2026-12, findings C-01 to C-04, C-11, C-12, C-15).** Registering an obligation now locks the debtor's
 collateral in the vault, the ledger enforces the participant cap and an amount range, the engine de-duplicates by
 sequence number and survives any failure of the clearing math, and an epoch whose settlement never lands can be unwound by
-anyone after a deadline. The live Run I used the earlier contracts. Constructor, function and event changes are listed in
+anyone after a deadline. The live Run I used the pre-audit contracts. The fixed stack was redeployed on 2026-12-04
+(`deployments/clearing.env`, `DEPLOYMENTS.clearing` in the SDK), with the same `MAX_PARTICIPANTS` (8) on the ledger and
+the engine, both read back (audit R-05). Constructor, function and event changes are listed in
 `docs/audit/CONTRACT_CHANGES.md`.
+
+**Epoch griefing (audit R-02, open).** The ledger's participant cap means sybils holding one token unit each can fill an
+epoch, so honest registrations revert. Every lock comes back at settlement, so it costs the attacker nothing, while each
+epoch bills the engine and the vault. Mitigations: a member allowlist on the ledger (not built) or a large `MIN_AMOUNT`
+(the deployed ledger uses 1), plus monitoring the engine's and vault's funding (`monitorAll`, the web board).
 
 ## What this is
 

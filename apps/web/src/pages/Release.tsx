@@ -14,11 +14,9 @@ import { prepareMintTestUsdc } from "../lib/harness";
 import { readToken } from "../lib/token";
 import { useAsync } from "../lib/useAsync";
 
-const STACKS = {
-  live: { label: "Live (Cleara + Talos origins)", watch: DEPLOYMENTS.live.lasna.watch, gate: DEPLOYMENTS.live.baseSepolia.gate },
-  failureDemo: { label: "Failure demo (Run E)", watch: DEPLOYMENTS.failureDemo.lasna.watch, gate: DEPLOYMENTS.failureDemo.baseSepolia.gate },
-} as const;
-type StackKey = keyof typeof STACKS;
+/** The one release stack: the live watch on Lasna and its gate on Base Sepolia (Cleara and Talos origins). */
+const WATCH = DEPLOYMENTS.live.lasna.watch;
+const GATE = DEPLOYMENTS.live.baseSepolia.gate;
 
 const KIND_LABEL: Record<number, string> = { 1: "Cleara settlement", 2: "Talos recovered", 3: "Talos rolled back" };
 const TOKEN = DEPLOYMENTS.live.baseSepolia.talosTestUsdc;
@@ -65,10 +63,7 @@ export function keyFor(origin: WatchOriginInfo, input: string): Hex {
 
 export function ReleasePage() {
   const { clients, account } = useApp();
-  const [stack, setStack] = useState<StackKey>("live");
-  const s = STACKS[stack];
-  // Keyed by stack: `diag.data` is only ever this stack's read, never the previous stack's while the new one loads or fails.
-  const diag = useAsync(() => diagnoseWatch(clients, s.watch, s.gate), [clients, stack]);
+  const diag = useAsync(() => diagnoseWatch(clients, WATCH, GATE), [clients]);
   const token = useAsync(() => readToken(clients, TOKEN, account), [clients, account]);
   const d = diag.data;
   const origins = d?.watch.origins ?? [];
@@ -78,27 +73,23 @@ export function ReleasePage() {
       <div className="page-head">
         <h2>Release: pay out on a proven origin event</h2>
         <div className="row">
-          <select value={stack} onChange={(e) => setStack(e.target.value as StackKey)} aria-label="stack">
-            {Object.entries(STACKS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-          </select>
           <ReadState loading={diag.loading} error={diag.error} updatedAt={diag.updatedAt} onRefresh={diag.refresh} />
         </div>
       </div>
       <p className="lede">
         A sponsor locks a payout on Base Sepolia against a future event on an origin chain. The watch on Reactive Lasna sees the
         event and the gate records a proof (<code>Proven</code>). Anyone then releases the payout against that proof. If the event
-        never comes, the sponsor reclaims after the timelock. Commit before the event, and release promptly: from the reclaim
-        time the sponsor can still take a funded commitment back.
+        never comes, the sponsor reclaims after the timelock. Commit before the event. Once a proof that would release the
+        commitment is on the gate, the gate refuses the sponsor's reclaim, so an earned payout cannot be taken back.
       </p>
 
-      {/* Keyed by stack (W-02): a switch remounts every form, so nothing typed or looked up for one stack carries over. */}
-      <div className="grid" key={stack}>
+      <div className="grid">
         <Card title={<>Watch and gate {d && <Badge status={d.severity} />}</>}>
           {d ? (
             <>
               <KV rows={[
-                ["Watch (Lasna)", <Addr chain="lasna" address={s.watch} />],
-                ["Gate (Base Sepolia)", <Addr chain="baseSepolia" address={s.gate} />],
+                ["Watch (Lasna)", <Addr chain="lasna" address={WATCH} />],
+                ["Gate (Base Sepolia)", <Addr chain="baseSepolia" address={GATE} />],
                 ["Active", yes(d.watch.active)],
                 ["Events seen / callbacks requested", `${d.watch.counters.seen} / ${d.watch.counters.requested}`],
                 ["Payouts released (gate)", String(d.gate?.releasedCount ?? 0n)],
@@ -122,14 +113,14 @@ export function ReleasePage() {
           {d ? <ReactiveFunding health={{ address: d.watch.watch, hasCode: d.watch.hasCode, balance: d.watch.balance, reserves: d.watch.reserves, debt: d.watch.debt, estimatedEventsRemaining: d.estimatedEventsRemaining }} role="watch" onDone={diag.refresh} /> : <p className="muted">Reading…</p>}
         </Card>
 
-        <CommitmentLookup gate={s.gate} origins={origins} decimals={token.data?.decimals ?? 6} />
+        <CommitmentLookup gate={GATE} origins={origins} decimals={token.data?.decimals ?? 6} />
 
         <Card title="Commit a payout">
-          {d ? <CommitForm gate={s.gate} origins={origins} minDelay={d.gate?.minReclaimDelaySeconds ?? 0n} decimals={token.data?.decimals ?? 6} symbol={token.data?.symbol ?? "tUSDC"} onDone={diag.refresh} /> : <p className="muted">Reading…</p>}
+          {d ? <CommitForm gate={GATE} origins={origins} minDelay={d.gate?.minReclaimDelaySeconds ?? 0n} decimals={token.data?.decimals ?? 6} symbol={token.data?.symbol ?? "tUSDC"} onDone={diag.refresh} /> : <p className="muted">Reading…</p>}
         </Card>
 
         <Card title="Test tokens and gate funding">
-          <TokenTools gate={s.gate} balance={token.data?.balance} decimals={token.data?.decimals ?? 6} symbol={token.data?.symbol ?? "tUSDC"} onDone={token.refresh} />
+          <TokenTools gate={GATE} balance={token.data?.balance} decimals={token.data?.decimals ?? 6} symbol={token.data?.symbol ?? "tUSDC"} onDone={token.refresh} />
         </Card>
       </div>
     </div>
@@ -226,6 +217,10 @@ function CommitmentLookup({ gate, origins, decimals }: { gate: Address; origins:
               <button onClick={() => void findTheProof(result)} disabled={!!busy}>{busy === "proof" ? "Searching Proven events…" : "Find the proof"}</button>
               {search && <ProofResult gate={gate} commitment={result} search={search} onDone={() => void lookup()} />}
               <h4>Reclaim</h4>
+              <p className="small muted">
+                Sponsor only, from the reclaim time, and only while no recorded proof would release it: otherwise the gate
+                reverts <code>ReleasableByProof</code> and the payout belongs to the beneficiary.
+              </p>
               <TxRunner label="reclaim this commitment" build={() => {
                 if (account && account.toLowerCase() !== result.sponsor.toLowerCase()) throw new InputError("Only the sponsor can reclaim. Connect the sponsor's wallet.");
                 return [prepareReclaim(gate, result.commitmentId)];
@@ -247,7 +242,8 @@ export function ProofResult({ gate, commitment, search, onDone }: { gate: Addres
         <>
           <KV rows={[
             ["Proof (event id)", <span className="mono small">{m.proof.eventId}</span>],
-            ["Proven in", <TxLink chain="baseSepolia" hash={m.txHash} />],
+            // A proof the gate named directly (releasingProofOf, audit R-01) comes without a log, so without a tx hash.
+            ["Proven in", m.txHash === "0x" ? "named by the gate (releasingProofOf), no log scan" : <TxLink chain="baseSepolia" hash={m.txHash} />],
             ["Outcome", outcomeLabel(m.proof.topic0).replace(/ only$/, "")],
             ["Origin amount (origin units)", String(m.proof.originAmount)],
             ["Proof sequence", `${m.proof.seq} (after the commit's ${commitment.createdSeq})`],

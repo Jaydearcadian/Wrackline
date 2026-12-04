@@ -85,9 +85,9 @@ d("clearing slice (live)", () => {
 });
 
 d("monitorAll (live)", () => {
-  it("reports all five components with real data", async () => {
+  it("reports all four components with real data", async () => {
     const m = await monitorAll(c);
-    expect(m.components).toHaveLength(5);
+    expect(m.components).toHaveLength(4);
     for (const x of m.components) expect(x.status, `${x.id}: ${x.error ?? ""}`).not.toBe("unknown");
     expect(m.components.find((x) => x.id === "clearing")!.metrics.vaultBound).toBe(true);
     for (const id of ["wrackline-live", "breaker-decision", "breaker-detection"]) expect(m.components.find((x) => x.id === id)!.metrics.active, id).toBe(true);

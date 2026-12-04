@@ -10,7 +10,7 @@ import {
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
-  CALLBACK_REQUEST_TOPIC, CHAINS, CHAIN_BY_ID, DELIVER_CALLBACK_SELECTOR, DEPLOYMENTS, RelayRejected, TOPICS, WRACKLINED_EVENT, WracklineError,
+  CALLBACK_REQUEST_TOPIC, CHAINS, CHAIN_BY_ID, DELIVER_CALLBACK_SELECTOR, DEPLOYMENTS, PRE_AUDIT_DEPLOYMENTS, RelayRejected, TOPICS, WRACKLINED_EVENT, WracklineError,
   abis, breaker, chainKeyForId, cleara, clearing, compileRules, createClients, decodeRevert, defaultRelayRules, defineDeployment, describeError,
   eventIdOf, findWracklined, getTransactionStatus, getWatchState, inspectSignedTransaction, isWracklineError, monitorAll, prepareCommit,
   prepareDepositToGate, prepareDepositToWatch, prepareReclaim, sendSignedTransaction, talos, toJSONSafe, verifyRun, checkPreparedTarget,
@@ -21,6 +21,8 @@ import { runFixture } from "./helpers/run-fixture.js";
 const D = DEPLOYMENTS;
 const lc = (a: string) => a.toLowerCase();
 const addr = (n: number) => getAddress(`0x${n.toString(16).padStart(40, "0")}`);
+/** A real address with the case of its first letter flipped: same bytes, wrong EIP-55 checksum. */
+const badChecksum = (a: Address) => a.replace(/[a-fA-F]/, (c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase())) as Address;
 const acct = privateKeyToAccount(generatePrivateKey());
 const GATE = D.live.baseSepolia.gate;
 const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n };
@@ -202,12 +204,14 @@ describe("S-17: compileRules fails loudly instead of guessing", () => {
 describe("S-18: the config that feeds the relay policy is frozen", () => {
   it("DEPLOYMENTS, CHAINS and CHAIN_BY_ID cannot be changed at runtime", () => {
     expect(Object.isFrozen(D)).toBe(true);
+    const gate = D.live.baseSepolia.gate;
     expect(() => { (D.live.baseSepolia as { gate: Address }).gate = addr(1); }).toThrow(TypeError);
     expect(() => { (D.infrastructure.callbackProxy as { baseSepolia: Address }).baseSepolia = addr(1); }).toThrow(TypeError);
     expect(() => { (CHAINS as Record<string, unknown>).mainnet = {}; }).toThrow(TypeError);
     expect(() => { (CHAINS.baseSepolia as { key: string }).key = "x"; }).toThrow(TypeError);
     expect(() => { (CHAIN_BY_ID as Record<number, unknown>)[1] = CHAINS.baseSepolia; }).toThrow(TypeError);
-    expect(D.live.baseSepolia.gate).toBe("0xab242cDf96b5826A495fD648c03e66713F265D92");
+    expect(D.live.baseSepolia.gate).toBe(gate);
+    expect(Object.isFrozen(PRE_AUDIT_DEPLOYMENTS.live.baseSepolia)).toBe(true);
   });
 });
 
@@ -252,7 +256,7 @@ describe("S-26: bring your own deployment", () => {
   it("defineDeployment validates and freezes", () => {
     expect(Object.isFrozen(mine.live)).toBe(true);
     expect(() => defineDeployment({} as Deployment)).toThrow(expect.objectContaining({ code: "CONFIG_ERROR" }));
-    expect(() => defineDeployment({ infrastructure: { system: addr(1), callbackProxy: { baseSepolia: "0xAB242cdf96b5826A495fD648c03e66713F265D92" as Address } } })).toThrow(/checksum/);
+    expect(() => defineDeployment({ infrastructure: { system: addr(1), callbackProxy: { baseSepolia: badChecksum(D.live.baseSepolia.gate) } } })).toThrow(/checksum/);
   });
   it("the relay allowlist, prepares and readers use the given deployment's addresses", async () => {
     const rules = defaultRelayRules(mine);
@@ -357,7 +361,7 @@ describe("S-28 / S-30: documented, locked public surface", () => {
     const sdk = await import("../src/index.js");
     expect(Object.keys(sdk).sort()).toEqual([
       "ALLOWED_TX_TYPES", "ANY_OUTCOME", "CALLBACK_REQUEST_TOPIC", "CHAINS", "CHAIN_BY_ID", "COMMITMENT_STATUS", "COMMITTED_EVENT", "DELIVER_CALLBACK_SELECTOR", "DEPLOYMENTS", "EVENT_SIGNATURES",
-      "LIMITS", "MAX_ENUMERATED", "OBSERVED_REACT_COST_PER_EVENT_WEI", "PROOF_SCAN_MAX_WINDOWS", "PROVEN_EVENT", "RECEIPT_SCAN_MAX_WINDOWS", "RelayRejected", "SEVERITY_RANK", "TOPICS",
+      "LIMITS", "MAX_ENUMERATED", "OBSERVED_REACT_COST_PER_EVENT_WEI", "PRE_AUDIT_DEPLOYMENTS", "PROOF_SCAN_MAX_WINDOWS", "PROVEN_EVENT", "RECEIPT_SCAN_MAX_WINDOWS", "RelayRejected", "SEVERITY_RANK", "TOPICS",
       "WATCHED_ORIGIN_TOPICS", "WRACKLINED_EVENT", "WracklineError", "abis", "assertChainKey", "breaker", "callbackProxyAbi", "chainKeyForId", "checkCall",
       "checkPreparedTarget", "checkRelease", "cleanUntrustedText", "cleara", "clearaObligationKey", "clearing", "commitmentIdForParams", "commitmentIdOf", "compileRules", "createClients", "decodeRevert",
       "defaultRelayRules", "defineDeployment", "describeError", "diagnoseWatch", "eventIdOf", "findProof", "findWracklined", "fundingFindings", "getCommitment",

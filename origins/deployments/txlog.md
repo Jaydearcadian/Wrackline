@@ -9,3 +9,7 @@
 | 2026-12-03T20:58:14Z | Cleara executeSettlement [fail-1] | sepolia | 0x4292927c091295668571b9b3609f348b3aa6926de8a052b553c2ce3141727e9d |
 | 2026-12-03T21:02:13Z | Cleara executeSettlement [fail-2] | sepolia | 0xe0d2affadc81e74373fe840bf8f156455b0fda7d9954c027c195bc6f9987a6ff |
 | 2026-12-03T21:08:13Z | Cleara executeSettlement [fail-3] | sepolia | 0x31684a363abf9c366d3f340684942bae949e355dcbcf6dc90f40eefdf731c135 |
+| 2026-12-04T17:30:26Z | Cleara authorizeSettlement [audit-1] | sepolia | 0xff6801bdaee176af48ccd16e7c45134f5c452116bc94118a8bbe258c76ea0e3c |
+| 2026-12-04T17:31:01Z | Cleara executeSettlement [audit-1] | sepolia | 0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998 |
+| 2026-12-04T17:31:39Z | Talos initiateSaga [audit-2] | base-sepolia | 0x5802043db20bbbb4f3355830e1c79dc1ff9917354fdb02a18b56a2a1a6f58471 |
+| 2026-12-04T17:31:43Z | Talos rollback [audit-2, recovered] | base-sepolia | 0xb6fee351b80e0cf660eae1298f0316e881977a6e0097551d7460220a6fec2853 |

@@ -218,7 +218,7 @@ describe("A-18: one structured, secret-free log line per request", () => {
     const logs: LogEntry[] = [];
     try {
       const app = createApp({ rpc: { sepolia: rpc.url, baseSepolia: rpc.url, lasna: rpc.url }, retryCount: 0, timeoutMs: 2_000, logger: (e) => logs.push(e), logSalt: "s" });
-      await app.request("/v1/watch?watch=0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271");
+      await app.request(`/v1/watch?watch=${DEPLOYMENTS.live.lasna.watch}`);
       await app.request("/v1/clearing/preview", { method: "POST", headers: json, body: JSON.stringify({ obligations: [{ debtor: "0x" + "11".repeat(20), creditor: "0x" + "22".repeat(20), amount: "123456789" }] }) });
       await app.request("/v1/nope?privateKey=0xabc");
     } finally {
@@ -231,7 +231,7 @@ describe("A-18: one structured, secret-free log line per request", () => {
     expect(post).toMatchObject({ route: "/v1/clearing/preview", status: 200, rpcCalls: 0, cost: 1 });
     expect(nf).toMatchObject({ route: "unmatched", status: 404, path: "/v1/nope" });
     const text = JSON.stringify(logs);
-    for (const secret of ["SECRETKEY", "127.0.0.1:", "privateKey", "123456789", "0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271"]) expect(text).not.toContain(secret);
+    for (const secret of ["SECRETKEY", "127.0.0.1:", "privateKey", "123456789", DEPLOYMENTS.live.lasna.watch]) expect(text).not.toContain(secret);
   });
   it("a broadcast is logged with hash, chain, sender, target and selector, never the raw bytes", async () => {
     const acct = privateKeyToAccount(generatePrivateKey());

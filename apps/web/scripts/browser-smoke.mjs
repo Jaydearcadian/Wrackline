@@ -96,11 +96,11 @@ async function axe(where) {
   results.push(`  -> axe ${where}: 0 violations, ${r.passes.length} rules passed`);
 }
 
-await check("monitor: five tiles and a banner", async () => {
+await check("monitor: four tiles and a banner", async () => {
   await page.goto(`${url}#/monitor`);
   await page.getByRole("status").first().waitFor({ timeout: 90_000 });
   const n = await page.locator(".tile").count();
-  if (n !== 5) throw new Error(`expected 5 tiles, got ${n}`);
+  if (n !== 4) throw new Error(`expected 4 tiles, got ${n}`);
   await shot(`${SHOTS}/monitor.png`);
 });
 await check("csp: the build carries a meta policy and the page triggers no violation", async () => {
@@ -157,8 +157,11 @@ await check("freeze: the two-step handover card shows both handovers", async () 
 await check("freeze: a simulated-ok step reaches the wallet, and a rejection is explained", async () => {
   const card = page.locator("section.card", { hasText: "Guarded vault" });
   await card.getByRole("button", { name: /Review: deposit/ }).click();
-  await card.getByRole("button", { name: /Simulate and send/ }).click();
-  await card.getByText(/You rejected the request in your wallet/).waitFor({ timeout: 60_000 });
+  // The withdraw step from the previous check is still on screen; the deposit runner is approve + deposit.
+  await card.getByRole("button", { name: /Simulate and send 2 transactions/ }).click();
+  await card.getByText(/You rejected the request in your wallet/).waitFor({ timeout: 60_000 }).catch(async (e) => {
+    throw new Error(`${e.message.split("\n")[0]} | card: ${(await card.innerText()).replace(/\s+/g, " ").slice(-700)}`);
+  });
   const sent = await page.evaluate(() => window.__sent);
   if (sent.length !== 1 || sent[0].chainId !== "0x14a34") throw new Error(`unexpected wallet request ${JSON.stringify(sent)}`);
   results.push(`  -> wallet got ${JSON.stringify(sent[0]).slice(0, 160)}`);

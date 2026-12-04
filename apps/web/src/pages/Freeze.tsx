@@ -14,12 +14,12 @@ const D = DEPLOYMENTS;
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 export const FREEZE_STACKS = {
   decision: {
-    label: "Guardian decision (Run G)", kind: "decision" as const,
+    label: "Guardian decision", kind: "decision" as const,
     controller: D.breaker.sepolia.controller as Address | undefined, metric: undefined as Address | undefined,
     watch: D.breaker.lasna.watch, receiver: D.breaker.baseSepolia.receiver, vault: D.breaker.baseSepolia.vault, scope: D.breaker.scope as Hex,
   },
   detection: {
-    label: "Automatic detection (Run H)", kind: "detection" as const,
+    label: "Automatic detection", kind: "detection" as const,
     controller: undefined as Address | undefined, metric: D.detection.sepolia.metricEmitter as Address | undefined,
     watch: D.detection.lasna.watch, receiver: D.detection.baseSepolia.receiver, vault: D.detection.baseSepolia.vault, scope: D.detection.scope as Hex,
   },

@@ -1,17 +1,23 @@
-// W-02: after a stack switch the previous stack's data is never shown or used. W-13: the lookup error names the field.
+// W-02: after a stack switch the previous stack's data is never shown or used (useAsync directly, and the Freeze page,
+// which has two stacks). W-13: the lookup error names the field.
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Address } from "viem";
 import type { Clients } from "@wrackline/sdk";
 import * as sdk from "@wrackline/sdk";
 import { AppProvider } from "../src/lib/context";
 import { useAsync } from "../src/lib/useAsync";
+import { FreezePage } from "../src/pages/Freeze";
 import { ReleasePage } from "../src/pages/Release";
 
 vi.mock("@wrackline/sdk", async (orig) => {
   const real = await orig<typeof import("@wrackline/sdk")>();
-  return { ...real, diagnoseWatch: vi.fn(), getCommitmentById: vi.fn() };
+  return {
+    ...real, diagnoseWatch: vi.fn(), getCommitmentById: vi.fn(),
+    breaker: { ...real.breaker, diagnoseBreaker: vi.fn(), getScopeState: vi.fn(), getGuardedVault: vi.fn(), isGuardian: vi.fn(), getControllerState: vi.fn(), getEmitterOwner: vi.fn() },
+  };
 });
-const m = vi.mocked(sdk);
+const m = vi.mocked(sdk, true);
 
 function deferred<T>() {
   let resolve!: (v: T) => void;
@@ -57,47 +63,96 @@ describe("W-02: useAsync keys every result by its deps", () => {
 });
 
 const D = sdk.DEPLOYMENTS;
+const ZERO = "0x0000000000000000000000000000000000000000" as Address;
+const LIVE_EMITTER = D.live.sepolia.clearaSettlementAdapter;
 const diag = (emitter: string, kind: number) => ({
   severity: "ok", findings: [], estimatedEventsRemaining: 10n,
   watch: { watch: D.live.lasna.watch, active: true, hasCode: true, balance: 0n, reserves: 0n, debt: 0n, counters: { seen: 3n, requested: 2n }, origins: [{ chainId: 11155111n, emitter, kind, topic0: 0n, minOriginAmount: 0n }] },
   gate: { releasedCount: 1n, minReclaimDelaySeconds: 3600n },
 });
-const LIVE_EMITTER = "0x52Ee91dF05783B31d5a12a8636C350499FAb4316";
 
 function clients(): Clients {
   const readContract = vi.fn(async ({ functionName }: { functionName: string }) => (functionName === "symbol" ? "tUSDC" : functionName === "decimals" ? 6 : 0n));
-  return { baseSepolia: { readContract } } as unknown as Clients;
+  return { baseSepolia: { readContract }, sepolia: { readContract }, lasna: { readContract } } as unknown as Clients;
 }
 
-describe("W-02: Release page after a stack switch", () => {
+// The Freeze page has two stacks (guardian decision, automatic detection) on one selector, so it carries the W-02
+// page-level checks. The Release page has a single stack and no selector.
+const STACK_OF = { [D.breaker.lasna.watch]: D.breaker, [D.detection.lasna.watch]: D.detection } as const;
+const health = { address: D.breaker.lasna.watch, hasCode: true, balance: 0n, reserves: 10n ** 18n, debt: 0n, estimatedEventsRemaining: 50n };
+function breakerDiag(watch: Address, kind: "decision" | "detection") {
+  const st = STACK_OF[watch]!;
+  return {
+    severity: "ok", healthy: true, findings: [], limits: sdk.LIMITS,
+    watch: {
+      watch, kind, hasCode: true, active: true, destinationsSet: true, destinations: [{ chainId: 84532n, receiver: st.baseSepolia.receiver }], destinationCount: 1n,
+      destinationsTruncated: false, seen: kind === "decision" ? 7n : 4n, fired: kind === "decision" ? 6n : 3n, skipped: 0n, health,
+      ...(kind === "detection" ? { latched: false, rule: { perEventCap: 1_000_000n, cumulativeCap: 0n, windowSeconds: 0n }, windowSum: 0n } : {}),
+    },
+    receivers: [{ receiver: st.baseSepolia.receiver, hasCode: true, callbackSender: watch, serviceProvider: ZERO, guardian: ZERO, pendingGuardian: ZERO, unfreezeDelaySeconds: 600n, tripsReceived: 0n, globalFrozen: false, ethBalance: 1n, proxyDebt: 0n, proxyReserves: 0n }],
+  };
+}
+function mockBreakerReads(opts: { failDetection?: boolean } = {}) {
+  m.breaker.diagnoseBreaker.mockImplementation(async (_c, watch, kind) => {
+    if (kind === "detection" && opts.failDetection) throw new Error("HTTP 429 Too Many Requests");
+    return breakerDiag(watch, kind) as never;
+  });
+  m.breaker.getScopeState.mockImplementation(async (_c, receiver, scope) => ({ receiver, scope, frozen: false, frozenDirectly: false, since: 0n, originChainId: 0n, originController: ZERO, originTxHash: `0x${"00".repeat(32)}`, unfreezeReadyAt: 0n, unfreezeExecutable: false, chainTime: 1n }) as never);
+  m.breaker.getGuardedVault.mockImplementation(async (_c, vault) => ({ vault, frozen: false, scope: D.breaker.scope, breaker: D.breaker.baseSepolia.receiver, token: D.live.baseSepolia.talosTestUsdc, balance: 0n }) as never);
+  m.breaker.getControllerState.mockResolvedValue({ controller: D.breaker.sepolia.controller, owner: ZERO, pendingOwner: ZERO });
+  m.breaker.getEmitterOwner.mockResolvedValue(ZERO);
+}
+const REASON = "e.g. suspected exploit on the bridge";
+const switchTo = (v: "decision" | "detection") => fireEvent.change(screen.getByRole("combobox", { name: "stack" }), { target: { value: v } });
+
+describe("W-02: Freeze page after a stack switch", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("shows none of the live stack's origins or forms when the failure-demo read fails", async () => {
-    m.diagnoseWatch.mockImplementation(async (_c, watch) => {
-      if (watch === D.live.lasna.watch) return diag(LIVE_EMITTER, 1) as never;
-      throw new Error("HTTP 429 Too Many Requests");
-    });
-    render(<AppProvider clients={clients()} provider={null} rules={[]}><ReleasePage /></AppProvider>);
-    expect((await screen.findAllByText(/Cleara settlement on Sepolia/)).length).toBeGreaterThan(0);
-    fireEvent.change(screen.getByPlaceholderText("a label you will use on the origin"), { target: { value: "typed for live" } });
+  it("shows none of the decision stack's data or forms when the detection read fails", async () => {
+    mockBreakerReads({ failDetection: true });
+    render(<AppProvider clients={clients()} provider={null} rules={[]}><FreezePage /></AppProvider>);
+    expect(await screen.findByText("Trip (the decision)")).toBeTruthy();
+    expect(screen.getByText("7 / 6")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText(REASON), { target: { value: "typed for decision" } });
 
-    fireEvent.change(screen.getByRole("combobox", { name: "stack" }), { target: { value: "failureDemo" } });
+    switchTo("detection");
     expect(await screen.findByText(/Could not read: HTTP 429/)).toBeTruthy();
-    // Nothing from the live stack: no origins, no badge counts, no commit form built from its origins.
-    expect(screen.queryAllByText(/Cleara settlement on Sepolia/)).toHaveLength(0);
-    expect(screen.queryByText("3 / 2")).toBeNull();
-    expect(screen.queryByPlaceholderText("a label you will use on the origin")).toBeNull();
-    expect(screen.queryByDisplayValue("typed for live")).toBeNull();
+    expect(screen.getByText(/Could not read the breaker/)).toBeTruthy();
+    // Nothing from the decision stack: no counters, no trip form, nothing typed.
+    expect(screen.queryByText("7 / 6")).toBeNull();
+    expect(screen.queryByText("Trip (the decision)")).toBeNull();
+    expect(screen.queryByPlaceholderText(REASON)).toBeNull();
+    expect(screen.queryByDisplayValue("typed for decision")).toBeNull();
+    // Every read of the failed attempt was for the detection stack.
+    expect(m.breaker.diagnoseBreaker).toHaveBeenLastCalledWith(expect.anything(), D.detection.lasna.watch, "detection");
   });
 
-  it("clears typed inputs when switching back", async () => {
-    m.diagnoseWatch.mockImplementation(async (_c, watch) => diag(watch === D.live.lasna.watch ? LIVE_EMITTER : "0x0119a8a24870ce3c671233dc347458b10325340c", 1) as never);
+  it("shows the new stack's data and clears typed inputs when switching back", async () => {
+    mockBreakerReads();
+    render(<AppProvider clients={clients()} provider={null} rules={[]}><FreezePage /></AppProvider>);
+    fireEvent.change(await screen.findByPlaceholderText(REASON), { target: { value: "typed for decision" } });
+
+    switchTo("detection");
+    expect(await screen.findByText("Exercise the detector")).toBeTruthy();
+    expect(screen.getByText("4 / 3")).toBeTruthy();
+    expect(screen.queryByText("7 / 6")).toBeNull();
+
+    switchTo("decision");
+    expect(await screen.findByPlaceholderText(REASON)).toBeTruthy();
+    expect(screen.queryByDisplayValue("typed for decision")).toBeNull();
+    expect(screen.getByText("7 / 6")).toBeTruthy();
+  });
+});
+
+describe("Release page has a single stack", () => {
+  beforeEach(() => vi.clearAllMocks());
+  it("offers no stack selector and reads only the live watch and gate", async () => {
+    m.diagnoseWatch.mockResolvedValue(diag(LIVE_EMITTER, 1) as never);
     render(<AppProvider clients={clients()} provider={null} rules={[]}><ReleasePage /></AppProvider>);
-    const label = await screen.findByPlaceholderText("a label you will use on the origin");
-    fireEvent.change(label, { target: { value: "typed for live" } });
-    fireEvent.change(screen.getByRole("combobox", { name: "stack" }), { target: { value: "failureDemo" } });
-    await screen.findByPlaceholderText("a label you will use on the origin");
-    expect(screen.queryByDisplayValue("typed for live")).toBeNull();
+    await screen.findAllByText(/Cleara settlement on Sepolia/);
+    expect(screen.queryByRole("combobox", { name: "stack" })).toBeNull();
+    expect(m.diagnoseWatch).toHaveBeenCalledTimes(1);
+    expect(m.diagnoseWatch).toHaveBeenCalledWith(expect.anything(), D.live.lasna.watch, D.live.baseSepolia.gate);
   });
 });
 

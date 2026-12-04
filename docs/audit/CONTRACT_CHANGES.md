@@ -1,4 +1,4 @@
-# Contract changes from the 2026-12 audit fixes (C-01 to C-16, X-12)
+# Contract changes from the 2026-12 audit fixes (C-01 to C-16, X-12, R-01)
 
 For the integrator who updates `packages/sdk`, `packages/mcp`, `packages/api`, `apps/web` and `script/deploy.sh`,
 `script/evidence.sh`, `script/preflight.sh`. Findings are in [contracts.md](contracts.md). The generated ABIs in
@@ -7,12 +7,14 @@ For the integrator who updates `packages/sdk`, `packages/mcp`, `packages/api`, `
 
 **Every contract changed and must be redeployed.** None of the live deployments in `docs/EVIDENCE.md` can be reused: the
 receivers, gate and vault bind their reactive sender as an immutable, and each reactive contract's destination is set once,
-so changing either side of a pair means redeploying both.
+so changing either side of a pair means redeploying both. (Done on 2026-12-04: the new addresses are in
+`deployments/*.env` and `packages/sdk/src/deployments.ts`; the old ones are `PRE_AUDIT_DEPLOYMENTS` there.)
 
 No new contract was added on Lasna. The Lasna set is still `WracklineWatch`, `BreakerWatch`, `DetectionWatch`,
 `ClearingEngine`. Base Sepolia gains no new contract either (the ledger and vault stay separate; see the clearing section).
 
 Contents: [deploy cost](#deploy-cost) · [WracklineGate](#wracklinegate-base-sepolia) ·
+[R-01: reclaim refused once a releasing proof exists](#r-01-reclaim-refused-once-a-releasing-proof-exists) ·
 [WracklineWatch](#wracklinewatch-lasna) · [IWracklineGate](#iwracklinegate) · [ObligationLedger](#obligationledger-base-sepolia) ·
 [SettlementVault](#settlementvault-base-sepolia) · [ClearingEngine](#clearingengine-lasna) ·
 [GuardianController](#guardiancontroller-sepolia) · [BreakerReceiver](#breakerreceiver-base-sepolia) ·
@@ -105,9 +107,49 @@ Pure helpers: `commitmentIdOf(uint256,address,bytes32,address,uint256)`, `keyIdO
   commits and proofs). A proof recorded before the commit reverts `ProvenBeforeCommit`.
 - A proof whose amount is below a commitment's minimum reverts `BelowMinimum` and leaves it funded; a later, larger
   event for the same key can release it (same as before).
-- Reclaim-vs-release race at `reclaimAfter` is inherent (C-14): release promptly after `Proven`.
-- Gas: `route` about 122k in every case; duplicate about 33k; `release` up to about 202k with a gas-burning token.
+- Reclaim-vs-release race at `reclaimAfter` (C-14): since R-01 (below) it only exists before the proof lands. Once a
+  releasing proof is on the gate, `reclaim` reverts `ReleasableByProof`.
+- Gas: `route` about 166k for a fresh proof since R-01 (about 122k before; the extra cost is the append to the key's
+  proof list); duplicate about 33k; `release` up to about 202k with a gas-burning token (`test/GasBudget.t.sol`).
   `Config.CALLBACK_GAS_LIMIT` (400k) is unchanged.
+
+---
+
+## R-01: reclaim refused once a releasing proof exists
+
+Found by the review of the fixes ([AUDIT.md](../AUDIT.md#independent-review-of-the-fixes)), Medium. With proof and
+payout in separate transactions (C-05), `reclaim` ignored recorded proofs: from `reclaimAfter` the sponsor could take
+back a commitment whose origin event had been proven, if nobody had released it yet. `test/review/GateReview.t.sol`
+pins the fix.
+
+**State.** New `mapping(bytes32 keyId => bytes32[] eventIds) _keyProofs`. `route` appends the event id of every new
+proof (not of a duplicate) to its key's list. Only authenticated callbacks append.
+
+**Functions.**
+
+| Change | Signature | Notes |
+|---|---|---|
+| changed (same selector) | `reclaim(bytes32 id_)` | After the sponsor, status and `reclaimAfter` checks, reads the key's list from the newest proof back, stopping at the first proof recorded before the commit. If one would pass `release` (seq after the commit, `requiredTopic0` if set, `originAmount >= minOriginAmount`), reverts `ReleasableByProof(id_, eventId)` |
+| new | `proofsOfKey(bytes32 keyId_) view returns (bytes32[])` | Every proof's event id for the key, oldest first |
+| new | `releasingProofOf(bytes32 id_) view returns (bytes32)` | The newest proof that would release a `Funded` commitment now; zero if none or not `Funded` |
+
+**Errors.** New `ReleasableByProof(bytes32 commitmentId, bytes32 eventId)`.
+
+**Unchanged.** A proof recorded before the commit, of another outcome, or below the minimum does not block a reclaim. The
+race before the proof lands remains (C-14): leave the delivery latency between the expected event and `reclaimAfter`.
+The external surface is 22 functions (`test_externalSurfaceIsExactlyTheReviewedList`). Gas: see the gate's semantics
+above.
+
+**Clients.**
+
+- SDK: `getReleasingProof(clients, gate, commitmentId)` (one `releasingProofOf` read, `null` if none). `findProof` asks
+  it first and returns that proof with no log scan (`match.txHash` is `0x`, `windows` 0); otherwise, or if the read
+  fails, it walks the `Proven` logs as before. `prepareReclaim` lists the new requirement; the ABIs carry the views and
+  the error. The `release-race` limit text says the race ends when the proof lands.
+- MCP / API: `wrackline_prepare_release` (`POST /v1/prepare/release`) goes through `findProof`; the reclaim tool's
+  description names `ReleasableByProof`.
+- Web app: the Release page says a recorded proof blocks the reclaim, and shows a proof the gate named directly without a
+  transaction link.
 
 ---
 
@@ -337,6 +379,8 @@ it consumes the predicted nonce).
 - `limits.ts`: the "Wracklined is the proof" text should say the callback's proof is `Proven`, and payout needs a
   `release` transaction.
 - `deployments.ts`: new addresses for every contract; clearing entries gain the vault's `SETTLEMENT_TIMEOUT` if shown.
+- R-01: `getReleasingProof` (reads `releasingProofOf`) and `findProof` using it before any log scan; `reclaim` can
+  revert `ReleasableByProof`.
 
 ### MCP / API
 

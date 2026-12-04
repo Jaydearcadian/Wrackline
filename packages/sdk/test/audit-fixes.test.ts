@@ -47,7 +47,7 @@ function world(o: World = {}): Clients & { calls: { destinationAt: number } } {
       if (lc(address) === lc(SYS)) return functionName === "reserves" ? 10n ** 18n : 0n;
       switch (functionName) {
         case "active": return true;
-        case "gate": return lc(address) === lc(D.failureDemo.lasna.watch) ? D.failureDemo.baseSepolia.gate : D.live.baseSepolia.gate;
+        case "gate": return D.live.baseSepolia.gate;
         case "originCount": return 3n;
         case "originAt": return { chainId: 11155111n, emitter: D.live.sepolia.clearaSettlementAdapter, topic0: BigInt(TOPICS.clearaSettlementExecuted), kind: 0, minOriginAmount: 0n };
         case "seen": case "requested": case "tripped": return 5n;
@@ -70,7 +70,6 @@ function world(o: World = {}): Clients & { calls: { destinationAt: number } } {
   };
   const sender: Record<string, Address> = {
     [lc(D.live.baseSepolia.gate)]: D.live.lasna.watch,
-    [lc(D.failureDemo.baseSepolia.gate)]: D.failureDemo.lasna.watch,
     [lc(D.breaker.baseSepolia.receiver)]: D.breaker.lasna.watch,
     [lc(D.detection.baseSepolia.receiver)]: D.detection.lasna.watch,
     [lc(D.clearing.baseSepolia.vault)]: D.clearing.lasna.engine,

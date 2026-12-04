@@ -3,9 +3,10 @@
 Every step has a check. Do not move on until the check passes. These are the steps that produced the live runs recorded in `docs/EVIDENCE.md` on 2026-12-03, in this order. One
 bug surfaced and was fixed on the way (`origins.sh` mis-parsed `forge create` output and left two stray contracts).
 
-**Since the 2026-12 contract audit fixes** (docs/audit/CONTRACT_CHANGES.md) every Wrackline contract must be
-redeployed, and a release takes one more transaction: the callback only records a proof (`Proven`), and anyone then
-sends `release` (step 9). The runs in `docs/EVIDENCE.md` were made on the earlier contracts, whose callback paid
+**Since the 2026-12 contract audit fixes** (docs/audit/CONTRACT_CHANGES.md) a release takes one more transaction: the
+callback only records a proof (`Proven`), and anyone then sends `release` (step 9). Every Wrackline contract was
+redeployed on 2026-12-04 (records in `deployments/*.env`, addresses in `packages/sdk/src/deployments.ts`); the Cleara and
+Talos origins were not. The runs in `docs/EVIDENCE.md` were made on the pre-audit deployment, whose callback paid
 directly; `script/evidence.sh` still recognises that layout and labels it PRE-AUDIT GATE. The breaker and clearing
 stacks are deployed with `script/deploy.sh` (last two sections).
 
@@ -169,9 +170,16 @@ cast call $GATE 'releasedCount()(uint256)' --rpc-url $BASE_SEPOLIA_RPC        # 
 or the proof is for another key. The gate itself also refuses a proof for another outcome (`WrongOutcome`), one
 recorded before the commit (`ProvenBeforeCommit`) and one below the commitment's minimum (`BelowMinimum`; a later,
 larger event for the key can still release it). The SDK's `findProof` + `prepareRelease`, the MCP tool
-`wrackline_prepare_release` (`POST /v1/prepare/release`) and the web app's Release page find the proof for you.
-**Release promptly:** from `reclaimAfter` the sponsor can reclaim a commitment that is still funded, even after its
-proof has landed. The `Wracklined` receipt is in the release transaction.
+`wrackline_prepare_release` (`POST /v1/prepare/release`) and the web app's Release page find the proof for you; the gate
+also names it directly: `cast call $GATE 'releasingProofOf(bytes32)(bytes32)' $COMMITMENT_ID` (zero if none), and
+`cast call $GATE 'proofsOfKey(bytes32)(bytes32[])' $KEY_ID` lists every proof for the key, oldest first. The
+`Wracklined` receipt is in the release transaction.
+
+**Once the proof has landed, the sponsor can no longer take the payout back** (audit R-01): while a proof that would
+release the commitment is on the gate, `reclaim` reverts `ReleasableByProof(commitmentId, eventId)`, even after
+`reclaimAfter`. The race that remains is before the proof lands: from `reclaimAfter` the sponsor can still reclaim a
+funded commitment whose origin event happened but whose callback has not arrived yet. Leave at least the delivery
+latency between the expected event and `reclaimAfter`.
 
 ## 10. Read it back
 
@@ -198,9 +206,15 @@ informational: it returned empty for live deliveries that were otherwise proven.
 
 ```bash
 export COMMITMENT_ID=<an unreleased commitment>
+cast call $GATE 'releasingProofOf(bytes32)(bytes32)' $COMMITMENT_ID --rpc-url $BASE_SEPOLIA_RPC   # CHECK: zero
 # at or after its reclaimAfter:
 forge script script/Reclaim.s.sol --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT --broadcast
 ```
+
+Only the sponsor can reclaim, only a Funded commitment, and only when no recorded proof would release it. A non-zero
+`releasingProofOf` means `reclaim` reverts `ReleasableByProof`: release it instead (step 9). A proof recorded before
+the commit, of another outcome or below the minimum does not block the reclaim. A reclaimed commitment id cannot be
+funded again: the same sponsor, key and `REQUIRED_TOPIC0` give the same id, and `commit` reverts `AlreadyCommitted`.
 
 ## Troubleshooting: callback not arriving
 
@@ -225,7 +239,8 @@ because `setGate` is one-shot.
 7. **Proof landed, nothing paid.** A `Proven` log on the gate means the callback arrived. The payout needs step 9.
    If `release` reverts: `ProvenBeforeCommit` means the commit came after the event (commit first, then emit a new
    event); `WrongOutcome` means the event was not the outcome the commitment requires; `BelowMinimum` means the origin
-   reported less than the commitment's minimum; `NotFunded` means it was already released or reclaimed.
+   reported less than the commitment's minimum; `NotFunded` means it was already released or reclaimed. If the
+   sponsor's `reclaim` reverts `ReleasableByProof`, the proof it names releases the commitment: send `release`.
 8. **Watch paused.** `active()` false: the watch is unsubscribed and events meanwhile are skipped (`skippedPaused`) and
    not replayed. The owner calls `resume()`.
 
@@ -288,6 +303,11 @@ Using it:
    `unwind(epoch)` and every lock returns. A settlement arriving later is ignored.
 
 Check with `LEDGER=<ledger> VAULT=<vault> ENGINE=<engine> script/preflight.sh clearing`.
+
+Epoch griefing (audit R-02, open): anyone can fill an epoch's `MAX_PARTICIPANTS` with throwaway accounts registering
+`MIN_AMOUNT` each, so honest registrations revert `TooManyParticipants`. It costs the attacker nothing (every lock comes
+back) and bills the engine and vault for each epoch. With the default `MIN_AMOUNT` of 1 the stack is open to it; for
+anything but a demo, set a large `MIN_AMOUNT` and watch the engine's and vault's funding on the board.
 
 ## Safety
 

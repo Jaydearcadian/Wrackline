@@ -30,7 +30,7 @@ function wallet() {
   return { p, sent };
 }
 
-const TX: PreparedTx = { chain: "baseSepolia", chainId: 84532, to: "0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8", data: "0x2e1a7d4d", value: 0n, description: "Withdraw 1.", requires: ["The scope is not frozen."] };
+const TX: PreparedTx = { chain: "baseSepolia", chainId: 84532, to: sdk.DEPLOYMENTS.breaker.baseSepolia.vault, data: "0x2e1a7d4d", value: 0n, description: "Withdraw 1.", requires: ["The scope is not frozen."] };
 
 async function renderRunner(props: Partial<Parameters<typeof TxRunner>[0]> = {}) {
   const w = wallet();
@@ -56,10 +56,10 @@ describe("TxRunner", () => {
   });
 
   it("stops at a simulated revert and never asks the wallet to send", async () => {
-    m.simulateTransaction.mockResolvedValue({ ok: false, allowed: true, reasons: [], revert: { raw: "0x", name: "Frozen", message: "Frozen(0xd6df…)" } });
+    m.simulateTransaction.mockResolvedValue({ ok: false, allowed: true, reasons: [], revert: { raw: "0x", name: "Frozen", message: "Frozen(0x6206…)" } });
     const w = await renderRunner();
     fireEvent.click(await screen.findByRole("button", { name: /Simulate and send/ }));
-    expect(await screen.findByText(/Would revert: Frozen\(0xd6df…\)\. Nothing was sent\./)).toBeTruthy();
+    expect(await screen.findByText(/Would revert: Frozen\(0x6206…\)\. Nothing was sent\./)).toBeTruthy();
     expect(w.sent).toHaveLength(0);
   });
 
@@ -107,7 +107,7 @@ describe("TxRunner", () => {
 describe("Monitor board", () => {
   const report = (overall: MonitorReport["overall"], status: MonitorReport["overall"]): MonitorReport => ({
     checkedAt: new Date().toISOString(), network: "testnet", overall, limits: sdk.LIMITS,
-    components: [{ id: "clearing", slice: "clearing", name: "Clearing", status, headline: status === "unknown" ? "Could not read this component. Treat it as unverified, not healthy." : "Cleared 1 epoch.", metrics: { epochsCleared: "1" }, findings: [], addresses: { engine: "0xa2509cd51B69da47837DfeF553231A3033efcB3B" } }],
+    components: [{ id: "clearing", slice: "clearing", name: "Clearing", status, headline: status === "unknown" ? "Could not read this component. Treat it as unverified, not healthy." : "Cleared 1 epoch.", metrics: { epochsCleared: "1" }, findings: [], addresses: { engine: sdk.DEPLOYMENTS.clearing.lasna.engine } }],
   });
 
   it("shows an unreadable component as Unverified, never as OK", async () => {
@@ -122,8 +122,9 @@ describe("Monitor board", () => {
   it("links each address to the explorer of the chain it lives on", async () => {
     m.monitorAll.mockResolvedValue(report("ok", "ok"));
     render(<AppProvider clients={{} as Clients} provider={null} rules={[]}><MonitorPage /></AppProvider>);
-    const link = (await screen.findByTitle("0xa2509cd51B69da47837DfeF553231A3033efcB3B")) as HTMLAnchorElement;
-    expect(link.href).toBe("https://lasna.reactscan.net/address/0xa2509cd51B69da47837DfeF553231A3033efcB3B");
+    const engine = sdk.DEPLOYMENTS.clearing.lasna.engine;
+    const link = (await screen.findByTitle(engine)) as HTMLAnchorElement;
+    expect(link.href).toBe(`https://lasna.reactscan.net/address/${engine}`);
   });
 
   it("re-reads every 30 seconds", async () => {

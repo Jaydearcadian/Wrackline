@@ -66,6 +66,14 @@ describe("Release: the Proven proof and the Release button", () => {
     fireEvent.click(screen.getByRole("button", { name: /Review: release the payout/ }));
     expect(screen.getByText(/Release commitment .* against the proof of origin event/)).toBeTruthy();
   });
+  it("a proof the gate named directly (releasingProofOf) has no tx hash and is not linked as one", async () => {
+    const ev = keccak256(toHex("direct"));
+    const match = { proof: proof(6n, ev), txHash: "0x" as Hex, blockNumber: 0n, blockers: [] };
+    await mount(<ProofResult gate={GATE} commitment={commitment} search={{ ...base, windows: 0, match, candidates: [match], complete: true }} onDone={() => undefined} />);
+    expect(screen.getByText(/named by the gate \(releasingProofOf\)/)).toBeTruthy();
+    expect(screen.queryByTitle("0x")).toBeNull();
+    expect(screen.getByRole("button", { name: /Review: release the payout/ })).toBeTruthy();
+  });
   it("no match: says whether that is final, and lists why other proofs cannot release it", async () => {
     const early = { proof: proof(3n, keccak256(toHex("old"))), txHash: keccak256(toHex("cb2")), blockNumber: 1n, blockers: [{ code: "ProvenBeforeCommit" as const, message: "recorded before the commit" }] };
     await mount(<ProofResult gate={GATE} commitment={commitment} search={{ ...base, candidates: [early], complete: false, truncated: "window-cap" }} onDone={() => undefined} />);

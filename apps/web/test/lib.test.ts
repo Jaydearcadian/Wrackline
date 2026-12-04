@@ -30,14 +30,15 @@ describe("format", () => {
     for (const r of ["gate", "receiver", "vault", "ledger"]) expect(chainOfRole(r)).toBe("baseSepolia");
   });
   it("enforces the address checksum (W-06)", () => {
-    const good = "0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8";
+    const good = DEPLOYMENTS.breaker.baseSepolia.vault;
     expect(parseAddress(good)).toBe(good);
     // No checksum to check: all-lowercase and all-uppercase hex are accepted and returned checksummed.
     expect(parseAddress(good.toLowerCase())).toBe(good);
     expect(parseAddress(`0x${good.slice(2).toUpperCase()}`)).toBe(good);
     expect(parseAddress(`  ${good}  `)).toBe(good);
     // One case-flipped character: a typo the checksum exists to catch.
-    expect(() => parseAddress(good.replace("Fc8", "fC8"), "beneficiary")).toThrow("beneficiary: checksum does not match; re-copy the address");
+    const flipLastLetter = (x: string) => x.replace(/[a-fA-F](?=[^a-fA-F]*$)/, (c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()));
+    expect(() => parseAddress(flipLastLetter(good), "beneficiary")).toThrow("beneficiary: checksum does not match; re-copy the address");
     expect(() => parseAddress("0x1234", "creditor")).toThrow("creditor: not a valid address");
     expect(() => parseAddress(`${good}00`)).toThrow(/not a valid address/);
   });

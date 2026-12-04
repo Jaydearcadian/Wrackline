@@ -57,6 +57,7 @@ contract ScriptGuardsTest is Test {
     function test_commitRefusesTruncatingCasts() public {
         vm.chainId(Config.BASE_SEPOLIA);
         vm.setEnv("GATE", vm.toString(address(0x6A7E)));
+        vm.setEnv("TOKEN", vm.toString(address(0x70C3)));
         vm.setEnv("AMOUNT", vm.toString(uint256(type(uint128).max) + 1));
         Commit s = new Commit();
         vm.expectRevert(bytes("Commit: AMOUNT out of range"));
@@ -68,7 +69,7 @@ contract ScriptGuardsTest is Test {
         s.run();
 
         vm.setEnv("MIN_ORIGIN_AMOUNT", "0");
-        vm.setEnv("RECLAIM_IN", vm.toString(type(uint256).max - block.timestamp));
+        vm.setEnv("RECLAIM_IN", vm.toString(uint256(type(uint64).max)));
         vm.expectRevert(bytes("Commit: RECLAIM_IN too large"));
         s.run();
         vm.setEnv("RECLAIM_IN", "86400");

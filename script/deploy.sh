@@ -175,8 +175,13 @@ same() { [ "$(lc "$1")" = "$(lc "$2")" ] || { echo "READBACK MISMATCH for $3: ch
 # rb <rpc> <address> <sig> [args...] -> the value, without cast's annotations. A failed read stops the script: no read
 # can fail inside another command's arguments and slip past set -e (X-05).
 rb() {
-  local out
-  out="$(cast call --rpc-url "$1" "${@:2}")" || { echo "READBACK FAILED: $3 on $2" >&2; exit 1; }
+  local out tries="${READBACK_TRIES:-5}" i=1
+  # Public RPCs are load-balanced: a node can lag the one that mined the deploy by a few blocks, so a read right after a
+  # deploy may see no code yet. Retry a failed call (never a wrong value) a few times before giving up.
+  until out="$(cast call --rpc-url "$1" "${@:2}" 2>/dev/null)"; do
+    [ "$i" -ge "$tries" ] && { echo "READBACK FAILED: $3 on $2 (after $tries tries)" >&2; exit 1; }
+    sleep "${READBACK_DELAY:-3}"; i=$((i + 1))
+  done
   strip_cast "$out"
 }
 # expect <what> <expected> <rpc> <address> <sig> [args...]: read back and compare, case-insensitively.
@@ -256,7 +261,7 @@ send() {
   log "sent $h ($2), waiting for the receipt"
   rc=0; st="$(wl_timeout "$RECEIPT_TIMEOUT" "$CAST_BIN" receipt "$h" status --rpc-url "$rpc")" || rc=$?
   [ "$rc" -eq 0 ] || { echo "TIMEOUT or read error: $h was broadcast but has no receipt yet. Check it before resuming." >&2; exit 3; }
-  case "$st" in 1|0x1|"1 (success)") ;; *) echo "tx $h did not succeed (status $st)" >&2; exit 1 ;; esac
+  case "$st" in 1|0x1|true|"1 (success)") ;; *) echo "tx $h did not succeed (status $st)" >&2; exit 1 ;; esac
   printf '%s' "$h"
 }
 call() { rb "$@"; }

@@ -1,7 +1,6 @@
 /**
  * The Release, Net and Freeze pages rendered with the SDK's NEW read shapes (2026-12 contract audit fixes), with every
- * chain read mocked. The browser smoke reads the recorded deployments, which are the retired contracts until the
- * redeploy, so this is where the pages' new cards are checked end to end.
+ * chain read mocked, so the pages' new cards are checked end to end without depending on the live chains' state.
  */
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

@@ -19,10 +19,11 @@ import { Config } from "./Config.sol";
 ///   ORIGIN_CONTRACT    contract that will emit the event
 ///   KEY                bytes32 topic1 of the event (obligationId or sagaId)
 ///   BENEFICIARY        who is paid on release
-///   TOKEN              payout token                         (default: Talos test USDC, 6 decimals)
+///   TOKEN              payout token (required; the live run uses Talos' test USDC 0x798f07d2..., 6 decimals)
 ///   AMOUNT             payout in TOKEN units                (default: 1500000 = 1.50 at 6 decimals)
 ///   MIN_ORIGIN_AMOUNT  release only if the event reports at least this, in the ORIGIN's units (default: 0)
 ///   RECLAIM_IN         seconds from now until the sponsor may reclaim (default: 86400)
+///   RECLAIM_MARGIN     extra seconds added for the time between simulation and inclusion (default: 120)
 ///   REQUIRED_TOPIC0    only this origin event signature releases it, 0 = any watched event (default: 0)
 ///
 ///   forge script script/Commit.s.sol --rpc-url $BASE_SEPOLIA_RPC --account <keystore-name> --broadcast
@@ -31,10 +32,14 @@ contract Commit is Script {
         require(block.chainid == Config.BASE_SEPOLIA, "Commit: run this against Base Sepolia (84532)");
 
         WracklineGate gate = WracklineGate(payable(vm.envAddress("GATE")));
-        address token = vm.envOr("TOKEN", Config.TALOS_TEST_USDC);
+        // Required: Config.TALOS_TEST_USDC is the pre-existing Talos deployment, not the live run's token.
+        address token = vm.envAddress("TOKEN");
         uint256 amountRaw = vm.envOr("AMOUNT", uint256(1_500_000));
         uint256 minRaw = vm.envOr("MIN_ORIGIN_AMOUNT", uint256(0));
-        uint256 reclaimAt = block.timestamp + vm.envOr("RECLAIM_IN", uint256(1 days));
+        // RECLAIM_MARGIN covers the gap between the simulated block and the block the commit lands in. Without it a
+        // RECLAIM_IN equal to the gate's minimum reverts ReclaimTooSoon on-chain (seen live on 2026-12-04).
+        uint256 reclaimAt =
+            block.timestamp + vm.envOr("RECLAIM_IN", uint256(1 days)) + vm.envOr("RECLAIM_MARGIN", uint256(120));
         // Checked narrowing (audit X-12): an oversized value is refused instead of silently truncated.
         require(amountRaw != 0 && amountRaw <= type(uint128).max, "Commit: AMOUNT out of range");
         require(minRaw <= type(uint128).max, "Commit: MIN_ORIGIN_AMOUNT exceeds uint128");

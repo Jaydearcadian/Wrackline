@@ -42,14 +42,17 @@ your own product.
    replayed. See `docs/EVIDENCE.md` Run E.
 6. **The payout is not the origin amount.** Cleara's mock token is 18 decimals, Talos' is 6.
 7. **Testnet, unaudited.** An internal review found contract issues, including a Critical one in clearing. They are fixed
-   in `src/` ([`audit/CONTRACT_CHANGES.md`](audit/CONTRACT_CHANGES.md)) and every contract must be redeployed; see
-   [`AUDIT.md`](AUDIT.md).
+   in `src/` ([`audit/CONTRACT_CHANGES.md`](audit/CONTRACT_CHANGES.md)) and every Wrackline contract was redeployed
+   on 2026-12-04; see [`AUDIT.md`](AUDIT.md). None has had an independent audit.
 8. **The live origins are not independent.**
-9. **Release promptly.** From `reclaimAfter` the sponsor can reclaim a commitment that is still funded, even after its
-   proof has landed.
+9. **Leave time for delivery before `reclaimAfter`.** Once a proof that would release a commitment is on the gate, the
+   sponsor can no longer reclaim it (`reclaim` reverts `ReleasableByProof`, audit R-01). Until that proof lands, from
+   `reclaimAfter` the sponsor can still reclaim a funded commitment, even if the origin event has already happened.
 
-> **Redeploy pending.** Every contract changed in the 2026-12 audit fixes. Until the redeploy is recorded in
-> `DEPLOYMENTS`, the recorded addresses are the retired contracts, and the reads below fail to decode against them.
+> **Redeployed 2026-12-04.** Every Wrackline contract changed in the 2026-12 audit fixes and was redeployed. `DEPLOYMENTS`
+> names the new contracts (records in `deployments/*.env`); the Cleara and Talos origins did not change. The contracts
+> of the first live runs are in `PRE_AUDIT_DEPLOYMENTS`, for checking `docs/EVIDENCE.md` only: this SDK's ABIs do not
+> fit them.
 > The examples describe the current contracts.
 
 ## No keys, anywhere, and how writing works anyway
@@ -201,9 +204,10 @@ originContract, key)` equal the gate's own functions; fixed vectors are pinned i
 ### Release a commitment (the callback only records a proof)
 
 ```ts
-import { findProof, prepareRelease, checkRelease, getProof } from "@wrackline/sdk";
+import { findProof, getReleasingProof, prepareRelease, checkRelease, getProof } from "@wrackline/sdk";
 
-const s = await findProof(clients, gate, id);    // Proven logs for the commitment's keyId (and outcome), newest first
+const p = await getReleasingProof(clients, gate, id);   // one read of the gate's releasingProofOf: an eventId, or null
+const s = await findProof(clients, gate, id);    // asks the gate first; else Proven logs for the keyId (and outcome), newest first
 s.match;          // a proof with seq > createdSeq and originAmount >= minOriginAmount, or undefined
 s.candidates;     // every Proven log seen, each with its blockers (WrongOutcome, ProvenBeforeCommit, BelowMinimum, ...)
 s.complete;       // true if the answer is final: a match, or the scan reached the commit or the floor
@@ -213,9 +217,13 @@ if (s.match) {
 checkRelease(commitment, await getProof(clients, gate, eventId)); // the gate's own checks, offline, in its order
 ```
 
-`findProof` walks back from the head in 200-block windows (default 6 h look-back, at most 400 windows), and stops at the
-first match or at a proof older than the commit (seq only grows). Release promptly: from `reclaimAfter` the sponsor can
-reclaim a funded commitment even after its proof landed.
+The gate keeps every proof for a key (`proofsOfKey(keyId)`, oldest first) and names the newest one that would release a
+funded commitment (`releasingProofOf(id)`, audit R-01). `findProof` asks it first: if the gate names a proof, that is the
+match, with no log scan (`windows` 0, and `match.txHash` is `0x` because no log was read). Otherwise, or if the read
+fails, it walks back from the head in 200-block windows (default 6 h look-back, at most 400 windows), and stops at the
+first match or at a proof older than the commit (seq only grows). While a releasing proof is on the gate, `reclaim`
+reverts `ReleasableByProof(id, eventId)`: the sponsor cannot take an earned payout back, so once the proof has landed
+there is no race with `reclaimAfter`. Before it lands there still is one: leave time for delivery.
 
 ### Verify a run from its transaction hashes
 
@@ -368,9 +376,11 @@ take `signal` to stop their loops. `onRequest` sees every request's chain and me
 - `DEPLOYMENTS`, `CHAINS` and `CHAIN_BY_ID` are deeply frozen: the relay policy is built from them, so nothing in the
   same process can change it at runtime. Build a new object with `defineDeployment` instead. (The viem `Chain` objects
   inside `CHAINS` are viem's own and are not frozen.)
-- Three addresses are different contracts on different chains: `0x798f…a271` is the Talos USDC on Base Sepolia and the
-  live watch on Lasna; `0xab24…5D92` is the live gate on Base Sepolia and the failure-demo watch on Lasna. The SDK always
-  keys on (chain, address), so it is never confused, but an explorer or wallet on the wrong chain can be.
+- The same address can be different contracts on different chains: `0xcD2d…3482` is the clearing engine on Lasna
+  (`DEPLOYMENTS`) and the pre-audit breaker controller on Sepolia (`PRE_AUDIT_DEPLOYMENTS`); `0x798f…a271` is the Talos
+  USDC on Base Sepolia and the pre-audit live watch on Lasna; `0xab24…5D92` is the pre-audit live gate on Base Sepolia
+  and the pre-audit failure-demo watch on Lasna. The SDK always keys on (chain, address), so it is never confused, but an
+  explorer or wallet on the wrong chain can be.
 - `verifyRun` uses the origin log whose recomputed `eventId` equals the proof's (a transaction may emit several), and
   counts a system-contract log as the callback request only if its topics are the observed `CALLBACK_REQUEST_TOPIC`,
   Base Sepolia, this watch and this gate.
@@ -482,7 +492,8 @@ recent epochs are returned as `d.vault`, `d.ledger`, `d.recentEpochs`.
 import { monitorAll } from "@wrackline/sdk";
 const r = await monitorAll(clients);
 r.overall;       // ok | info | warning | unknown | critical. `unknown` (reads failed) ranks WORSE than warning
-r.components;    // wrackline-live, wrackline-failure-demo, breaker-decision, breaker-detection, clearing:
+r.components;    // wrackline-live, breaker-decision, breaker-detection, clearing (plus wrackline-failure-demo if your
+                 //   own deployment has a `failureDemo` section):
                  //   { status, headline, metrics, findings, addresses, error?, errorCode? }
 ```
 
@@ -766,8 +777,9 @@ these three origins, with scripts, styles and fonts from the app's own origin on
 `frame-ancestors 'none'`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` for hosts that read it (Netlify,
 Cloudflare Pages; set the same headers elsewhere), and the app refuses to render inside a frame. Read clients are created
 with viem's CCIP-read off. With several wallet extensions installed, the app lists each one by name through EIP-6963
-and falls back to `window.ethereum` when none announces. Switching stack on Release or Freeze discards the previous
-stack's data and remounts its forms, so nothing read for one stack is shown or used for another. ETH and REACT amounts
+and falls back to `window.ethereum` when none announces. Switching stack on Freeze (guardian decision or automatic
+detection) discards the previous stack's data and remounts its forms, so nothing read for one stack is shown or used for
+another. Release has a single stack (the live watch and gate) and no selector. ETH and REACT amounts
 are parsed exactly (no exponent, sign or hex, at most 18 decimals, an upper bound per top-up), and the demo mint goes only
 to the connected account, at most 1,000,000 test USDC. The browser smoke test also runs axe-core on every page and fails
 on any violation (`AXE_CORE_PATH` points it at `axe.min.js` if `axe-core` is not installed next to the script).

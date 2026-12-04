@@ -21,7 +21,7 @@ export const LIMITS = [
   },
   {
     id: "release-race",
-    text: "Release promptly. From reclaimAfter the sponsor can reclaim a commitment that is still funded, even if its proof has landed and nobody has released it yet.",
+    text: "Leave time for delivery before reclaimAfter. Once a proof that would release a commitment is on the gate, the sponsor can no longer reclaim it (the gate reverts ReleasableByProof). Until that proof lands, from reclaimAfter the sponsor can still reclaim a funded commitment, even if the origin event has already happened.",
   },
   {
     id: "debt-is-silent",
