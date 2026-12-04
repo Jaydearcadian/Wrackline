@@ -18,10 +18,13 @@ and *freezes*. Testnet, unaudited.
 - **Decision (built, live).** A guardian makes a call on Sepolia. That is the trigger. Simple and reliable, and it avoids
   the "staged exploit" theatre the council flagged against DrainPause: the demo is a real guardian action, not a pretend
   hack.
-- **Detection (next, not built).** Replace the human guardian with a reactive contract that watches a metric event and
-  trips automatically. Harder and bounded by the primitive: Reactive matches exact values, so a threshold like "outflow
-  over X" is computed inside `react()`, and it can never react to something *not* happening (a missed heartbeat). The
-  decision version is the honest foundation; detection sits on top of it later.
+- **Detection (built, live).** `DetectionWatch` replaces the human guardian: a reactive contract watches a metric event
+  and trips automatically when a rule is breached (a per-event cap, or a cumulative total over a tumbling window). It
+  fans out the same authenticated freeze callback, so the receiver, `Guardable` and the rest are reused unchanged. It
+  latches after one trip and the owner re-arms, so a persistent condition cannot freeze-unfreeze in a costly loop. Bounded
+  by the primitive: Reactive matches exact values, so the threshold is computed inside `react()`, and it can never react
+  to something *not* happening (a stopped price feed, a missed heartbeat). Proven live in `docs/EVIDENCE.md` Run H. It is
+  an EXPERIMENT on the `experiments` branch.
 
 ## What it does and does not do
 
@@ -51,6 +54,7 @@ and *freezes*. Testnet, unaudited.
 | `BreakerReceiver` | each destination | Holds `frozen[scope]`. Authenticated trip freezes; local timelocked guardian unfreezes |
 | `Guardable` | any | Base contract. `whenNotFrozen` reverts while the scope (or GLOBAL) is frozen |
 | `FreezableVault` | destination | Example `Guardable`: deposits always open, withdrawals freeze. For the demo only |
+| `DetectionWatch` *(experiment)* | Reactive Lasna | Watches a metric event and trips the breaker automatically on a per-event or cumulative-window threshold |
 
 `bytes32(0)` is the **GLOBAL** scope: tripping it freezes every guarded contract regardless of its own scope.
 

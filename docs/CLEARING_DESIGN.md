@@ -1,7 +1,10 @@
-# Reactive-native clearing: design (DRAFT, not built)
+# Reactive-native clearing (EXPERIMENT: built and run live)
 
-**Status: a design for review. Nothing in this document is implemented, deployed or tested yet.** It exists so the
-direction can be confirmed before code is written, because the design makes several choices you may want to change.
+**Status: built as an experiment on the `experiments` branch, offline-tested (12 tests incl. fuzzed netting invariants,
+`test/clearing/`), and run live once on testnet (`docs/EVIDENCE.md` Run I: a 3-party ring, 240 gross netted to 40 moved).**
+It is not merged into the submission and not audited. The design choices below still stand; this header replaces the
+earlier "nothing is built yet" note. Contracts: `src/clearing/ClearingMath.sol`, `ObligationLedger.sol`,
+`ClearingEngine.sol`, `SettlementVault.sol`.
 
 ## What this is
 
