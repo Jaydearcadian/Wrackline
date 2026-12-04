@@ -5,9 +5,12 @@ import { resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp, ROUTES } from "../src/index.js";
 import { TOOLS } from "@wrackline/mcp";
+import { LIVE_RUNS } from "../../sdk/test/live-runs.js";
 
 const LIVE = process.env.WRACKLINE_LIVE === "1";
 const live = LIVE ? it : it.skip;
+// Runs recorded on the CURRENT deployments; a run-pinned test skips until its run is recorded (see the file).
+const withRun = <K extends keyof typeof LIVE_RUNS>(k: K) => (LIVE && LIVE_RUNS[k] ? it : it.skip);
 const app = createApp();
 const root = resolve(__dirname, "../../..");
 
@@ -55,13 +58,22 @@ describe("offline routes", () => {
     expect(j.result.live.independent).toBe(false);
     expect(j.limits.length).toBeGreaterThanOrEqual(8);
   });
-  it("POST /v1/prepare/commit returns two unsigned transactions and a predictable commitment id", async () => {
-    const r = await post("/v1/prepare/commit", { originChainId: 11155111, originContract: "0x52Ee91dF05783B31d5a12a8636C350499FAb4316", key: "0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248", beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: "1500000", reclaimAfter: "1800000000" });
+  it("POST /v1/prepare/commit returns two unsigned transactions and the sponsor-bound commitment id", async () => {
+    const body = { originChainId: 11155111, originContract: "0x52Ee91dF05783B31d5a12a8636C350499FAb4316", key: "0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248", sponsor: "0x1d771Ec828755949f4D3701647667F1F17051239", beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: "1500000", reclaimAfter: "1800000000" };
+    const r = await post("/v1/prepare/commit", body);
     expect(r.status).toBe(200);
     const j: any = await r.json();
-    expect(j.result.commitmentId).toBe("0x5995e5bb3c6a2139da74bf11637deaa5720e6434d0c177b8f57c03812bd0133f"); // the live run-1 id
+    // Fixed vector, also pinned in test/IdVectors.t.sol against WracklineGate.commitmentIdOf.
+    expect(j.result.commitmentId).toBe("0xa1249ba36648648cc3ea99b2e359d3ddefbe0fcb5e126abad3a3c17977437bde");
+    expect(j.result.keyId).toBe("0x5995e5bb3c6a2139da74bf11637deaa5720e6434d0c177b8f57c03812bd0133f"); // the old run-1 id: same encoding
     expect(j.result.transactions).toHaveLength(2);
     expect(j.result.transactions[1].description).toMatch(/BEFORE THE EVENT/);
+    // requiredTopic0 by name, and a missing sponsor is the caller's 400.
+    const only: any = await (await post("/v1/prepare/commit", { ...body, requiredTopic0: "talosSagaRecovered" })).json();
+    expect(only.result.requiredTopic0).toBe("0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0");
+    expect(only.result.commitmentId).not.toBe(j.result.commitmentId);
+    const { sponsor: _s, ...noSponsor } = body;
+    expect((await post("/v1/prepare/commit", noSponsor)).status).toBe(400);
   });
   it("POST /v1/prepare/fund-watch targets the system contract", async () => {
     const j: any = await (await post("/v1/prepare/fund-watch", { valueWei: "1000000000000000000" })).json();
@@ -96,7 +108,7 @@ describe("validation and error mapping", () => {
   it("a missing identifier is the caller's error (400), not an upstream error", async () => {
     const r = await get("/v1/commitment");
     expect(r.status).toBe(400);
-    expect(((await r.json()) as any).error.message).toMatch(/Provide originChainId/);
+    expect(((await r.json()) as any).error.message).toMatch(/Provide commitmentId, or originChainId/);
   });
   it("POST requires JSON content-type (415) and valid JSON (400)", async () => {
     expect((await post("/v1/prepare/claim", "{}", { "content-type": "text/plain" })).status).toBe(415);
@@ -166,25 +178,29 @@ describe("live (public testnet RPC, read-only)", () => {
     const j: any = await (await get("/v1/watch/diagnose")).json();
     expect(j.result.healthy).toBe(true);
     expect(j.result.watch.debt).toBe("0");
-    expect(j.limits.length).toBeGreaterThanOrEqual(8);
+    expect(j.limits.length).toBeGreaterThanOrEqual(9);
   });
   live("a mis-paired watch and gate is reported critical, over HTTP", async () => {
-    const j: any = await (await get("/v1/watch/diagnose?watch=0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271&gate=0x0119A8A24870Ce3C671233dC347458B10325340C")).json();
+    const j: any = await (await get(`/v1/watch/diagnose?watch=${DEPLOYMENTS.live.lasna.watch}&gate=${DEPLOYMENTS.failureDemo.baseSepolia.gate}`)).json();
     expect(j.result.healthy).toBe(false);
     expect(j.result.findings.map((f: any) => f.code)).toContain("gate-wrong-sender");
   });
-  live("GET /v1/commitment by label returns run 1's released commitment", async () => {
-    const j: any = await (await get("/v1/commitment?origin=cleara&label=live-1")).json();
+  withRun("cleara")("GET /v1/commitment by label and sponsor returns the recorded run's released commitment", async () => {
+    const r = LIVE_RUNS.cleara!;
+    const j: any = await (await get(`/v1/commitment?origin=cleara&label=${r.label}&sponsor=${r.sponsor}`)).json();
     expect(j.result.status).toBe("Released");
-    expect(j.result.amount).toBe("1500000");
+    expect(j.result.amount).toBe(r.amount.toString());
   });
-  live("POST /v1/runs/verify verifies run 2 and rejects a tampered pair", async () => {
-    const ok: any = await (await post("/v1/runs/verify", { originTx: "0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2", originChain: "baseSepolia", reactiveTx: "0x9e0195572fb4a378f3b248401d3cdc11274bfa105bb31c21f8de0f98ccdd2845", destTx: "0x73f2a27bec38d1fdf4231c9831e5c6fbe131cc62c6e5aa5f8bbf4fec056223e5" })).json();
+  withRun("talos")("POST /v1/runs/verify verifies the recorded Talos run (callback + release) and rejects a tampered pair", async () => {
+    const r = LIVE_RUNS.talos!;
+    const ok: any = await (await post("/v1/runs/verify", { originTx: r.originTx, originChain: "baseSepolia", reactiveTx: r.reactiveTx, destTx: r.callbackTx, releaseTx: r.releaseTx })).json();
     expect(ok.result.verified).toBe(true);
-    const bad: any = await (await post("/v1/runs/verify", { originTx: "0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846", originChain: "sepolia", reactiveTx: "0x9e0195572fb4a378f3b248401d3cdc11274bfa105bb31c21f8de0f98ccdd2845", destTx: "0x73f2a27bec38d1fdf4231c9831e5c6fbe131cc62c6e5aa5f8bbf4fec056223e5" })).json();
+    const noRelease: any = await (await post("/v1/runs/verify", { originTx: r.originTx, originChain: "baseSepolia", reactiveTx: r.reactiveTx, destTx: r.callbackTx })).json();
+    expect(noRelease.result.verified).toBe(false);
+    const bad: any = await (await post("/v1/runs/verify", { originTx: ("0x" + "12".repeat(32)), originChain: "sepolia", reactiveTx: r.reactiveTx, destTx: r.callbackTx, releaseTx: r.releaseTx })).json();
     expect(bad.result.verified).toBe(false);
   });
-  live("GET /v1/talos/saga and /v1/cleara/authorization read real state", async () => {
+  live("GET /v1/talos/saga and /v1/cleara/authorization read real state (origins are unchanged)", async () => {
     expect(((await (await get("/v1/talos/saga?label=live-2")).json()) as any).result.state).toBe("RECOVERED");
     expect(((await (await get("/v1/cleara/authorization?label=live-1")).json()) as any).result.status).toBe("CONSUMED");
   });
@@ -233,7 +249,7 @@ describe("the shipped wrackline-api binary", () => {
 // ---------------------------------------------------------------------------------------------------------------
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { keccak256, type Hex } from "viem";
-import { DEPLOYMENTS, prepareReclaim } from "@wrackline/sdk";
+import { DEPLOYMENTS, clearaObligationKey, commitmentIdOf, prepareReclaim, prepareRelease, talosSagaKey } from "@wrackline/sdk";
 
 const acct = privateKeyToAccount(generatePrivateKey());
 const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n, type: "eip1559" as const };
@@ -362,25 +378,28 @@ describe("simulate and transaction status", () => {
 });
 
 describe("live write-adjacent reads (public RPC, nothing is sent)", () => {
-  live("simulate decodes a real revert: reclaiming an already-reclaimed commitment is NotFunded(.., 3)", async () => {
-    const id = "0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6" as Hex;
-    const sponsor = "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e";
-    const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from: sponsor, to: GATE, data: prepareReclaim(GATE, id).data })).json();
-    expect(j.result.ok).toBe(false);
-    expect(j.result.allowed).toBe(true);
-    expect(j.result.revert.name).toBe("NotFunded");
-    expect(j.result.revert.message).toContain(id);
-    expect(j.result.revert.message).toMatch(/, 3\)$/);
+  withRun("reclaimed")("simulate decodes a real revert: reclaiming an already-reclaimed commitment is NotFunded(.., 3)", async () => {
+    const r = LIVE_RUNS.reclaimed!;
+    const id = commitmentIdOf(11155111, DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, clearaObligationKey(r.label), r.sponsor, r.requiredTopic0);
+    for (const from of [r.sponsor, "0x1d771Ec828755949f4D3701647667F1F17051239"]) {
+      // Status is checked before the sponsor, so every caller sees NotFunded for a reclaimed commitment.
+      const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from, to: GATE, data: prepareReclaim(GATE, id).data })).json();
+      expect(j.result.ok).toBe(false);
+      expect(j.result.allowed).toBe(true);
+      expect(j.result.revert.name).toBe("NotFunded");
+      expect(j.result.revert.message).toContain(id);
+      expect(j.result.revert.message).toMatch(/, 3\)$/);
+    }
   });
-  live("simulate reports the SAME revert for the wrong wallet: the gate checks status before sponsor, so NotFunded wins", async () => {
-    // The commitment is already Reclaimed, so every caller sees NotFunded. NotSponsor appears only for a still-Funded one,
-    // and none is Funded now. The sponsor check itself is covered by the Solidity tests (test_reclaimIsSponsorOnly).
-    const id = "0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6" as Hex;
-    const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from: "0x1d771Ec828755949f4D3701647667F1F17051239", to: GATE, data: prepareReclaim(GATE, id).data })).json();
+  withRun("talos")("simulate decodes a real release revert: releasing an already-released commitment is NotFunded(.., 2)", async () => {
+    const r = LIVE_RUNS.talos!;
+    const id = commitmentIdOf(84532, DEPLOYMENTS.live.baseSepolia.talosSagaVault, talosSagaKey(r.label), r.sponsor, r.requiredTopic0);
+    const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from: r.sponsor, to: GATE, data: prepareRelease(GATE, id, ("0x" + "00".repeat(32)) as Hex).data })).json();
     expect(j.result.revert.name).toBe("NotFunded");
   });
   live("GET /v1/transaction reports a real mined transaction as success and an invented one as not-found", async () => {
-    const ok: any = await (await get("/v1/transaction?chain=baseSepolia&hash=0xe050febe2aa2a0a5b955eaf5090e64f85d6516dd1c75ce39e5fb6275b337282c")).json();
+    // A Base Sepolia transaction that exists whatever is deployed: the Talos run-2 origin (the origins were not redeployed).
+    const ok: any = await (await get("/v1/transaction?chain=baseSepolia&hash=0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2")).json();
     expect(ok.result.status).toBe("success");
     const nf: any = await (await get("/v1/transaction?chain=baseSepolia&hash=0x" + "11".repeat(32))).json();
     expect(nf.result.status).toBe("not-found");
@@ -408,10 +427,19 @@ describe("breaker, clearing and monitor routes (offline)", () => {
     const j: any = await (await post("/v1/breaker/prepare/unfreeze", { step: "request", breaker: "detection" })).json();
     expect(j.result.to).toBe(DEPLOYMENTS.detection.baseSepolia.receiver);
   });
-  it("POST /v1/clearing/prepare/register encodes the sender as debtor", async () => {
+  it("POST /v1/clearing/prepare/register encodes the sender as debtor, and without a debtor says the balance is unchecked", async () => {
     const j: any = await (await post("/v1/clearing/prepare/register", { creditor: "0x000000000000000000000000000000000000000b", amount: "5" })).json();
-    expect(j.result.to).toBe(DEPLOYMENTS.clearing.baseSepolia.ledger);
-    expect(j.result.description).toMatch(/SENDER owes/);
+    expect(j.result.checked).toBe(false);
+    expect(j.result.note).toMatch(/deposited at least the amount first/);
+    expect(j.result.transactions[0].to).toBe(DEPLOYMENTS.clearing.baseSepolia.ledger);
+    expect(j.result.transactions[0].description).toMatch(/SENDER owes/);
+  });
+  it("the cover-shortfall route is gone; unwind, release and handover routes exist", async () => {
+    expect((await post("/v1/clearing/prepare/cover-shortfall", { epoch: "0", from: "0x000000000000000000000000000000000000000a", to: "0x000000000000000000000000000000000000000b", amount: "1" })).status).toBe(404);
+    const h: any = await (await post("/v1/breaker/prepare/handover", { role: "guardian", step: "accept" })).json();
+    expect(h.result.to).toBe(DEPLOYMENTS.breaker.baseSepolia.receiver);
+    expect(h.result.description).toMatch(/Accept the local guardian role/);
+    expect((await post("/v1/breaker/prepare/handover", { role: "owner", step: "propose" })).status).toBe(400);
   });
   it("GET /v1/monitor with dead RPCs reports every component unknown, never healthy", async () => {
     const dead = createApp({ rpc: { baseSepolia: "http://127.0.0.1:9", sepolia: "http://127.0.0.1:9", lasna: "http://127.0.0.1:9" }, timeoutMs: 500, retryCount: 0 });
@@ -427,18 +455,28 @@ describe("breaker, clearing and monitor routes (live, read-only)", () => {
     expect(j.result.components).toHaveLength(5);
     expect(j.result.components.some((c: any) => c.status === "unknown")).toBe(false);
   });
-  live("GET /v1/breaker/scope?breaker=detection shows the detector's freeze and its origin tx", async () => {
+  live("GET /v1/breaker/diagnose returns the controller's owner and, for detection, the metric emitter's owner", async () => {
+    const dec: any = await (await get("/v1/breaker/diagnose")).json();
+    expect(dec.result.controller.pendingOwner).toBe("0x0000000000000000000000000000000000000000");
+    const det: any = await (await get("/v1/breaker/diagnose?kind=detection")).json();
+    expect(det.result.metricEmitter.owner).toMatch(/^0x[0-9a-fA-F]{40}$/);
+  });
+  withRun("detectionTripTx")("GET /v1/breaker/scope?breaker=detection shows the detector's freeze and its origin tx", async () => {
     const j: any = await (await get("/v1/breaker/scope?breaker=detection")).json();
     expect(j.result.frozen).toBe(true);
-    expect(j.result.originTxHash).toBe("0x7c70d6131467511a78ffdb659f3fe6dceb8beec606f7ff00803981dac2a9c5fb");
+    expect(j.result.originTxHash).toBe(LIVE_RUNS.detectionTripTx);
   });
-  live("GET /v1/clearing/epoch?epoch=0 shows 240 gross, 40 moved, cleared and settled", async () => {
-    const j: any = await (await get("/v1/clearing/epoch?epoch=0")).json();
+  withRun("clearingEpoch")("GET /v1/clearing/epoch shows the recorded epoch cleared and settled, with every lock returned", async () => {
+    const ep = LIVE_RUNS.clearingEpoch!;
+    const j: any = await (await get(`/v1/clearing/epoch?epoch=${ep.epoch}`)).json();
     expect(j.result.obligationsComplete).toBe(true);
-    expect(j.result.preview.gross).toBe("240000000");
-    expect(j.result.preview.moved).toBe("40000000");
+    expect(j.result.preview.gross).toBe(ep.amounts.reduce((x, y) => x + y, 0n).toString());
+    expect(j.result.preview.moved).toBe(ep.moved.toString());
     expect(j.result.engine.cleared).toBe(true);
+    expect(j.result.engine.failed).toBe(false);
     expect(j.result.settlement.settled).toBe(true);
+    expect(j.result.status).toBe("settled");
+    for (const b of j.result.settlement.balances) expect(b.locked).toBe("0");
   }, 120_000);
 });
 
@@ -555,7 +593,8 @@ describe("cheap hardening: content type, issue output, integer bounds, 404 text"
     expect((await post("/v1/prepare/claim", "{}", { "content-type": "application/json; charset=utf-8" })).status).toBe(200);
   });
   it("returns at most 10 validation issues and says how many were left out", async () => {
-    const r = await post("/v1/clearing/preview", { obligations: Array.from({ length: 2000 }, () => ({})) });
+    // 64 empty obligations (the schema's max) give 3 issues each. zod 4 stops at the length check for longer arrays.
+    const r = await post("/v1/clearing/preview", { obligations: Array.from({ length: 64 }, () => ({})) });
     expect(r.status).toBe(400);
     const text = await r.text();
     expect(text.length).toBeLessThan(5_000);
@@ -567,7 +606,7 @@ describe("cheap hardening: content type, issue output, integer bounds, 404 text"
     const big = (2n ** 256n).toString();
     expect((await post("/v1/prepare/fund-gate", { valueWei: big })).status).toBe(400);
     expect((await post("/v1/prepare/fund-gate", { valueWei: (2n ** 256n - 1n).toString() })).status).toBe(200);
-    const commit = { originChainId: 11155111, originContract: "0x52Ee91dF05783B31d5a12a8636C350499FAb4316", key: "0x" + "11".repeat(32), beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", reclaimAfter: "1800000000" };
+    const commit = { originChainId: 11155111, originContract: "0x52Ee91dF05783B31d5a12a8636C350499FAb4316", key: "0x" + "11".repeat(32), sponsor: "0x1d771Ec828755949f4D3701647667F1F17051239", beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", reclaimAfter: "1800000000" };
     expect((await post("/v1/prepare/commit", { ...commit, amount: (2n ** 128n).toString() })).status).toBe(400);
     expect((await post("/v1/prepare/commit", { ...commit, amount: "1", reclaimAfter: (2n ** 64n).toString() })).status).toBe(400);
     expect((await post("/v1/prepare/commit", { ...commit, amount: (2n ** 128n - 1n).toString() })).status).toBe(200);

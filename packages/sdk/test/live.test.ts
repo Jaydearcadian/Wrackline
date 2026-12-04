@@ -1,80 +1,53 @@
-import { describe, expect, it, beforeAll } from "vitest";
+import { describe, expect, it } from "vitest";
 import { getAddress, type Hex } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import {
-  createClients, DEPLOYMENTS, commitmentIdOf, clearaObligationKey, talosSagaKey, getCommitment, getGateState, getWatchState,
-  diagnoseWatch, verifyRun, findWracklined, talos, cleara, TOPICS, eventIdOf,
+  createClients, DEPLOYMENTS, clearaObligationKey, talosSagaKey, getCommitment, getGateState, getWatchState, getProof,
+  diagnoseWatch, verifyRun, findWracklined, findProof, talos, cleara, TOPICS, eventIdOf, keyIdOf, checkRelease,
 } from "../src/index.js";
+import { LIVE_RUNS, type LiveReleaseRun } from "./live-runs.js";
 
 // Live tests read the public testnet RPCs. Enable with WRACKLINE_LIVE=1. They never send a transaction.
+// They target the CURRENT deployments (DEPLOYMENTS) and the runs recorded for them in live-runs.ts. A run-pinned test
+// skips itself until its run is recorded (after the post-audit redeploy).
 const LIVE = process.env.WRACKLINE_LIVE === "1";
 const d = LIVE ? describe : describe.skip;
+const withRun = <K extends keyof typeof LIVE_RUNS>(k: K) => (LIVE && LIVE_RUNS[k] ? it : it.skip);
 
 const L = DEPLOYMENTS.live;
 const clients = createClients();
+const ORIGIN = { sepolia: { chainId: 11155111, contract: L.sepolia.clearaSettlementAdapter, key: clearaObligationKey }, baseSepolia: { chainId: 84532, contract: L.baseSepolia.talosSagaVault, key: talosSagaKey } } as const;
+const runs: [string, "cleara" | "talos"][] = [["Cleara (Sepolia)", "cleara"], ["Talos (Base Sepolia)", "talos"]];
 
-// Hashes of the live runs, recorded in docs/EVIDENCE.md.
-const RUN1 = {
-  originTx: "0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846",
-  reactiveTx: "0x16bfade2f68f097956593007c92285660daeb069675d0ad071dd70de7abc2b63",
-  destTx: "0x023c5f8ab3dd4377b285b623115456dad7fd07875863f7ad60ee1862817a627d",
-} as const;
-const RUN2 = {
-  originTx: "0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2",
-  reactiveTx: "0x9e0195572fb4a378f3b248401d3cdc11274bfa105bb31c21f8de0f98ccdd2845",
-  destTx: "0x73f2a27bec38d1fdf4231c9831e5c6fbe131cc62c6e5aa5f8bbf4fec056223e5",
-} as const;
-
-d("commitments: SDK reads equal the chain's own values", () => {
-  it("run 1's commitment is Released, to the right beneficiary, for 1.5 USDC", async () => {
-    const c = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.clearaSettlementAdapter, key: clearaObligationKey("live-1") });
-    expect(c.commitmentId).toBe("0x5995e5bb3c6a2139da74bf11637deaa5720e6434d0c177b8f57c03812bd0133f");
-    expect(c.status).toBe("Released");
-    expect(c.amount).toBe(1_500_000n);
-    expect(c.beneficiary).toBe("0x1d771Ec828755949f4D3701647667F1F17051239");
-    expect(c.reclaimable).toBe(false);
-  });
-  it("the reclaim-demo commitment is Reclaimed, and an unknown one does not exist", async () => {
-    const r = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.clearaSettlementAdapter, key: clearaObligationKey("reclaim-demo") });
-    expect(r.status).toBe("Reclaimed");
-    const none = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.clearaSettlementAdapter, key: clearaObligationKey("never-created") });
-    expect(none.exists).toBe(false);
-    expect(none.status).toBe("None");
-  });
-});
-
-d("gate and watch state", () => {
-  it("the live gate trusts exactly the live watch and the Base Sepolia proxy", async () => {
+d("gate and watch state (any healthy deployment)", () => {
+  it("the live gate trusts exactly the live watch and the Base Sepolia proxy, with a reclaim delay of at least 600 s", async () => {
     const g = await getGateState(clients, L.baseSepolia.gate);
     expect(g.hasCode).toBe(true);
     expect(g.callbackSender).toBe(L.lasna.watch);
     expect(g.serviceProvider).toBe(DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia);
-    expect(g.releasedCount).toBeGreaterThanOrEqual(2n);
+    expect(g.minReclaimDelaySeconds).toBeGreaterThanOrEqual(600n);
     expect(g.proxyDebt).toBe(0n);
   });
-  it("the live watch has three origins, the right gate, and counters consistent with the runs", async () => {
+  it("the live watch has the three real origins, the right gate, and consistent counters (skippedPaused included)", async () => {
     const w = await getWatchState(clients, L.lasna.watch);
     expect(w.active).toBe(true);
     expect(w.gate).toBe(L.baseSepolia.gate);
-    expect(w.origins).toHaveLength(3);
     expect(w.origins.map((o) => o.topic0)).toEqual([TOPICS.clearaSettlementExecuted, TOPICS.talosSagaRecovered, TOPICS.talosSagaRolledBack]);
     expect(w.origins[0]!.emitter).toBe(L.sepolia.clearaSettlementAdapter);
-    expect(w.counters.seen).toBeGreaterThanOrEqual(5n);
-    expect(w.counters.seen).toBe(w.counters.requested + w.counters.skippedUnrecognised + w.counters.skippedMalformed + w.counters.skippedDust + w.counters.skippedNoGate);
+    const c = w.counters;
+    expect(c.seen).toBe(c.requested + c.skippedUnrecognised + c.skippedMalformed + c.skippedDust + c.skippedNoGate + c.skippedPaused);
     expect(w.debt).toBe(0n);
   });
 });
 
-d("diagnoseWatch", () => {
-  it("reports the healthy watch as healthy, with its gate cross-checked", async () => {
+d("diagnoseWatch (any healthy deployment)", () => {
+  it("reports the live watch healthy, with its gate cross-checked", async () => {
     const dx = await diagnoseWatch(clients, L.lasna.watch, L.baseSepolia.gate);
-    expect(dx.healthy).toBe(true);
-    expect(dx.findings.map((f) => f.code)).toContain("watch-funded");
     expect(dx.findings.filter((f) => f.severity === "critical")).toEqual([]);
-    expect(dx.estimatedEventsRemaining).toBeGreaterThan(50n);
-    expect(dx.limits.length).toBeGreaterThanOrEqual(8);
+    expect(dx.healthy).toBe(true);
+    expect(dx.limits.length).toBeGreaterThanOrEqual(9);
   });
-  it("flags a wrong gate pairing as critical (watch 1 against gate 2)", async () => {
+  it("flags a wrong gate pairing as critical (live watch against the failure-demo gate)", async () => {
     const dx = await diagnoseWatch(clients, L.lasna.watch, DEPLOYMENTS.failureDemo.baseSepolia.gate);
     expect(dx.healthy).toBe(false);
     const codes = dx.findings.map((f) => f.code);
@@ -86,15 +59,85 @@ d("diagnoseWatch", () => {
     expect(dx.severity).toBe("critical");
     expect(dx.findings[0]!.code).toBe("no-code");
   });
-  it("the failure-demo watch, now funded, is healthy. Its history shows it received only 2 of 3 events", async () => {
-    const dx = await diagnoseWatch(clients, DEPLOYMENTS.failureDemo.lasna.watch, DEPLOYMENTS.failureDemo.baseSepolia.gate);
-    expect(dx.watch.debt).toBe(0n);
-    expect(dx.watch.counters.seen).toBe(2n); // saw events 1 and 3, lost event 2 while in debt
-    expect(dx.healthy).toBe(true);
+});
+
+d("commitments and proofs of the recorded runs", () => {
+  for (const [name, k] of runs) {
+    withRun(k)(`${name}: the commitment is Released, sponsor-bound, and its proof was recorded after the commit`, async () => {
+      const r = LIVE_RUNS[k] as LiveReleaseRun;
+      const o = ORIGIN[r.originChain];
+      const c = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: o.chainId, originContract: o.contract, key: o.key(r.label), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 });
+      expect(c.status).toBe("Released");
+      expect(c.sponsor).toBe(r.sponsor);
+      expect(c.beneficiary).toBe(r.beneficiary);
+      expect(c.amount).toBe(r.amount);
+      expect(c.keyId).toBe(keyIdOf(o.chainId, o.contract, o.key(r.label)));
+      // The proof the release used: from the release receipt, then read back and checked as release would.
+      const f = await findWracklined(clients, L.baseSepolia.gate, { fromBlock: r.fromBlock, toBlock: r.toBlock, commitmentId: c.commitmentId });
+      expect(f.receipts).toHaveLength(1);
+      expect(f.receipts[0]!.txHash).toBe(r.releaseTx);
+      const p = await getProof(clients, L.baseSepolia.gate, f.receipts[0]!.eventId);
+      expect(p.exists).toBe(true);
+      expect(p.seq).toBeGreaterThan(c.createdSeq);
+      expect(checkRelease({ ...c, status: "Funded" }, p).ok).toBe(true);
+    }, 180_000);
+  }
+  withRun("reclaimed")("the reclaimed commitment reads Reclaimed, and an unknown one does not exist", async () => {
+    const r = LIVE_RUNS.reclaimed!;
+    const base = { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.clearaSettlementAdapter };
+    expect((await getCommitment(clients, { ...base, key: clearaObligationKey(r.label), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 })).status).toBe("Reclaimed");
+    const none = await getCommitment(clients, { ...base, key: clearaObligationKey("never-created"), sponsor: r.sponsor });
+    expect(none.exists).toBe(false);
+    expect(none.status).toBe("None");
   });
 });
 
-d("talos and cleara reads match the chain", () => {
+d("verifyRun: Proven in the callback tx, Wracklined in the release tx", () => {
+  for (const [name, k] of runs) {
+    withRun(k)(`${name} verifies end to end across all five hops`, async () => {
+      const r = LIVE_RUNS[k] as LiveReleaseRun;
+      const v = await verifyRun(clients, { originTx: r.originTx, originChain: r.originChain, reactiveTx: r.reactiveTx, destTx: r.callbackTx, releaseTx: r.releaseTx, gate: L.baseSepolia.gate, watch: L.lasna.watch });
+      expect(v.rows.filter((x) => x.status === "FAIL" || x.status === "UNVERIFIED")).toEqual([]);
+      expect(v.verified).toBe(true);
+      expect(v.origin).toBe("REAL ORIGIN");
+      for (const hop of ["delivered through the callback proxy", "Proven event from the gate", "eventId recomputed", "keyId recomputed", "Wracklined receipt", "release used the proof", "commitment id is this origin's key", "state delta"]) {
+        expect(v.rows.find((x) => x.hop.includes(hop))?.status, hop).toBe("OK");
+      }
+      expect(v.rows.find((x) => x.hop.startsWith("3 system contract"))!.status).toBe("NOTE");
+    }, 120_000);
+    withRun(k)(`${name}: without the release tx the payout is UNVERIFIED; the release tx as the callback is a FAIL`, async () => {
+      const r = LIVE_RUNS[k] as LiveReleaseRun;
+      const base = { originTx: r.originTx, originChain: r.originChain, reactiveTx: r.reactiveTx, gate: L.baseSepolia.gate, watch: L.lasna.watch };
+      const noRelease = await verifyRun(clients, { ...base, destTx: r.callbackTx });
+      expect(noRelease.verified).toBe(false);
+      expect(noRelease.rows.find((x) => x.hop.startsWith("5 release tx"))!.status).toBe("UNVERIFIED");
+      const swapped = await verifyRun(clients, { ...base, destTx: r.releaseTx, releaseTx: r.releaseTx });
+      expect(swapped.rows.find((x) => x.hop.includes("delivered through the callback proxy"))!.status).toBe("FAIL");
+      expect(swapped.rows.find((x) => x.hop.includes("Proven event"))!.status).toBe("FAIL");
+    }, 120_000);
+    withRun(k)(`${name}: findProof finds the proof the release used`, async () => {
+      const r = LIVE_RUNS[k] as LiveReleaseRun;
+      const o = ORIGIN[r.originChain];
+      const c = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: o.chainId, originContract: o.contract, key: o.key(r.label), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 });
+      // findProof refuses only non-existent commitments; for a released one every candidate is blocked by NotFunded.
+      const s = await findProof(clients, L.baseSepolia.gate, { ...c, status: "Funded" }, { fromBlock: r.fromBlock, toBlock: r.toBlock });
+      expect(s.match).toBeDefined();
+      const origin = await clients[r.originChain].getTransactionReceipt({ hash: r.originTx });
+      const log = origin.logs.find((l) => l.topics[1]?.toLowerCase() === o.key(r.label).toLowerCase())!;
+      expect(s.match!.proof.eventId).toBe(eventIdOf(o.chainId, o.contract, r.originTx, log.logIndex));
+    }, 180_000);
+  }
+  it("fails closed: made-up hashes are UNVERIFIED, not OK", async () => {
+    const bogus = ("0x" + "11".repeat(32)) as Hex;
+    const v = await verifyRun(clients, { originTx: bogus, reactiveTx: bogus, destTx: bogus, releaseTx: bogus, originChain: "sepolia", gate: L.baseSepolia.gate, watch: L.lasna.watch });
+    expect(v.verified).toBe(false);
+    expect(v.rows.filter((r) => r.status === "UNVERIFIED").length).toBeGreaterThanOrEqual(4);
+    expect(v.rows.some((r) => r.status === "OK" && /origin tx|reactive tx|callback tx|release tx/.test(r.hop) && !r.hop.startsWith(" "))).toBe(false);
+  });
+});
+
+// The origins are the owner's Cleara and Talos code; the audit did not change them and they were not redeployed.
+d("talos and cleara reads match the chain (origins unchanged by the audit)", () => {
   it("the live Talos saga from run 2 is RECOVERED with the documented accounting", async () => {
     const s = await talos.getSaga(clients, L.baseSepolia.talosSagaVault, talosSagaKey("live-2"));
     expect(s.state).toBe("RECOVERED");
@@ -128,65 +171,4 @@ d("talos and cleara reads match the chain", () => {
     const sig = await cleara.signAuthorization(signer, L.sepolia.clearaSettlementAdapter, a);
     expect(await cleara.recoverAuthorizationSigner(L.sepolia.clearaSettlementAdapter, a, sig)).toBe(signer.address);
   });
-});
-
-d("verifyRun reproduces evidence.sh's verdicts", () => {
-  for (const [name, run, chain] of [["run 1 (real Cleara)", RUN1, "sepolia"], ["run 2 (real Talos)", RUN2, "baseSepolia"]] as const) {
-    it(`${name} verifies end to end`, async () => {
-      const v = await verifyRun(clients, { ...run, originChain: chain, gate: L.baseSepolia.gate, watch: L.lasna.watch });
-      const bad = v.rows.filter((r) => r.status === "FAIL" || r.status === "UNVERIFIED");
-      expect(bad).toEqual([]);
-      expect(v.verified).toBe(true);
-      expect(v.origin).toBe("REAL ORIGIN");
-      expect(v.rows.some((r) => r.hop.includes("delivered through the callback proxy") && r.status === "OK")).toBe(true);
-      expect(v.rows.some((r) => r.hop.includes("eventId recomputed") && r.status === "OK")).toBe(true);
-      expect(v.rows.some((r) => r.hop.includes("state delta") && r.status === "OK")).toBe(true);
-      expect(v.rows.find((r) => r.hop.startsWith("3 system contract"))!.status).toBe("NOTE");
-    });
-  }
-  it("fails closed: citing a direct token mint as the destination tx is rejected", async () => {
-    const v = await verifyRun(clients, { ...RUN1, originChain: "sepolia", destTx: "0x495a79cab7d30758f22537db24b79ddbbcf47d1e5f98f9773f1f2bd5b73af14c", gate: L.baseSepolia.gate, watch: L.lasna.watch });
-    expect(v.verified).toBe(false);
-    expect(v.rows.find((r) => r.hop.includes("delivered through the callback proxy"))!.status).toBe("FAIL");
-  });
-  it("fails closed: pairing run 1's receipt with run 2's origin tx is rejected", async () => {
-    const v = await verifyRun(clients, { ...RUN1, originTx: RUN2.originTx, originChain: "baseSepolia", gate: L.baseSepolia.gate, watch: L.lasna.watch });
-    expect(v.verified).toBe(false);
-    expect(v.rows.find((r) => r.hop.includes("receipt names the origin tx"))!.status).toBe("FAIL");
-  });
-  it("fails closed: made-up hashes are UNVERIFIED, not OK", async () => {
-    const bogus = ("0x" + "11".repeat(32)) as Hex;
-    const v = await verifyRun(clients, { originTx: bogus, reactiveTx: bogus, destTx: bogus, originChain: "sepolia", gate: L.baseSepolia.gate, watch: L.lasna.watch });
-    expect(v.verified).toBe(false);
-    expect(v.rows.filter((r) => r.status === "UNVERIFIED").length).toBeGreaterThanOrEqual(3);
-    expect(v.rows.some((r) => r.status === "OK" && /origin tx|reactive tx|destination tx/.test(r.hop) && !r.hop.startsWith("5") && !r.hop.startsWith(" "))).toBe(false);
-  });
-  // Changed with audit S-06: the label is derived from the origin log's emitter. The old test asserted that passing
-  // mock:true on a REAL run relabelled it MOCK, i.e. that the caller's flag decided the label, which was the bug.
-  // Mock-emitter runs (MOCK ORIGIN plus the notice) are covered offline in audit-fixes.test.ts.
-  it("the label comes from the emitter: mock:true on a real Cleara run is a contradiction, not a relabel", async () => {
-    const v = await verifyRun(clients, { ...RUN1, originChain: "sepolia", gate: L.baseSepolia.gate, watch: L.lasna.watch, mock: true });
-    expect(v.origin).toBe("REAL ORIGIN");
-    expect(v.originEmitter).toBe(L.sepolia.clearaSettlementAdapter);
-    expect(v.rows.find((r) => r.hop.includes("mock flag"))!.status).toBe("FAIL");
-    expect(v.verified).toBe(false);
-  });
-});
-
-d("findWracklined walks windows instead of guessing", () => {
-  it("finds the failure-demo gate's receipts, and the eventId recomputes", async () => {
-    // Pinned to the blocks the receipts are in (docs/EVIDENCE.md Run E): 67048127 and 67051126. A "last N hours" window
-    // stopped covering them as they aged, which is exactly the failure the explicit range avoids.
-    const f = await findWracklined(clients, DEPLOYMENTS.failureDemo.baseSepolia.gate, { fromBlock: 67_048_000n, toBlock: 67_052_000n, limit: 10 });
-    expect(f.receipts.length).toBe(2);
-    expect(f.windows).toBeGreaterThan(1);
-    const first = f.receipts.find((r) => r.amount === 1_200_000n)!;
-    expect(first.delivered).toBe(true);
-    expect(first.originTxHash).toBe("0x4292927c091295668571b9b3609f348b3aa6926de8a052b553c2ce3141727e9d");
-    // The log index Reactive delivers is the log's position in its BLOCK, not in its transaction. Read the real one.
-    const origin = await clients.sepolia.getTransactionReceipt({ hash: first.originTxHash });
-    const log = origin.logs.find((l) => l.topics[0] === TOPICS.clearaSettlementExecuted)!;
-    expect(log.logIndex).not.toBe(0); // proves the earlier "0" assumption would have been wrong
-    expect(first.eventId).toBe(eventIdOf(11155111, L.sepolia.clearaSettlementAdapter, first.originTxHash, log.logIndex));
-  }, 180_000);
 });

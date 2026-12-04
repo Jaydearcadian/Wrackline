@@ -35,7 +35,7 @@ library Config {
     address internal constant TALOS_TEST_USDC = 0x6a6097Ef738C67373310Cc3EEBd867B9423750a3;
 
     /// @notice Gas limit requested for each callback. At least 100,000 or the network drops it. 400,000 leaves room
-    ///         for the proxy's withheld overhead plus the gate's worst case (a transfer capped at 100,000).
+    ///         for the proxy's withheld overhead plus the gate's `route` (a token-free proof write, see GasBudget.t.sol).
     uint64 internal constant CALLBACK_GAS_LIMIT = 400_000;
 
     /// @notice Dust floors are in the ORIGIN's own units. Cleara's mock token has 18 decimals, Talos' has 6.
@@ -79,30 +79,9 @@ library Config {
         return realOrigins(CLEARA_ADAPTER_V2, TALOS_VAULT, clearaDust, talosDust);
     }
 
-    /// @notice Real origins plus one mock Cleara-shaped emitter, for a repeatable demo.
-    function realPlusMock(
-        address clearaAdapter,
-        address talosVault,
-        uint128 clearaDust,
-        uint128 talosDust,
-        uint256 mockChainId,
-        address mockEmitter
-    ) internal pure returns (WracklineWatch.Origin[] memory o) {
-        WracklineWatch.Origin[] memory real = realOrigins(clearaAdapter, talosVault, clearaDust, talosDust);
-        o = new WracklineWatch.Origin[](real.length + 1);
-        for (uint256 i; i < real.length; ++i) {
-            o[i] = real[i];
-        }
-        o[real.length] = WracklineWatch.Origin(
-            mockChainId,
-            mockEmitter,
-            OriginEvents.CLEARA_SETTLEMENT_EXECUTED,
-            OriginEvents.KIND_CLEARA_SETTLEMENT,
-            clearaDust
-        );
-    }
-
-    /// @notice Mock emitter only. Use for the deterministic harness runs, never as the headline demo.
+    /// @notice Mock emitter only. Use for the deterministic harness runs, never as the headline demo. There is
+    ///         deliberately no "real plus mock" set (audit C-06): a mock origin must never share a watch and gate with
+    ///         real origins, because every mock event is billed to that watch and gate.
     function mockOnly(uint128 clearaDust, uint256 mockChainId, address mockEmitter)
         internal
         pure

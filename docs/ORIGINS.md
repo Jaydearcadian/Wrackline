@@ -66,7 +66,8 @@ the `119.4M` figure in Talos' own proof document. It is embedded verbatim as a t
 **Which event fires.** In `_triggerRollback`, a full unwind with no forward effect emits `SagaRolledBack`. A full unwind
 after a forward effect emits `SagaRecovered`. A partial unwind emits `SagaContained`. Wrackline subscribes to the first
 two and deliberately **not** to `SagaContained`: its only amount is the amount still *unresolved*, so releasing a payout
-on it would be backwards.
+on it would be backwards. Both watched events carry the same `sagaId`, so a commitment that should pay only on recovery
+names `SagaRecovered`'s topic0 as its `requiredTopic0` (audit C-13); with 0 either outcome releases it.
 
 **What drives the event.** `triggerRollback` and `triggerRollbackByCommittedRoute` are `onlyRelayer`. A fresh Talos event
 needs a relayer key held by Talos' operators.
@@ -74,7 +75,13 @@ needs a relayer key held by Talos' operators.
 ## 3. The mock: `WracklineEmitter`
 
 It emits the **same** Cleara V2 event signature so the watch's real decoder is exercised, and it settles nothing.
-Anyone can call it. It exists because a repeatable demo cannot depend on keys we do not hold.
+Only its deployer can call it (`OWNER()`, audit C-06): every event costs a watch a reactive transaction and a gate a
+callback, so an open emitter let anyone drain them. It exists because a repeatable demo cannot depend on keys we do not
+hold.
+
+A mock origin always gets its **own** watch and gate (`ORIGIN_MODE=mock`). It is never configured in the same watch as
+the real Cleara and Talos origins: the earlier `ORIGIN_MODE=both` was removed, and `DeployWatch` refuses any mode other
+than `real` or `mock`.
 
 > Any run, table row, screenshot or video that uses the mock as its origin must say **MOCK ORIGIN**.
 > `script/evidence.sh --mock` prints that notice. Mock evidence proves the reactive loop and the gate. It does **not**

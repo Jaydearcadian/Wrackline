@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { parseEther, type Address } from "viem";
 import { prepareDepositToWatch, type ReactiveHealth } from "@wrackline/sdk";
-import { fmtAmount, InputError } from "../lib/format";
+import { fmtAmount, parseNativeAmount } from "../lib/format";
 import { TxRunner } from "./TxRunner";
 import { Field, KV, yes } from "./ui";
+
+/** Upper bound for one REACT top-up from the app. */
+export const MAX_REACT_TOP_UP = parseEther("10");
 
 /** Funding health of a reactive contract on Lasna, and a top-up. The same check and fix applies to every one of them. */
 export function ReactiveFunding({ health, role, onDone }: { health: ReactiveHealth; role: string; onDone: () => void }) {
@@ -17,12 +20,7 @@ export function ReactiveFunding({ health, role, onDone }: { health: ReactiveHeal
         ["Deployed", yes(health.hasCode)],
       ]} />
       <Field label={`Top up the ${role} (REACT on Lasna)`} value={amount} onChange={setAmount} hint="Repays any debt first, then credits reserves. Missed events are not replayed." />
-      <TxRunner label={`fund the ${role}`} build={() => {
-        const v = Number(amount);
-        if (!Number.isFinite(v) || v <= 0) throw new InputError("amount: enter a positive REACT amount");
-        if (v > 10) throw new InputError("amount: more than 10 REACT is not needed for a testnet demo");
-        return [prepareDepositToWatch(health.address as Address, parseEther(amount.trim()))];
-      }} onDone={onDone} />
+      <TxRunner label={`fund the ${role}`} build={() => [prepareDepositToWatch(health.address as Address, parseNativeAmount(amount, "REACT", MAX_REACT_TOP_UP))]} onDone={onDone} />
     </div>
   );
 }

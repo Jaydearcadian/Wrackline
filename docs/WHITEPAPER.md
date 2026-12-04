@@ -10,8 +10,8 @@ the second. That watcher is a point of failure and a point of trust.
 
 Wrackline replaces the watcher with a reactive contract. A sponsor locks funds in a gate contract against an origin
 event key. A reactive contract on Reactive Network watches the origin chain, and when the matching event appears it
-requests an authenticated callback. The gate releases the funds and emits a receipt. If the event never happens, the
-sponsor reclaims the funds after a delay.
+requests an authenticated callback. The gate records that proof, anyone can then release the funds against it, and the
+gate emits a receipt. If the event never happens, the sponsor reclaims the funds after a delay.
 
 This document states what that mechanism guarantees, what it does not, and how each statement is checked.
 
@@ -32,17 +32,24 @@ In each, the dependable part (the origin contract) is on-chain and the fragile p
 ```
 sponsor ──commit(funds, key)──▶ GATE (Base Sepolia)
                                    ▲
-origin event ──▶ WATCH (Lasna) ──callback via proxy──┘ ──▶ pays beneficiary, emits Wracklined
+origin event ──▶ WATCH (Lasna) ──callback via proxy──┘ ──▶ records Proven
+anyone ──release(commitment, eventId)──▶ GATE ──▶ pays beneficiary, emits Wracklined
 ```
 
 1. **Commit.** The sponsor calls `commit` with an origin chain, origin contract and `key` (the event's `topic1`), a
-   beneficiary, a token and an amount. The gate pulls exactly that amount and records a reclaim time.
+   beneficiary, a token, an amount and optionally the one origin event signature that may release it. The gate pulls
+   exactly that amount and records a reclaim time. The commitment id includes the sponsor, so several sponsors can
+   commit to one key and nobody can occupy another sponsor's id.
 2. **Watch.** `WracklineWatch` subscribes to each configured origin event. On each log it increments `seen`, checks the
    emitter, chain and `topic0`, checks the shape, applies a dust floor in the origin's units, then requests a callback.
-3. **Release.** The callback arrives through Reactive's proxy carrying the watch's address. The gate checks the caller is
-   the proxy and the address is its trusted watch, marks the origin log as used, and, if a funded commitment matches,
-   pays the beneficiary and emits `Wracklined`.
-4. **Reclaim.** If nothing arrives, the sponsor reclaims after `reclaimAfter`.
+3. **Prove.** The callback arrives through Reactive's proxy carrying the watch's address. The gate checks the caller is
+   the proxy and the address is its trusted watch, and records the origin log as a proof (once per log). It moves no
+   tokens.
+4. **Release.** Anyone calls `release(commitmentId, eventId)`. The gate checks the proof is for the commitment's key (and
+   outcome, if one was required), was recorded after the commitment, and reports at least the minimum, then pays the
+   beneficiary and emits `Wracklined`.
+5. **Reclaim.** If nothing arrives, the sponsor reclaims after `reclaimAfter`. Reclaim and release race from that
+   moment, so a beneficiary should release well before it.
 
 ## 3. What is and is not guaranteed
 
@@ -51,12 +58,14 @@ origin event ──▶ WATCH (Lasna) ──callback via proxy──┘ ──▶
 | A funded commitment is paid at most once | Yes | status machine, per-log replay guard; tested and fuzzed |
 | The payout equals the committed amount, in the committed token | Yes | tested, including the 18-vs-6 decimal case |
 | Only our watch, through the real proxy, can release | Yes, if the proxy and the log feed are honest | two guards; mutation-tested |
-| A broken or hostile token cannot fail the callback | Yes | gas cap, 32-byte return bound, escrow fallback |
+| A broken or hostile token cannot fail the callback | Yes | the callback touches no token; `release` uses a gas cap, 32-byte return bound and escrow fallback |
+| Nobody can block another sponsor's commitment | Yes | the id includes the sponsor; one proof releases every matching commitment |
 | The gate holds exactly what it owes | Yes | stateful invariant over 6,144 random calls, mutation-tested |
 | The origin obligation is economically settled | **No** | the gate sees an event, not an outcome. ROUTED is not SETTLED |
 | An event that never happens is detected | **No** | no absence primitive. Only the sponsor's `reclaim` helps |
 | A callback request was delivered | **No** | no acknowledgement. `requested` means asked, not done |
-| An event with no prior commitment is honoured later | **No** | it is consumed. Commit first |
+| An event with no prior commitment is honoured later | **No** | a proof only releases commitments funded before it. Commit first |
+| Funds are released without a further transaction | **No** | someone (beneficiary, sponsor, keeper) must call `release` |
 | The Reactive log feed is correct | **Assumed** | Wrackline adds no proof of its own |
 
 ## 4. Threat model
@@ -66,10 +75,11 @@ origin event ──▶ WATCH (Lasna) ──callback via proxy──┘ ──▶
 | Anyone calls `route` directly with a forged sender | `onlyServiceProvider` rejects non-proxy callers | none known |
 | Another reactive contract drives our gate through the real proxy | `onlyCallbackSender` rejects any injected address but our watch | none known |
 | A lookalike contract emits the same topic | the watch pins `(chainId, emitter, topic0)` | a compromised origin contract is out of scope |
-| The same log is delivered twice | `routed[eventId]`, keyed on chain, emitter, `txHash`, `logIndex` | none known |
+| The same log is delivered twice | one proof per `eventId`, keyed on chain, emitter, `txHash`, `logIndex` | none known |
+| Someone front-runs a sponsor on a public key | the commitment id includes the sponsor | none known |
 | Sponsor picks a hostile token | gas-capped call, bounded return data, escrow fallback | a token that misreports its own `balanceOf` could pass the exact-amount check at `commit`. A beneficiary should check the token before relying on a commitment |
 | Reentrancy through a token callback | `nonReentrant` first on every mutating function; tests assert the `Reentrancy` selector | none known |
-| Sponsor pulls funds just before the event | `MIN_RECLAIM_DELAY` | a sponsor can still reclaim after the delay even if the event is late |
+| Sponsor pulls funds just before the event | `MIN_RECLAIM_DELAY`, at least 10 minutes | a sponsor can still reclaim from `reclaimAfter` on even if the event happened and its proof is in flight |
 | Watch or gate runs out of funds | counters, `script/preflight.sh health`, open `coverDebt()`, `depositTo` | **silent, and observed live.** A watch with no REACT received its first event, then owed money and lost every later one with no error. Recovery is forward only: missed events are not replayed (`docs/EVIDENCE.md` Run E) |
 | Wrong immutable at deployment | `script/preflight.sh gate` cross-checks both sides | unrecoverable once deployed: redeploy |
 | Operator abuse | the gate has no owner and no rescue. The watch owner can only `setGate` once, `pause` and `resume` | the watch owner can stop it. They cannot move funds or change origins |
@@ -81,7 +91,8 @@ origin event ──▶ WATCH (Lasna) ──callback via proxy──┘ ──▶
 - **The live origins are not independent.** The Cleara and Talos contracts are the owner's unmodified code, freshly
   deployed for this buildathon by the operator who also runs Wrackline, with the same key in several roles. The live
   runs show the pieces working together. They do not show an unrelated party's event releasing a payout. If the mock
-  emitter is ever used it must be labelled as such.
+  emitter is ever used it must be labelled as such. It is owner-only and is never configured in the same watch as the
+  real origins.
 - **Live delivery was observed twice, not stress-tested.** Two callbacks went through Reactive's relayer and the real
   proxy (`docs/EVIDENCE.md`). Failure modes (debt, low gas) were exercised only in the test harness.
 

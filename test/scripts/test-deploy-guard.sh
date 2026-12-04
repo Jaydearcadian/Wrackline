@@ -7,6 +7,8 @@
 #   3. deploy.sh itself with LOCAL_ANVIL=1 and a userinfo URL: refused before anything is sent. Needs forge and cast on
 #      PATH (for the script's own tool check and `cast wallet address`), still no network. Skipped without them.
 #   4. A real local anvil (127.0.0.1 only): passes on chain id 31337, refused on --chain-id 84532. Skipped without anvil.
+#   5. in_range, the bound check behind the post-audit constructor limits (UNFREEZE_DELAY, SETTLEMENT_TIMEOUT 600..30 days,
+#      MAX_PARTICIPANTS 2..8, MAX_OBLIGATIONS 1..32, MIN_AMOUNT 1..2^128-1). No network.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -143,6 +145,12 @@ if command -v forge >/dev/null && command -v cast >/dev/null; then
     "$ROOT/script/deploy.sh" breaker 2>&1 >/dev/null)"; got=$?
   [ "$got" = 2 ] && ok || bad "deploy.sh with a userinfo URL: exit $got, expected 2 ($ERR)"
   case "$ERR" in *"RPC_BASE_SEPOLIA to be exactly"*) ok ;; *) bad "deploy.sh refusal message: $ERR" ;; esac
+  # The clearing and detection stacks (new ledger, vault and bindVault steps) are refused at the same point.
+  for stack in clearing detection; do
+    ERR="$(LOCAL_ANVIL=1 OUT_DIR="$OUT" RPC_SEPOLIA="http://127.0.0.1:8545" RPC_BASE_SEPOLIA="http://127.0.0.1:x@sepolia.base.org" RPC_LASNA="http://127.0.0.1:8545" \
+      "$ROOT/script/deploy.sh" "$stack" 2>&1 >/dev/null)"; got=$?
+    [ "$got" = 2 ] && [ ! -e "$OUT/$stack.env.partial" ] && ok || bad "deploy.sh $stack with a userinfo URL: exit $got, expected 2 and nothing written ($ERR)"
+  done
   rm -rf "$OUT"
 else
   echo "skip: deploy.sh end-to-end (forge/cast not on PATH)"
@@ -174,6 +182,18 @@ if command -v anvil >/dev/null && command -v cast >/dev/null; then
 else
   echo "skip: real anvil (anvil/cast not on PATH)"
 fi
+
+# --- 5. in_range (constructor bounds) --------------------------------------------------------------------------------
+inr() { if in_range "$@"; then ok; else bad "in_range should accept: $*"; fi; }
+outr() { if in_range "$@"; then bad "in_range should reject: $*"; else ok; fi; }
+inr 600 600 2592000; inr 3600 600 2592000; inr 2592000 600 2592000
+outr 599 600 2592000; outr 2592001 600 2592000; outr 0 600 2592000
+inr 8 2 8; outr 9 2 8; outr 1 2 8; inr 32 1 32; outr 33 1 32; outr 0 1 32
+inr 340282366920938463463374607431768211455 1 340282366920938463463374607431768211455
+outr 340282366920938463463374607431768211456 1 340282366920938463463374607431768211455
+outr 99999999999999999999999999999999999999999999 1 340282366920938463463374607431768211455
+outr "" 1 2; outr x 1 2; outr -1 0 2; outr 1.5 1 2; outr "1 || true" 1 2; outr 0x10 1 100
+inr 0005 1 8
 
 echo "deploy guard: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

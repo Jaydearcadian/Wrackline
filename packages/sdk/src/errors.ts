@@ -8,7 +8,123 @@
  *    crafted to read like instructions. They are kept apart from SDK-authored text, cleaned and bounded.
  */
 
-/** Stable, machine-readable error classes. */
+// ---------------------------------------------------------------------------------------------------------------
+// The error model: one typed error class with stable codes, JSON-serialisable.
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Stable codes of {@link WracklineError}. Match on these, never on message text.
+ *
+ * - `INVALID_ARGUMENT`: the caller passed something malformed or out of range.
+ * - `UNSUPPORTED_CHAIN`: a chain id or chain key this SDK does not know.
+ * - `READ_FAILED`: a chain read failed (RPC error, timeout, or an unexpected revert). This is "could not read", never
+ *   "does not exist". The underlying error is in `cause`.
+ * - `RELAY_REJECTED`: the relay policy refused a signed transaction ({@link RelayRejected}).
+ * - `BROADCAST_FAILED`: the node refused a broadcast for a reason other than "already known".
+ * - `NONCE_CONFLICT`: the node said "already known / nonce too low", but the transaction's hash is not known, so another
+ *   transaction probably used the nonce.
+ * - `HASH_MISMATCH`: the node returned a different hash than the signed bytes hash to.
+ * - `ABORTED`: the caller's `AbortSignal` fired.
+ * - `DEADLINE_EXCEEDED`: a deadline set by the caller (for example a server's per-request deadline) passed.
+ * - `CONFIG_ERROR`: a configuration object (relay rules, deployments) is inconsistent.
+ */
+export type WracklineErrorCode =
+  | "INVALID_ARGUMENT"
+  | "UNSUPPORTED_CHAIN"
+  | "READ_FAILED"
+  | "RELAY_REJECTED"
+  | "BROADCAST_FAILED"
+  | "NONCE_CONFLICT"
+  | "HASH_MISMATCH"
+  | "ABORTED"
+  | "DEADLINE_EXCEEDED"
+  | "CONFIG_ERROR";
+
+/** The JSON form of a {@link WracklineError}. `cause` is deliberately left out: it can carry an RPC URL. */
+export interface WracklineErrorJSON {
+  name: string;
+  code: WracklineErrorCode;
+  message: string;
+  details?: unknown;
+}
+
+const BRAND = Symbol.for("@wrackline/sdk/WracklineError");
+
+/**
+ * The one error class the SDK throws on purpose. `code` is stable; `message` is SDK-written, never contains an RPC URL
+ * or on-chain text, and may change between versions. `details` holds structured, bigint-safe context. `cause` is the
+ * underlying error (often a viem error, which CAN contain the RPC URL: do not forward it to an untrusted party; use
+ * {@link describeError} instead). `JSON.stringify(err)` works and omits `cause`.
+ *
+ * Use {@link isWracklineError} rather than `instanceof`: it also recognises errors from a second copy of the package
+ * (the ESM and CommonJS builds loaded side by side).
+ */
+export class WracklineError extends Error {
+  /** Stable, machine-readable class of the failure. */
+  readonly code: WracklineErrorCode;
+  /** Structured context, for example the refused transaction's inspection. bigint values are kept as bigint. */
+  readonly details?: Record<string, unknown>;
+
+  /**
+   * @param code - A stable {@link WracklineErrorCode}.
+   * @param message - SDK-written text. Must not contain URLs or on-chain text.
+   * @param opts - `cause`: the underlying error. `details`: structured context.
+   */
+  constructor(code: WracklineErrorCode, message: string, opts: { cause?: unknown; details?: Record<string, unknown> } = {}) {
+    super(message, opts.cause !== undefined ? { cause: opts.cause } : undefined);
+    this.name = "WracklineError";
+    this.code = code;
+    if (opts.details) this.details = opts.details;
+    Object.defineProperty(this, BRAND, { value: true });
+  }
+
+  /** `{ name, code, message, details }` with bigint as decimal strings. Never includes `cause` or the stack. */
+  toJSON(): WracklineErrorJSON {
+    const out: WracklineErrorJSON = { name: this.name, code: this.code, message: this.message };
+    if (this.details !== undefined) out.details = toJSONSafe(this.details);
+    return out;
+  }
+}
+
+/**
+ * True if `e` is a {@link WracklineError} (from any copy of this package), optionally with one of the given codes.
+ *
+ * @example
+ * ```ts
+ * try { await getTransactionStatus(clients, "baseSepolia", hash) }
+ * catch (e) { if (isWracklineError(e, "READ_FAILED")) retryLater(); else throw e }
+ * ```
+ */
+export function isWracklineError(e: unknown, ...codes: WracklineErrorCode[]): e is WracklineError {
+  if (!e || typeof e !== "object" || !(e as Record<symbol, unknown>)[BRAND]) return false;
+  return codes.length === 0 || codes.includes((e as WracklineError).code);
+}
+
+/**
+ * A `JSON.stringify` replacer for SDK results: bigint becomes a decimal string, a `Map` becomes a plain object, a `Set`
+ * an array, and an `Error` its safe description (a {@link WracklineError} uses its own `toJSON`).
+ */
+export function jsonReplacer(_key: string, value: unknown): unknown {
+  if (typeof value === "bigint") return value.toString();
+  if (value instanceof Map) return Object.fromEntries([...value.entries()].map(([k, v]) => [String(k), v]));
+  if (value instanceof Set) return [...value];
+  if (value instanceof Error && !isWracklineError(value)) {
+    const d = describeError(value);
+    return { name: "Error", code: d.code, message: d.message };
+  }
+  return value;
+}
+
+/**
+ * Turn any SDK result into plain JSON data (bigint as decimal strings, Maps as objects). JSON has no bigint, and a JS
+ * number would silently lose precision on wei amounts, so amounts come back as strings.
+ */
+export function toJSONSafe<T = unknown>(value: unknown): T {
+  const s = JSON.stringify(value, jsonReplacer);
+  return (s === undefined ? undefined : JSON.parse(s)) as T;
+}
+
+/** Stable, machine-readable classes produced by {@link describeError}. */
 export type ErrorCode =
   | "upstream_http"
   | "upstream_timeout"
@@ -16,10 +132,14 @@ export type ErrorCode =
   | "contract_reverted"
   | "contract_no_data"
   | "invalid_argument"
+  | "aborted"
+  | "deadline_exceeded"
   | "upstream_error"
   | "error";
 
+/** The safe description of any error, from {@link describeError}. */
 export interface DescribedError {
+  /** Stable class of the failure. */
   code: ErrorCode;
   /** Safe to show: no URL, no request body, no on-chain text, bounded length. */
   message: string;
@@ -84,7 +204,30 @@ function decodedErrorText(data: unknown): string | undefined {
  * Classify an error and produce a message that is safe to return. Never includes the transport URL, the request body,
  * or any on-chain text in `message`. A revert reason, if there is one, is returned separately in `untrusted`.
  */
-export function describeError(e: unknown): DescribedError {
+export function describeError(input: unknown): DescribedError {
+  // viem wraps whatever a transport throws, so an abort or deadline raised under a read can sit deeper in the chain.
+  const stop = isWracklineError(input) ? undefined : chainOf(input).find((n) => isWracklineError(n, "ABORTED", "DEADLINE_EXCEEDED"));
+  const e: unknown = stop ?? input;
+  if (isWracklineError(e)) {
+    switch (e.code) {
+      case "INVALID_ARGUMENT":
+      case "UNSUPPORTED_CHAIN":
+        return { code: "invalid_argument", message: scrubErrorText(e.message, 200) };
+      case "ABORTED":
+        return { code: "aborted", message: "The operation was aborted." };
+      case "DEADLINE_EXCEEDED":
+        return { code: "deadline_exceeded", message: scrubErrorText(e.message, 200) };
+      case "READ_FAILED":
+        // Describe the underlying failure (HTTP status, timeout, revert), never the wrapper's prose alone.
+        if (e.cause !== undefined) {
+          const inner = describeError(e.cause);
+          return inner.code === "error" ? { ...inner, code: "upstream_error" } : inner;
+        }
+        return { code: "upstream_error", message: scrubErrorText(e.message, 200) };
+      default:
+        return { code: "error", message: scrubErrorText(e.message, 200) };
+    }
+  }
   const nodes = chainOf(e);
   const find = (...names: string[]) => nodes.find((n) => typeof n.name === "string" && names.includes(n.name));
   const fnNode = find("ContractFunctionExecutionError");

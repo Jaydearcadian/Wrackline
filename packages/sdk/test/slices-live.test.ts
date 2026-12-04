@@ -1,80 +1,95 @@
 import { describe, expect, it } from "vitest";
 import { DEPLOYMENTS, breaker, clearing, createClients, monitorAll } from "../src/index.js";
+import { LIVE_RUNS } from "./live-runs.js";
 
-// Read-only live checks of the breaker, detection and clearing slices against the deployments in docs/EVIDENCE.md
-// Runs G, H and I. Enable with WRACKLINE_LIVE=1. Nothing is sent.
-const d = process.env.WRACKLINE_LIVE === "1" ? describe : describe.skip;
+// Read-only live checks of the breaker, detection and clearing slices against the CURRENT deployments (DEPLOYMENTS).
+// Enable with WRACKLINE_LIVE=1. Nothing is sent. Run-pinned checks skip until their run is recorded in live-runs.ts.
+const LIVE = process.env.WRACKLINE_LIVE === "1";
+const d = LIVE ? describe : describe.skip;
+const withRun = <K extends keyof typeof LIVE_RUNS>(k: K) => (LIVE && LIVE_RUNS[k] ? it : it.skip);
 const D = DEPLOYMENTS;
 const c = createClients();
+const ZERO = "0x0000000000000000000000000000000000000000";
 
 d("breaker slice (live)", () => {
-  it("the decision breaker's receiver trusts its watch, and the watch fans out to it", async () => {
-    const r = await breaker.getReceiverState(c, D.breaker.baseSepolia.receiver);
-    expect(r.callbackSender).toBe(D.breaker.lasna.watch);
-    expect(r.unfreezeDelaySeconds).toBe(60n);
-    const w = await breaker.getBreakerWatchState(c, D.breaker.lasna.watch, "decision");
-    expect(w.destinationsSet).toBe(true);
-    expect(w.destinations).toEqual([{ chainId: 84532n, receiver: D.breaker.baseSepolia.receiver }]);
-    expect(w.seen).toBeGreaterThanOrEqual(1n);
+  it("each receiver trusts its watch, has an unfreeze delay of at least 600 s, and no guardian handover pending", async () => {
+    for (const [watch, receiver, kind] of [[D.breaker.lasna.watch, D.breaker.baseSepolia.receiver, "decision"], [D.detection.lasna.watch, D.detection.baseSepolia.receiver, "detection"]] as const) {
+      const r = await breaker.getReceiverState(c, receiver);
+      expect(r.callbackSender).toBe(watch);
+      expect(r.unfreezeDelaySeconds).toBeGreaterThanOrEqual(600n);
+      expect(r.pendingGuardian).toBe(ZERO);
+      const w = await breaker.getBreakerWatchState(c, watch, kind);
+      expect(w.active).toBe(true);
+      expect(w.destinationsSet).toBe(true);
+      expect(w.destinations).toEqual([{ chainId: 84532n, receiver }]);
+    }
   });
-  it("the Run G vault was unfrozen by the local timelock and is open", async () => {
-    const s = await breaker.getScopeState(c, D.breaker.baseSepolia.receiver, D.breaker.scope);
-    expect(s.frozen).toBe(false);
-    expect((await breaker.getGuardedVault(c, D.breaker.baseSepolia.vault)).frozen).toBe(false);
+  it("the guardian controller's owner is a guardian and no ownership handover is pending", async () => {
+    const s = await breaker.getControllerState(c, D.breaker.sepolia.controller);
+    expect(s.pendingOwner).toBe(ZERO);
+    expect(await breaker.isGuardian(c, D.breaker.sepolia.controller, s.owner)).toBe(true);
   });
-  it("the Run H detector is latched, its rule is the per-event cap, and its freeze names the real metric tx", async () => {
-    const w = await breaker.getBreakerWatchState(c, D.detection.lasna.watch, "detection");
-    expect(w.latched).toBe(true);
-    expect(w.rule).toEqual({ perEventCap: 1_000_000n, cumulativeCap: 0n, windowSeconds: 0n });
-    expect(w.scope).toBe(D.detection.scope);
+  it("the detection demo's metric emitter is owner-only, owned by the account that drives it", async () => {
+    const owner = await breaker.getEmitterOwner(c, "sepolia", D.detection.sepolia.metricEmitter);
+    expect(owner).toMatch(/^0x[0-9a-fA-F]{40}$/);
+    expect(owner).not.toBe(ZERO);
+  });
+  it("diagnoseBreaker finds both breakers correctly bound (no critical finding)", async () => {
+    for (const [watch, kind] of [[D.breaker.lasna.watch, "decision"], [D.detection.lasna.watch, "detection"]] as const) {
+      const dx = await breaker.diagnoseBreaker(c, watch, kind);
+      expect(dx.findings.filter((f) => f.severity === "critical"), kind).toEqual([]);
+    }
+  });
+  withRun("detectionTripTx")("the detector's freeze names the metric tx that tripped it", async () => {
     const s = await breaker.getScopeState(c, D.detection.baseSepolia.receiver, D.detection.scope);
-    expect(s.frozen).toBe(true);
     expect(s.frozenDirectly).toBe(true);
-    expect(s.originTxHash).toBe("0x7c70d6131467511a78ffdb659f3fe6dceb8beec606f7ff00803981dac2a9c5fb");
-  });
-  it("diagnoseBreaker flags the latched detector but finds both breakers correctly bound", async () => {
-    const dec = await breaker.diagnoseBreaker(c, D.breaker.lasna.watch, "decision");
-    expect(dec.findings.filter((f) => f.severity === "critical")).toEqual([]);
-    const det = await breaker.diagnoseBreaker(c, D.detection.lasna.watch, "detection");
-    expect(det.findings.map((f) => f.code)).toContain("detector-latched");
-    expect(det.findings.filter((f) => f.severity === "critical")).toEqual([]);
+    expect(s.originTxHash).toBe(LIVE_RUNS.detectionTripTx);
   });
 });
 
 d("clearing slice (live)", () => {
-  it("reads epoch 0's three obligations from logs, and the TS preview equals what the vault settled", async () => {
-    // Pinned to the blocks of the live run (docs/EVIDENCE.md Run I), from the ledger's deployment block.
-    const ob = await clearing.getEpochObligations(c, D.clearing.baseSepolia.ledger, 0n, { fromBlock: D.clearing.ledgerDeployedAtBlock, toBlock: D.clearing.ledgerDeployedAtBlock + 2_000n });
-    expect(ob.complete).toBe(true);
-    expect(ob.obligations.map((o) => o.amount)).toEqual([100_000_000n, 80_000_000n, 60_000_000n]);
-    const p = clearing.previewClearing(ob.obligations);
-    expect(p.moved).toBe(40_000_000n);
-    const [A, B, C] = [ob.obligations[0]!.debtor, ob.obligations[1]!.debtor, ob.obligations[2]!.debtor];
-    const s = await clearing.getSettlement(c, D.clearing.baseSepolia.vault, 0n, [A, B, C]);
-    expect(s.settled).toBe(true);
-    // Applying the preview to the 500 deposited by each gives exactly what the vault holds.
-    const expected = new Map([[A, 500_000_000n], [B, 500_000_000n], [C, 500_000_000n]]);
-    for (const pay of p.payments) { expected.set(pay.from, expected.get(pay.from)! - pay.amount); expected.set(pay.to, expected.get(pay.to)! + pay.amount); }
-    for (const b of s.balances) expect(b.balance, b.account).toBe(expected.get(b.account));
-  }, 240_000);
-  it("the engine saw the close and every obligation for epoch 0, and is bound to the right ledger and vault", async () => {
-    const e = await clearing.getEngineEpoch(c, D.clearing.lasna.engine, 0n);
-    expect(e).toMatchObject({ obligationsSeen: 3n, closeSeen: true, announcedCount: 3n, cleared: true, waiting: false });
+  it("the ledger is bound to the vault, and the engine, ledger and vault agree on each other and on the limits", async () => {
+    const l = await clearing.getLedgerState(c, D.clearing.baseSepolia.ledger);
+    expect(l.vaultBound).toBe(true);
+    expect(l.vault).toBe(D.clearing.baseSepolia.vault);
+    expect(l.minAmount).toBeGreaterThanOrEqual(1n);
+    const e = await clearing.getEngineState(c, D.clearing.lasna.engine);
+    expect(e.ledger).toBe(D.clearing.baseSepolia.ledger);
+    expect(e.vault).toBe(D.clearing.baseSepolia.vault);
+    expect(l.maxParticipants <= (e.maxParticipants ?? 0n)).toBe(true);
+    const s = await clearing.getSettlement(c, D.clearing.baseSepolia.vault, l.currentEpoch);
+    expect(s.engine).toBe(D.clearing.lasna.engine);
+    expect(s.token).toBe(l.token);
+    expect(s.settlementTimeout).toBeGreaterThanOrEqual(600n);
     const dx = await clearing.diagnoseClearing(c, D.clearing.lasna.engine, { ledger: D.clearing.baseSepolia.ledger, vault: D.clearing.baseSepolia.vault });
     expect(dx.findings.filter((f) => f.severity === "critical")).toEqual([]);
-    const l = await clearing.getLedgerState(c, D.clearing.baseSepolia.ledger);
-    expect(l.currentEpoch).toBeGreaterThanOrEqual(1n);
   });
+  withRun("clearingEpoch")("the recorded epoch's obligations read from logs, and the TS preview equals what the engine cleared and the vault settled", async () => {
+    const ep = LIVE_RUNS.clearingEpoch!;
+    const ob = await clearing.getEpochObligations(c, D.clearing.baseSepolia.ledger, ep.epoch, { fromBlock: ep.fromBlock, toBlock: ep.toBlock });
+    expect(ob.complete).toBe(true);
+    expect(ob.obligations.map((o) => o.amount)).toEqual(ep.amounts);
+    const l = await clearing.getLedgerState(c, D.clearing.baseSepolia.ledger);
+    const p = clearing.previewClearing(ob.obligations, { maxParticipants: l.maxParticipants, maxObligations: l.maxObligationsPerEpoch, minAmount: l.minAmount });
+    expect(p.ok).toBe(true);
+    expect(p.moved).toBe(ep.moved);
+    const e = await clearing.getEngineEpoch(c, D.clearing.lasna.engine, ep.epoch);
+    expect(e).toMatchObject({ obligationsSeen: BigInt(ep.amounts.length), closeSeen: true, announcedCount: BigInt(ep.amounts.length), cleared: true, failed: false, waiting: false });
+    const parties = [...p.net.keys()];
+    const s = await clearing.getSettlement(c, D.clearing.baseSepolia.vault, ep.epoch, parties);
+    expect(s.settled).toBe(true);
+    expect(s.unwound).toBe(false);
+    // Every lock of a settled epoch is returned.
+    for (const b of s.balances) expect(b.locked, b.account).toBe(0n);
+  }, 240_000);
 });
 
 d("monitorAll (live)", () => {
-  it("reports all five components with real data and states the latched detector honestly", async () => {
+  it("reports all five components with real data", async () => {
     const m = await monitorAll(c);
     expect(m.components).toHaveLength(5);
     for (const x of m.components) expect(x.status, `${x.id}: ${x.error ?? ""}`).not.toBe("unknown");
-    const det = m.components.find((x) => x.id === "breaker-detection")!;
-    expect(det.metrics.latched).toBe(true);
-    expect(det.status).toBe("warning");
-    expect(m.components.find((x) => x.id === "wrackline-live")!.metrics.released).toBe("2");
+    expect(m.components.find((x) => x.id === "clearing")!.metrics.vaultBound).toBe(true);
+    for (const id of ["wrackline-live", "breaker-decision", "breaker-detection"]) expect(m.components.find((x) => x.id === id)!.metrics.active, id).toBe(true);
   }, 120_000);
 });

@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# Fake `cast` for the offline script tests (test/scripts/test-script-guards.sh). It never touches a network and never
+# signs: chain state lives in $FAKE_STATE, and offline helpers (keccak, abi-encode, ...) are delegated to $REAL_CAST.
+#
+# State files in $FAKE_STATE:
+#   calls                 every invocation, one per line ("cast <args>")
+#   c_<lowercase addr>    a contract: key=value lines (name=, arg1=.., value=<wei>, origin0=chain|emitter|topic, gate=)
+#   dest_<addr>           receiver set by setDestinations on that watch
+#   vault_<addr>          vault bound by bindVault on that ledger (pre-write it to simulate a ledger bound elsewhere)
+#   base_count            number of Base Sepolia deployments (the deployer's Base nonce)
+#   receipt_<hash>.json, tx_<hash>.json, bal_<block>     fixtures for evidence.sh
+# Knobs (environment): FAKE_CHAIN_SEPOLIA/BASE/LASNA, FAKE_CALL_<function>=<value>, FAKE_DIGEST, FAKE_DEBT,
+#   FAKE_SEND_HANG=1, FAKE_RECEIPT_HANG=1, FAKE_RECEIPT_STATUS, FAKE_CLIENT, FAKE_NOW (latest block timestamp),
+#   FAKE_EPOCH (ledger epoch), FAKE_PROXY_DEBT (debt at the Base Sepolia callback proxy).
+set -u
+S="${FAKE_STATE:?FAKE_STATE not set}"
+printf 'cast %s\n' "$*" >> "$S/calls"
+ME=0x1d771Ec828755949f4D3701647667F1F17051239
+SIGNER=0x2E882fD939866A5Af5e4812758778f2f28162340
+
+sub="${1:-}"; shift || true
+case "$sub" in
+  keccak|abi-encode|abi-decode|concat-hex|to-wei|to-check-sum-address|sig|to-dec|to-hex|calldata) exec "$REAL_CAST" "$sub" "$@" ;;
+  wallet) sub="wallet-${1:-}"; shift || true ;;
+esac
+
+rpc=""; acct=""; nonce=""; block=""; json=0; async=0; pos=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --rpc-url) rpc="$2"; shift 2 ;;
+    --account) acct="$2"; shift 2 ;;
+    --password-file|--private-key) shift 2 ;;
+    --nonce) nonce="$2"; shift 2 ;;
+    --block) block="$2"; shift 2 ;;
+    --json) json=1; shift ;;
+    --async) async=1; shift ;;
+    --no-hash) shift ;;
+    *) pos+=("$1"); shift ;;
+  esac
+done
+
+lc() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
+chain_of() {
+  case "$1" in
+    *lasna*) echo "${FAKE_CHAIN_LASNA:-5318007}" ;;
+    *base*) echo "${FAKE_CHAIN_BASE:-84532}" ;;
+    *sepolia*) echo "${FAKE_CHAIN_SEPOLIA:-11155111}" ;;
+    *) return 1 ;;
+  esac
+}
+base_addr() { printf '0x00000000000000000000000000000000ba5e%04x' "$1"; }
+cfile() { printf '%s/c_%s' "$S" "$(lc "$1")"; }
+cget() { local f; f="$(cfile "$1")"; [ -f "$f" ] && grep -E "^$2=" "$f" | head -1 | cut -d= -f2-; }
+next_hash() { local n; n=$(( $(cat "$S/hash_count" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$S/hash_count"; printf '0x%064x' $(( 0xfeed0000 + n )); }
+
+case "$sub" in
+  chain-id) chain_of "$rpc" ;;
+  client) echo "${FAKE_CLIENT:-anvil/fake}" ;;
+  wallet-address) case "$acct" in *signer*) echo "$SIGNER" ;; *) echo "$ME" ;; esac ;;
+  wallet-sign) printf '0x%0130d\n' 1 ;;
+  nonce) cat "$S/base_count" 2>/dev/null || echo 0 ;;
+  compute-address) echo "Computed Address: $(base_addr "$nonce")" ;;
+  code) if [ -f "$(cfile "${pos[0]}")" ]; then echo 0x6080604052; else echo 0x; fi ;;
+  balance) v="$(cget "${pos[0]}" value)"; echo "${v:-0}" ;;
+  block-number) echo 100 ;;
+  block) echo "${FAKE_NOW:-100000}" ;;
+  send)
+    [ "${FAKE_SEND_HANG:-0}" = 1 ] && sleep 30
+    [ "$async" = 1 ] || { echo "fake cast: send without --async" >&2; exit 1; }
+    to="${pos[0]}"; sig="${pos[1]:-}"
+    case "$sig" in
+      setDestinations*) printf '%s' "${pos[2]}" | grep -oE '0x[0-9a-fA-F]{40}' > "$S/dest_$(lc "$to")" ;;
+      # A reverted bind (FAKE_RECEIPT_STATUS other than success) binds nothing.
+      bindVault*) case "${FAKE_RECEIPT_STATUS:-1 (success)}" in 1*|0x1) lc "${pos[2]}" > "$S/vault_$(lc "$to")" ;; esac ;;
+    esac
+    next_hash
+    ;;
+  receipt)
+    h="${pos[0]}"
+    if [ "${pos[1]:-}" = status ]; then
+      [ "${FAKE_RECEIPT_HANG:-0}" = 1 ] && sleep 30
+      echo "${FAKE_RECEIPT_STATUS:-1 (success)}"
+    elif [ -f "$S/receipt_$h.json" ]; then cat "$S/receipt_$h.json"
+    else echo "fake cast: no receipt $h" >&2; exit 1; fi
+    ;;
+  tx) [ -f "$S/tx_${pos[0]}.json" ] && cat "$S/tx_${pos[0]}.json" || exit 1 ;;
+  call)
+    to="${pos[0]}"; sig="${pos[1]}"; fn="${sig%%(*}"
+    ov="FAKE_CALL_$fn"
+    if [ -n "${!ov:-}" ]; then printf '%s\n' "${!ov}"; exit 0; fi
+    if [ "$(lc "$to")" = 0x8888888888888888888888888888888888888888 ]; then
+      case "$fn" in debt) echo "${FAKE_DEBT:-0}" ;; reserves) echo 0 ;; getCallbacks) echo "[]" ;; *) exit 1 ;; esac
+      exit 0
+    fi
+    if [ "$(lc "$to")" = 0x476f44b11f5c942c58f4c8e3d0300e5710743585 ]; then
+      case "$fn" in debt) echo "${FAKE_PROXY_DEBT:-0}" ;; reserves) echo 0 ;; *) exit 1 ;; esac
+      exit 0
+    fi
+    name="$(cget "$to" name)"
+    [ -n "$name" ] || { echo "fake cast: no contract at $to" >&2; exit 1; }
+    a() { cget "$to" "arg$1"; }
+    case "$name:$fn" in
+      GuardianController:owner) a 1 ;;
+      GuardianController:pendingOwner|BreakerReceiver:pendingGuardian) echo 0x0000000000000000000000000000000000000000 ;;
+      BreakerWatch:active|DetectionWatch:active) echo true ;;
+      MetricEmitter:OWNER|ObligationLedger:DEPLOYER) cget "$to" deployer ;;
+      ObligationLedger:MAX_PARTICIPANTS) a 4 ;;
+      ObligationLedger:MIN_AMOUNT) a 5 ;;
+      ObligationLedger:vault) cat "$S/vault_$(lc "$to")" 2>/dev/null || echo 0x0000000000000000000000000000000000000000 ;;
+      ObligationLedger:epoch) echo "${FAKE_EPOCH:-0}" ;;
+      SettlementVault:closedAt|SettlementVault:unwindableAt|ClearingEngine:epochsFailed) echo 0 ;;
+      SettlementVault:settled|SettlementVault:unwound) echo false ;;
+      WracklineGate:_SERVICE_PROVIDER) cget "$to" proxy ;;
+      WracklineGate:MIN_RECLAIM_DELAY_FLOOR) v="$(cget "$to" floor)"; [ -n "$v" ] && echo "$v [6e2]" || exit 1 ;;
+      WracklineGate:MIN_RECLAIM_DELAY) echo "$(cget "$to" delay) [3.6e3]" ;;
+      SettlementVault:LEDGER) a 4 ;;
+      SettlementVault:SETTLEMENT_TIMEOUT) echo "$(a 5) [3.6e3]" ;;
+      BreakerWatch:CONTROLLER) a 2 ;;
+      BreakerWatch:ORIGIN_CHAIN_ID|DetectionWatch:ORIGIN_CHAIN_ID|ClearingEngine:ORIGIN_CHAIN_ID) echo "$(a 1) [1e7]" ;;
+      BreakerWatch:CALLBACK_GAS_LIMIT) echo "$(a 3) [4e5]" ;;
+      DetectionWatch:CALLBACK_GAS_LIMIT) echo "$(a 6) [4e5]" ;;
+      BreakerWatch:OWNER|DetectionWatch:OWNER) cget "$to" deployer ;;
+      DetectionWatch:METRIC_EMITTER) a 2 ;;
+      DetectionWatch:METRIC_TOPIC0) a 3 ;;
+      DetectionWatch:SCOPE) a 4 ;;
+      DetectionWatch:rule) a 5 | tr -d '()' | tr ',' '\n' ;;
+      *Watch:destinationsSet) [ -f "$S/dest_$(lc "$to")" ] && echo true || echo false ;;
+      *Watch:destinationCount) [ -f "$S/dest_$(lc "$to")" ] && echo 1 || echo 0 ;;
+      *Watch:destinationAt) [ -f "$S/dest_$(lc "$to")" ] && echo "(84532 [8.453e4], $(cat "$S/dest_$(lc "$to")"))" || exit 1 ;;
+      BreakerReceiver:_SERVICE_PROVIDER|SettlementVault:_SERVICE_PROVIDER) a 1 ;;
+      BreakerReceiver:_CALLBACK_SENDER|SettlementVault:_CALLBACK_SENDER) a 2 ;;
+      BreakerReceiver:guardian) a 3 ;;
+      BreakerReceiver:UNFREEZE_DELAY) echo "$(a 4) [3.6e3]" ;;
+      FreezableVault:BREAKER) a 1 ;;
+      FreezableVault:BREAKER_SCOPE) a 2 ;;
+      ObligationLedger:TOKEN|SettlementAdapterV2:authorizationAdmin) a 1 ;;
+      FreezableVault:TOKEN|SettlementVault:TOKEN) a 3 ;;
+      ObligationLedger:CLEARER|ClearingEngine:LEDGER|SettlementAdapterV2:authorizationSigner) a 2 ;;
+      ObligationLedger:MAX_OBLIGATIONS_PER_EPOCH|SettlementAdapterV2:supportedToken) a 3 ;;
+      ClearingEngine:DESTINATION_CHAIN_ID) a 3 ;;
+      ClearingEngine:VAULT) a 4 ;;
+      ClearingEngine:CALLBACK_GAS_LIMIT) a 5 ;;
+      ClearingEngine:MAX_PARTICIPANTS) a 6 ;;
+      SettlementAdapterV2:authorizationDigest)
+        if [ -n "${FAKE_DIGEST:-}" ]; then echo "$FAKE_DIGEST"; exit 0; fi
+        # The honest answer: the same EIP-712 digest the contract computes (origins.sh's own helper, sourced).
+        PATH="$(dirname "$0"):$PATH" bash -c 'source "$1"; shift; cleara_digest "$@"' _ "$FAKE_REPO/origins/origins.sh" 11155111 "$to" "${pos[@]:2}"
+        ;;
+      WracklineEmitter:NOTICE) echo '"MOCK ORIGIN. Emits a Cleara-shaped event. Settles nothing. Not Cleara."' ;;
+      WracklineWatch:originCount) grep -c '^origin[0-9]=' "$(cfile "$to")" ;;
+      WracklineWatch:originAt) cget "$to" "origin${pos[2]}" | tr '|' '\n'; printf '1\n0\n' ;;
+      WracklineWatch:gate) cget "$to" gate ;;
+      WracklineGate:_CALLBACK_SENDER) cget "$to" watch ;;
+      WracklineGate:commitmentOf) cget "$to" commitment ;;
+      WracklineGate:routed) echo true ;;
+      Token:balanceOf) cat "$S/bal_$block" 2>/dev/null || exit 1 ;;
+      *) exit 1 ;;
+    esac
+    ;;
+  *) echo "fake cast: unsupported '$sub'" >&2; exit 1 ;;
+esac

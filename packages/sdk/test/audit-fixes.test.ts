@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-  concatHex, createWalletClient, custom, encodeAbiParameters, encodeEventTopics, encodeFunctionData, erc20Abi, getAddress, keccak256, toHex,
+  concatHex, createWalletClient, custom, encodeAbiParameters, pad, encodeEventTopics, encodeFunctionData, erc20Abi, getAddress, keccak256, toHex,
   HttpRequestError, ContractFunctionExecutionError, ContractFunctionRevertedError, type Address, type Hex,
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import {
-  DEPLOYMENTS, DELIVER_CALLBACK_SELECTOR, MAX_ENUMERATED, TOPICS, WRACKLINED_EVENT, abis, breaker, clearing, describeError, eventIdOf, findWracklined,
+  CALLBACK_REQUEST_TOPIC, DEPLOYMENTS, DELIVER_CALLBACK_SELECTOR, MAX_ENUMERATED, TOPICS, WRACKLINED_EVENT, abis, breaker, clearing, describeError, eventIdOf, findWracklined,
   inspectSignedTransaction, monitorAll, prepareReclaim, scrubErrorText, cleanUntrustedText, simulateTransaction, toTransactionRequest, verifyRun,
   sendSignedTransaction, type Clients,
 } from "../src/index.js";
+import { runFixture } from "./helpers/run-fixture.js";
 
 const D = DEPLOYMENTS;
 const PROXY = D.infrastructure.callbackProxy.baseSepolia;
@@ -50,7 +51,9 @@ function world(o: World = {}): Clients & { calls: { destinationAt: number } } {
         case "originCount": return 3n;
         case "originAt": return { chainId: 11155111n, emitter: D.live.sepolia.clearaSettlementAdapter, topic0: BigInt(TOPICS.clearaSettlementExecuted), kind: 0, minOriginAmount: 0n };
         case "seen": case "requested": case "tripped": return 5n;
-        case "skipped": case "skippedUnrecognised": case "skippedMalformed": case "skippedDust": case "skippedNoGate": case "windowSum": return 0n;
+        case "skipped": case "skippedUnrecognised": case "skippedMalformed": case "skippedDust": case "skippedNoGate": case "skippedPaused": case "windowSum": case "epochsFailed": return 0n;
+        case "failed": return false;
+        case "MAX_PARTICIPANTS": return 8n;
         case "destinationsSet": return true;
         case "destinationCount": return o.destinationCount?.[lc(address)] ?? BigInt(dests(address).length);
         case "destinationAt": calls.destinationAt++; return dests(address)[Number(args![0])] ?? dests(address)[0];
@@ -88,6 +91,7 @@ function world(o: World = {}): Clients & { calls: { destinationAt: number } } {
         case "MIN_RECLAIM_DELAY": return 3600n;
         case "releasedCount": return 2n;
         case "guardian": return addr(0x9);
+        case "pendingGuardian": return ZERO;
         case "UNFREEZE_DELAY": return 60n;
         case "tripsReceived": return 0n;
         case "isFrozen": case "frozen": return false;
@@ -97,9 +101,17 @@ function world(o: World = {}): Clients & { calls: { destinationAt: number } } {
         case "BREAKER": return D.breaker.baseSepolia.receiver;
         case "TOKEN": return D.live.baseSepolia.talosTestUsdc;
         case "CLEARER": return addr(0xc);
-        case "MAX_OBLIGATIONS_PER_EPOCH": return 64n;
+        case "MAX_OBLIGATIONS_PER_EPOCH": return 16n;
+        case "MAX_PARTICIPANTS": return 8n;
+        case "MIN_AMOUNT": return 1n;
+        case "vault": return D.clearing.baseSepolia.vault;
+        case "LEDGER": return D.clearing.baseSepolia.ledger;
+        case "SETTLEMENT_TIMEOUT": return 3600n;
+        case "openClosableAt": return 0n;
         case "epoch": return 1n;
-        case "obligationCount": return 0n;
+        case "obligationCount": case "participantCount": case "closedAt": case "unwindableAt": case "lockedOf": case "balanceOf": return 0n;
+        case "settled": case "unwound": return false;
+        case "lockersOf": return [];
       }
       throw new Error(`unexpected base read ${functionName}`);
     },
@@ -406,43 +418,7 @@ describe("S-03: getEpochObligations bounds its walk and reports truncation", () 
 // S-06: verifyRun derives REAL/MOCK from the emitter
 // ---------------------------------------------------------------------------------------------------------------
 function runWorld(emitter: Address, opts: { configured?: Address } = {}) {
-  const originTx = keccak256(toHex("origin")), reactiveTx = keccak256(toHex("reactive")), destTx = keccak256(toHex("dest"));
-  const W = D.live.lasna.watch, G = D.live.baseSepolia.gate, token = D.live.baseSepolia.talosTestUsdc, ben = addr(0xbe);
-  const logIndex = 4;
-  const eventId = eventIdOf(11155111, emitter, originTx, logIndex);
-  const topics = encodeEventTopics({ abi: [WRACKLINED_EVENT], eventName: "Wracklined", args: { commitmentId: keccak256(toHex("c")), eventId, beneficiary: ben } });
-  const data = encodeAbiParameters([{ type: "address" }, { type: "uint128" }, { type: "uint256" }, { type: "bytes32" }, { type: "bool" }], [token, 7n, 9n, originTx, true]);
-  const configured = opts.configured ?? D.live.sepolia.clearaSettlementAdapter;
-  const sepolia = {
-    getTransactionReceipt: async () => ({ status: "success", blockNumber: 10n, logs: [{ address: emitter, topics: [TOPICS.clearaSettlementExecuted, keccak256(toHex("k"))], logIndex, data: "0x" }] }),
-  };
-  const lasna = {
-    getTransactionReceipt: async () => ({ status: "success", logs: [{ address: W, topics: ["0x01"] }, { address: D.infrastructure.system, topics: ["0x01", "0x02", "0x03", "0x04"] }] }),
-    call: async () => ({ data: "0x" }),
-    getCode: async () => "0x6080",
-    getBalance: async () => 0n,
-    readContract: async ({ address, functionName }: { address: Address; functionName: string }) => {
-      if (lc(address) === lc(SYS)) return 0n;
-      switch (functionName) {
-        case "active": return true;
-        case "gate": return G;
-        case "originCount": return 1n;
-        case "originAt": return { chainId: 11155111n, emitter: configured, topic0: BigInt(TOPICS.clearaSettlementExecuted), kind: 0, minOriginAmount: 0n };
-        default: return 0n;
-      }
-    },
-  };
-  const base = {
-    getTransactionReceipt: async () => ({ status: "success", blockNumber: 20n, logs: [{ address: G, topics, data }] }),
-    getTransaction: async () => ({ to: PROXY, input: DELIVER_CALLBACK_SELECTOR + "00", from: addr(0xf), gas: 1n }),
-    readContract: async ({ functionName, blockNumber }: { functionName: string; blockNumber?: bigint }) => {
-      if (functionName === "balanceOf") return blockNumber === 20n ? 107n : 100n;
-      if (functionName === "_CALLBACK_SENDER") return W;
-      throw new Error(functionName);
-    },
-  };
-  const clients = { sepolia, lasna, baseSepolia: base } as unknown as Clients;
-  return { clients, args: { originTx, originChain: "sepolia" as const, reactiveTx, destTx, gate: G, watch: W } };
+  return runFixture({ originLogs: [{ address: emitter, logIndex: 4 }], configured: opts.configured });
 }
 
 describe("S-06: verifyRun derives the origin label from the emitter, not the caller", () => {
@@ -480,6 +456,37 @@ describe("S-06: verifyRun derives the origin label from the emitter, not the cal
     expect(v.origin).toBe("REAL ORIGIN");
     expect(v.verified).toBe(false);
     expect(v.rows.find((r) => r.hop.includes("mock flag"))!.status).toBe("FAIL");
+  });
+});
+
+describe("verifyRun checks the two-transaction flow: Proven in the callback, Wracklined in the release (audit C-05)", () => {
+  it("binds the release to the proof and the commitment to the origin key and its sponsor", async () => {
+    const { clients, args } = runFixture();
+    const v = await verifyRun(clients, args);
+    const row = (h: string) => v.rows.find((r) => r.hop.includes(h));
+    for (const h of ["Proven event from the gate", "keyId recomputed", "eventId recomputed", "outcome (topic0)", "5 release tx", "release came after the proof", "Wracklined receipt", "release used the proof", "commitment id is this origin's key", "commitment and proof share the key", "state delta"]) {
+      expect(row(h)?.status, h).toBe("OK");
+    }
+    expect(v.verified).toBe(true);
+  });
+  it("no release tx: the payout is UNVERIFIED, and the row says the callback only records a proof", async () => {
+    const { clients, args } = runFixture({ noRelease: true });
+    const v = await verifyRun(clients, args);
+    const r = v.rows.find((x) => x.hop.startsWith("5 release tx"))!;
+    expect(r.status).toBe("UNVERIFIED");
+    expect(r.detail).toMatch(/only records a proof/);
+    expect(v.verified).toBe(false);
+  });
+  it("a callback tx without Proven is a FAIL; a release that used another proof is a FAIL; a wrong sponsor breaks the id", async () => {
+    expect((await verifyRun(runFixture({ noProven: true }).clients, runFixture({ noProven: true }).args)).rows.find((r) => r.hop.includes("Proven event"))!.status).toBe("FAIL");
+    const other = runFixture({ releaseEventId: keccak256(toHex("other")) });
+    expect((await verifyRun(other.clients, other.args)).rows.find((r) => r.hop.includes("release used the proof"))!.status).toBe("FAIL");
+    const ws = runFixture({ wrongSponsor: true });
+    expect((await verifyRun(ws.clients, ws.args)).rows.find((r) => r.hop.includes("commitment id is this origin's key"))!.status).toBe("FAIL");
+  });
+  it("a release mined before the callback is a FAIL", async () => {
+    const f = runFixture({ releaseBlock: 19n });
+    expect((await verifyRun(f.clients, f.args)).rows.find((r) => r.hop.includes("release came after"))!.status).toBe("FAIL");
   });
 });
 

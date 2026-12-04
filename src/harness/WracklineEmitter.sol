@@ -3,9 +3,11 @@ pragma solidity ^0.8.29;
 
 /// @title WracklineEmitter  (MOCK ORIGIN, TEST HARNESS ONLY)
 /// @notice Emits the exact Cleara `SettlementAdapterV2.SettlementExecuted` event so the watch's real decoder runs
-///         against a log whose encoding the compiler generated. It performs NO settlement, moves NO tokens, and
-///         checks NO authorization. Anyone can call it. It exists so the full reactive loop can be exercised
+///         against a log whose encoding the compiler generated. It performs NO settlement and moves NO tokens. Only the
+///         deployer can emit (audit C-06): every event costs the watch a reactive transaction and the gate a callback,
+///         so an open emitter would let anyone drain both. It exists so the full reactive loop can be exercised
 ///         repeatably when the real Cleara adapter cannot be driven (its events need keys held by its operators).
+///         Never configure it in the same watch as real origins (script/Config.sol has no such mode).
 ///
 /// @dev Honesty rule: any demo, README, video or evidence row that uses this contract as the origin MUST say so.
 ///      Evidence gathered against this emitter proves the reactive loop and the gate. It does not prove Cleara
@@ -28,11 +30,20 @@ contract WracklineEmitter {
 
     uint256 public emitted;
 
+    address public immutable OWNER;
+
+    error NotOwner(address caller);
+
+    constructor() {
+        OWNER = msg.sender;
+    }
+
     /// @notice Emit one Cleara-shaped settlement event. Identifiers are derived deterministically from
     ///         `obligationId`, so the same call is reproducible and the gate's commitment key is predictable.
     /// @param obligationId Becomes topic1, the key a gate commitment is bound to.
     /// @param amount Reported settled amount, in whatever units the caller wants to demonstrate.
     function emitSettlement(bytes32 obligationId, uint256 amount) external {
+        if (msg.sender != OWNER) revert NotOwner(msg.sender);
         unchecked {
             ++emitted;
         }

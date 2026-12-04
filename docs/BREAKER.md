@@ -24,7 +24,16 @@ and *freezes*. Testnet, unaudited.
   latches after one trip and the owner re-arms, so a persistent condition cannot freeze-unfreeze in a costly loop. Bounded
   by the primitive: Reactive matches exact values, so the threshold is computed inside `react()`, and it can never react
   to something *not* happening (a stopped price feed, a missed heartbeat). Proven live in `docs/EVIDENCE.md` Run H. It is
-  an EXPERIMENT on the `experiments` branch.
+  an EXPERIMENT on the `experiments` branch. The rule is fixed at deployment: there is no setter, so a new rule is a new
+  watch.
+- **Detection trusts its metric, and the latch is a blind spot (audit C-09).** Whoever can emit the watched event can trip
+  the scope. With a permissionless metric (an ERC-20 `Transfer`, a flash-loaned amount, a self-transfer) anyone can force
+  a griefing freeze, or fill the cumulative window with small events. The demo `MetricEmitter` is therefore owner-only,
+  but the detector cannot make a real metric trustworthy: watch only events an attacker cannot cheaply emit (a protocol's
+  own event, emitted after its own authorisation). After a trip the watch **latches** and skips every event until the owner
+  calls `rearm()`. If the destination guardian unfreezes before the owner re-arms, nothing is watching during that gap, so
+  make `rearm` a step of the unfreeze runbook. Windows are measured with Lasna's `block.timestamp` at delivery, not the
+  origin event's time. Treat detection as best-effort containment, not a control.
 
 ## What it does and does not do
 
@@ -37,8 +46,18 @@ and *freezes*. Testnet, unaudited.
   functions that must stop. Nothing can be frozen without having been built to be. That is why Talos and Cleara were not
   modified: freezing them would need a freeze hook they do not have.
 - **Freezing is fast and cross-chain; unfreezing is slow and local.** A compromised guardian on Sepolia can freeze Base,
-  but can never unfreeze it. Unfreezing needs a local guardian on the destination chain, a timelock delay, then a second
-  local call. Point the local guardian at a multisig in production.
+  but can never unfreeze it. Unfreezing needs a local guardian on the destination chain, a timelock delay of at least
+  `MIN_UNFREEZE_DELAY` (10 minutes; at most 30 days), then a second local call. Point the local guardian at a multisig in
+  production.
+- **Roles move in two steps (audit C-10).** `GuardianController.transferOwnership(next)` only proposes; `next` must call
+  `acceptOwnership()`, and accepting **revokes the previous owner's guardian role** and makes the new owner a guardian.
+  Other guardians are untouched: revoke them with `setGuardian(g, false)`. `BreakerReceiver.setGuardian(next)` likewise
+  proposes, and `next` calls `acceptGuardian()`.
+- **Watches can be wound down (audit C-16).** `BreakerWatch.pause()` and `DetectionWatch.pause()` (owner-only) remove the
+  subscription, and logs already queued are skipped. While a `BreakerWatch` is paused nothing trips through it. `resume()`
+  covers any debt and resubscribes.
+- **`frozenInfo` shows the first trip of a freeze.** A re-trip while frozen emits `AlreadyFrozen` and leaves `since` and
+  `originTxHash` unchanged. Monitoring that needs the latest trip reads events.
 - **Guard the dangerous direction only.** The example `FreezableVault` blocks `withdraw` while frozen but leaves `deposit`
   open, so a freeze never traps value that could have stayed out.
 - **It is exposed to the silent-debt failure (Run E), and it matters more here.** A `BreakerWatch` in debt stops receiving
@@ -52,8 +71,8 @@ and *freezes*. Testnet, unaudited.
 | `GuardianController` | origin (Sepolia) | A guardian trips a scope, emitting `BreakerTripped`. Decides and announces, nothing else |
 | `BreakerWatch` | Reactive Lasna | Reacts to the decision and requests one freeze callback per destination chain |
 | `BreakerReceiver` | each destination | Holds `frozen[scope]`. Authenticated trip freezes; local timelocked guardian unfreezes |
-| `Guardable` | any | Base contract. `whenNotFrozen` reverts while the scope (or GLOBAL) is frozen |
-| `FreezableVault` | destination | Example `Guardable`: deposits always open, withdrawals freeze. For the demo only |
+| `Guardable` | any | Base contract. `whenNotFrozen` reverts while the scope (or GLOBAL) is frozen. The breaker must be a deployed contract, checked in the constructor |
+| `FreezableVault` | destination | Example `Guardable`: deposits always open, withdrawals freeze. Deposit and withdraw share a reentrancy lock. For the demo only |
 | `DetectionWatch` *(experiment)* | Reactive Lasna | Watches a metric event and trips the breaker automatically on a per-event or cumulative-window threshold |
 
 `bytes32(0)` is the **GLOBAL** scope: tripping it freezes every guarded contract regardless of its own scope.
@@ -80,7 +99,8 @@ it back.
 
 ## Tests
 
-42 tests in `test/breaker/`: the controller, the watch's fan-out and filtering, the receiver's two-guard authentication,
+The tests in `test/breaker/` and `test/audit_poc/BreakerAuditPoC.t.sol` cover the controller (including the two-step
+ownership transfer), the watch's fan-out and filtering, the receiver's two-guard authentication,
 idempotent re-trips, the timelocked local unfreeze, that no cross-chain unfreeze exists, and a full end-to-end freeze
 across two destination chains with a fuzzed `react()` that never reverts. The receiver's guards, delay and global override
 were mutation-tested, 4 of 4 caught.

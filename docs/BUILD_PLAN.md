@@ -42,9 +42,12 @@ fallback. Do not carry a failed gate forward silently.
 
 ### Gate 2. First live loop, mock origin (the decisive gate)
 
-Run `docs/RUNBOOK.md` steps 1 to 7 with `ORIGIN_MODE=both`.
+Run `docs/RUNBOOK.md` steps 1 to 10 with `ORIGIN_MODE=mock`: a mock watch and gate of their own, driven from the mock
+emitter's deployer (the only account that can emit). There is no mode that puts the mock and the real origins in one
+watch (audit C-06); the real-origin watch is a separate deployment with `ORIGIN_MODE=real` (Gate 3).
 
-- [ ] Pass: `script/evidence.sh ... --mock` exits 0, meaning every hop was read back from a chain.
+- [ ] Pass: `script/evidence.sh ... --release-tx ... --mock` exits 0, meaning every hop was read back from a chain,
+  including the release transaction that paid.
 - [ ] Pass: `script/preflight.sh health` shows zero debt for both contracts.
 - **Fallback if no callback lands in 15 minutes:** work the `RUNBOOK.md` troubleshooting list in order (gas, debt,
   recipient code, authorisation). Do not redeploy first. Redeploying burns the one-shot `setGate`.

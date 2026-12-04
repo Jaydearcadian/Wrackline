@@ -57,12 +57,20 @@ describe("harness rules", () => {
   // Match on chain too: the same deployer nonce put the live watch (Lasna) and the test USDC (Base) at one address.
   const find = (chain: string, addr: string) => rules.find((r) => r.chain === chain && r.address.toLowerCase() === addr.toLowerCase())!;
 
-  it("adds exactly the two demo writes and keeps approve on the test token", () => {
-    const token = find("baseSepolia", DEPLOYMENTS.live.baseSepolia.talosTestUsdc);
-    expect([...token.selectors.values()].map((f) => f.name).sort()).toEqual(["approve", "mint"]);
-    expect([...find("sepolia", DEPLOYMENTS.detection.sepolia.metricEmitter).selectors.values()].map((f) => f.name)).toEqual(["emitWithdrawal"]);
-    // Every other rule is the SDK's default, unchanged.
-    expect(rules.length).toBe(compileRules().length + 1);
+  it("adds exactly the two demo writes and the two handover propose steps, and keeps approve on the test token", () => {
+    const names = (r: { selectors: Map<unknown, { name: string }> }) => [...r.selectors.values()].map((f) => f.name).sort();
+    expect(names(find("baseSepolia", DEPLOYMENTS.live.baseSepolia.talosTestUsdc))).toEqual(["approve", "mint"]);
+    expect(names(find("sepolia", DEPLOYMENTS.detection.sepolia.metricEmitter))).toEqual(["emitWithdrawal"]);
+    expect(names(find("sepolia", DEPLOYMENTS.breaker.sepolia.controller))).toEqual(["acceptOwnership", "transferOwnership", "trip"]);
+    for (const r of [DEPLOYMENTS.breaker.baseSepolia.receiver, DEPLOYMENTS.detection.baseSepolia.receiver]) {
+      expect(names(find("baseSepolia", r))).toEqual(["acceptGuardian", "cancelUnfreeze", "coverDebt", "executeUnfreeze", "requestUnfreeze", "setGuardian"]);
+    }
+    // The SDK relay has neither propose step; only one rule (the metric emitter) is new.
+    const sdk = compileRules();
+    const sdkFns = sdk.flatMap((r) => [...r.selectors.values()].map((f) => f.name));
+    expect(sdkFns).not.toContain("transferOwnership");
+    expect(sdkFns).not.toContain("setGuardian");
+    expect(rules.length).toBe(sdk.length + 1);
   });
 
   it("leaves the SDK's relay policy without mint", async () => {

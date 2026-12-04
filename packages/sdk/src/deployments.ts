@@ -1,4 +1,5 @@
 import { getAddress, type Address } from "viem";
+import { deepFreeze } from "./internal.js";
 
 const a = (s: string): Address => getAddress(s.toLowerCase());
 
@@ -85,6 +86,10 @@ export const DEPLOYMENTS = {
   callbackGasLimit: 400_000,
 } as const;
 
+// Frozen: the relay policy is built from these addresses, so nothing in the same process may change them at runtime.
+deepFreeze(DEPLOYMENTS);
+
+/** The exact type of the recorded deployment. For your own deployment use the wider `Deployment` type. */
 export type Deployments = typeof DEPLOYMENTS;
 
 /** Selector of the callback proxy's delivery entry point, `deliverCallback(uint8,bytes)`. Observed on live deliveries. */

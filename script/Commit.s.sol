@@ -7,7 +7,11 @@ import { IERC20Minimal } from "../src/interfaces/IERC20Minimal.sol";
 import { Config } from "./Config.sol";
 
 /// @notice Step 4. Sponsor funds a commitment on Base Sepolia, bound to an origin event key. COMMIT BEFORE THE EVENT:
-///         an event that arrives with no funded commitment is consumed and never retroactively released.
+///         a proof recorded before the commitment can never release it. After the callback lands, release the
+///         commitment with script/Release.s.sol.
+///
+///         commitmentId = keccak256(abi.encode(ORIGIN_CHAIN_ID, ORIGIN_CONTRACT, KEY, sponsor, REQUIRED_TOPIC0)),
+///         where sponsor is the broadcasting account (`gate.commitmentIdOf` computes it).
 ///
 /// Environment:
 ///   GATE               WracklineGate address
@@ -19,6 +23,7 @@ import { Config } from "./Config.sol";
 ///   AMOUNT             payout in TOKEN units                (default: 1500000 = 1.50 at 6 decimals)
 ///   MIN_ORIGIN_AMOUNT  release only if the event reports at least this, in the ORIGIN's units (default: 0)
 ///   RECLAIM_IN         seconds from now until the sponsor may reclaim (default: 86400)
+///   REQUIRED_TOPIC0    only this origin event signature releases it, 0 = any watched event (default: 0)
 ///
 ///   forge script script/Commit.s.sol --rpc-url $BASE_SEPOLIA_RPC --account <keystore-name> --broadcast
 contract Commit is Script {
@@ -27,7 +32,15 @@ contract Commit is Script {
 
         WracklineGate gate = WracklineGate(payable(vm.envAddress("GATE")));
         address token = vm.envOr("TOKEN", Config.TALOS_TEST_USDC);
-        uint128 amount = uint128(vm.envOr("AMOUNT", uint256(1_500_000)));
+        uint256 amountRaw = vm.envOr("AMOUNT", uint256(1_500_000));
+        uint256 minRaw = vm.envOr("MIN_ORIGIN_AMOUNT", uint256(0));
+        uint256 reclaimAt = block.timestamp + vm.envOr("RECLAIM_IN", uint256(1 days));
+        // Checked narrowing (audit X-12): an oversized value is refused instead of silently truncated.
+        require(amountRaw != 0 && amountRaw <= type(uint128).max, "Commit: AMOUNT out of range");
+        require(minRaw <= type(uint128).max, "Commit: MIN_ORIGIN_AMOUNT exceeds uint128");
+        require(reclaimAt <= type(uint64).max, "Commit: RECLAIM_IN too large");
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint128 amount = uint128(amountRaw);
 
         WracklineGate.CommitParams memory p = WracklineGate.CommitParams({
             originChainId: vm.envUint("ORIGIN_CHAIN_ID"),
@@ -36,9 +49,11 @@ contract Commit is Script {
             beneficiary: vm.envAddress("BENEFICIARY"),
             token: token,
             amount: amount,
-            minOriginAmount: uint128(vm.envOr("MIN_ORIGIN_AMOUNT", uint256(0))),
             // forge-lint: disable-next-line(unsafe-typecast)
-            reclaimAfter: uint64(block.timestamp + vm.envOr("RECLAIM_IN", uint256(1 days)))
+            minOriginAmount: uint128(minRaw),
+            // forge-lint: disable-next-line(unsafe-typecast)
+            reclaimAfter: uint64(reclaimAt),
+            requiredTopic0: vm.envOr("REQUIRED_TOPIC0", uint256(0))
         });
 
         vm.startBroadcast();
@@ -51,6 +66,8 @@ contract Commit is Script {
 
         console.log("commitmentId:");
         console.logBytes32(id);
+        console.log("keyId (match Proven events against this):");
+        console.logBytes32(gate.keyIdOf(p.originChainId, p.originContract, p.key));
         console.log("amount:", amount);
         console.log("reclaimable after:", p.reclaimAfter);
     }

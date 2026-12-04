@@ -44,6 +44,9 @@ contract WracklineGateTest is OmniTest {
                                  HELPERS
     //////////////////////////////////////////////////////////////*/
 
+    uint256 internal constant TOPIC = uint256(keccak256("Settled(bytes32,uint256)"));
+    uint256 internal constant OTHER_TOPIC = uint256(keccak256("RolledBack(bytes32,uint256)"));
+
     function _params(address tok, uint128 amount, uint128 minOrigin, bytes32 key)
         internal
         view
@@ -57,7 +60,8 @@ contract WracklineGateTest is OmniTest {
             token: tok,
             amount: amount,
             minOriginAmount: minOrigin,
-            reclaimAfter: uint64(block.timestamp) + DELAY + 1
+            reclaimAfter: uint64(block.timestamp) + DELAY + 1,
+            requiredTopic0: 0
         });
     }
 
@@ -75,7 +79,9 @@ contract WracklineGateTest is OmniTest {
         pure
         returns (bytes memory)
     {
-        return abi.encodeCall(IWracklineGate.route, (address(0), SEPOLIA, EMITTER, key, originAmount, txHash, logIndex));
+        return abi.encodeCall(
+            IWracklineGate.route, (address(0), SEPOLIA, EMITTER, key, TOPIC, originAmount, txHash, logIndex)
+        );
     }
 
     /// @dev Route through the proxy as the real network would, with the requester injected.
@@ -86,13 +92,28 @@ contract WracklineGateTest is OmniTest {
         (delivered, ok,) = proxy.execute(address(gate), _payload(key, originAmount, txHash, logIndex), 400_000, WATCH);
     }
 
+    /// @dev Computed locally (the documented derivation), so it is not an external call that would consume a
+    ///      pending `vm.expectRevert`.
+    function _eid(uint256 txHash, uint256 logIndex) internal pure returns (bytes32) {
+        return keccak256(abi.encode(SEPOLIA, EMITTER, txHash, logIndex));
+    }
+
+    /// @dev Route the log, then release `id` against it from an arbitrary third party.
+    function _routeAndRelease(bytes32 id, uint256 originAmount, uint256 txHash, uint256 logIndex) internal {
+        (bool delivered, bool ok) = _route(KEY, originAmount, txHash, logIndex);
+        assertTrue(delivered && ok, "route delivered");
+        vm.prank(address(0x7111D));
+        gate.release(id, _eid(txHash, logIndex));
+    }
+
     /*//////////////////////////////////////////////////////////////
                                   COMMIT
     //////////////////////////////////////////////////////////////*/
 
     function test_commitEscrowsFundsAndStoresTerms() public {
         bytes32 id = _commitDefault();
-        assertEq(id, gate.commitmentIdOf(SEPOLIA, EMITTER, KEY));
+        assertEq(id, gate.commitmentIdOf(SEPOLIA, EMITTER, KEY, SPONSOR, 0));
+        assertEq(id, keccak256(abi.encode(SEPOLIA, EMITTER, KEY, SPONSOR, uint256(0))), "documented derivation");
         assertEq(token.balanceOf(address(gate)), AMOUNT);
 
         WracklineGate.Commitment memory c = gate.commitmentOf(id);
@@ -101,6 +122,9 @@ contract WracklineGateTest is OmniTest {
         assertEq(c.token, address(token));
         assertEq(c.amount, AMOUNT);
         assertTrue(c.status == WracklineGate.Status.Funded);
+        assertEq(c.keyId, keccak256(abi.encode(SEPOLIA, EMITTER, KEY)));
+        assertEq(c.requiredTopic0, 0);
+        assertGt(c.createdSeq, 0);
     }
 
     function test_commitRejectsBadParams() public {
@@ -192,33 +216,78 @@ contract WracklineGateTest is OmniTest {
     }
 
     /*//////////////////////////////////////////////////////////////
-                         ROUTE: HAPPY PATH AND RECEIPT
+                    ROUTE + RELEASE: HAPPY PATH AND RECEIPT
     //////////////////////////////////////////////////////////////*/
 
-    function test_routeReleasesToBeneficiaryAndEmitsReceipt() public {
+    function test_idDerivationsMatchTheDocs() public view {
+        assertEq(gate.eventIdOf(SEPOLIA, EMITTER, 5, 6), _eid(5, 6));
+        assertEq(gate.keyIdOf(SEPOLIA, EMITTER, KEY), keccak256(abi.encode(SEPOLIA, EMITTER, KEY)));
+        assertEq(
+            gate.commitmentIdOf(SEPOLIA, EMITTER, KEY, SPONSOR, TOPIC),
+            keccak256(abi.encode(SEPOLIA, EMITTER, KEY, SPONSOR, TOPIC))
+        );
+    }
+
+    function test_routeRecordsProofAndMovesNothing() public {
         bytes32 id = _commitDefault();
-        bytes32 eventId = gate.eventIdOf(SEPOLIA, EMITTER, 0xABCD, 7);
+        bytes32 eventId = _eid(0xABCD, 7);
+
+        vm.expectEmit(true, true, true, true, address(gate));
+        emit WracklineGate.Proven(eventId, gate.keyIdOf(SEPOLIA, EMITTER, KEY), TOPIC, 5e18, bytes32(uint256(0xABCD)));
+        (bool delivered, bool ok) = _route(KEY, 5e18, 0xABCD, 7);
+        assertTrue(delivered && ok);
+        assertTrue(gate.routed(eventId));
+        assertEq(token.balanceOf(BENEFICIARY), 0, "the callback moves no tokens");
+        assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Funded);
+
+        WracklineGate.Proof memory p = gate.proofOf(eventId);
+        assertEq(p.keyId, gate.keyIdOf(SEPOLIA, EMITTER, KEY));
+        assertEq(p.topic0, TOPIC);
+        assertEq(p.originAmount, 5e18);
+        assertEq(p.originTxHash, bytes32(uint256(0xABCD)));
+        assertGt(p.seq, gate.commitmentOf(id).createdSeq);
+    }
+
+    function test_releasePaysBeneficiaryAndEmitsReceipt() public {
+        bytes32 id = _commitDefault();
+        bytes32 eventId = _eid(0xABCD, 7);
+        _route(KEY, 5e18, 0xABCD, 7);
 
         vm.expectEmit(true, true, true, true, address(gate));
         emit WracklineGate.Wracklined(
             id, eventId, BENEFICIARY, address(token), AMOUNT, 5e18, bytes32(uint256(0xABCD)), true
         );
-        (bool delivered, bool ok) = _route(KEY, 5e18, 0xABCD, 7);
+        vm.prank(address(0x7111D)); // anyone may release
+        gate.release(id, eventId);
 
-        assertTrue(delivered);
-        assertTrue(ok);
         assertEq(token.balanceOf(BENEFICIARY), AMOUNT, "paid exactly the committed amount, not the origin amount");
         assertEq(token.balanceOf(address(gate)), 0);
         assertEq(gate.releasedCount(), 1);
-        assertTrue(gate.routed(eventId));
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Released);
     }
 
     function test_originAmountIsNeverThePayoutAmount() public {
         // Cleara reports 18-decimal units, the gate pays 6-decimal units. Mixing them would be a 1e12 error.
-        _commitDefault();
-        _route(KEY, 3e18, 1, 1);
+        bytes32 id = _commitDefault();
+        _routeAndRelease(id, 3e18, 1, 1);
         assertEq(token.balanceOf(BENEFICIARY), AMOUNT);
+    }
+
+    function test_oneProofReleasesEverySponsorsCommitment() public {
+        bytes32 id1 = _commitDefault();
+        address sponsor2 = address(0x5906);
+        token.mint(sponsor2, AMOUNT);
+        vm.startPrank(sponsor2);
+        token.approve(address(gate), AMOUNT);
+        bytes32 id2 = gate.commit(_params(address(token), AMOUNT, 0, KEY));
+        vm.stopPrank();
+        assertTrue(id1 != id2, "ids differ by sponsor");
+
+        _route(KEY, 5e18, 1, 1);
+        gate.release(id1, _eid(1, 1));
+        gate.release(id2, _eid(1, 1));
+        assertEq(token.balanceOf(BENEFICIARY), 2 * AMOUNT);
+        assertEq(gate.releasedCount(), 2);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -230,8 +299,8 @@ contract WracklineGateTest is OmniTest {
         // Guard 1: caller must be the callback proxy. An attacker passes the right injected address by hand.
         vm.prank(address(0xA77AC));
         vm.expectRevert(abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, address(0xA77AC), address(proxy)));
-        gate.route(WATCH, SEPOLIA, EMITTER, KEY, 5e18, 1, 1);
-        assertEq(token.balanceOf(BENEFICIARY), 0);
+        gate.route(WATCH, SEPOLIA, EMITTER, KEY, TOPIC, 5e18, 1, 1);
+        assertFalse(gate.routed(_eid(1, 1)));
     }
 
     function test_routeRejectsWrongReactiveContractThroughRealProxy() public {
@@ -240,93 +309,152 @@ contract WracklineGateTest is OmniTest {
         (bool delivered, bool ok,) = proxy.execute(address(gate), _payload(KEY, 5e18, 1, 1), 400_000, address(0x0BAD));
         assertTrue(delivered);
         assertFalse(ok, "unauthorised reactive contract must revert");
-        assertEq(token.balanceOf(BENEFICIARY), 0);
-        assertEq(gate.releasedCount(), 0);
+        assertFalse(gate.routed(_eid(1, 1)));
     }
 
     function test_proxyOverwritesAnAttackerSuppliedSlotZero() public {
         _commitDefault();
         // The watch (or anything) encodes a lie in slot 0. The network overwrites it with the real requester.
-        bytes memory lie = abi.encodeCall(IWracklineGate.route, (WATCH, SEPOLIA, EMITTER, KEY, 5e18, 1, 1));
+        bytes memory lie = abi.encodeCall(IWracklineGate.route, (WATCH, SEPOLIA, EMITTER, KEY, TOPIC, 5e18, 1, 1));
         (bool delivered, bool ok,) = proxy.execute(address(gate), lie, 400_000, address(0x0BAD));
         assertTrue(delivered);
         assertFalse(ok, "the lie in slot 0 is discarded, so the real (wrong) requester is what gets checked");
     }
 
     /*//////////////////////////////////////////////////////////////
-                       ROUTE: IDEMPOTENCY AND MISSES
+                    ROUTE / RELEASE: IDEMPOTENCY AND MISSES
     //////////////////////////////////////////////////////////////*/
 
-    function test_secondDeliveryOfSameLogPaysNothing() public {
-        _commitDefault();
-        _route(KEY, 5e18, 0xABCD, 7);
-        bytes32 eventId = gate.eventIdOf(SEPOLIA, EMITTER, 0xABCD, 7);
+    function test_secondDeliveryOfSameLogIsDuplicate() public {
+        bytes32 id = _commitDefault();
+        _routeAndRelease(id, 5e18, 0xABCD, 7);
+        bytes32 eventId = _eid(0xABCD, 7);
+        uint64 seq = gate.proofOf(eventId).seq;
 
         vm.expectEmit(true, false, false, false, address(gate));
         emit WracklineGate.Duplicate(eventId);
-        (bool delivered, bool ok) = _route(KEY, 5e18, 0xABCD, 7);
+        (bool delivered, bool ok) = _route(KEY, 1, 0xABCD, 7);
 
         assertTrue(delivered);
         assertTrue(ok, "a duplicate does not revert, which would be billed");
+        assertEq(gate.proofOf(eventId).seq, seq, "first proof kept");
+        assertEq(gate.proofOf(eventId).originAmount, 5e18, "first proof kept");
         assertEq(token.balanceOf(BENEFICIARY), AMOUNT);
         assertEq(gate.releasedCount(), 1);
     }
 
-    function test_differentLogForReleasedKeyIsUnmatchedNotPaid() public {
+    function test_releaseTwiceIsImpossible() public {
         bytes32 id = _commitDefault();
-        _route(KEY, 5e18, 1, 1);
-        bytes32 eventId2 = gate.eventIdOf(SEPOLIA, EMITTER, 2, 2);
-
-        vm.expectEmit(true, true, false, true, address(gate));
-        emit WracklineGate.Unmatched(id, eventId2, 5e18, WracklineGate.Status.Released);
+        _routeAndRelease(id, 5e18, 1, 1);
         _route(KEY, 5e18, 2, 2);
-
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.NotFunded.selector, id, WracklineGate.Status.Released));
+        gate.release(id, _eid(2, 2));
         assertEq(token.balanceOf(BENEFICIARY), AMOUNT, "paid once");
     }
 
-    function test_eventWithNoCommitmentIsUnmatchedAndConsumed() public {
-        bytes32 id = gate.commitmentIdOf(SEPOLIA, EMITTER, KEY);
-        bytes32 eventId = gate.eventIdOf(SEPOLIA, EMITTER, 1, 1);
+    function test_releaseWithoutProofReverts() public {
+        bytes32 id = _commitDefault();
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.NotProven.selector, _eid(1, 1)));
+        gate.release(id, _eid(1, 1));
+    }
 
-        vm.expectEmit(true, true, false, true, address(gate));
-        emit WracklineGate.Unmatched(id, eventId, 5e18, WracklineGate.Status.None);
+    function test_proofRecordedBeforeCommitCannotRelease() public {
         (, bool ok) = _route(KEY, 5e18, 1, 1);
         assertTrue(ok);
-        assertTrue(gate.routed(eventId), "consumed");
+        assertTrue(gate.routed(_eid(1, 1)), "consumed");
 
         // Funding afterwards does not retroactively release. Commit before the event.
-        _commitDefault();
-        _route(KEY, 5e18, 1, 1); // replay of the same log
-        assertEq(token.balanceOf(BENEFICIARY), 0);
+        bytes32 id = _commitDefault();
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.ProvenBeforeCommit.selector, id, _eid(1, 1)));
+        gate.release(id, _eid(1, 1));
+        _route(KEY, 5e18, 1, 1); // replay of the same log is a duplicate and cannot refresh the proof
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.ProvenBeforeCommit.selector, id, _eid(1, 1)));
+        gate.release(id, _eid(1, 1));
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Funded);
     }
 
     function test_belowOriginMinimumKeepsCommitmentFundedAndRetryable() public {
         bytes32 id = _commit(_params(address(token), AMOUNT, 4e18, KEY));
-        bytes32 eventId = gate.eventIdOf(SEPOLIA, EMITTER, 1, 1);
-
-        vm.expectEmit(true, true, false, true, address(gate));
-        emit WracklineGate.BelowMinimum(id, eventId, 3e18, 4e18);
         _route(KEY, 3e18, 1, 1);
-        assertEq(token.balanceOf(BENEFICIARY), 0);
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.BelowMinimum.selector, uint128(3e18), uint128(4e18)));
+        gate.release(id, _eid(1, 1));
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Funded);
 
-        _route(KEY, 4e18, 2, 2); // a different, large-enough event releases it
+        _routeAndRelease(id, 4e18, 2, 2); // a different, large-enough event releases it
+        assertEq(token.balanceOf(BENEFICIARY), AMOUNT);
+    }
+
+    function test_hugeOriginAmountSaturates() public {
+        bytes32 id = _commit(_params(address(token), AMOUNT, type(uint128).max, KEY));
+        _routeAndRelease(id, type(uint256).max, 1, 1);
+        assertEq(gate.proofOf(_eid(1, 1)).originAmount, type(uint128).max);
         assertEq(token.balanceOf(BENEFICIARY), AMOUNT);
     }
 
     function test_commitmentsAreScopedByOriginChainAndContract() public {
-        _commitDefault();
+        bytes32 id = _commitDefault();
         // Same key, but from a different emitter. Must not match.
         bytes memory otherEmitter =
-            abi.encodeCall(IWracklineGate.route, (address(0), SEPOLIA, address(0xE222), KEY, 5e18, 1, 1));
+            abi.encodeCall(IWracklineGate.route, (address(0), SEPOLIA, address(0xE222), KEY, TOPIC, 5e18, 1, 1));
         proxy.execute(address(gate), otherEmitter, 400_000, WATCH);
+        bytes32 e1 = gate.eventIdOf(SEPOLIA, address(0xE222), 1, 1);
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.WrongKey.selector, id, e1));
+        gate.release(id, e1);
         // Same key and emitter, different chain. Must not match.
         bytes memory otherChain =
-            abi.encodeCall(IWracklineGate.route, (address(0), BASE_SEPOLIA, EMITTER, KEY, 5e18, 2, 2));
+            abi.encodeCall(IWracklineGate.route, (address(0), BASE_SEPOLIA, EMITTER, KEY, TOPIC, 5e18, 2, 2));
         proxy.execute(address(gate), otherChain, 400_000, WATCH);
+        bytes32 e2 = gate.eventIdOf(BASE_SEPOLIA, EMITTER, 2, 2);
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.WrongKey.selector, id, e2));
+        gate.release(id, e2);
+        // Same origin, different key.
+        _route(keccak256("other-key"), 5e18, 3, 3);
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.WrongKey.selector, id, _eid(3, 3)));
+        gate.release(id, _eid(3, 3));
         assertEq(token.balanceOf(BENEFICIARY), 0);
         assertEq(gate.releasedCount(), 0);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                      C-13: CHOOSING THE RELEASING OUTCOME
+    //////////////////////////////////////////////////////////////*/
+
+    function test_requiredTopic0AcceptsOnlyThatOutcome() public {
+        WracklineGate.CommitParams memory p = _params(address(token), AMOUNT, 0, KEY);
+        p.requiredTopic0 = TOPIC;
+        bytes32 id = _commit(p);
+        assertEq(id, gate.commitmentIdOf(SEPOLIA, EMITTER, KEY, SPONSOR, TOPIC));
+        assertEq(gate.commitmentOf(id).requiredTopic0, TOPIC);
+
+        bytes memory other = abi.encodeCall(
+            IWracklineGate.route,
+            (address(0), SEPOLIA, EMITTER, KEY, OTHER_TOPIC, uint256(5e18), uint256(1), uint256(1))
+        );
+        proxy.execute(address(gate), other, 400_000, WATCH);
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.WrongOutcome.selector, TOPIC, OTHER_TOPIC));
+        gate.release(id, _eid(1, 1));
+
+        _routeAndRelease(id, 5e18, 2, 2); // TOPIC
+        assertEq(token.balanceOf(BENEFICIARY), AMOUNT);
+    }
+
+    function test_requiredTopic0ZeroAcceptsAnyOutcome() public {
+        bytes32 id = _commitDefault();
+        bytes memory other = abi.encodeCall(
+            IWracklineGate.route,
+            (address(0), SEPOLIA, EMITTER, KEY, OTHER_TOPIC, uint256(5e18), uint256(1), uint256(1))
+        );
+        proxy.execute(address(gate), other, 400_000, WATCH);
+        gate.release(id, _eid(1, 1));
+        assertEq(token.balanceOf(BENEFICIARY), AMOUNT);
+    }
+
+    function test_sameSponsorCanCommitOncePerOutcome() public {
+        bytes32 any = _commitDefault();
+        WracklineGate.CommitParams memory p = _params(address(token), AMOUNT, 0, KEY);
+        p.requiredTopic0 = TOPIC;
+        bytes32 specific = _commit(p);
+        assertTrue(any != specific);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -345,7 +473,8 @@ contract WracklineGateTest is OmniTest {
     function _assertEscrowedNotLost(MockToken t, bytes32 id) internal {
         (bool delivered, bool ok) = _route(KEY, 5e18, 1, 1);
         assertTrue(delivered);
-        assertTrue(ok, "callback must succeed even when the payout transfer fails");
+        assertTrue(ok);
+        gate.release(id, _eid(1, 1)); // must succeed even when the payout transfer fails
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Released);
         assertEq(gate.escrowed(BENEFICIARY, address(t)), AMOUNT, "credited to escrow, not lost");
     }
@@ -360,23 +489,25 @@ contract WracklineGateTest is OmniTest {
         _assertEscrowedNotLost(t, _commitWith(t));
     }
 
-    function test_gasBurningTokenCannotFailTheCallback() public {
+    function test_gasBurningTokenCannotFailTheRelease() public {
         GasBurnToken t = new GasBurnToken();
         bytes32 id = _commitWith(t);
         uint256 gasBefore = gasleft();
         _assertEscrowedNotLost(t, id);
-        assertLt(gasBefore - gasleft(), 400_000, "bounded by the 100k transfer cap, not the callback gas");
+        // Covers the callback (route, which also appends to the key's proof list: audit R-01) plus the release.
+        assertLt(gasBefore - gasleft(), 450_000, "bounded by the 100k transfer cap");
     }
 
-    function test_returnBombTokenCannotFailTheCallback() public {
+    function test_returnBombTokenCannotFailTheRelease() public {
         ReturnBombToken t = new ReturnBombToken();
         bytes32 id = _commitWith(t);
-        uint256 gasBefore = gasleft();
-        // The bomb returns ~512 KiB. Only 32 bytes may be copied, so the callback stays cheap and succeeds.
-        // The first word is `true`, so the transfer counts as delivered.
         (bool delivered, bool ok) = _route(KEY, 5e18, 1, 1);
         assertTrue(delivered);
         assertTrue(ok);
+        uint256 gasBefore = gasleft();
+        // The bomb returns ~512 KiB. Only 32 bytes may be copied, so the release stays cheap and succeeds.
+        // The first word is `true`, so the transfer counts as delivered.
+        gate.release(id, _eid(1, 1));
         assertLt(gasBefore - gasleft(), 300_000, "return data was not copied in full");
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Released);
     }
@@ -386,9 +517,9 @@ contract WracklineGateTest is OmniTest {
         usdt.mint(SPONSOR, 1e9);
         vm.startPrank(SPONSOR);
         usdt.approve(address(gate), type(uint256).max);
-        gate.commit(_params(address(usdt), AMOUNT, 0, KEY));
+        bytes32 id = gate.commit(_params(address(usdt), AMOUNT, 0, KEY));
         vm.stopPrank();
-        _route(KEY, 5e18, 1, 1);
+        _routeAndRelease(id, 5e18, 1, 1);
         assertEq(usdt.balanceOf(BENEFICIARY), AMOUNT);
         assertEq(gate.escrowed(BENEFICIARY, address(usdt)), 0);
     }
@@ -401,11 +532,11 @@ contract WracklineGateTest is OmniTest {
         t.mint(SPONSOR, 1e9);
         vm.startPrank(SPONSOR);
         t.approve(address(gate), type(uint256).max);
-        gate.commit(_params(address(t), AMOUNT, 0, KEY));
+        bytes32 id = gate.commit(_params(address(t), AMOUNT, 0, KEY));
         vm.stopPrank();
 
         t.setFailing(true);
-        _route(KEY, 5e18, 1, 1);
+        _routeAndRelease(id, 5e18, 1, 1);
         assertEq(gate.escrowed(BENEFICIARY, address(t)), AMOUNT);
 
         t.setFailing(false);
@@ -435,18 +566,20 @@ contract WracklineGateTest is OmniTest {
     function _assertReentryBlockedBy(bytes memory attack) internal {
         ReentrantToken t = new ReentrantToken();
         t.mint(SPONSOR, 1e9);
+        // A warm beneficiary slot keeps the hostile transfer inside the 100k cap, so the re-entry really runs.
+        t.mint(BENEFICIARY, 1);
         vm.startPrank(SPONSOR);
         t.approve(address(gate), type(uint256).max);
-        gate.commit(_params(address(t), AMOUNT, 0, KEY));
+        bytes32 id = gate.commit(_params(address(t), AMOUNT, 0, KEY));
         vm.stopPrank();
 
         t.arm(address(gate), attack);
-        _route(KEY, 5e18, 1, 1);
+        _routeAndRelease(id, 5e18, 1, 1);
 
         assertTrue(t.attacked(), "the token did attempt re-entry");
         assertFalse(t.attackSucceeded(), "re-entry must fail");
         assertEq(bytes4(t.attackReturn()), WracklineGate.Reentrancy.selector, "rejected by the lock, not by chance");
-        assertEq(t.balanceOf(BENEFICIARY), AMOUNT, "paid exactly once");
+        assertEq(t.balanceOf(BENEFICIARY), AMOUNT + 1, "paid exactly once");
         assertEq(gate.releasedCount(), 1);
     }
 
@@ -456,6 +589,10 @@ contract WracklineGateTest is OmniTest {
 
     function test_reentryIntoReclaimIsBlockedByTheLock() public {
         _assertReentryBlockedBy(abi.encodeCall(WracklineGate.reclaim, (bytes32(uint256(1)))));
+    }
+
+    function test_reentryIntoReleaseIsBlockedByTheLock() public {
+        _assertReentryBlockedBy(abi.encodeCall(WracklineGate.release, (bytes32(uint256(1)), bytes32(uint256(2)))));
     }
 
     function test_reentryIntoCommitIsBlockedByTheLock() public {
@@ -494,7 +631,7 @@ contract WracklineGateTest is OmniTest {
 
     function test_reclaimTwiceOrAfterReleaseIsImpossible() public {
         bytes32 id = _commitDefault();
-        _route(KEY, 5e18, 1, 1);
+        _routeAndRelease(id, 5e18, 1, 1);
         vm.warp(block.timestamp + 10 days);
         vm.prank(SPONSOR);
         vm.expectRevert(abi.encodeWithSelector(WracklineGate.NotFunded.selector, id, WracklineGate.Status.Released));
@@ -515,6 +652,8 @@ contract WracklineGateTest is OmniTest {
         vm.prank(SPONSOR);
         gate.reclaim(id);
         _route(KEY, 5e18, 1, 1);
+        vm.expectRevert(abi.encodeWithSelector(WracklineGate.NotFunded.selector, id, WracklineGate.Status.Reclaimed));
+        gate.release(id, _eid(1, 1));
         assertEq(token.balanceOf(BENEFICIARY), 0, "late callback cannot pay a reclaimed commitment");
     }
 
@@ -540,12 +679,21 @@ contract WracklineGateTest is OmniTest {
         new WracklineGate(IPayable(payable(address(proxy))), address(0), DELAY);
     }
 
+    /// @notice C-14: a zero (or tiny) reclaim delay is refused.
+    function test_constructorRejectsReclaimDelayBelowFloor() public {
+        vm.expectRevert(WracklineGate.InvalidParams.selector);
+        new WracklineGate(IPayable(payable(address(proxy))), WATCH, 0);
+        vm.expectRevert(WracklineGate.InvalidParams.selector);
+        new WracklineGate(IPayable(payable(address(proxy))), WATCH, 10 minutes - 1);
+        new WracklineGate(IPayable(payable(address(proxy))), WATCH, 10 minutes);
+    }
+
     function test_callbackInDebtIsNotDelivered() public {
         _commitDefault();
         proxy.setDebt(address(gate), 1);
         (bool delivered,,) = proxy.execute(address(gate), _payload(KEY, 5e18, 1, 1), 400_000, WATCH);
         assertFalse(delivered, "a contract in debt receives nothing");
-        assertEq(token.balanceOf(BENEFICIARY), 0);
+        assertFalse(gate.routed(_eid(1, 1)));
     }
 
     function test_callbackUnderMinimumGasIsDropped() public {
@@ -563,28 +711,35 @@ contract WracklineGateTest is OmniTest {
 
     /// @notice Pins the gate's entire external surface. A new function of any kind, especially an owner, admin or
     ///         rescue function, fails this test until it is reviewed and added here on purpose.
-    ///         Mutating: claim, commit, coverDebt, pay, reclaim, route. Everything else is a getter or a pure helper.
+    ///         Mutating: claim, commit, coverDebt, pay, reclaim, release, route. Everything else is a getter or a pure
+    ///         helper.
     function test_externalSurfaceIsExactlyTheReviewedList() public view {
         string memory json = vm.readFile("out/WracklineGate.sol/WracklineGate.json");
         string[] memory ids = vm.parseJsonKeys(json, ".methodIdentifiers");
-        assertEq(ids.length, 16, "the external surface changed: review the new function, then update this pin");
+        assertEq(ids.length, 22, "the external surface changed: review the new function, then update this pin");
 
-        string[16] memory reviewed = [
+        string[22] memory reviewed = [
             "MIN_RECLAIM_DELAY()",
+            "MIN_RECLAIM_DELAY_FLOOR()",
             "TRANSFER_GAS_CAP()",
             "_CALLBACK_SENDER()",
             "_SERVICE_PROVIDER()",
             "claim(address)",
-            "commit((uint256,address,bytes32,address,address,uint128,uint128,uint64))",
-            "commitmentIdOf(uint256,address,bytes32)",
+            "commit((uint256,address,bytes32,address,address,uint128,uint128,uint64,uint256))",
+            "commitmentIdOf(uint256,address,bytes32,address,uint256)",
             "commitmentOf(bytes32)",
             "coverDebt()",
             "escrowed(address,address)",
             "eventIdOf(uint256,address,uint256,uint256)",
+            "keyIdOf(uint256,address,bytes32)",
             "pay(uint256)",
+            "proofOf(bytes32)",
+            "proofsOfKey(bytes32)",
             "reclaim(bytes32)",
+            "release(bytes32,bytes32)",
             "releasedCount()",
-            "route(address,uint256,address,bytes32,uint256,uint256,uint256)",
+            "releasingProofOf(bytes32)",
+            "route(address,uint256,address,bytes32,uint256,uint256,uint256,uint256)",
             "routed(bytes32)"
         ];
         for (uint256 i; i < ids.length; ++i) {

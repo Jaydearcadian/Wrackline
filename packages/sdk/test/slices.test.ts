@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { decodeFunctionData, getAddress, keccak256, toHex, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
-  DEPLOYMENTS, abis, breaker, clearing, inspectSignedTransaction, fundingFindings, monitorAll, type Clients, type ReactiveHealth,
+  DEPLOYMENTS, abis, breaker, clearing, inspectSignedTransaction, fundingFindings, monitorAll, prepareRelease, type Clients, type ReactiveHealth,
 } from "../src/index.js";
 
 const D = DEPLOYMENTS;
@@ -74,7 +74,7 @@ describe("breaker and clearing prepared transactions are unsigned and encode the
     expect(t.chain).toBe("lasna");
     expect(decodeFunctionData({ abi: abis.detectionWatchAbi, data: t.data }).functionName).toBe("rearm");
   });
-  it("register, close, deposit and cover-shortfall encode the right calls", () => {
+  it("register, close, deposit and unwind encode the right calls (cover-shortfall is gone)", () => {
     const reg = clearing.prepareRegisterObligation(D.clearing.baseSepolia.ledger, addr(0xb), 100n);
     expect(decodeFunctionData({ abi: abis.obligationLedgerAbi, data: reg.data }).args).toEqual([addr(0xb), 100n]);
     expect(reg.description).toMatch(/SENDER owes/);
@@ -82,8 +82,10 @@ describe("breaker and clearing prepared transactions are unsigned and encode the
     const [approve, dep] = clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, 5n);
     expect(approve!.to).toBe(D.live.baseSepolia.talosTestUsdc);
     expect(decodeFunctionData({ abi: abis.settlementVaultAbi, data: dep!.data }).functionName).toBe("deposit");
-    const cov = clearing.prepareCoverShortfall(D.clearing.baseSepolia.vault, 0n, addr(1), addr(2), 9n);
-    expect(decodeFunctionData({ abi: abis.settlementVaultAbi, data: cov.data }).args).toEqual([0n, addr(1), addr(2), 9n]);
+    const un = clearing.prepareUnwind(D.clearing.baseSepolia.vault, 3n);
+    expect(decodeFunctionData({ abi: abis.settlementVaultAbi, data: un.data })).toMatchObject({ functionName: "unwind", args: [3n] });
+    expect(reg.requires.join(" ")).toMatch(/deposit first/);
+    expect("prepareCoverShortfall" in clearing).toBe(false);
   });
   it("scopeOf matches the label convention of the live deployments", () => {
     expect(breaker.scopeOf("wrackline.vault.base")).toBe(D.breaker.scope);
@@ -96,7 +98,7 @@ describe("the write allowlist covers the new contracts, and only safe functions"
   const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n, type: "eip1559" as const };
   const sign = (chainId: number, to: Address, data: Hex) => acct.signTransaction({ ...fee, nonce: 0, chainId, to, data, value: 0n } as never);
 
-  it("accepts trip, unfreeze, re-arm, register, close and settlement deposit", async () => {
+  it("accepts trip, unfreeze, re-arm, register, close, settlement deposit, unwind, release and the accept steps of both handovers", async () => {
     for (const t of [
       breaker.prepareTrip(D.breaker.sepolia.controller, D.breaker.scope, "x"),
       breaker.prepareRequestUnfreeze(D.detection.baseSepolia.receiver, D.detection.scope),
@@ -104,6 +106,10 @@ describe("the write allowlist covers the new contracts, and only safe functions"
       clearing.prepareRegisterObligation(D.clearing.baseSepolia.ledger, addr(0xb), 1n),
       clearing.prepareRequestClearing(D.clearing.baseSepolia.ledger),
       clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, 1n)[1]!,
+      clearing.prepareUnwind(D.clearing.baseSepolia.vault, 0n),
+      prepareRelease(D.live.baseSepolia.gate, keccak256(toHex("c")), keccak256(toHex("e"))),
+      breaker.prepareAcceptOwnership(D.breaker.sepolia.controller),
+      breaker.prepareAcceptGuardian(D.breaker.baseSepolia.receiver),
     ]) {
       const i = await inspectSignedTransaction(await sign(t.chainId, t.to, t.data));
       expect(i.ok, `${t.description} -> ${i.reasons.join()}`).toBe(true);
@@ -123,10 +129,15 @@ describe("the write allowlist covers the new contracts, and only safe functions"
     const call = encodeFunctionData({ abi: abis.settlementVaultAbi, functionName: "applyNetting", args: [acct.address, 0n, [], [], []] });
     expect((await inspectSignedTransaction(await sign(84532, D.clearing.baseSepolia.vault, call))).ok).toBe(false);
   });
-  it("refuses guardian management on the controller (setGuardian, transferOwnership)", async () => {
+  it("refuses guardian management and the PROPOSE steps of both handovers (setGuardian, transferOwnership, receiver.setGuardian)", async () => {
     const { encodeFunctionData } = await import("viem");
     const call = encodeFunctionData({ abi: abis.guardianControllerAbi, functionName: "setGuardian", args: [acct.address, true] });
     expect((await inspectSignedTransaction(await sign(11155111, D.breaker.sepolia.controller, call))).ok).toBe(false);
+    for (const t of [breaker.prepareTransferOwnership(D.breaker.sepolia.controller, acct.address), breaker.prepareProposeGuardian(D.breaker.baseSepolia.receiver, acct.address)]) {
+      const i = await inspectSignedTransaction(await sign(t.chainId, t.to, t.data));
+      expect(i.ok, t.description).toBe(false);
+      expect(i.reasons.join()).toMatch(/not allowed/);
+    }
   });
 });
 

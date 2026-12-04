@@ -171,9 +171,15 @@ contract RealOriginsTest is OmniTest {
                 token: address(payout),
                 amount: amount,
                 minOriginAmount: 0,
-                reclaimAfter: uint64(block.timestamp + 2 hours)
+                reclaimAfter: uint64(block.timestamp + 2 hours),
+                requiredTopic0: 0
             })
         );
+    }
+
+    /// @dev Release `id` against the proof the callback recorded for (chain, origin, txHash, logIndex).
+    function _release(bytes32 id, uint256 chainId, address origin, uint256 txHash, uint256 logIndex) internal {
+        gate.release(id, gate.eventIdOf(chainId, origin, txHash, logIndex));
     }
 
     struct Auth {
@@ -305,6 +311,7 @@ contract RealOriginsTest is OmniTest {
         assertEq(watch.requested(), 1, "the real log passed every filter");
         assertEq(watch.skippedMalformed(), 0);
         pump();
+        _release(id, SEPOLIA, address(clearaAdapter), uint256(keccak256("tx-cleara")), 0);
 
         assertEq(payout.balanceOf(BENEFICIARY), 1_500_000, "paid the committed amount, not 340,000e18");
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Released);
@@ -313,13 +320,14 @@ contract RealOriginsTest is OmniTest {
     /// @notice The amount the watch forwards is exactly what the real contract reported in its amount word.
     function test_realClearaAmountIsDecodedFromTheRealLog() public onlyBuilt {
         bytes32 obligation = keccak256("amount-check");
-        _commit(SEPOLIA, address(clearaAdapter), obligation, 1_000_000);
+        bytes32 id = _commit(SEPOLIA, address(clearaAdapter), obligation, 1_000_000);
         Vm.Log memory log = _clearaSettle(obligation, 12_345e18);
 
         deliver(address(watch), LogFactory.toRecord(log, SEPOLIA, 1, 0));
         // The gate records the origin amount in the receipt. Read it back from the Wracklined event.
-        vm.recordLogs();
         pump();
+        vm.recordLogs();
+        _release(id, SEPOLIA, address(clearaAdapter), 1, 0);
         Vm.Log[] memory logs = vm.getRecordedLogs();
         bool found;
         for (uint256 i; i < logs.length; ++i) {
@@ -363,6 +371,7 @@ contract RealOriginsTest is OmniTest {
         deliver(address(watch), LogFactory.toRecord(log, BASE_SEPOLIA, uint256(keccak256("tx-talos-1")), 7));
         assertEq(watch.requested(), 1);
         pump();
+        _release(id, BASE_SEPOLIA, address(talosVault), uint256(keccak256("tx-talos-1")), 7);
 
         assertEq(payout.balanceOf(BENEFICIARY), 2_000_000);
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Released);
@@ -371,14 +380,52 @@ contract RealOriginsTest is OmniTest {
     /// @notice A real Talos clean rollback (no forward effect) emits SagaRolledBack, the third configured origin.
     function test_realTalosCleanRollbackReleasesPayout() public onlyBuilt {
         bytes32 sagaId = keccak256("real-talos-saga-rolledback");
-        _commit(BASE_SEPOLIA, address(talosVault), sagaId, 700_000);
+        bytes32 id = _commit(BASE_SEPOLIA, address(talosVault), sagaId, 700_000);
 
         Vm.Log memory log = _talosUnwind(sagaId, 50e6, 0, 0);
         assertEq(uint256(log.topics[0]), OriginEvents.TALOS_SAGA_ROLLED_BACK, "no forward effect = SagaRolledBack");
 
         deliver(address(watch), LogFactory.toRecord(log, BASE_SEPOLIA, 2, 3));
         pump();
+        assertEq(
+            gate.proofOf(gate.eventIdOf(BASE_SEPOLIA, address(talosVault), 2, 3)).topic0,
+            OriginEvents.TALOS_SAGA_ROLLED_BACK
+        );
+        _release(id, BASE_SEPOLIA, address(talosVault), 2, 3);
         assertEq(payout.balanceOf(BENEFICIARY), 700_000);
+    }
+
+    /// @notice C-13: a sponsor who wants to pay only on RECOVERY sets requiredTopic0. A real clean rollback for the same
+    ///         saga records a proof that cannot release it.
+    function test_realTalosRollbackCannotReleaseARecoveryOnlyCommitment() public onlyBuilt {
+        bytes32 sagaId = keccak256("real-talos-recovery-only");
+        vm.prank(SPONSOR);
+        bytes32 id = gate.commit(
+            WracklineGate.CommitParams({
+                originChainId: BASE_SEPOLIA,
+                originContract: address(talosVault),
+                key: sagaId,
+                beneficiary: BENEFICIARY,
+                token: address(payout),
+                amount: 700_000,
+                minOriginAmount: 0,
+                reclaimAfter: uint64(block.timestamp + 2 hours),
+                requiredTopic0: OriginEvents.TALOS_SAGA_RECOVERED
+            })
+        );
+        Vm.Log memory log = _talosUnwind(sagaId, 50e6, 0, 0); // SagaRolledBack
+        deliver(address(watch), LogFactory.toRecord(log, BASE_SEPOLIA, 4, 4));
+        pump();
+        bytes32 eventId = gate.eventIdOf(BASE_SEPOLIA, address(talosVault), 4, 4);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                WracklineGate.WrongOutcome.selector,
+                OriginEvents.TALOS_SAGA_RECOVERED,
+                OriginEvents.TALOS_SAGA_ROLLED_BACK
+            )
+        );
+        gate.release(id, eventId);
+        assertEq(payout.balanceOf(BENEFICIARY), 0);
     }
 
     /// @notice A real PARTIAL unwind emits SagaContained, which the watch does not subscribe to. It must stay inert
@@ -419,12 +466,14 @@ contract RealOriginsTest is OmniTest {
     function test_realClearaAndRealTalosTogether() public onlyBuilt {
         bytes32 ob = keccak256("both-cleara");
         bytes32 saga = keccak256("both-talos");
-        _commit(SEPOLIA, address(clearaAdapter), ob, 1_000_000);
-        _commit(BASE_SEPOLIA, address(talosVault), saga, 2_000_000);
+        bytes32 a = _commit(SEPOLIA, address(clearaAdapter), ob, 1_000_000);
+        bytes32 b = _commit(BASE_SEPOLIA, address(talosVault), saga, 2_000_000);
 
         deliver(address(watch), LogFactory.toRecord(_clearaSettle(ob, 5e18), SEPOLIA, 11, 0));
         deliver(address(watch), LogFactory.toRecord(_talosUnwind(saga, 300e6, 180e6, 6e6), BASE_SEPOLIA, 12, 1));
         assertEq(pump(), 2);
+        _release(a, SEPOLIA, address(clearaAdapter), 11, 0);
+        _release(b, BASE_SEPOLIA, address(talosVault), 12, 1);
         assertEq(payout.balanceOf(BENEFICIARY), 3_000_000);
         assertEq(gate.releasedCount(), 2);
     }

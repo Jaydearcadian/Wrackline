@@ -21,6 +21,9 @@ import { IBreakerReceiver } from "./IBreakerReceiver.sol";
 ///
 ///      Authority is immutable at deployment: the callback proxy (`_SERVICE_PROVIDER`) and the one reactive contract
 ///      allowed to trip (`_CALLBACK_SENDER`). Both are unrecoverable if wrong; redeploy rather than patch.
+///
+///      `frozenInfo` keeps the FIRST trip of a freeze. A re-trip while frozen emits `AlreadyFrozen` and leaves
+///      `since` and `originTxHash` unchanged, so monitoring that needs the latest trip should read events.
 contract BreakerReceiver is AbstractCallback, IBreakerReceiver {
     bytes32 public constant GLOBAL_SCOPE = bytes32(0);
 
@@ -34,6 +37,12 @@ contract BreakerReceiver is AbstractCallback, IBreakerReceiver {
 
     /// @notice Local authority that may request and execute an unfreeze. Not the cross-chain trigger.
     address public guardian;
+    /// @notice Proposed next guardian. The role moves only when this address calls `acceptGuardian`.
+    address public pendingGuardian;
+
+    /// @notice Bounds on UNFREEZE_DELAY (audit C-14). Zero would let request and execute run in one block.
+    uint64 public constant MIN_UNFREEZE_DELAY = 10 minutes;
+    uint64 public constant MAX_UNFREEZE_DELAY = 30 days;
 
     /// @notice Shortest time between requesting and executing an unfreeze. A pause for humans to look before unfreezing.
     uint64 public immutable UNFREEZE_DELAY;
@@ -49,6 +58,8 @@ contract BreakerReceiver is AbstractCallback, IBreakerReceiver {
     error NotFrozen(bytes32 scope);
     error NoUnfreezePending(bytes32 scope);
     error UnfreezeNotReady(bytes32 scope, uint64 readyAt);
+    error InvalidDelay(uint64 delay);
+    error NotPendingGuardian(address caller);
 
     /// @notice A scope was frozen by an authenticated cross-chain decision.
     event Frozen(bytes32 indexed scope, uint256 originChainId, address originController, uint256 originTxHash);
@@ -58,17 +69,22 @@ contract BreakerReceiver is AbstractCallback, IBreakerReceiver {
     event UnfreezeCancelled(bytes32 indexed scope);
     event Unfrozen(bytes32 indexed scope);
     event GuardianChanged(address indexed previous, address indexed next);
+    event GuardianTransferStarted(address indexed previous, address indexed next);
 
     /// @param callbackProxy_ Callback proxy on this chain, from Reactive's "Origins & Destinations" table.
     /// @param callbackSender_ The BreakerWatch address. Immutable; a wrong value means redeploying.
     /// @param guardian_ Local authority for unfreezing. Point at a multisig in production.
-    /// @param unfreezeDelay_ Seconds between requesting and executing an unfreeze.
+    /// @param unfreezeDelay_ Seconds between requesting and executing an unfreeze. MIN_UNFREEZE_DELAY to
+    ///        MAX_UNFREEZE_DELAY.
     constructor(IPayable callbackProxy_, address callbackSender_, address guardian_, uint64 unfreezeDelay_)
         payable
         AbstractCallback(callbackProxy_, callbackSender_)
     {
         if (address(callbackProxy_) == address(0) || callbackSender_ == address(0) || guardian_ == address(0)) {
             revert ZeroAddress();
+        }
+        if (unfreezeDelay_ < MIN_UNFREEZE_DELAY || unfreezeDelay_ > MAX_UNFREEZE_DELAY) {
+            revert InvalidDelay(unfreezeDelay_);
         }
         guardian = guardian_;
         UNFREEZE_DELAY = unfreezeDelay_;
@@ -147,10 +163,21 @@ contract BreakerReceiver is AbstractCallback, IBreakerReceiver {
         emit UnfreezeCancelled(scope);
     }
 
+    /// @notice Step 1 of a two-step handover (audit C-10): propose `next`. The current guardian keeps the role until
+    ///         `next` calls `acceptGuardian`, so a typo cannot strand the unfreeze path. Calling again replaces the
+    ///         proposal.
     function setGuardian(address next) external onlyGuardian {
         if (next == address(0)) revert ZeroAddress();
-        emit GuardianChanged(guardian, next);
-        guardian = next;
+        pendingGuardian = next;
+        emit GuardianTransferStarted(guardian, next);
+    }
+
+    /// @notice Step 2: the proposed guardian takes the role.
+    function acceptGuardian() external {
+        if (msg.sender != pendingGuardian) revert NotPendingGuardian(msg.sender);
+        emit GuardianChanged(guardian, msg.sender);
+        guardian = msg.sender;
+        pendingGuardian = address(0);
     }
 
     /// @notice Settle this contract's debt to the callback proxy from its own balance, so a trip is never lost to debt.

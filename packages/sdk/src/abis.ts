@@ -42,6 +42,19 @@ export const wracklineGateAbi = [
   },
   {
     "type": "function",
+    "name": "MIN_RECLAIM_DELAY_FLOOR",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "TRANSFER_GAS_CAP",
     "inputs": [],
     "outputs": [
@@ -140,6 +153,11 @@ export const wracklineGateAbi = [
             "name": "reclaimAfter",
             "type": "uint64",
             "internalType": "uint64"
+          },
+          {
+            "name": "requiredTopic0",
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ]
       }
@@ -171,6 +189,16 @@ export const wracklineGateAbi = [
         "name": "key_",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "sponsor_",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "requiredTopic0_",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "outputs": [
@@ -232,6 +260,21 @@ export const wracklineGateAbi = [
             "name": "status",
             "type": "uint8",
             "internalType": "enum WracklineGate.Status"
+          },
+          {
+            "name": "createdSeq",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "keyId",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          },
+          {
+            "name": "requiredTopic0",
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ]
       }
@@ -305,6 +348,35 @@ export const wracklineGateAbi = [
   },
   {
     "type": "function",
+    "name": "keyIdOf",
+    "inputs": [
+      {
+        "name": "originChainId_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "originContract_",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "key_",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "pure"
+  },
+  {
+    "type": "function",
     "name": "pay",
     "inputs": [
       {
@@ -315,6 +387,71 @@ export const wracklineGateAbi = [
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "proofOf",
+    "inputs": [
+      {
+        "name": "eventId_",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct WracklineGate.Proof",
+        "components": [
+          {
+            "name": "keyId",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          },
+          {
+            "name": "topic0",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "originAmount",
+            "type": "uint128",
+            "internalType": "uint128"
+          },
+          {
+            "name": "seq",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "originTxHash",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "proofsOfKey",
+    "inputs": [
+      {
+        "name": "keyId_",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -331,6 +468,24 @@ export const wracklineGateAbi = [
   },
   {
     "type": "function",
+    "name": "release",
+    "inputs": [
+      {
+        "name": "id_",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "eventId_",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "releasedCount",
     "inputs": [],
     "outputs": [
@@ -338,6 +493,25 @@ export const wracklineGateAbi = [
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "releasingProofOf",
+    "inputs": [
+      {
+        "name": "id_",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ],
     "stateMutability": "view"
@@ -367,6 +541,11 @@ export const wracklineGateAbi = [
         "internalType": "bytes32"
       },
       {
+        "name": "originTopic0_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
         "name": "originAmount_",
         "type": "uint256",
         "internalType": "uint256"
@@ -390,7 +569,7 @@ export const wracklineGateAbi = [
     "name": "routed",
     "inputs": [
       {
-        "name": "eventId",
+        "name": "eventId_",
         "type": "bytes32",
         "internalType": "bytes32"
       }
@@ -403,37 +582,6 @@ export const wracklineGateAbi = [
       }
     ],
     "stateMutability": "view"
-  },
-  {
-    "type": "event",
-    "name": "BelowMinimum",
-    "inputs": [
-      {
-        "name": "commitmentId",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "eventId",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "originAmount",
-        "type": "uint256",
-        "indexed": false,
-        "internalType": "uint256"
-      },
-      {
-        "name": "minimum",
-        "type": "uint128",
-        "indexed": false,
-        "internalType": "uint128"
-      }
-    ],
-    "anonymous": false
   },
   {
     "type": "event",
@@ -523,6 +671,12 @@ export const wracklineGateAbi = [
         "type": "uint64",
         "indexed": false,
         "internalType": "uint64"
+      },
+      {
+        "name": "requiredTopic0",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
       }
     ],
     "anonymous": false
@@ -535,6 +689,43 @@ export const wracklineGateAbi = [
         "name": "eventId",
         "type": "bytes32",
         "indexed": true,
+        "internalType": "bytes32"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Proven",
+    "inputs": [
+      {
+        "name": "eventId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "keyId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "topic0",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "originAmount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "originTxHash",
+        "type": "bytes32",
+        "indexed": false,
         "internalType": "bytes32"
       }
     ],
@@ -567,37 +758,6 @@ export const wracklineGateAbi = [
         "type": "uint128",
         "indexed": false,
         "internalType": "uint128"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "Unmatched",
-    "inputs": [
-      {
-        "name": "commitmentId",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "eventId",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "originAmount",
-        "type": "uint256",
-        "indexed": false,
-        "internalType": "uint256"
-      },
-      {
-        "name": "status",
-        "type": "uint8",
-        "indexed": false,
-        "internalType": "enum WracklineGate.Status"
       }
     ],
     "anonymous": false
@@ -665,6 +825,22 @@ export const wracklineGateAbi = [
         "name": "commitmentId",
         "type": "bytes32",
         "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "BelowMinimum",
+    "inputs": [
+      {
+        "name": "originAmount",
+        "type": "uint128",
+        "internalType": "uint128"
+      },
+      {
+        "name": "minimum",
+        "type": "uint128",
+        "internalType": "uint128"
       }
     ]
   },
@@ -739,6 +915,17 @@ export const wracklineGateAbi = [
   },
   {
     "type": "error",
+    "name": "NotProven",
+    "inputs": [
+      {
+        "name": "eventId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "NotSponsor",
     "inputs": [
       {
@@ -757,6 +944,22 @@ export const wracklineGateAbi = [
     "type": "error",
     "name": "NothingToClaim",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ProvenBeforeCommit",
+    "inputs": [
+      {
+        "name": "commitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "eventId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
   },
   {
     "type": "error",
@@ -792,6 +995,22 @@ export const wracklineGateAbi = [
   },
   {
     "type": "error",
+    "name": "ReleasableByProof",
+    "inputs": [
+      {
+        "name": "commitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "eventId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "TokenTransferFailed",
     "inputs": []
   },
@@ -799,6 +1018,38 @@ export const wracklineGateAbi = [
     "type": "error",
     "name": "TransferFailed",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "WrongKey",
+    "inputs": [
+      {
+        "name": "commitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "eventId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "WrongOutcome",
+    "inputs": [
+      {
+        "name": "requiredTopic0",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "topic0",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
   }
 ] as const;
 
@@ -1195,6 +1446,19 @@ export const wracklineWatchAbi = [
   {
     "type": "function",
     "name": "skippedNoGate",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "skippedPaused",
     "inputs": [],
     "outputs": [
       {
@@ -3669,6 +3933,13 @@ export const guardianControllerAbi = [
   },
   {
     "type": "function",
+    "name": "acceptOwnership",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "isGuardian",
     "inputs": [
       {
@@ -3689,6 +3960,19 @@ export const guardianControllerAbi = [
   {
     "type": "function",
     "name": "owner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pendingOwner",
     "inputs": [],
     "outputs": [
       {
@@ -3831,6 +4115,25 @@ export const guardianControllerAbi = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "OwnershipTransferStarted",
+    "inputs": [
+      {
+        "name": "previous",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "next",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
     "type": "error",
     "name": "NotGuardian",
     "inputs": [
@@ -3844,6 +4147,17 @@ export const guardianControllerAbi = [
   {
     "type": "error",
     "name": "NotOwner",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NotPendingOwner",
     "inputs": [
       {
         "name": "caller",
@@ -3978,6 +4292,19 @@ export const breakerWatchAbi = [
   },
   {
     "type": "function",
+    "name": "active",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "coverDebt",
     "inputs": [],
     "outputs": [],
@@ -4039,6 +4366,13 @@ export const breakerWatchAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pause",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -4140,6 +4474,13 @@ export const breakerWatchAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "resume",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -4324,6 +4665,24 @@ export const breakerWatchAbi = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "SubscriptionsChanged",
+    "inputs": [
+      {
+        "name": "active",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "AlreadyPaused",
+    "inputs": []
+  },
+  {
     "type": "error",
     "name": "DestinationsAlreadySet",
     "inputs": []
@@ -4383,6 +4742,11 @@ export const breakerWatchAbi = [
   },
   {
     "type": "error",
+    "name": "NotPaused",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "TransferFailed",
     "inputs": []
   }
@@ -4434,6 +4798,32 @@ export const breakerReceiverAbi = [
   },
   {
     "type": "function",
+    "name": "MAX_UNFREEZE_DELAY",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MIN_UNFREEZE_DELAY",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "UNFREEZE_DELAY",
     "inputs": [],
     "outputs": [
@@ -4470,6 +4860,13 @@ export const breakerReceiverAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "acceptGuardian",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -4594,6 +4991,19 @@ export const breakerReceiverAbi = [
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "pendingGuardian",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -4751,6 +5161,25 @@ export const breakerReceiverAbi = [
   },
   {
     "type": "event",
+    "name": "GuardianTransferStarted",
+    "inputs": [
+      {
+        "name": "previous",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "next",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "UnfreezeCancelled",
     "inputs": [
       {
@@ -4828,6 +5257,17 @@ export const breakerReceiverAbi = [
   },
   {
     "type": "error",
+    "name": "InvalidDelay",
+    "inputs": [
+      {
+        "name": "delay",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "NoUnfreezePending",
     "inputs": [
       {
@@ -4867,6 +5307,17 @@ export const breakerReceiverAbi = [
   {
     "type": "error",
     "name": "NotGuardian",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NotPendingGuardian",
     "inputs": [
       {
         "name": "caller",
@@ -5090,7 +5541,28 @@ export const freezableVaultAbi = [
   },
   {
     "type": "error",
+    "name": "InvalidBreaker",
+    "inputs": [
+      {
+        "name": "breaker",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "Reentrancy",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "TransferFailed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ZeroAddress",
     "inputs": []
   },
   {
@@ -5180,6 +5652,19 @@ export const detectionWatchAbi = [
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_WINDOW_SECONDS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "stateMutability": "view"
@@ -5277,6 +5762,19 @@ export const detectionWatchAbi = [
   },
   {
     "type": "function",
+    "name": "active",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "coverDebt",
     "inputs": [],
     "outputs": [],
@@ -5351,6 +5849,13 @@ export const detectionWatchAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pause",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -5443,6 +5948,13 @@ export const detectionWatchAbi = [
   {
     "type": "function",
     "name": "rearm",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "resume",
     "inputs": [],
     "outputs": [],
     "stateMutability": "nonpayable"
@@ -5687,6 +6199,19 @@ export const detectionWatchAbi = [
   },
   {
     "type": "event",
+    "name": "SubscriptionsChanged",
+    "inputs": [
+      {
+        "name": "active",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "Tripped",
     "inputs": [
       {
@@ -5734,6 +6259,11 @@ export const detectionWatchAbi = [
       }
     ],
     "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "AlreadyPaused",
+    "inputs": []
   },
   {
     "type": "error",
@@ -5790,6 +6320,11 @@ export const detectionWatchAbi = [
   },
   {
     "type": "error",
+    "name": "NotPaused",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "TransferFailed",
     "inputs": []
   }
@@ -5813,6 +6348,16 @@ export const obligationLedgerAbi = [
         "name": "maxObligationsPerEpoch",
         "type": "uint256",
         "internalType": "uint256"
+      },
+      {
+        "name": "maxParticipants",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "minAmount",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "nonpayable"
@@ -5832,7 +6377,85 @@ export const obligationLedgerAbi = [
   },
   {
     "type": "function",
+    "name": "DEPLOYER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_AMOUNT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_OBLIGATIONS_LIMIT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MAX_OBLIGATIONS_PER_EPOCH",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_PARTICIPANTS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_PARTICIPANTS_LIMIT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MIN_AMOUNT",
     "inputs": [],
     "outputs": [
       {
@@ -5858,6 +6481,19 @@ export const obligationLedgerAbi = [
   },
   {
     "type": "function",
+    "name": "bindVault",
+    "inputs": [
+      {
+        "name": "vault_",
+        "type": "address",
+        "internalType": "contract ICollateralVault"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "epoch",
     "inputs": [],
     "outputs": [
@@ -5871,7 +6507,82 @@ export const obligationLedgerAbi = [
   },
   {
     "type": "function",
+    "name": "isParticipant",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "obligationCount",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "openClosableAt",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "openedAt",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "participantCount",
     "inputs": [
       {
         "name": "",
@@ -5931,6 +6642,19 @@ export const obligationLedgerAbi = [
     "stateMutability": "nonpayable"
   },
   {
+    "type": "function",
+    "name": "vault",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract ICollateralVault"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
     "type": "event",
     "name": "ClearingRequested",
     "inputs": [
@@ -5987,13 +6711,69 @@ export const obligationLedgerAbi = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "VaultBound",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "AmountTooLarge",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "AmountTooSmall",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "minimum",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
     "type": "error",
     "name": "EpochFull",
     "inputs": []
   },
   {
     "type": "error",
+    "name": "InvalidConfig",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "NotClearer",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NotDeployer",
     "inputs": [
       {
         "name": "caller",
@@ -6010,6 +6790,27 @@ export const obligationLedgerAbi = [
   {
     "type": "error",
     "name": "SelfDebt",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TooManyParticipants",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "VaultAlreadyBound",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "VaultNotBound",
     "inputs": []
   },
   {
@@ -6100,6 +6901,32 @@ export const clearingEngineAbi = [
         "name": "",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_AMOUNT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_OBLIGATIONS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -6215,6 +7042,64 @@ export const clearingEngineAbi = [
   },
   {
     "type": "function",
+    "name": "computePayments",
+    "inputs": [
+      {
+        "name": "obligations",
+        "type": "tuple[]",
+        "internalType": "struct ClearingMath.Obligation[]",
+        "components": [
+          {
+            "name": "debtor",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "creditor",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      },
+      {
+        "name": "maxParticipants",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple[]",
+        "internalType": "struct ClearingMath.Payment[]",
+        "components": [
+          {
+            "name": "from",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "to",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "pure"
+  },
+  {
+    "type": "function",
     "name": "coverDebt",
     "inputs": [],
     "outputs": [],
@@ -6229,6 +7114,89 @@ export const clearingEngineAbi = [
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "epochsFailed",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "failed",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "obligationAt",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "seq",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct ClearingEngine.Stored",
+        "components": [
+          {
+            "name": "debtor",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "present",
+            "type": "bool",
+            "internalType": "bool"
+          },
+          {
+            "name": "rejected",
+            "type": "bool",
+            "internalType": "bool"
+          },
+          {
+            "name": "creditor",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
       }
     ],
     "stateMutability": "view"
@@ -6424,6 +7392,25 @@ export const clearingEngineAbi = [
   },
   {
     "type": "event",
+    "name": "DuplicateObligation",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "seq",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "EpochCleared",
     "inputs": [
       {
@@ -6449,6 +7436,50 @@ export const clearingEngineAbi = [
   },
   {
     "type": "event",
+    "name": "EpochFailed",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "reason",
+        "type": "bytes",
+        "indexed": false,
+        "internalType": "bytes"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ObligationRejected",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "seq",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "reason",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "Seen",
     "inputs": [
       {
@@ -6465,6 +7496,11 @@ export const clearingEngineAbi = [
       }
     ],
     "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "AmountTooLarge",
+    "inputs": []
   },
   {
     "type": "error",
@@ -6533,6 +7569,16 @@ export const settlementVaultAbi = [
         "name": "token_",
         "type": "address",
         "internalType": "contract IERC20Minimal"
+      },
+      {
+        "name": "ledger_",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "settlementTimeout_",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "stateMutability": "payable"
@@ -6543,13 +7589,65 @@ export const settlementVaultAbi = [
   },
   {
     "type": "function",
+    "name": "LEDGER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_SETTLEMENT_TIMEOUT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MIN_SETTLEMENT_TIMEOUT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "SETTLEMENT_TIMEOUT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "TOKEN",
     "inputs": [],
     "outputs": [
       {
         "name": "",
         "type": "address",
-        "internalType": "contract IERC20Minimal"
+        "internalType": "address"
       }
     ],
     "stateMutability": "view"
@@ -6634,36 +7732,40 @@ export const settlementVaultAbi = [
   },
   {
     "type": "function",
-    "name": "coverDebt",
-    "inputs": [],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "coverShortfall",
+    "name": "close",
     "inputs": [
       {
         "name": "epoch",
         "type": "uint256",
         "internalType": "uint256"
-      },
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "closedAt",
+    "inputs": [
       {
-        "name": "from",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "to",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "amount",
+        "name": "epoch",
         "type": "uint256",
         "internalType": "uint256"
       }
     ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "coverDebt",
+    "inputs": [],
     "outputs": [],
     "stateMutability": "nonpayable"
   },
@@ -6679,6 +7781,72 @@ export const settlementVaultAbi = [
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "lock",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "lockedOf",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "lockersOf",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address[]",
+        "internalType": "address[]"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -6714,29 +7882,51 @@ export const settlementVaultAbi = [
   },
   {
     "type": "function",
-    "name": "shortfall",
+    "name": "unwind",
     "inputs": [
       {
-        "name": "",
+        "name": "epoch",
         "type": "uint256",
         "internalType": "uint256"
-      },
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "unwindableAt",
+    "inputs": [
       {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "outputs": [
       {
         "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "unwound",
+    "inputs": [
+      {
+        "name": "",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
       }
     ],
     "stateMutability": "view"
@@ -6788,6 +7978,50 @@ export const settlementVaultAbi = [
   },
   {
     "type": "event",
+    "name": "EpochClosed",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "unwindableAt",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Locked",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "account",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "Netted",
     "inputs": [
       {
@@ -6819,6 +8053,19 @@ export const settlementVaultAbi = [
   },
   {
     "type": "event",
+    "name": "NettingRejected",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "Settled",
     "inputs": [
       {
@@ -6834,7 +8081,7 @@ export const settlementVaultAbi = [
         "internalType": "uint256"
       },
       {
-        "name": "shortfalls",
+        "name": "unlocked",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -6844,7 +8091,7 @@ export const settlementVaultAbi = [
   },
   {
     "type": "event",
-    "name": "Shortfall",
+    "name": "Unlocked",
     "inputs": [
       {
         "name": "epoch",
@@ -6853,50 +8100,32 @@ export const settlementVaultAbi = [
         "internalType": "uint256"
       },
       {
-        "name": "from",
-        "type": "address",
-        "indexed": true,
-        "internalType": "address"
-      },
-      {
-        "name": "to",
-        "type": "address",
-        "indexed": true,
-        "internalType": "address"
-      },
-      {
-        "name": "shortBy",
-        "type": "uint256",
-        "indexed": false,
-        "internalType": "uint256"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "ShortfallCovered",
-    "inputs": [
-      {
-        "name": "epoch",
-        "type": "uint256",
-        "indexed": true,
-        "internalType": "uint256"
-      },
-      {
-        "name": "from",
-        "type": "address",
-        "indexed": true,
-        "internalType": "address"
-      },
-      {
-        "name": "to",
+        "name": "account",
         "type": "address",
         "indexed": true,
         "internalType": "address"
       },
       {
         "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Unwound",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "unlocked",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -6925,6 +8154,17 @@ export const settlementVaultAbi = [
   },
   {
     "type": "error",
+    "name": "AlreadyFinal",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "CallbackNotAuthorized",
     "inputs": [
       {
@@ -6936,6 +8176,17 @@ export const settlementVaultAbi = [
         "name": "expectedSender_",
         "type": "address",
         "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "EpochNotOpen",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ]
   },
@@ -6962,12 +8213,12 @@ export const settlementVaultAbi = [
   },
   {
     "type": "error",
-    "name": "LengthMismatch",
+    "name": "InvalidConfig",
     "inputs": []
   },
   {
     "type": "error",
-    "name": "NoShortfall",
+    "name": "LengthMismatch",
     "inputs": []
   },
   {
@@ -6988,8 +8239,51 @@ export const settlementVaultAbi = [
   },
   {
     "type": "error",
+    "name": "NotClosed",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NotLedger",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "Reentrancy",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "TokenCallFailed",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TooEarly",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "unwindableAt",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
   },
   {
     "type": "error",

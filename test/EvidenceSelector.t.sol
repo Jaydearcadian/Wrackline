@@ -18,6 +18,7 @@ contract EvidenceSelectorTest is OmniTest {
     address internal constant SPONSOR = address(0x5905);
     address internal constant BENEFICIARY = address(0xBEEF);
     bytes32 internal constant KEY = keccak256("k");
+    uint256 internal constant TOPIC = uint256(keccak256("Settled(bytes32)"));
 
     function test_scriptSignatureMatchesTheContractEvent() public {
         WracklineGate gate = new WracklineGate(IPayable(payable(address(proxy))), WATCH, 1 hours);
@@ -25,7 +26,7 @@ contract EvidenceSelectorTest is OmniTest {
         t.mint(SPONSOR, 1e9);
         vm.startPrank(SPONSOR);
         t.approve(address(gate), type(uint256).max);
-        gate.commit(
+        bytes32 id = gate.commit(
             WracklineGate.CommitParams({
                 originChainId: SEPOLIA,
                 originContract: EMITTER,
@@ -34,7 +35,8 @@ contract EvidenceSelectorTest is OmniTest {
                 token: address(t),
                 amount: 1_500_000,
                 minOriginAmount: 0,
-                reclaimAfter: uint64(block.timestamp + 2 hours)
+                reclaimAfter: uint64(block.timestamp + 2 hours),
+                requiredTopic0: 0
             })
         );
         vm.stopPrank();
@@ -42,10 +44,15 @@ contract EvidenceSelectorTest is OmniTest {
         vm.recordLogs();
         proxy.execute(
             address(gate),
-            abi.encodeCall(IWracklineGate.route, (address(0), SEPOLIA, EMITTER, KEY, 5e18, 0xABCD, 7)),
+            abi.encodeCall(IWracklineGate.route, (address(0), SEPOLIA, EMITTER, KEY, TOPIC, 5e18, 0xABCD, 7)),
             400_000,
             WATCH
         );
+        _checkProven(gate, vm.getRecordedLogs());
+        bytes32 eventId = gate.eventIdOf(SEPOLIA, EMITTER, 0xABCD, 7);
+
+        vm.recordLogs();
+        gate.release(id, eventId);
         Vm.Log[] memory logs = vm.getRecordedLogs();
 
         bytes32 scriptTopic = keccak256("Wracklined(bytes32,bytes32,address,address,uint128,uint256,bytes32,bool)");
@@ -65,5 +72,22 @@ contract EvidenceSelectorTest is OmniTest {
             assertTrue(delivered);
         }
         assertTrue(found, "script/evidence.sh would not find the receipt: its signature string has drifted");
+    }
+
+    function _checkProven(WracklineGate gate, Vm.Log[] memory proofLogs) internal view {
+        bytes32 provenTopic = keccak256("Proven(bytes32,bytes32,uint256,uint256,bytes32)");
+        bool proven;
+        for (uint256 i; i < proofLogs.length; ++i) {
+            if (proofLogs[i].emitter != address(gate) || proofLogs[i].topics[0] != provenTopic) continue;
+            proven = true;
+            assertEq(proofLogs[i].topics.length, 4, "event + eventId + keyId + topic0");
+            assertEq(proofLogs[i].topics[1], gate.eventIdOf(SEPOLIA, EMITTER, 0xABCD, 7));
+            assertEq(proofLogs[i].topics[2], gate.keyIdOf(SEPOLIA, EMITTER, KEY));
+            assertEq(uint256(proofLogs[i].topics[3]), TOPIC);
+            (uint256 originAmount, bytes32 originTx) = abi.decode(proofLogs[i].data, (uint256, bytes32));
+            assertEq(originAmount, 5e18);
+            assertEq(originTx, bytes32(uint256(0xABCD)));
+        }
+        assertTrue(proven, "Proven signature drifted");
     }
 }

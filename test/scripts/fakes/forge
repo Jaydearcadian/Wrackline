@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Fake `forge create` for the offline script tests. Records the contract (name, constructor args, value, deployer) in
+# $FAKE_STATE so the fake cast can answer read-backs. Never touches a network.
+# Knobs: FAKE_FORGE_FAIL=<ContractName> fails that deploy; FAKE_FORGE_HANG=<ContractName> hangs it.
+set -u
+S="${FAKE_STATE:?FAKE_STATE not set}"
+printf 'forge %s\n' "$*" >> "$S/calls"
+[ "${1:-}" = create ] || { echo "fake forge: only 'create' is supported" >&2; exit 1; }
+shift
+rpc=""; value=0; target=""; args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root|--account|--password-file|--private-key) shift 2 ;;
+    --rpc-url) rpc="$2"; shift 2 ;;
+    --value) value="$2"; shift 2 ;;
+    --broadcast|--json) shift ;;
+    --constructor-args) shift; args=("$@"); break ;;
+    *) target="$1"; shift ;;
+  esac
+done
+name="${target##*:}"
+[ "${FAKE_FORGE_HANG:-}" = "$name" ] && sleep 30
+[ "${FAKE_FORGE_FAIL:-}" = "$name" ] && { echo "Error: fake forge failure for $name" >&2; exit 1; }
+case "$rpc" in
+  *lasna*) n=$(( $(cat "$S/lasna_count" 2>/dev/null || echo 0) )); echo $((n + 1)) > "$S/lasna_count"; addr="$(printf '0x00000000000000000000000000000000a5a0%04x' "$n")" ;;
+  *base*) n=$(( $(cat "$S/base_count" 2>/dev/null || echo 0) )); echo $((n + 1)) > "$S/base_count"; addr="$(printf '0x00000000000000000000000000000000ba5e%04x' "$n")" ;;
+  *) n=$(( $(cat "$S/sep_count" 2>/dev/null || echo 0) )); echo $((n + 1)) > "$S/sep_count"; addr="$(printf '0x000000000000000000000000000000005e90%04x' "$n")" ;;
+esac
+wei=0
+if [ "$value" != 0 ]; then
+  num="${value%ether}"; wei="$("$REAL_CAST" to-wei "$num" ether)"
+fi
+f="$S/c_$addr"
+{ echo "name=$name"; echo "value=$wei"; echo "deployer=0x1d771Ec828755949f4D3701647667F1F17051239"
+  i=1; for x in ${args[@]+"${args[@]}"}; do echo "arg$i=$x"; i=$((i + 1)); done; } > "$f"
+h="$(printf '0x%064x' $(( 0xd0000000 + $(wc -l < "$S/calls") )))"
+# Pretty-printed like the real `forge create --json`.
+printf '{\n  "deployer": "0x1d771Ec828755949f4D3701647667F1F17051239",\n  "deployedTo": "%s",\n  "transactionHash": "%s"\n}\n' "$addr" "$h"

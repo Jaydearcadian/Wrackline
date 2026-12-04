@@ -8,7 +8,9 @@ import { BreakerReceiver } from "../../src/breaker/BreakerReceiver.sol";
 import { IBreakerReceiver } from "../../src/breaker/IBreakerReceiver.sol";
 import { FreezableVault } from "../../src/breaker/FreezableVault.sol";
 import { GuardianController } from "../../src/breaker/GuardianController.sol";
+import { Guardable } from "../../src/breaker/Guardable.sol";
 import { SettlementVault } from "../../src/clearing/SettlementVault.sol";
+import { ObligationLedger } from "../../src/clearing/ObligationLedger.sol";
 import { IERC20Minimal } from "../../src/interfaces/IERC20Minimal.sol";
 import { OmniTest } from "../utils/OmniHarness.sol";
 
@@ -56,6 +58,13 @@ contract ReentrantDepositor is HookReceiver {
     IDepositVault internal vault;
     HookToken internal token;
     bool internal entered;
+    /// @dev When true the hook catches the re-entry failure and records its revert data instead of bubbling it.
+    bool public swallow;
+    bytes public reentryError;
+
+    function setSwallow(bool s) external {
+        swallow = s;
+    }
 
     constructor(IDepositVault v, HookToken t) {
         vault = v;
@@ -70,7 +79,14 @@ contract ReentrantDepositor is HookReceiver {
     function tokensToSend(uint256 a) external {
         if (entered) return;
         entered = true;
-        vault.deposit(a);
+        if (!swallow) {
+            vault.deposit(a);
+            return;
+        }
+        try vault.deposit(a) { }
+        catch (bytes memory err) {
+            reentryError = err;
+        }
     }
 
     function cashOut() external {
@@ -78,21 +94,26 @@ contract ReentrantDepositor is HookReceiver {
     }
 }
 
+/// @notice AUDIT REGRESSION tests for the breaker slice and the balance-delta vaults. Each `test_Cxx_*` keeps the
+///         attack setup of the original PoC and now passes because the attack FAILS.
 contract BreakerAuditPoC is OmniTest {
     uint256 internal constant WITHDRAWAL_TOPIC = uint256(keccak256("Withdrawal(address,uint256)"));
     address internal constant EMITTER_ADDR = address(0x4E71C);
 
-    /// @notice C-07: DetectionWatch computes `windowStart + r.windowSeconds` in checked uint64. A large window (for
-    ///         example type(uint64).max meaning "never reset") passes the constructor, and from the second event on
-    ///         react() reverts with an arithmetic panic. Every metric event is then billed and nothing can trip.
+    /// @notice C-07 (fixed): a window of type(uint64).max is refused by the constructor, and the largest allowed
+    ///         window no longer overflows: react() succeeds on every event and the cumulative cap trips.
     function test_C07_largeWindowMakesReactRevert() public {
-        DetectionWatch w = new DetectionWatch{ value: 1 ether }(
+        vm.expectRevert(DetectionWatch.InvalidConfig.selector);
+        new DetectionWatch{ value: 1 ether }(
             SEPOLIA,
             EMITTER_ADDR,
             WITHDRAWAL_TOPIC,
             keccak256("scope"),
             DetectionWatch.Rule(0, 1000, type(uint64).max),
             400_000
+        );
+        DetectionWatch w = new DetectionWatch{ value: 1 ether }(
+            SEPOLIA, EMITTER_ADDR, WITHDRAWAL_TOPIC, keccak256("scope"), DetectionWatch.Rule(0, 1000, 365 days), 400_000
         );
         DetectionWatch.Destination[] memory d = new DetectionWatch.Destination[](1);
         d[0] = DetectionWatch.Destination(BASE_SEPOLIA, IBreakerReceiver(address(0xBEEF)));
@@ -107,20 +128,43 @@ contract BreakerAuditPoC is OmniTest {
 
         deliver(address(w), r); // first event: windowStart == 0 short-circuits
         vm.warp(block.timestamp + 1);
-        r.data = abi.encode(uint256(5000)); // would breach the cumulative cap
+        r.data = abi.encode(uint256(5000)); // breaches the cumulative cap
         vm.prank(SYSTEM_ADDR);
         (bool ok,) = address(w).call(abi.encodeCall(IReactive.react, (r)));
-        assertFalse(ok, "react() reverted (uint64 overflow), no trip");
-        assertEq(w.tripped(), 0);
+        assertTrue(ok, "react() does not revert");
+        assertEq(w.tripped(), 1, "the detector trips");
     }
 
-    /// @notice C-08: balance-delta deposit without a reentrancy guard. With a token that has a pre-transfer hook
-    ///         (ERC-777 tokensToSend), re-entering deposit makes the outer delta include the inner deposit, so the
-    ///         attacker is credited 3x for 2x deposited and can withdraw other users' funds. Shown on SettlementVault.
+    /// @notice C-07: with windowStart near the top of uint64 the widened sum still does not overflow.
+    function test_C07_windowArithmeticIsWidened() public {
+        DetectionWatch w = new DetectionWatch{ value: 1 ether }(
+            SEPOLIA, EMITTER_ADDR, WITHDRAWAL_TOPIC, keccak256("scope"), DetectionWatch.Rule(0, 1000, 365 days), 400_000
+        );
+        DetectionWatch.Destination[] memory d = new DetectionWatch.Destination[](1);
+        d[0] = DetectionWatch.Destination(BASE_SEPOLIA, IBreakerReceiver(address(0xBEEF)));
+        w.setDestinations(d);
+        IReactive.LogRecord memory r;
+        r.chainId = SEPOLIA;
+        r.contractAddress = EMITTER_ADDR;
+        r.topic0 = WITHDRAWAL_TOPIC;
+        r.data = abi.encode(uint256(10));
+        r.opCode = 2;
+        vm.warp(type(uint64).max - 1 days);
+        deliver(address(w), r);
+        vm.warp(type(uint64).max - 1);
+        r.data = abi.encode(uint256(5000));
+        deliver(address(w), r);
+        assertEq(w.tripped(), 1);
+    }
+
+    /// @notice C-08 (fixed): with a token that has a pre-transfer hook (ERC-777 tokensToSend), re-entering deposit now
+    ///         hits the reentrancy lock, so the whole deposit reverts and nobody is over-credited.
     function test_C08_settlementVaultDepositDoubleCreditWithHookToken() public {
         HookToken t = new HookToken();
-        SettlementVault v =
-            new SettlementVault(IPayable(payable(address(proxy))), address(0xE9), IERC20Minimal(address(t)));
+        ObligationLedger l = new ObligationLedger(address(t), address(this), 4, 4, 1);
+        SettlementVault v = new SettlementVault(
+            IPayable(payable(address(proxy))), address(0xE9), IERC20Minimal(address(t)), address(l), 1 hours
+        );
         address honest = makeAddr("honest");
         t.mint(honest, 1000);
         vm.startPrank(honest);
@@ -130,17 +174,27 @@ contract BreakerAuditPoC is OmniTest {
 
         ReentrantDepositor atk = new ReentrantDepositor(IDepositVault(address(v)), t);
         t.mint(address(atk), 1000);
+        // The re-entrant deposit reverts inside the token's transferFrom, so the outer deposit fails as a token call.
+        vm.expectRevert(SettlementVault.TokenCallFailed.selector);
         atk.attack(500);
-        assertEq(v.balanceOf(address(atk)), 1500, "credited 1500 for 1000 deposited");
-        atk.cashOut();
-        assertEq(t.balanceOf(address(atk)), 1500, "500 of the honest user's funds taken");
-        assertEq(t.balanceOf(address(v)), 500, "vault now insolvent vs honest balance 1000");
+        assertEq(v.balanceOf(address(atk)), 0, "no double credit");
+        assertEq(t.balanceOf(address(v)), 1000, "vault solvent: holds exactly the honest balance");
+
+        // With the hook swallowing the failure, the reason is the lock, and only the real delta is credited.
+        atk.setSwallow(true);
+        atk.attack(500);
+        assertEq(bytes4(atk.reentryError()), SettlementVault.Reentrancy.selector, "blocked by the lock");
+        assertEq(v.balanceOf(address(atk)), 500, "credited exactly what arrived");
+        assertEq(t.balanceOf(address(v)), 1500);
+        assertEq(v.balanceOf(honest), 1000);
     }
 
-    /// @notice C-08 on FreezableVault (same pattern).
+    /// @notice C-08 on FreezableVault (same pattern, same fix).
     function test_C08_freezableVaultDepositDoubleCreditWithHookToken() public {
         HookToken t = new HookToken();
-        FreezableVault v = new FreezableVault(IBreakerReceiver(address(0)), bytes32(0), address(t));
+        BreakerReceiver rcv =
+            new BreakerReceiver(IPayable(payable(address(proxy))), address(0xB4), address(this), 1 hours);
+        FreezableVault v = new FreezableVault(IBreakerReceiver(address(rcv)), bytes32(0), address(t));
         address honest = makeAddr("honest");
         t.mint(honest, 1000);
         vm.startPrank(honest);
@@ -150,22 +204,84 @@ contract BreakerAuditPoC is OmniTest {
 
         ReentrantDepositor atk = new ReentrantDepositor(IDepositVault(address(v)), t);
         t.mint(address(atk), 1000);
+        vm.expectRevert(FreezableVault.TransferFailed.selector);
         atk.attack(500);
-        assertEq(v.balanceOf(address(atk)), 1500);
+        assertEq(v.balanceOf(address(atk)), 0);
+        assertEq(t.balanceOf(address(v)), 1000);
+
+        atk.setSwallow(true);
+        atk.attack(500);
+        assertEq(bytes4(atk.reentryError()), FreezableVault.Reentrancy.selector, "blocked by the lock");
+        assertEq(v.balanceOf(address(atk)), 500);
     }
 
-    /// @notice C-10: transferOwnership does not revoke the constructor-granted guardian role. A former owner (or a
-    ///         compromised former owner key) can still trip.
+    /// @notice C-10 (fixed): ownership moves in two steps and the old owner's guardian role is revoked when the new
+    ///         owner accepts. A former (or compromised former) owner key can no longer trip.
     function test_C10_previousOwnerStaysGuardianAfterTransfer() public {
         address oldOwner = makeAddr("old");
         address newOwner = makeAddr("new");
         GuardianController g = new GuardianController(oldOwner);
         vm.prank(oldOwner);
         g.transferOwnership(newOwner);
-        assertTrue(g.isGuardian(oldOwner));
+        assertEq(g.owner(), oldOwner, "nothing changes until accepted");
+        assertEq(g.pendingOwner(), newOwner);
+        vm.prank(newOwner);
+        g.acceptOwnership();
+        assertEq(g.owner(), newOwner);
+        assertFalse(g.isGuardian(oldOwner), "old owner's guardian role revoked");
+        assertTrue(g.isGuardian(newOwner));
         vm.prank(oldOwner);
-        g.trip(bytes32(0), "still works");
-        assertEq(g.tripCount(bytes32(0)), 1);
+        vm.expectRevert(abi.encodeWithSelector(GuardianController.NotGuardian.selector, oldOwner));
+        g.trip(bytes32(0), "no longer works");
+        assertEq(g.tripCount(bytes32(0)), 0);
+    }
+
+    /// @notice C-10: a typo in transferOwnership cannot lose the contract; only the proposed address can accept.
+    function test_C10_onlyPendingOwnerCanAccept() public {
+        address o = makeAddr("o");
+        GuardianController g = new GuardianController(o);
+        vm.prank(o);
+        g.transferOwnership(address(0xDEAD));
+        vm.prank(makeAddr("x"));
+        vm.expectRevert(abi.encodeWithSelector(GuardianController.NotPendingOwner.selector, makeAddr("x")));
+        g.acceptOwnership();
+        vm.prank(o);
+        g.transferOwnership(makeAddr("fixed")); // the owner can still correct it
+        assertEq(g.pendingOwner(), makeAddr("fixed"));
+    }
+
+    /// @notice C-10: the receiver's guardian handover is two-step as well.
+    function test_C10_receiverGuardianHandoverIsTwoStep() public {
+        address guardian = makeAddr("guardian");
+        address next = makeAddr("next");
+        BreakerReceiver rcv = new BreakerReceiver(IPayable(payable(address(proxy))), address(0xB4), guardian, 1 hours);
+        vm.prank(guardian);
+        rcv.setGuardian(next);
+        assertEq(rcv.guardian(), guardian, "unchanged until accepted");
+        vm.prank(makeAddr("x"));
+        vm.expectRevert(abi.encodeWithSelector(BreakerReceiver.NotPendingGuardian.selector, makeAddr("x")));
+        rcv.acceptGuardian();
+        vm.prank(next);
+        rcv.acceptGuardian();
+        assertEq(rcv.guardian(), next);
+        assertEq(rcv.pendingGuardian(), address(0));
+    }
+
+    /// @notice C-14 (fixed): UNFREEZE_DELAY of zero (request and execute in one block) is refused.
+    function test_C14_zeroUnfreezeDelayRejected() public {
+        vm.expectRevert(abi.encodeWithSelector(BreakerReceiver.InvalidDelay.selector, uint64(0)));
+        new BreakerReceiver(IPayable(payable(address(proxy))), address(0xB4), address(this), 0);
+        vm.expectRevert(abi.encodeWithSelector(BreakerReceiver.InvalidDelay.selector, uint64(10 minutes - 1)));
+        new BreakerReceiver(IPayable(payable(address(proxy))), address(0xB4), address(this), 10 minutes - 1);
+    }
+
+    /// @notice C-16: a Guardable pointed at an EOA (which would revert every guarded call forever) is refused.
+    function test_C16_guardableRejectsNonContractBreaker() public {
+        HookToken t = new HookToken();
+        vm.expectRevert(abi.encodeWithSelector(Guardable.InvalidBreaker.selector, address(0)));
+        new FreezableVault(IBreakerReceiver(address(0)), bytes32(0), address(t));
+        vm.expectRevert(abi.encodeWithSelector(Guardable.InvalidBreaker.selector, address(0xE0A)));
+        new FreezableVault(IBreakerReceiver(address(0xE0A)), bytes32(0), address(t));
     }
 
     /// @notice Refutes timelock bypass: a fresh trip during a pending unfreeze cancels it, and an executeUnfreeze

@@ -22,7 +22,7 @@ import { OriginEvents } from "./libraries/OriginEvents.sol";
 ///      - A contract in debt receives nothing. Subscriptions keep existing, `react()` simply stops being called, and
 ///        nothing here can observe that. Fund it, check `SYSTEM.debt(address(this))`, and call `coverDebt()`.
 ///      - Requesting a callback does not mean one was delivered. There is no acknowledgement. Read the
-///        destination-side `Wracklined` event.
+///        destination-side `Proven` event (and `Wracklined` once someone releases).
 contract WracklineWatch is AbstractReactive {
     /*//////////////////////////////////////////////////////////////
                                  TYPES
@@ -115,6 +115,7 @@ contract WracklineWatch is AbstractReactive {
     uint256 public skippedMalformed;
     uint256 public skippedDust;
     uint256 public skippedNoGate;
+    uint256 public skippedPaused;
 
     /*//////////////////////////////////////////////////////////////
                               CONSTRUCTOR
@@ -162,6 +163,13 @@ contract WracklineWatch is AbstractReactive {
         uint256 count = ++seen;
         emit Seen(count, log_.chainId, log_.contractAddress, log_.topic0, log_.txHash);
 
+        // A log the node had already queued when `pause()` unsubscribed is still delivered. Drop it here, so paused
+        // means no callback is requested (audit C-15).
+        if (!active) {
+            _skip(SkipReason.Paused, log_);
+            return;
+        }
+
         (bool found, Origin memory o) = _match(log_);
         if (!found) {
             _skip(SkipReason.Unrecognised, log_);
@@ -191,7 +199,7 @@ contract WracklineWatch is AbstractReactive {
         // address, so the gate can authenticate who asked. Whatever is passed in that slot is discarded.
         bytes memory payload = abi.encodeCall(
             IWracklineGate.route,
-            (address(0), log_.chainId, log_.contractAddress, key, amount, log_.txHash, log_.logIndex)
+            (address(0), log_.chainId, log_.contractAddress, key, log_.topic0, amount, log_.txHash, log_.logIndex)
         );
 
         SYSTEM.requestCallbackV_1_0(
@@ -219,7 +227,8 @@ contract WracklineWatch is AbstractReactive {
         emit GateSet(gate_);
     }
 
-    /// @notice Stop receiving events. Use before a planned wind-down, since subscriptions are billed per event.
+    /// @notice Stop receiving events. Use before a planned wind-down, since subscriptions are billed per event. Logs
+    ///         already queued are still delivered after this, and `react()` skips them as `Paused`.
     function pause() external onlyOwner {
         if (!active) revert AlreadyPaused();
         active = false;
@@ -290,6 +299,7 @@ contract WracklineWatch is AbstractReactive {
         else if (reason_ == SkipReason.Malformed) ++skippedMalformed;
         else if (reason_ == SkipReason.BelowDust) ++skippedDust;
         else if (reason_ == SkipReason.GateNotSet) ++skippedNoGate;
+        else if (reason_ == SkipReason.Paused) ++skippedPaused;
         emit Skipped(reason_, log_.chainId, log_.contractAddress, log_.topic0);
     }
 

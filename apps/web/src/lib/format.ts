@@ -76,13 +76,28 @@ export function amountSummary(s: string, decimals: number, symbol: string): stri
   }
 }
 
+/**
+ * A positive decimal amount in a token's own units, parsed exactly (no floating point). Only ASCII digits with at most one
+ * "." are accepted: no sign, exponent ("1e6"), hex ("0x10"), separators, leading or trailing "." or extra decimals. More
+ * fraction digits than the token has is an error, never a silent rounding (0.0000000000000000004 ETH is not 0).
+ */
 export function parseAmount(s: string, decimals: number, what = "amount"): bigint {
   const t = s.trim();
-  if (!/^\d+(\.\d+)?$/.test(t)) throw new InputError(`${what}: enter a positive decimal number`);
+  if (t.length > 80 || !/^[0-9]+(\.[0-9]+)?$/.test(t)) throw new InputError(`${what}: enter a positive decimal number such as 1 or 0.5`);
   const frac = t.split(".")[1] ?? "";
   if (frac.length > decimals) throw new InputError(`${what}: at most ${decimals} decimal places`);
   const v = parseUnits(t, decimals);
   if (v === 0n) throw new InputError(`${what}: must be more than zero`);
+  return v;
+}
+
+/**
+ * A native-currency amount (ETH or REACT, 18 decimals) for a value-bearing step, with an upper bound compared as bigint.
+ * Same strict rules as `parseAmount`.
+ */
+export function parseNativeAmount(s: string, symbol: string, max: bigint, what = "amount"): bigint {
+  const v = parseAmount(s, 18, what);
+  if (v > max) throw new InputError(`${what}: more than ${fmtAmount(max, 18)} ${symbol} is not needed for a testnet demo`);
   return v;
 }
 

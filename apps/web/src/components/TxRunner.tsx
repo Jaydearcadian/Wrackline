@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { formatEther, type Address, type Hex } from "viem";
 import { CHAINS, getTransactionStatus, simulateTransaction, type ChainKey, type PreparedTx } from "@wrackline/sdk";
 import { useApp } from "../lib/context";
 import { CHAIN_LABEL, errorText, InputError } from "../lib/format";
+import { harnessPolicyReasons } from "../lib/harness";
 import { ensureChain, sendPrepared, sentTxMismatches, walletErrorText } from "../lib/wallet";
 import { TxLink } from "./ui";
 
@@ -90,6 +91,18 @@ export function TxRunner(props: {
     if (stale) setConfirmed(false);
   }, [stale]);
 
+  // W-11: after a review, move focus to the steps so a keyboard or screen-reader user lands on what will be signed.
+  const stepsRef = useRef<HTMLOListElement>(null);
+  const focusSteps = useRef(false);
+  useEffect(() => {
+    if (reviewed && focusSteps.current) {
+      focusSteps.current = false;
+      stepsRef.current?.focus();
+    }
+  }, [reviewed]);
+  const ids = useId();
+  const buildErrorId = `${ids}-build-error`;
+
   const stillReviewed = (r: Reviewed) => {
     const p = latest.current.props;
     return liveKey(p.build, { nowSeconds: r.nowSeconds }, p.confirm, p.summary) === r.key;
@@ -103,6 +116,7 @@ export function TxRunner(props: {
       const nowSeconds = Math.floor(Date.now() / 1000);
       const steps = props.build({ nowSeconds });
       const before = reviewed?.steps;
+      focusSteps.current = true;
       setReviewed({ steps, key: reviewKey(steps, props.confirm, props.summary), confirm: props.confirm, summary: props.summary, nowSeconds });
       // An identical step whose earlier send is unresolved keeps its hash, so re-reviewing cannot cause a blind resend.
       setState((prev) => steps.map((tx, i) => {
@@ -220,6 +234,8 @@ export function TxRunner(props: {
           return;
         }
         if (!sim.allowed) { set(i, { phase: "failed", message: `Refused by the allowlist: ${sim.reasons.join("; ")}` }); return; }
+        const policy = harnessPolicyReasons(tx, from);
+        if (policy.length) { set(i, { phase: "failed", message: `Refused by the app's demo-harness policy: ${policy.join("; ")}. Nothing was sent.` }); return; }
         if (!sim.ok) { set(i, { phase: "failed", message: `Would revert: ${sim.revert?.message ?? sim.reasons.join("; ")}. Nothing was sent.` }); return; }
 
         let hash: Hex;
@@ -253,15 +269,15 @@ export function TxRunner(props: {
   return (
     <div className={`txrunner${props.danger ? " danger" : ""}`}>
       <div className="txrunner-bar">
-        <button onClick={review} disabled={running}>
+        <button onClick={review} disabled={running} aria-describedby={buildError ? buildErrorId : undefined}>
           {steps ? (stale ? "Review again" : "Re-check inputs") : `Review: ${props.label}`}
         </button>
-        {buildError && <span className="error">{buildError}</span>}
+        {buildError && <span className="error" role="alert" id={buildErrorId}>{buildError}</span>}
       </div>
       {reviewed && steps && (
         <>
           {reviewed.summary && <p className="summary">{reviewed.summary}</p>}
-          <ol className="steps">
+          <ol className="steps" ref={stepsRef} tabIndex={-1} aria-label={`Steps to ${props.label}`}>
             {steps.map((tx, i) => (
               <li key={i} className={`step step-${state[i]?.phase}`}>
                 <div className="step-head">
@@ -273,7 +289,8 @@ export function TxRunner(props: {
                     {tx.requires.map((r) => <li key={r}>{r}</li>)}
                   </ul>
                 )}
-                <div className="step-status">
+                {/* A live region: "Simulating…", "Confirm in your wallet…" and failures are announced (W-11). */}
+                <div className="step-status" role="status" aria-live="polite" aria-atomic="true">
                   <PhaseText s={state[i]} />
                   {state[i]?.hash && <> · <TxLink chain={tx.chain} hash={state[i]!.hash!} /></>}
                 </div>
@@ -281,7 +298,7 @@ export function TxRunner(props: {
             ))}
           </ol>
           {stale && !running && <p className="error" role="alert">The form changed since this review, so these steps are no longer what it would send. Review again before sending.</p>}
-          {notice && !stale && <p className="error">{notice}</p>}
+          {notice && !stale && <p className="error" role="alert">{notice}</p>}
           {reviewed.confirm && !allDone && (
             <label className="confirm">
               <input type="checkbox" checked={confirmed} disabled={stale} onChange={(e) => setConfirmed(e.target.checked)} /> {reviewed.confirm}

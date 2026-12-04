@@ -184,6 +184,9 @@ contract BreakerReceiverTest is OmniTest {
         address next = makeAddr("next");
         vm.prank(guardian);
         recv.setGuardian(next);
+        assertEq(recv.guardian(), guardian, "two-step: unchanged until accepted");
+        vm.prank(next);
+        recv.acceptGuardian();
         assertEq(recv.guardian(), next);
         _trip(SCOPE);
         vm.prank(guardian);

@@ -14,7 +14,58 @@ export interface Eip1193 {
 }
 
 export function getInjectedProvider(): Eip1193 | undefined {
-  return typeof window !== "undefined" ? ((window as unknown as { ethereum?: Eip1193 }).ethereum ?? undefined) : undefined;
+  if (typeof window === "undefined") return undefined;
+  const p = (window as unknown as { ethereum?: Eip1193 }).ethereum;
+  return p && typeof p.request === "function" ? p : undefined;
+}
+
+/** One wallet found in the page: an EIP-6963 announcement, or the legacy `window.ethereum` fallback. */
+export interface DiscoveredWallet {
+  /** The announcement's uuid (unique per page session), or "injected" for the fallback. */
+  id: string;
+  /** Display name, as announced (trimmed, at most 64 characters). Rendered as text only. */
+  name: string;
+  /** Reverse-DNS id (for example "io.metamask"). Stable across sessions, so it is what a choice is remembered by. */
+  rdns?: string;
+  provider: Eip1193;
+}
+
+export const INJECTED_ID = "injected";
+
+const str = (v: unknown, max: number): string | undefined => (typeof v === "string" && v.trim() && v.length <= 512 ? v.trim().slice(0, max) : undefined);
+
+/** Validate an EIP-6963 `eip6963:announceProvider` detail. Anything malformed is ignored. The icon is not used. */
+export function parseAnnouncement(detail: unknown): DiscoveredWallet | undefined {
+  const d = detail as { info?: { uuid?: unknown; name?: unknown; rdns?: unknown }; provider?: Eip1193 } | undefined;
+  const id = str(d?.info?.uuid, 100);
+  const name = str(d?.info?.name, 64);
+  if (!id || !name || id === INJECTED_ID || typeof d?.provider?.request !== "function") return undefined;
+  return { id, name, rdns: str(d.info?.rdns, 100), provider: d.provider };
+}
+
+/**
+ * EIP-6963 multi-wallet discovery. Listens for `eip6963:announceProvider`, then asks every installed wallet to announce
+ * itself with `eip6963:requestProvider`. With several extensions installed, each is listed by name instead of whichever
+ * one claimed `window.ethereum`. The first announcement for a uuid is kept, so a later one cannot swap the provider
+ * behind a name. Calls `onChange` with the full list on every new wallet. Returns a function that stops listening.
+ */
+export function discoverWallets(onChange: (wallets: DiscoveredWallet[]) => void, target: EventTarget = window): () => void {
+  const found = new Map<string, DiscoveredWallet>();
+  const onAnnounce = (e: Event) => {
+    const w = parseAnnouncement((e as CustomEvent).detail);
+    if (!w || found.has(w.id)) return;
+    found.set(w.id, w);
+    onChange([...found.values()]);
+  };
+  target.addEventListener("eip6963:announceProvider", onAnnounce);
+  target.dispatchEvent(new Event("eip6963:requestProvider"));
+  return () => target.removeEventListener("eip6963:announceProvider", onAnnounce);
+}
+
+/** The wallets to offer: every EIP-6963 announcement, or, when nothing announced, the legacy `window.ethereum`. */
+export function walletChoices(announced: DiscoveredWallet[], injected: Eip1193 | undefined): DiscoveredWallet[] {
+  if (announced.length) return announced;
+  return injected ? [{ id: INJECTED_ID, name: "Browser wallet", provider: injected }] : [];
 }
 
 export class WalletError extends Error {

@@ -8,18 +8,32 @@ import { IERC20Minimal } from "./interfaces/IERC20Minimal.sol";
 
 /// @title WracklineGate
 /// @notice Destination-chain receiver for Wrackline. A sponsor pre-funds a commitment bound to an origin event key.
-///         When an authenticated callback proves the matching origin event happened, the gate releases the commitment
-///         to the beneficiary and emits `Wracklined` as its receipt.
+///         An authenticated callback records a PROOF that the origin event happened. Anyone may then `release` a
+///         funded commitment against a matching proof, which pays the beneficiary and emits `Wracklined` as the
+///         receipt.
 ///
 /// @dev What this contract does NOT do, and why every document repeats it:
 ///      - ROUTED is not SETTLED. Releasing a commitment moves money here. It proves nothing about whether the
 ///        origin's obligation is economically complete.
 ///      - It cannot detect an origin event that never happened. The reactive primitive has no absence-of-event
 ///        trigger, so unmatched commitments are recovered by the sponsor through `reclaim`, never by the network.
-///      - It cannot acknowledge delivery. Reactive Network has no acknowledgement for callbacks. `routed` and the
-///        `Wracklined` event are the only on-chain evidence that a callback landed.
-///      - Commit before the event. An event that arrives with no funded commitment is recorded as `Unmatched` and
-///        consumed. A commitment funded afterwards is not retroactively released.
+///      - It cannot acknowledge delivery. Reactive Network has no acknowledgement for callbacks. `routed`, the
+///        `Proven` event and the `Wracklined` event are the only on-chain evidence that a callback landed.
+///      - Commit before the event. A proof only releases commitments funded BEFORE the proof was recorded. Ordering
+///        is exact: commits and proofs share one on-chain sequence counter (`createdSeq` vs `Proof.seq`).
+///      - Reclaim vs release is a race at `reclaimAfter` (audit C-14). From `reclaimAfter` on, the sponsor can reclaim
+///        a commitment that is still Funded, even if the origin event has happened and its callback is in flight.
+///        Beneficiaries should treat `reclaimAfter` minus the delivery latency as the real deadline, and release as
+///        soon as the proof lands.
+///
+///      Commitment ids include the sponsor (audit C-05), so any number of sponsors can commit to the same origin key
+///      and nobody can occupy another sponsor's id:
+///        keyId        = keccak256(abi.encode(originChainId, originContract, key))
+///        commitmentId = keccak256(abi.encode(originChainId, originContract, key, sponsor, requiredTopic0))
+///        eventId      = keccak256(abi.encode(originChainId, originContract, txHash, logIndex))
+///      `requiredTopic0 = 0` means any watched event for the key releases the commitment (the earlier behaviour);
+///      a non-zero value accepts only that event signature, for example Talos `SagaRecovered` but not
+///      `SagaRolledBack` (audit C-13).
 ///
 ///      There is no owner and no admin path that can move funds. Authority is two immutables set at deployment:
 ///      the callback proxy (`_SERVICE_PROVIDER`) and the one reactive contract allowed to drive callbacks
@@ -45,6 +59,12 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         uint128 minOriginAmount;
         uint64 reclaimAfter;
         Status status;
+        /// @dev Position in the gate's commit/proof sequence. Only proofs with a larger `seq` can release it.
+        uint64 createdSeq;
+        /// @dev keccak256(abi.encode(originChainId, originContract, key)).
+        bytes32 keyId;
+        /// @dev Origin event signature that may release this commitment. Zero means any watched event for the key.
+        uint256 requiredTopic0;
     }
 
     struct CommitParams {
@@ -56,6 +76,19 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         uint128 amount;
         uint128 minOriginAmount;
         uint64 reclaimAfter;
+        /// @dev Zero = any watched event for the key (backwards compatible).
+        uint256 requiredTopic0;
+    }
+
+    /// @notice What a delivered origin event proved. Keyed by `eventId`.
+    struct Proof {
+        bytes32 keyId;
+        uint256 topic0;
+        /// @dev Saturated at type(uint128).max. Compared against `minOriginAmount`, which is uint128.
+        uint128 originAmount;
+        /// @dev Zero means no proof. Strictly increasing across commits and proofs.
+        uint64 seq;
+        bytes32 originTxHash;
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -71,6 +104,13 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
     error ReclaimLocked(uint64 reclaimAfter);
     error NothingToClaim();
     error Reentrancy();
+    error NotProven(bytes32 eventId);
+    error WrongKey(bytes32 commitmentId, bytes32 eventId);
+    error WrongOutcome(uint256 requiredTopic0, uint256 topic0);
+    error ProvenBeforeCommit(bytes32 commitmentId, bytes32 eventId);
+    error BelowMinimum(uint128 originAmount, uint128 minimum);
+    /// @notice Reclaim refused: a recorded proof already releases this commitment (audit R-01). Call `release`.
+    error ReleasableByProof(bytes32 commitmentId, bytes32 eventId);
 
     /*//////////////////////////////////////////////////////////////
                                 EVENTS
@@ -86,7 +126,17 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         address token,
         uint128 amount,
         uint128 minOriginAmount,
-        uint64 reclaimAfter
+        uint64 reclaimAfter,
+        uint256 requiredTopic0
+    );
+
+    /// @notice An authenticated callback proved an origin event. Release matching commitments with `release`.
+    event Proven(
+        bytes32 indexed eventId,
+        bytes32 indexed keyId,
+        uint256 indexed topic0,
+        uint256 originAmount,
+        bytes32 originTxHash
     );
 
     /// @notice The receipt. Emitted when a funded commitment is released by a proven origin event.
@@ -102,12 +152,6 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         bool delivered
     );
 
-    /// @notice A callback arrived for a key with no funded commitment. The event is consumed.
-    event Unmatched(bytes32 indexed commitmentId, bytes32 indexed eventId, uint256 originAmount, Status status);
-
-    /// @notice The origin event reported less than the commitment's minimum. The commitment stays funded.
-    event BelowMinimum(bytes32 indexed commitmentId, bytes32 indexed eventId, uint256 originAmount, uint128 minimum);
-
     /// @notice The same origin log was delivered twice. The second delivery is ignored.
     event Duplicate(bytes32 indexed eventId);
 
@@ -119,8 +163,11 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
     //////////////////////////////////////////////////////////////*/
 
     /// @notice Gas forwarded to the payout token transfer. A token that needs more falls back to escrow, so a hostile
-    ///         or heavy token cannot make the callback itself fail.
+    ///         or heavy token cannot make a release fail.
     uint256 public constant TRANSFER_GAS_CAP = 100_000;
+
+    /// @notice Floor for MIN_RECLAIM_DELAY (audit C-14). Zero would let a sponsor reclaim in the commit block.
+    uint64 public constant MIN_RECLAIM_DELAY_FLOOR = 10 minutes;
 
     /*//////////////////////////////////////////////////////////////
                                 STORAGE
@@ -132,8 +179,12 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
 
     mapping(bytes32 commitmentId => Commitment) private _commitments;
 
-    /// @notice True once an origin log has been delivered. Keyed by `eventIdOf`.
-    mapping(bytes32 eventId => bool) public routed;
+    /// @notice Proofs recorded by authenticated callbacks. Keyed by `eventIdOf`.
+    mapping(bytes32 eventId => Proof) private _proofs;
+
+    /// @notice Every proof recorded for a key, in the order recorded (so in increasing `seq`). Only authenticated
+    ///         callbacks append, so a list holds only real origin events for that key (audit R-01).
+    mapping(bytes32 keyId => bytes32[]) private _keyProofs;
 
     /// @notice Payouts whose direct transfer failed, claimable by the beneficiary with `claim`.
     mapping(address beneficiary => mapping(address token => uint256)) public escrowed;
@@ -141,7 +192,9 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
     /// @notice Number of commitments released by proven origin events.
     uint256 public releasedCount;
 
-    uint256 private _lock = 1;
+    /// @dev Reentrancy lock and the commit/proof sequence share one slot, which every entry point already writes.
+    uint128 private _lock = 1;
+    uint64 private _seq;
 
     /*//////////////////////////////////////////////////////////////
                               CONSTRUCTOR
@@ -149,12 +202,15 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
 
     /// @param callbackProxy_ Callback proxy of this chain, from the Reactive "Origins & Destinations" table.
     /// @param callbackSender_ The WracklineWatch address. Immutable. A wrong value means redeploying this contract.
-    /// @param minReclaimDelay_ Minimum seconds between funding and reclaim.
+    /// @param minReclaimDelay_ Minimum seconds between funding and reclaim. At least MIN_RECLAIM_DELAY_FLOOR.
     constructor(IPayable callbackProxy_, address callbackSender_, uint64 minReclaimDelay_)
         payable
         AbstractCallback(callbackProxy_, callbackSender_)
     {
-        if (address(callbackProxy_) == address(0) || callbackSender_ == address(0)) revert InvalidParams();
+        if (
+            address(callbackProxy_) == address(0) || callbackSender_ == address(0)
+                || minReclaimDelay_ < MIN_RECLAIM_DELAY_FLOOR
+        ) revert InvalidParams();
         MIN_RECLAIM_DELAY = minReclaimDelay_;
     }
 
@@ -171,7 +227,7 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
 
     /// @notice Fund a commitment that a proven origin event can release to `beneficiary`.
     /// @dev Caller must have approved this contract for `amount` of `token`. Fee-on-transfer tokens are rejected
-    ///      because the gate promises exactly `amount` to the beneficiary.
+    ///      because the gate promises exactly `amount` to the beneficiary. The id includes `msg.sender`.
     function commit(CommitParams calldata p_) external nonReentrant returns (bytes32 id) {
         if (
             p_.originChainId == 0 || p_.originContract == address(0) || p_.key == bytes32(0)
@@ -183,7 +239,7 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         uint64 minimum = uint64(block.timestamp) + MIN_RECLAIM_DELAY;
         if (p_.reclaimAfter < minimum) revert ReclaimTooSoon(p_.reclaimAfter, minimum);
 
-        id = commitmentIdOf(p_.originChainId, p_.originContract, p_.key);
+        id = commitmentIdOf(p_.originChainId, p_.originContract, p_.key, msg.sender, p_.requiredTopic0);
         Commitment storage c = _commitments[id];
         if (c.status != Status.None) revert AlreadyCommitted(id);
 
@@ -194,6 +250,9 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         c.minOriginAmount = p_.minOriginAmount;
         c.reclaimAfter = p_.reclaimAfter;
         c.status = Status.Funded;
+        c.createdSeq = ++_seq;
+        c.keyId = keyIdOf(p_.originChainId, p_.originContract, p_.key);
+        if (p_.requiredTopic0 != 0) c.requiredTopic0 = p_.requiredTopic0;
 
         uint256 before = IERC20Minimal(p_.token).balanceOf(address(this));
         _pullFrom(p_.token, msg.sender, p_.amount);
@@ -212,7 +271,8 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
             p_.token,
             p_.amount,
             p_.minOriginAmount,
-            p_.reclaimAfter
+            p_.reclaimAfter,
+            p_.requiredTopic0
         );
     }
 
@@ -222,9 +282,14 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         Commitment storage c = _commitments[id_];
         if (c.status != Status.Funded) revert NotFunded(id_, c.status);
         if (msg.sender != c.sponsor) revert NotSponsor(msg.sender, c.sponsor);
-        // Validator timestamp drift is seconds. The reclaim delay is hours to days, so drift does not matter.
+        // Validator timestamp drift is seconds. The reclaim delay is at least ten minutes, so drift does not matter.
         // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp < c.reclaimAfter) revert ReclaimLocked(c.reclaimAfter);
+        // Audit R-01: once a proof that releases this commitment is on the gate, the beneficiary has been earned the
+        // payout, so the sponsor may not take it back. Proofs are appended in increasing seq, so scanning from the
+        // newest and stopping at the commit's position only reads proofs recorded after the commit.
+        bytes32 releasing = _releasingProof(c);
+        if (releasing != bytes32(0)) revert ReleasableByProof(id_, releasing);
 
         c.status = Status.Reclaimed;
         _pushOrRevert(c.token, c.sponsor, c.amount);
@@ -240,35 +305,52 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
     ///      anyone could call this and pass any `rvmId_`. `onlyCallbackSender` proves the injected address is the one
     ///      reactive contract this gate trusts. Without it any reactive contract could drive this gate.
     ///
-    ///      Nothing here reverts on a business-logic miss. A reverting callback still bills this contract, emits
-    ///      `CallbackFailure` on the proxy, and leaves no on-chain reason. Misses are events instead.
+    ///      O(1) and token-free: it only records the proof. Nothing here reverts on a business-logic miss, because a
+    ///      reverting callback still bills this contract and leaves no on-chain reason.
     function route(
         address rvmId_,
         uint256 originChainId_,
         address originContract_,
         bytes32 key_,
+        uint256 originTopic0_,
         uint256 originAmount_,
         uint256 originTxHash_,
         uint256 originLogIndex_
     ) external override nonReentrant onlyServiceProvider onlyCallbackSender(rvmId_) {
         bytes32 eventId = eventIdOf(originChainId_, originContract_, originTxHash_, originLogIndex_);
-        if (routed[eventId]) {
+        Proof storage p = _proofs[eventId];
+        if (p.seq != 0) {
             emit Duplicate(eventId);
             return;
         }
-        routed[eventId] = true;
+        bytes32 keyId = keyIdOf(originChainId_, originContract_, key_);
+        p.keyId = keyId;
+        p.topic0 = originTopic0_;
+        // forge-lint: disable-next-line(unsafe-typecast)
+        p.originAmount = originAmount_ > type(uint128).max ? type(uint128).max : uint128(originAmount_);
+        p.seq = ++_seq;
+        p.originTxHash = bytes32(originTxHash_);
+        _keyProofs[keyId].push(eventId);
+        emit Proven(eventId, keyId, originTopic0_, originAmount_, bytes32(originTxHash_));
+    }
 
-        bytes32 id = commitmentIdOf(originChainId_, originContract_, key_);
-        Commitment storage c = _commitments[id];
+    /*//////////////////////////////////////////////////////////////
+                                 RELEASE
+    //////////////////////////////////////////////////////////////*/
 
-        if (c.status != Status.Funded) {
-            emit Unmatched(id, eventId, originAmount_, c.status);
-            return;
-        }
-        if (originAmount_ < c.minOriginAmount) {
-            emit BelowMinimum(id, eventId, originAmount_, c.minOriginAmount);
-            return;
-        }
+    /// @notice Release a funded commitment against a recorded proof. Anyone may call it; it can only pay the
+    ///         commitment's beneficiary. Find `eventId_` in the `Proven` events for the commitment's `keyId`.
+    function release(bytes32 id_, bytes32 eventId_) external nonReentrant {
+        Commitment storage c = _commitments[id_];
+        if (c.status != Status.Funded) revert NotFunded(id_, c.status);
+        Proof storage p = _proofs[eventId_];
+        if (p.seq == 0) revert NotProven(eventId_);
+        if (p.keyId != c.keyId) revert WrongKey(id_, eventId_);
+        uint256 required = c.requiredTopic0;
+        if (required != 0 && p.topic0 != required) revert WrongOutcome(required, p.topic0);
+        if (p.seq < c.createdSeq) revert ProvenBeforeCommit(id_, eventId_);
+        uint128 originAmount = p.originAmount;
+        if (originAmount < c.minOriginAmount) revert BelowMinimum(originAmount, c.minOriginAmount);
 
         c.status = Status.Released;
         unchecked {
@@ -278,7 +360,7 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         bool delivered = _tryPush(c.token, c.beneficiary, c.amount);
         if (!delivered) escrowed[c.beneficiary][c.token] += c.amount;
 
-        emit Wracklined(id, eventId, c.beneficiary, c.token, c.amount, originAmount_, bytes32(originTxHash_), delivered);
+        emit Wracklined(id_, eventId_, c.beneficiary, c.token, c.amount, originAmount, p.originTxHash, delivered);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -308,11 +390,42 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
         return _commitments[id_];
     }
 
-    function commitmentIdOf(uint256 originChainId_, address originContract_, bytes32 key_)
-        public
-        pure
-        returns (bytes32)
-    {
+    /// @notice Event ids of every proof recorded for `keyId_`, oldest first.
+    function proofsOfKey(bytes32 keyId_) external view returns (bytes32[] memory) {
+        return _keyProofs[keyId_];
+    }
+
+    /// @notice The newest recorded proof that would release commitment `id_` now, or zero if there is none.
+    function releasingProofOf(bytes32 id_) external view returns (bytes32) {
+        Commitment storage c = _commitments[id_];
+        if (c.status != Status.Funded) return bytes32(0);
+        return _releasingProof(c);
+    }
+
+    function proofOf(bytes32 eventId_) external view returns (Proof memory) {
+        return _proofs[eventId_];
+    }
+
+    /// @notice True once an origin log has been delivered and recorded as a proof.
+    function routed(bytes32 eventId_) external view returns (bool) {
+        return _proofs[eventId_].seq != 0;
+    }
+
+    /// @notice The id `commit` assigns.
+    /// @dev Exact derivation: keccak256(abi.encode(uint256 originChainId, address originContract, bytes32 key,
+    ///      address sponsor, uint256 requiredTopic0)). `sponsor` is the `msg.sender` of `commit`.
+    function commitmentIdOf(
+        uint256 originChainId_,
+        address originContract_,
+        bytes32 key_,
+        address sponsor_,
+        uint256 requiredTopic0_
+    ) public pure returns (bytes32) {
+        return keccak256(abi.encode(originChainId_, originContract_, key_, sponsor_, requiredTopic0_));
+    }
+
+    /// @dev Exact derivation: keccak256(abi.encode(uint256 originChainId, address originContract, bytes32 key)).
+    function keyIdOf(uint256 originChainId_, address originContract_, bytes32 key_) public pure returns (bytes32) {
         return keccak256(abi.encode(originChainId_, originContract_, key_));
     }
 
@@ -327,6 +440,21 @@ contract WracklineGate is AbstractCallback, IWracklineGate {
     /*//////////////////////////////////////////////////////////////
                               TOKEN HELPERS
     //////////////////////////////////////////////////////////////*/
+
+    /// @dev Newest proof recorded after the commit that satisfies its outcome and minimum, or zero.
+    function _releasingProof(Commitment storage c) private view returns (bytes32) {
+        bytes32[] storage list = _keyProofs[c.keyId];
+        uint64 created = c.createdSeq;
+        uint256 required = c.requiredTopic0;
+        uint128 minimum = c.minOriginAmount;
+        for (uint256 i = list.length; i > 0; --i) {
+            bytes32 eventId = list[i - 1];
+            Proof storage p = _proofs[eventId];
+            if (p.seq < created) break;
+            if ((required == 0 || p.topic0 == required) && p.originAmount >= minimum) return eventId;
+        }
+        return bytes32(0);
+    }
 
     function _pullFrom(address token_, address from_, uint256 amount_) private {
         (bool ok, bytes memory ret) =

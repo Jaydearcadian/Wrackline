@@ -6,6 +6,7 @@ import { IPayable } from "@reactive/src/interfaces/IPayable.sol";
 import { WracklineGate } from "../../src/WracklineGate.sol";
 import { IWracklineGate } from "../../src/interfaces/IWracklineGate.sol";
 import { Config } from "../../script/Config.sol";
+import { OriginEvents } from "../../src/libraries/OriginEvents.sol";
 
 interface ITestUsdc {
     function mint(address to, uint256 amount) external;
@@ -65,7 +66,8 @@ contract BaseSepoliaForkTest is Test {
                 token: Config.TALOS_TEST_USDC,
                 amount: 1_500_000,
                 minOriginAmount: 0,
-                reclaimAfter: uint64(block.timestamp + 2 hours)
+                reclaimAfter: uint64(block.timestamp + 2 hours),
+                requiredTopic0: 0
             })
         );
     }
@@ -82,11 +84,21 @@ contract BaseSepoliaForkTest is Test {
         assertTrue(gate.commitmentOf(id).status == WracklineGate.Status.Funded);
     }
 
-    /// @notice Authenticated delivery from the real proxy address releases the commitment on the real token.
+    /// @notice Authenticated delivery from the real proxy address records a proof; release pays the real token.
     function test_authenticatedRouteFromRealProxyPaysRealToken() public onlyFork {
         bytes32 id = _commit();
         vm.prank(Config.PROXY_BASE_SEPOLIA);
-        gate.route(WATCH, Config.SEPOLIA, Config.CLEARA_ADAPTER_V2, KEY, 340_000e18, 0xC1EA, 0);
+        gate.route(
+            WATCH,
+            Config.SEPOLIA,
+            Config.CLEARA_ADAPTER_V2,
+            KEY,
+            OriginEvents.CLEARA_SETTLEMENT_EXECUTED,
+            340_000e18,
+            0xC1EA,
+            0
+        );
+        gate.release(id, gate.eventIdOf(Config.SEPOLIA, Config.CLEARA_ADAPTER_V2, 0xC1EA, 0));
 
         assertEq(usdc.balanceOf(BENEFICIARY), 1_500_000);
         assertEq(gate.releasedCount(), 1);
@@ -96,7 +108,7 @@ contract BaseSepoliaForkTest is Test {
     function test_outsiderCannotRouteEvenImpersonatingTheWatch() public onlyFork {
         _commit();
         vm.expectRevert();
-        gate.route(WATCH, Config.SEPOLIA, Config.CLEARA_ADAPTER_V2, KEY, 340_000e18, 1, 0);
+        gate.route(WATCH, Config.SEPOLIA, Config.CLEARA_ADAPTER_V2, KEY, 1, 340_000e18, 1, 0);
         assertEq(usdc.balanceOf(BENEFICIARY), 0);
     }
 
@@ -104,7 +116,7 @@ contract BaseSepoliaForkTest is Test {
         _commit();
         vm.prank(Config.PROXY_BASE_SEPOLIA);
         vm.expectRevert();
-        gate.route(address(0x0BAD), Config.SEPOLIA, Config.CLEARA_ADAPTER_V2, KEY, 340_000e18, 1, 0);
+        gate.route(address(0x0BAD), Config.SEPOLIA, Config.CLEARA_ADAPTER_V2, KEY, 1, 340_000e18, 1, 0);
     }
 
     function test_reclaimWorksOnRealTokenAfterDelay() public onlyFork {

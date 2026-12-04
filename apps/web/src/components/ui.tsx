@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { ChainKey, ComponentStatus, Finding } from "@wrackline/sdk";
 import { addressUrl, short, txUrl } from "../lib/format";
 
@@ -64,12 +64,17 @@ export function KV({ rows }: { rows: [ReactNode, ReactNode][] }) {
   );
 }
 
-export function Field(props: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; hint?: string; type?: string }) {
+export function Field(props: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; hint?: string; type?: string; inputMode?: "text" | "decimal" | "numeric" }) {
+  const id = useId();
+  const hintId = `${id}-hint`;
   return (
     <label className="field">
       <span className="field-label">{props.label}</span>
-      <input type={props.type ?? "text"} value={props.value} placeholder={props.placeholder} onChange={(e) => props.onChange(e.target.value)} spellCheck={false} />
-      {props.hint && <span className="field-hint">{props.hint}</span>}
+      <input
+        type={props.type ?? "text"} value={props.value} placeholder={props.placeholder} onChange={(e) => props.onChange(e.target.value)}
+        spellCheck={false} autoComplete="off" inputMode={props.inputMode} aria-describedby={props.hint ? hintId : undefined}
+      />
+      {props.hint && <span className="field-hint" id={hintId}>{props.hint}</span>}
     </label>
   );
 }
@@ -77,8 +82,10 @@ export function Field(props: { label: string; value: string; onChange: (v: strin
 export function ReadState({ loading, error, updatedAt, onRefresh }: { loading: boolean; error?: string; updatedAt?: Date; onRefresh: () => void }) {
   return (
     <div className="readstate">
-      {loading ? <span className="muted">Reading…</span> : updatedAt ? <span className="muted">Read {updatedAt.toLocaleTimeString()}</span> : null}
-      {error && <span className="error">Could not read: {error.slice(0, 160)}</span>}
+      <span aria-live="polite">
+        {loading ? <span className="muted">Reading…</span> : updatedAt ? <span className="muted">Read {updatedAt.toLocaleTimeString()}</span> : null}
+        {error && <span className="error"> Could not read: {error.slice(0, 160)}</span>}
+      </span>
       <button className="link" onClick={onRefresh} disabled={loading}>
         Refresh
       </button>

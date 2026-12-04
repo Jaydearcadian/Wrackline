@@ -1,6 +1,6 @@
 import type { Address } from "viem";
 import type { Clients } from "./clients.js";
-import { DEPLOYMENTS } from "./deployments.js";
+import { resolveDeployment, type DeploymentOptions } from "./config.js";
 import { OBSERVED_REACT_COST_PER_EVENT_WEI } from "./limits.js";
 import type { Finding } from "./types.js";
 import { systemContractAbi } from "./wrackline.js";
@@ -26,12 +26,13 @@ export interface ReactiveHealth {
   estimatedEventsRemaining: bigint;
 }
 
-export async function getReactiveHealth(clients: Clients, address: Address): Promise<ReactiveHealth> {
+/** Read any reactive contract's REACT balance, reserves and debt at the Lasna system contract. */
+export async function getReactiveHealth(clients: Clients, address: Address, opts?: DeploymentOptions): Promise<ReactiveHealth> {
   const l = clients.lasna;
   const code = await l.getCode({ address });
   const hasCode = !!code && code !== "0x";
   if (!hasCode) return { address, hasCode, balance: 0n, reserves: 0n, debt: 0n, estimatedEventsRemaining: 0n };
-  const sys = DEPLOYMENTS.infrastructure.system;
+  const sys = resolveDeployment(opts).infrastructure.system;
   const [balance, reserves, debt] = await Promise.all([
     l.getBalance({ address }),
     l.readContract({ address: sys, abi: systemContractAbi, functionName: "reserves", args: [address] }),

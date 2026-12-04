@@ -193,8 +193,12 @@ describe("W-03: the wallet must still be the simulated account and chain at send
 
   it("aborts when the wallet changes network after the switch and before the send", async () => {
     const w = wallet();
-    const p = w.p.request as ReturnType<typeof vi.fn>;
-    const inner = p.getMockImplementation()!;
+    type Req = (a: { method: string; params?: unknown[] }) => Promise<unknown>;
+    const p = vi.mocked(w.p.request as Req);
+    // The stub's own implementation, typed as the request function it wraps (no non-null assertion: fail loudly if absent).
+    const stubbed = p.getMockImplementation();
+    if (!stubbed) throw new Error("the wallet stub's request has no implementation to wrap");
+    const inner: Req = stubbed;
     let chainReads = 0;
     let running = false;
     // ensureChain reads the chain once (already right); the next read is the pre-send check: report Sepolia there.

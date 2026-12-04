@@ -8,12 +8,16 @@ no operator in the loop. It is built on Reactive Network (Omni) for the Reactive
  ------------                    ------------------------              ---------------------------------
  Cleara SettlementExecuted  -->  WracklineWatch.react()           -->  WracklineGate.route()
  Talos  SagaRecovered            counts it (Seen), filters dust,       checks callback proxy + watch,
- Talos  SagaRolledBack           requests a callback                   releases the funded commitment,
- (or the mock emitter)                                                 emits Wracklined (the receipt)
+ Talos  SagaRolledBack           requests a callback                   records a proof (Proven)
+ (or a mock emitter, in its                                        then anyone: WracklineGate.release()
+  own watch and gate)                                                  pays a matching funded commitment,
+                                                                       emits Wracklined (the receipt)
 ```
 
-A sponsor first locks funds in the gate against an origin event key. When the matching event is proven, the gate pays
-the beneficiary and emits `Wracklined`. If the event never happens, the sponsor reclaims after a delay.
+A sponsor first locks funds in the gate against an origin event key, optionally for one outcome only (for example Talos
+`SagaRecovered` but not `SagaRolledBack`). The commitment id is bound to the sponsor. When the event is delivered, the
+gate records a proof; anyone then releases a commitment funded before that proof, which pays the beneficiary and emits
+`Wracklined`. If the event never happens, the sponsor reclaims after a delay.
 
 The same reactive stack (watch an event on one chain, act on another through an authenticated callback) is used three
 ways, each run live on testnet:
@@ -32,9 +36,13 @@ Read this before anything else. Every claim below is also enforced in code or te
 - **It cannot see an event that never happens.** The reactive primitive has no absence trigger. Recovery for a missing
   event is the sponsor's `reclaim`, after a delay, never the network's.
 - **A watch that owes money goes silent.** Observed live: with 0 REACT the first event still arrived, then the watch owed 0.0188 REACT and every later event was lost without any error. Funding restores delivery for *new* events only. Missed events are not replayed.
-- **It cannot confirm its own callback was delivered.** Reactive Network has no acknowledgement. The `Wracklined` event
-  on the destination chain is the only proof. `WracklineWatch.requested` means "requested", not "delivered".
-- **Commit before the event.** An event with no funded commitment is consumed and is not retroactively released.
+- **It cannot confirm its own callback was delivered.** Reactive Network has no acknowledgement. The gate's `Proven` event
+  on the destination chain is the only proof that the callback landed, and it moves no money: a separate `release`
+  transaction pays and emits `Wracklined`. `WracklineWatch.requested` means "requested", not "delivered".
+- **Commit before the event.** A proof releases only commitments funded before it was recorded. A proof recorded before
+  the commit can never release it.
+- **Release promptly.** From `reclaimAfter` the sponsor can reclaim a commitment that is still funded, even after its
+  proof has landed.
 - **The payout is not the origin amount.** The origin reports its own units (Cleara's mock token has 18 decimals,
   Talos' has 6). The gate pays the committed amount in the committed token.
 
@@ -52,9 +60,9 @@ Read this before anything else. Every claim below is also enforced in code or te
 | Cross-chain circuit breaker | **Built and run live.** A decision on Sepolia froze a vault on Base Sepolia in under 15s, then a local timelocked unfreeze lifted it. 42 tests | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run G |
 | Breaker with automatic detection | **Built and run live.** A metric event over the per-event cap on Sepolia tripped the detector on Lasna, which froze a vault on Base Sepolia. The detector was left latched and the vault frozen | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run H |
 | Reactive clearing | **Built and run live.** A 3-party ring owing 240 gross was netted on Lasna and the vault moved 40 | `docs/CLEARING_DESIGN.md`, `docs/EVIDENCE.md` Run I |
-| Developer tools | **Built and tested for all three uses.** SDK slices (`wrackline`, `breaker`, `clearing`, `monitorAll`), MCP server (30 tools, plus 1 opt-in write), HTTP API with OpenAPI (33 paths), agent skill, `script/deploy.sh` for your own breaker, detection or clearing stack, `.env.example`. None signs or holds a key. The write path broadcasts only transactions you already signed, is off by default, and was exercised live (`docs/EVIDENCE.md` Run F) | `docs/DEVELOPERS.md`, `npm test` |
+| Developer tools | **Built and tested for all three uses.** SDK slices (`wrackline`, `breaker`, `clearing`, `monitorAll`), MCP server (32 tools, plus 1 opt-in write), HTTP API with OpenAPI (35 paths), agent skill, `script/deploy.sh` for your own breaker, detection or clearing stack, `.env.example`. None signs or holds a key. The write path broadcasts only transactions you already signed, is off by default, and was exercised live (`docs/EVIDENCE.md` Run F) | `docs/DEVELOPERS.md`, `npm test` |
 | Web app and monitoring board | **Built and tested.** Static site (`apps/web`): a board that reads every component every 30 s, and read/write pages for release, freeze and net. Writes go through the visitor's own wallet after an in-browser simulation. Tested in jsdom and in headless Chromium against the live testnets, with a fake wallet; no transaction has been sent from the app itself yet | `docs/DEVELOPERS.md#web-app-appsweb` |
-| Security review | **Internal only, not an independent audit.** Open contract findings include a Critical (C-01) and a High (C-03) in clearing, so do not put real value in `SettlementVault`. SDK, API, MCP, web app and script fixes are in; the contract fixes need a redeploy | `docs/AUDIT.md` |
+| Security review | **Internal only, not an independent audit.** The contract findings (C-01 to C-16) are fixed in `src/` and the SDK, MCP, API, web app and scripts follow the new contracts (`docs/audit/CONTRACT_CHANGES.md`), but **every contract must be redeployed**: the live addresses are still the pre-fix contracts, which the current tools cannot read. Until the redeploy, treat the live stack as retired | `docs/AUDIT.md`, `docs/audit/CONTRACT_CHANGES.md` |
 | Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
 
 "Real origin" here means the owner's unmodified Cleara and Talos code, freshly deployed for this buildathon. It is not
@@ -87,7 +95,7 @@ script/preflight.sh origins                  # live read-only check of both orig
 LASNA_RPC=https://lasna-rpc.rnk.dev/ BASE_SEPOLIA_RPC=https://sepolia.base.org forge test --match-path "test/fork/*"
 ```
 
-Requires Foundry (tested with 1.10.1), Node 20+ for the tools and the web app, `bash`, `python3` and `timeout` (coreutils).
+Requires Foundry (tested with 1.10.1), Node 22.12+ to build and test this repository (vitest 5; the published packages run on Node 20+), `bash`, `python3` and `timeout` (coreutils).
 
 ## Layout
 

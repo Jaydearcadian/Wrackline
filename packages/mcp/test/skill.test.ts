@@ -26,7 +26,7 @@ describe("SKILL.md stays true to the tools and the limits", () => {
     const needles: Record<string, RegExp> = {
       "routed-not-settled": /ROUTED is not SETTLED/, "no-absence-detection": /Missing events cannot be detected/, "no-delivery-ack": /no delivery acknowledgement/,
       "commit-before-event": /Commit before the event/, "debt-is-silent": /goes silent, with no error/, "payout-not-origin-amount": /payout is not the origin amount/,
-      "testnet-unaudited": /Testnet, unaudited/, "not-independent": /not independent/,
+      "testnet-unaudited": /Testnet, unaudited/, "not-independent": /not independent/, "release-race": /Release promptly/,
     };
     for (const l of LIMITS) { expect(needles[l.id], `no check for limit ${l.id}`).toBeDefined(); expect(skill, l.id).toMatch(needles[l.id]!); }
   });

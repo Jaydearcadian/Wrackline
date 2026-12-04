@@ -5,7 +5,7 @@
 export const LIMITS = [
   {
     id: "routed-not-settled",
-    text: "ROUTED is not SETTLED. Wrackline releases a payout when an origin event is proven. It does not prove the origin obligation is economically complete.",
+    text: "ROUTED is not SETTLED. Wrackline releases a payout against a proven origin event. It does not prove the origin obligation is economically complete.",
   },
   {
     id: "no-absence-detection",
@@ -13,11 +13,15 @@ export const LIMITS = [
   },
   {
     id: "no-delivery-ack",
-    text: "Reactive Network gives no acknowledgement for a callback. 'requested' means asked, not delivered. The gate's Wracklined event is the proof.",
+    text: "Reactive Network gives no acknowledgement for a callback. 'requested' means asked, not delivered. The gate's Proven event, in the callback transaction, is the proof that it landed. It moves no money: the payout needs a separate release transaction (anyone may send it), whose Wracklined event is the receipt.",
   },
   {
     id: "commit-before-event",
-    text: "Commit before the event. An event that arrives with no funded commitment is consumed and is not retroactively released.",
+    text: "Commit before the event. A proof releases only commitments funded BEFORE it was recorded (exact on-chain ordering). A proof recorded before the commit can never release it.",
+  },
+  {
+    id: "release-race",
+    text: "Release promptly. From reclaimAfter the sponsor can reclaim a commitment that is still funded, even if its proof has landed and nobody has released it yet.",
   },
   {
     id: "debt-is-silent",
@@ -37,6 +41,7 @@ export const LIMITS = [
   },
 ] as const;
 
+/** The id of one of the {@link LIMITS}. */
 export type LimitId = (typeof LIMITS)[number]["id"];
 
 /** The limits as plain strings, for surfaces that want a flat list. */

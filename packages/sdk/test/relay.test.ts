@@ -14,7 +14,7 @@ const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_0
 const sign = (o: { chainId: number; to?: `0x${string}`; data?: Hex; value?: bigint; nonce?: number }) =>
   acct.signTransaction({ ...fee, nonce: o.nonce ?? 0, chainId: o.chainId, to: o.to, data: o.data ?? "0x", value: o.value ?? 0n } as never);
 
-const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, key: clearaObligationKey("r"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
+const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, key: clearaObligationKey("r"), sponsor: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
 
 describe("inspectSignedTransaction: what the relay will and will not broadcast", () => {
   it("accepts a signed commit to the gate, and reports who signed it and what it does", async () => {
@@ -75,10 +75,10 @@ describe("inspectSignedTransaction: what the relay will and will not broadcast",
     expect((await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: mint }))).ok).toBe(false);
   });
   it("refuses a gate function outside the allowlist (route is for the callback proxy only)", async () => {
-    const route = encodeFunctionData({ abi: abis.wracklineGateAbi, functionName: "route", args: [acct.address, 1n, acct.address, ("0x" + "00".repeat(32)) as Hex, 1n, 1n, 1n] });
+    const route = encodeFunctionData({ abi: abis.wracklineGateAbi, functionName: "route", args: [acct.address, 1n, acct.address, ("0x" + "00".repeat(32)) as Hex, 1n, 1n, 1n, 1n] });
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: GATE, data: route }));
     expect(i.ok).toBe(false);
-    expect(i.reasons.join()).toMatch(/Allowed: commit, reclaim, claim, coverDebt/);
+    expect(i.reasons.join()).toMatch(/Allowed: commit, release, reclaim, claim, coverDebt/);
   });
   it("refuses plain value transfers and empty calldata", async () => {
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: GATE, data: "0x", value: 10n ** 18n }));
@@ -114,8 +114,9 @@ function stubClients(opts: { sendImpl?: (raw: Hex) => Promise<Hex>; receipt?: "s
   const send = vi.fn(async ({ params }: { params: [Hex] }) => (opts.sendImpl ? opts.sendImpl(params[0]) : keccak256(params[0])));
   const mk = () => ({
     request: send,
-    getTransactionReceipt: async () => { if (opts.receipt === "success") return { status: "success", blockNumber: 5n, gasUsed: 100n }; throw new Error("not found"); },
-    getTransaction: async () => { throw new Error("not found"); },
+    // viem's own error classes for "the node does not know this hash".
+    getTransactionReceipt: async () => { if (opts.receipt === "success") return { status: "success", blockNumber: 5n, gasUsed: 100n }; throw Object.assign(new Error("not found"), { name: "TransactionReceiptNotFoundError" }); },
+    getTransaction: async () => { throw Object.assign(new Error("not found"), { name: "TransactionNotFoundError" }); },
   });
   return { clients: { sepolia: mk(), baseSepolia: mk(), lasna: mk() } as unknown as Clients, send };
 }

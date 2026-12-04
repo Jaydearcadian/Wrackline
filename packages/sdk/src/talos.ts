@@ -13,12 +13,15 @@ import type { PreparedTx } from "./types.js";
  *   no forward effect + full unwind -> SagaRolledBack (watched)
  *   partial unwind                -> SagaContained   (deliberately NOT watched: its amount is what is still unresolved)
  */
+/** Talos saga states, indexed by the on-chain enum value. */
 export const SAGA_STATE = ["NON_EXISTENT", "ESCROWED", "DISPATCHED", "CONFIRMED", "UNWINDING", "ROLLED_BACK", "CONTAINED", "RECOVERED"] as const;
+/** One of {@link SAGA_STATE}. */
 export type SagaStateName = (typeof SAGA_STATE)[number];
 
 /** States in which the saga can no longer change. */
 export const TERMINAL_STATES: readonly SagaStateName[] = ["CONFIRMED", "ROLLED_BACK", "RECOVERED"];
 
+/** A Talos saga, as `getSaga` reads it. */
 export interface Saga {
   sagaId: Hex;
   exists: boolean;
@@ -37,6 +40,7 @@ export interface Saga {
   validFees: bigint;
 }
 
+/** Read a saga on a Talos vault (Base Sepolia): state, accounting, deadline, and which event its terminal state emits. */
 export async function getSaga(clients: Clients, vault: Address, sagaId: Hex): Promise<Saga> {
   const c = clients.baseSepolia;
   const [s, acc] = await Promise.all([
@@ -65,17 +69,19 @@ export function prepareInitiateSaga(
   return tx(
     vault,
     encodeFunctionData({ abi: talosSagaVaultAbi, functionName: "initiateSagaWithCovenant", args: [p.sagaId, p.covenantId, p.token, p.amount, p.timeoutSeconds, p.settlementRecipient, p.forwardRecipient, p.feeRecipient] }),
-    `Escrow ${p.amount} units of collateral for saga ${p.sagaId}. The sender becomes the agent and the recovery recipient.`,
+    `Escrow ${p.amount} base units of ${p.token} from the sender in the Talos vault ${vault} for saga ${p.sagaId} (covenant ${p.covenantId}, timeout ${p.timeoutSeconds} s). The escrow can later pay the settlement recipient ${p.settlementRecipient}, the forward recipient ${p.forwardRecipient} and the fee recipient ${p.feeRecipient}. The sender becomes the agent and the recovery recipient.`,
     ["The sender approved the vault for exactly `amount` of the token.", "The sagaId is unused.", "No recipient is the vault itself."],
   );
 }
 
+/** An unsigned `dispatchSaga(sagaId)`: move the saga from ESCROWED to DISPATCHED. Relayer only. */
 export const prepareDispatchSaga = (vault: Address, sagaId: Hex): PreparedTx =>
-  tx(vault, encodeFunctionData({ abi: talosSagaVaultAbi, functionName: "dispatchSaga", args: [sagaId] }), "Move the saga from ESCROWED to DISPATCHED.", ["The sender is a relayer.", "The saga is ESCROWED and before its deadline."]);
+  tx(vault, encodeFunctionData({ abi: talosSagaVaultAbi, functionName: "dispatchSaga", args: [sagaId] }), `Move the saga ${sagaId} on the Talos vault ${vault} from ESCROWED to DISPATCHED.`, ["The sender is a relayer.", "The saga is ESCROWED and before its deadline."]);
 
+/** An unsigned `executeForwardEffect`: pay the forward and fee recipients out of escrow. Relayer only. */
 export const prepareForwardEffect = (vault: Address, p: { sagaId: Hex; forwardAmount: bigint; feeAmount: bigint; evidenceHash: Hex }): PreparedTx =>
   tx(vault, encodeFunctionData({ abi: talosSagaVaultAbi, functionName: "executeForwardEffect", args: [p.sagaId, p.forwardAmount, p.feeAmount, p.evidenceHash] }),
-    `Move ${p.forwardAmount} to the forward recipient and ${p.feeAmount} to the fee recipient out of escrow.`,
+    `Move ${p.forwardAmount} base units to the forward recipient and ${p.feeAmount} to the fee recipient out of the escrow of saga ${p.sagaId} on the Talos vault ${vault} (evidence ${p.evidenceHash}).`,
     ["The sender is a relayer.", "The saga is DISPATCHED and before its deadline.", "evidenceHash is non-zero.", "forward + fee does not exceed what is still escrowed."]);
 
 /**
@@ -84,5 +90,5 @@ export const prepareForwardEffect = (vault: Address, p: { sagaId: Hex; forwardAm
  */
 export const prepareRollbackByCommittedRoute = (vault: Address, p: { sagaId: Hex; deltaAmount: bigint; faultReason: string }): PreparedTx =>
   tx(vault, encodeFunctionData({ abi: talosSagaVaultAbi, functionName: "triggerRollbackByCommittedRoute", args: [p.sagaId, p.deltaAmount, p.faultReason] }),
-    `Return ${p.deltaAmount} to the agent. A full unwind emits SagaRecovered or SagaRolledBack. A partial one emits SagaContained.`,
+    `Return ${p.deltaAmount} base units of saga ${p.sagaId} on the Talos vault ${vault} to the agent. A full unwind emits SagaRecovered or SagaRolledBack. A partial one emits SagaContained.`,
     ["The sender is a relayer.", "The saga is ESCROWED, DISPATCHED or UNWINDING.", "deltaAmount is non-zero and no more than the committed bounds."]);

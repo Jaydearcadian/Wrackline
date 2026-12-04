@@ -10,7 +10,7 @@ import { Config } from "./Config.sol";
 ///
 /// Environment:
 ///   CALLBACK_SENDER   address of the WracklineWatch from DeployWatch. REQUIRED.
-///   RECLAIM_DELAY     minimum seconds between funding and reclaim (default: 3600)
+///   RECLAIM_DELAY     minimum seconds between funding and reclaim (default: 3600, at least 600)
 ///   GATE_FUNDING      wei of ETH to fund callback fees with       (default: 0.01 ether)
 ///
 ///   forge script script/DeployGate.s.sol --rpc-url $BASE_SEPOLIA_RPC --account <keystore-name> --broadcast
@@ -24,7 +24,10 @@ contract DeployGate is Script {
 
         address watch = vm.envAddress("CALLBACK_SENDER");
         require(watch != address(0), "DeployGate: CALLBACK_SENDER is zero");
-        uint64 delay = uint64(vm.envOr("RECLAIM_DELAY", uint256(3600)));
+        uint256 delayRaw = vm.envOr("RECLAIM_DELAY", uint256(3600));
+        require(delayRaw >= 10 minutes && delayRaw <= type(uint64).max, "DeployGate: RECLAIM_DELAY out of range");
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 delay = uint64(delayRaw);
         uint256 funding = vm.envOr("GATE_FUNDING", uint256(0.01 ether));
 
         require(Config.PROXY_BASE_SEPOLIA.code.length != 0, "DeployGate: callback proxy has no code on this chain");
@@ -37,5 +40,6 @@ contract DeployGate is Script {
         console.log("callback proxy:", Config.PROXY_BASE_SEPOLIA);
         console.log("authorised callback sender:", watch);
         console.log("NEXT: run SetGate on Lasna with GATE=<this address>.");
+        console.log("Callbacks only record proofs. Release commitments with script/Release.s.sol.");
     }
 }

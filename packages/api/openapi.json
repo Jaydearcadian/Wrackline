@@ -3,7 +3,7 @@
   "info": {
     "title": "Wrackline API",
     "version": "0.1.0",
-    "description": "HTTP API over the Wrackline SDK. **Testnet only. Not audited.** It never signs, never holds a key, and never accepts an RPC URL from a caller. Reads and `prepare` routes (UNSIGNED transactions for your own wallet) are always on. The one write route, `POST /v1/transactions/send`, is **off unless the operator enables it**, and when on it broadcasts only a transaction you already signed, only to allowlisted functions of allowlisted contracts. The intended flow is prepare, simulate, sign in your own wallet, send, then read the transaction.\n\nEvery 200 response carries `limits`. Repeat them: ROUTED is not SETTLED; absent events cannot be detected; callback delivery has no acknowledgement; commit BEFORE the event; a watch or gate that owes money goes silent and missed events are not replayed. The live Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent. The Cleara slice is the source-chain SETTLEMENT adapter only, not Cleara's clearing engine.",
+    "description": "HTTP API over the Wrackline SDK. **Testnet only. Not audited.** It never signs, never holds a key, and never accepts an RPC URL from a caller. Reads and `prepare` routes (UNSIGNED transactions for your own wallet) are always on. The one write route, `POST /v1/transactions/send`, is **off unless the operator enables it**, and when on it broadcasts only a transaction you already signed, only to allowlisted functions of allowlisted contracts. The intended flow is prepare, simulate, sign in your own wallet, send, then read the transaction.\n\nEvery 200 response carries `limits`. Repeat them: ROUTED is not SETTLED; absent events cannot be detected; callback delivery has no acknowledgement; commit BEFORE the event; a watch or gate that owes money goes silent and missed events are not replayed. The live Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent. The Cleara slice is the source-chain SETTLEMENT adapter only, not Cleara's clearing engine.\n\nOperational limits: each client has a read budget (default 120 units, refilled at 2 per second; heavy routes such as `/v1/receipts`, `/v1/clearing/epoch` and `/v1/monitor` cost more, see each operation). A spent budget is 429 with `Retry-After`. Every request has a deadline (15 s by default; 30 to 90 s for the routes that walk block windows; 504 `deadline_exceeded`). The Host header must be one the operator allows (default loopback only; 403 `host_not_allowed`), and a cross-origin POST must come from a listed origin (403 `origin_not_allowed`).",
     "license": {
       "name": "MIT"
     }
@@ -19,7 +19,7 @@
       "get": {
         "operationId": "wrackline_get_deployments",
         "summary": "Live testnet deployments and infrastructure addresses",
-        "description": "Return the addresses of the live testnet deployments (Wrackline watch and gate, the Cleara settlement adapter, the Talos vault, the Reactive infrastructure). All testnet, unaudited. The Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent systems.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Return the addresses of the live testnet deployments (Wrackline watch and gate, the Cleara settlement adapter, the Talos vault, the Reactive infrastructure). All testnet, unaudited. The Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent systems.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -44,6 +44,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -54,8 +64,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -72,7 +111,7 @@
       "get": {
         "operationId": "wrackline_diagnose_watch",
         "summary": "Silent-failure detector for a watch (and optionally its gate)",
-        "description": "Check whether a Wrackline watch on Reactive Lasna can still receive events. A watch that owes money stops receiving events with NO error anywhere. Observed live: a watch with no REACT still received its first event, then went into debt and lost every later one, and funding afterwards did not replay what was missed. Pass the gate to also cross-check the watch/gate binding and the gate's own debt. Defaults to the live watch and gate.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Check whether a Wrackline watch on Reactive Lasna can still receive events. A watch that owes money stops receiving events with NO error anywhere. Observed live: a watch with no REACT still received its first event, then went into debt and lost every later one, and funding afterwards did not replay what was missed. Pass the gate to also cross-check the watch/gate binding and the gate's own debt. Defaults to the live watch and gate.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 3 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -97,6 +136,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -107,8 +156,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -124,9 +202,9 @@
             "in": "query",
             "required": false,
             "schema": {
+              "description": "Watch address on Lasna. Default: the live watch.",
               "type": "string",
-              "pattern": "^0x[0-9a-fA-F]{40}$",
-              "description": "Watch address on Lasna. Default: the live watch."
+              "pattern": "^0x[0-9a-fA-F]{40}$"
             },
             "description": "Watch address on Lasna. Default: the live watch."
           },
@@ -135,9 +213,9 @@
             "in": "query",
             "required": false,
             "schema": {
+              "description": "Gate address on Base Sepolia. Default: the live gate when the watch is the live watch.",
               "type": "string",
-              "pattern": "^0x[0-9a-fA-F]{40}$",
-              "description": "Gate address on Base Sepolia. Default: the live gate when the watch is the live watch."
+              "pattern": "^0x[0-9a-fA-F]{40}$"
             },
             "description": "Gate address on Base Sepolia. Default: the live gate when the watch is the live watch."
           }
@@ -148,7 +226,7 @@
       "get": {
         "operationId": "wrackline_get_watch_state",
         "summary": "Raw watch state",
-        "description": "Read a watch's counters (seen, requested, skipped*), active flag, bound gate, configured origins, REACT balance, reserves and debt.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read a watch's counters (seen, requested, skipped*), active flag, bound gate, configured origins, REACT balance, reserves and debt.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 2 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -173,6 +251,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -183,8 +271,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -211,7 +328,7 @@
       "get": {
         "operationId": "wrackline_get_gate_state",
         "summary": "Raw gate state",
-        "description": "Read a gate's trusted callback sender, service provider, minimum reclaim delay, released count, ETH balance and its debt at the callback proxy.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read a gate's trusted callback sender, service provider, minimum reclaim delay, released count, ETH balance and its debt at the callback proxy.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -236,6 +353,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -246,8 +373,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -274,7 +430,7 @@
       "get": {
         "operationId": "wrackline_get_commitment",
         "summary": "Read a commitment",
-        "description": "Read one commitment on a gate. Identify it by (originChainId, originContract, key) where key is the origin event's topic1 (a Cleara obligationId or a Talos sagaId), or by `label` plus `origin` to use the repo's label convention. Returns its status (None, Funded, Released, Reclaimed), amounts, and whether it is reclaimable by the CHAIN's clock.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a Cleara obligationId or a Talos sagaId) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `label` plus `origin` derive the key with the repo's convention. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -299,6 +455,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -309,8 +475,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -331,13 +526,22 @@
             }
           },
           {
+            "name": "commitmentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{64}$"
+            }
+          },
+          {
             "name": "originChainId",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "exclusiveMinimum": true,
               "minimum": 0,
+              "exclusiveMinimum": true,
               "maximum": 9007199254740991
             }
           },
@@ -360,16 +564,51 @@
             }
           },
           {
+            "name": "sponsor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "The account that sent commit. Needed unless commitmentId is given.",
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            },
+            "description": "The account that sent commit. Needed unless commitmentId is given."
+          },
+          {
+            "name": "requiredTopic0",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "any",
+                    "talosSagaRecovered",
+                    "talosSagaRolledBack",
+                    "clearaSettlementExecuted"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "^0x[0-9a-fA-F]{64}$"
+                }
+              ],
+              "description": "Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'talosSagaRecovered', 'talosSagaRolledBack', 'clearaSettlementExecuted', or a raw 32-byte topic0."
+            },
+            "description": "Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'talosSagaRecovered', 'talosSagaRolledBack', 'clearaSettlementExecuted', or a raw 32-byte topic0."
+          },
+          {
             "name": "origin",
             "in": "query",
             "required": false,
             "schema": {
+              "description": "With `label`: derive the key as the repo's origins.sh does.",
               "type": "string",
               "enum": [
                 "cleara",
                 "talos"
-              ],
-              "description": "With `label`: derive the key as the repo's origins.sh does."
+              ]
             },
             "description": "With `label`: derive the key as the repo's origins.sh does."
           },
@@ -390,7 +629,7 @@
       "get": {
         "operationId": "wrackline_find_receipts",
         "summary": "Find Wracklined receipts on a gate",
-        "description": "List recent Wracklined receipts on a gate by walking block windows the RPC accepts. Base Sepolia makes about 5 blocks per second and the public RPC allows 200 blocks per query, so guessing a window misses receipts. Optionally filter by commitmentId. The walk is capped at 400 queries (about 4.4 hours of blocks). `complete` is true only if the whole requested range was scanned; otherwise `truncated` says why (window-cap or limit) and `scannedFromBlock` says how far back it actually got. An incomplete scan that found nothing does NOT mean no receipt exists.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "List recent Wracklined receipts (released payouts; each is in a release transaction, not in the callback) on a gate by walking block windows the RPC accepts. Base Sepolia makes about 5 blocks per second and the public RPC allows 200 blocks per query, so guessing a window misses receipts. Optionally filter by commitmentId. The walk is capped at 400 queries (about 4.4 hours of blocks). `complete` is true only if the whole requested range was scanned; otherwise `truncated` says why (window-cap or limit) and `scannedFromBlock` says how far back it actually got. An incomplete scan that found nothing does NOT mean no receipt exists.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 20 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -415,6 +654,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -425,8 +674,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -482,7 +760,7 @@
       "post": {
         "operationId": "wrackline_verify_run",
         "summary": "Verify an end-to-end run from chain state",
-        "description": "Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, and the gate's destination tx. Nothing you pass is trusted. Every hop is checked, including that the destination tx was a delivery through the callback proxy, that the receipt's eventId recomputes from the origin log, and that the beneficiary's balance moved by exactly the payout. Anything it cannot confirm is UNVERIFIED, never OK. The REAL/MOCK origin label is derived from the origin log's emitter (a recorded live Cleara or Talos contract, or a configured origin of the watch), never from the caller; an emitter that is not a configured origin of the watch is a FAIL. Set mock=true if the origin was the mock emitter: it can only downgrade the label, and it is a FAIL if it contradicts a recorded live emitter.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, the CALLBACK tx on Base Sepolia (`destTx`, which carries the gate's Proven proof) and the RELEASE tx (`releaseTx`, which carries the Wracklined receipt and pays). Nothing you pass is trusted. Every hop is checked, including that the callback was a delivery through the callback proxy, that the proof's eventId and keyId recompute from the origin log, that the release used that proof, that the released commitment's id recomputes from the origin key and its recorded sponsor, and that the beneficiary's balance moved by exactly the payout in the release block. Without releaseTx the payout is UNVERIFIED. Anything it cannot confirm is UNVERIFIED, never OK. The REAL/MOCK origin label is derived from the origin log's emitter (a recorded live Cleara or Talos contract, or a configured origin of the watch), never from the caller; an emitter that is not a configured origin of the watch is a FAIL. Set mock=true if the origin was the mock emitter: it can only downgrade the label, and it is a FAIL if it contradicts a recorded live emitter.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 5 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -499,6 +777,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -527,8 +815,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -562,6 +879,12 @@
                   },
                   "destTx": {
                     "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$",
+                    "description": "The callback delivery tx (Proven)."
+                  },
+                  "releaseTx": {
+                    "description": "The release tx (Wracklined). Find it with wrackline_find_receipts.",
+                    "type": "string",
                     "pattern": "^0x[0-9a-fA-F]{64}$"
                   },
                   "gate": {
@@ -593,7 +916,7 @@
       "get": {
         "operationId": "talos_get_saga",
         "summary": "Read a Talos saga (recoverability slice)",
-        "description": "Read a Talos saga: its state, the amounts escrowed, forwarded, charged as fees and still held, its deadline, and which event its terminal state emits. SagaRecovered and SagaRolledBack are watched by Wrackline. SagaContained is deliberately not.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read a Talos saga: its state, the amounts escrowed, forwarded, charged as fees and still held, its deadline, and which event its terminal state emits. SagaRecovered and SagaRolledBack are watched by Wrackline. SagaContained is deliberately not.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -618,6 +941,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -628,8 +961,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -675,7 +1037,7 @@
       "get": {
         "operationId": "cleara_get_authorization",
         "summary": "Read a Cleara settlement authorization (settlement slice only)",
-        "description": "Read a settlement authorization on Cleara's source-chain adapter (Ethereum Sepolia): status (NONE, AUTHORIZED, CONSUMED, CANCELLED), parties, token, amount in the token's own units (18 decimals for the mock), expiry, and whether it can be executed now. SCOPE: this is the settlement adapter only. Cleara's clearing engine, which nets reciprocal obligations, is on Creditcoin and is not covered.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read a settlement authorization on Cleara's source-chain adapter (Ethereum Sepolia): status (NONE, AUTHORIZED, CONSUMED, CANCELLED), parties, token, amount in the token's own units (18 decimals for the mock), expiry, and whether it can be executed now. SCOPE: this is the settlement adapter only. Cleara's clearing engine, which nets reciprocal obligations, is on Creditcoin and is not covered.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -700,6 +1062,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -710,8 +1082,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -757,7 +1158,7 @@
       "post": {
         "operationId": "wrackline_simulate_transaction",
         "summary": "Simulate a transaction before anyone signs it (decoded revert, gas, nonce)",
-        "description": "Run a prepared transaction as `from` against the chain's current state WITHOUT sending it. Returns whether it would succeed, a gas estimate, the sender's nonce, and, on failure, the revert decoded to its name and arguments (for example ReclaimLocked(1796330859) or NotSponsor). Only contracts and functions in this stack are allowed. Simulating is not a way around that policy. Use it on the output of a prepare tool, then have the user sign.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Run a prepared transaction as `from` against the chain's current state WITHOUT sending it. Returns whether it would succeed, a gas estimate, the sender's nonce, and, on failure, the revert decoded to its name and arguments (for example ReclaimLocked(1796330859) or NotSponsor). Only contracts and functions in this stack are allowed. Simulating is not a way around that policy. Use it on the output of a prepare tool, then have the user sign.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 2 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -774,6 +1175,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -802,8 +1213,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -838,13 +1278,13 @@
                   },
                   "data": {
                     "type": "string",
-                    "pattern": "^0x([0-9a-fA-F]{2})*$",
-                    "maxLength": 16384
+                    "maxLength": 16384,
+                    "pattern": "^0x([0-9a-fA-F]{2})*$"
                   },
                   "value": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 78
+                    "maxLength": 78,
+                    "pattern": "^[0-9]+$"
                   }
                 },
                 "required": [
@@ -864,7 +1304,7 @@
       "get": {
         "operationId": "wrackline_get_transaction",
         "summary": "Status of a transaction: success, reverted, pending or not-found",
-        "description": "Return whether a transaction is success, reverted, pending or not-found on a chain. Use it after sending, and never treat pending or not-found as success.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Return whether a transaction is success, reverted, pending or not-found on a chain. Use it after sending, and never treat pending or not-found as success.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -889,6 +1329,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -899,8 +1349,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -966,7 +1445,7 @@
             }
           },
           "403": {
-            "description": "Writes are disabled on this server.",
+            "description": "writes_disabled (writes are off on this server), host_not_allowed or origin_not_allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -996,7 +1475,26 @@
             }
           },
           "429": {
-            "description": "Rate limited.",
+            "description": "rate_limited: too many writes from this client.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1005,8 +1503,8 @@
               }
             }
           },
-          "502": {
-            "description": "A chain RPC call failed.",
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1025,8 +1523,8 @@
                 "properties": {
                   "signedTransaction": {
                     "type": "string",
-                    "pattern": "^0x([0-9a-fA-F]{2})+$",
-                    "maxLength": 16384
+                    "maxLength": 16384,
+                    "pattern": "^0x([0-9a-fA-F]{2})+$"
                   },
                   "waitSeconds": {
                     "type": "integer",
@@ -1048,7 +1546,7 @@
       "get": {
         "operationId": "wrackline_monitor",
         "summary": "Health of every component at once (the monitoring board's data)",
-        "description": "Check every deployed component at once: the Wrackline watches and gates, the decision breaker, the automatic-detection breaker, and the clearing engine. Each reports a status (ok, info, warning, critical, or unknown if its reads failed), a one-line headline and key metrics. Every reactive contract here goes silent with no error when it owes REACT, so this is the check that something is still listening. 'unknown' is never healthy.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Check every deployed component at once: the Wrackline watches and gates, the decision breaker, the automatic-detection breaker, and the clearing engine. Each reports a status (ok, info, warning, critical, or unknown if its reads failed), a one-line headline and key metrics. Every reactive contract here goes silent with no error when it owes REACT, so this is the check that something is still listening. 'unknown' is never healthy.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 10 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -1073,6 +1571,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -1083,8 +1591,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1101,7 +1638,7 @@
       "get": {
         "operationId": "breaker_diagnose",
         "summary": "Diagnose a circuit breaker (decision or detection) and its receivers",
-        "description": "Check a breaker watch on Lasna (kind 'decision' for a guardian-triggered breaker, 'detection' for the automatic detector) and every receiver it freezes. Flags an unfunded or indebted watch (a trip that would never freeze), destinations not set, a receiver that trusts a different watch, a latched detector, and a frozen GLOBAL scope. Defaults to the live decision breaker.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Check a breaker watch on Lasna (kind 'decision' for a guardian-triggered breaker, 'detection' for the automatic detector) and every receiver it freezes. Flags an unfunded or indebted watch (a trip that would never freeze), a PAUSED watch, destinations not set, a receiver that trusts a different watch, a pending guardian handover, a latched detector, and a frozen GLOBAL scope. For the recorded decision breaker it also returns the controller's owner and pendingOwner; for the recorded detection breaker, the demo MetricEmitter's OWNER, the ONLY account whose emitWithdrawal is accepted (any other sender reverts NotOwner). Defaults to the live decision breaker.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 4 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -1126,6 +1663,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -1136,8 +1683,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1176,7 +1752,7 @@
       "get": {
         "operationId": "breaker_get_scope",
         "summary": "Is a scope frozen, by whom, and is an unfreeze pending",
-        "description": "Read a scope on a breaker receiver: frozen or not (a scope also reads frozen when GLOBAL is frozen), who froze it and in which origin transaction, and any pending unfreeze with whether the chain's clock has passed it. Defaults to the live decision breaker's scope. Pass breaker:'detection' for the detector's.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read a scope on a breaker receiver: frozen or not (a scope also reads frozen when GLOBAL is frozen), who froze it and in which origin transaction, and any pending unfreeze with whether the chain's clock has passed it. Defaults to the live decision breaker's scope. Pass breaker:'detection' for the detector's.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -1201,6 +1777,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -1211,8 +1797,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1270,7 +1885,7 @@
       "get": {
         "operationId": "breaker_get_vault",
         "summary": "Read a guarded vault",
-        "description": "Read a Guardable vault: frozen or not, its scope and breaker, and an account's credited balance. Deposits stay open while frozen; withdrawals revert.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read a Guardable vault: frozen or not, its scope and breaker, and an account's credited balance. Deposits stay open while frozen; withdrawals revert.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -1295,6 +1910,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -1305,8 +1930,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1354,7 +2008,7 @@
       "post": {
         "operationId": "breaker_prepare_trip",
         "summary": "Prepare an unsigned breaker trip (no remote undo)",
-        "description": "Build the UNSIGNED trip transaction for the guardian controller on Sepolia. Once delivered it freezes the scope on every destination chain. There is NO remote undo: unfreezing is local to each chain, guardian-only and timelocked. The GLOBAL scope (0x00..00) freezes every guarded contract. Confirm intent with the user before they sign.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build the UNSIGNED trip transaction for the guardian controller on Sepolia. Once delivered it freezes the scope on every destination chain. There is NO remote undo: unfreezing is local to each chain, guardian-only and timelocked. The GLOBAL scope (0x00..00) freezes every guarded contract. Confirm intent with the user before they sign.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -1371,6 +2025,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1399,8 +2063,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1450,7 +2143,7 @@
       "post": {
         "operationId": "breaker_prepare_unfreeze",
         "summary": "Prepare an unsigned local unfreeze step",
-        "description": "Build the UNSIGNED unfreeze step on a receiver: 'request' starts the timelock, 'execute' lifts the freeze once the chain's clock passes it, 'cancel' abandons a pending one. Local guardian only, this chain only.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build the UNSIGNED unfreeze step on a receiver: 'request' starts the timelock, 'execute' lifts the freeze once the chain's clock passes it, 'cancel' abandons a pending one. Local guardian only, this chain only.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -1467,6 +2160,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1495,8 +2198,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1551,7 +2283,7 @@
       "post": {
         "operationId": "breaker_prepare_rearm",
         "summary": "Prepare an unsigned detector re-arm",
-        "description": "Build the UNSIGNED re-arm for a latched detector on Lasna. After a trip the detector will not trip again until re-armed, so a persistent condition cannot loop. Owner only. Handle the alert first.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build the UNSIGNED re-arm for a latched detector on Lasna. After a trip the detector will not trip again until re-armed, so a persistent condition cannot loop. Owner only. Handle the alert first.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -1568,6 +2300,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1596,8 +2338,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1626,11 +2397,164 @@
         }
       }
     },
+    "/v1/breaker/prepare/handover": {
+      "post": {
+        "operationId": "breaker_prepare_handover",
+        "summary": "Prepare one unsigned step (propose or accept) of a two-step owner or guardian handover",
+        "description": "Build one UNSIGNED step of a two-step handover. role 'owner' is the guardian controller's ownership on Sepolia (propose = transferOwnership(next) from the current owner; accept = acceptOwnership() from the proposed owner, which also revokes the previous owner's guardian role and makes the new owner a guardian). role 'guardian' is a breaker receiver's local guardian on Base Sepolia (propose = setGuardian(next) from the current guardian; accept = acceptGuardian() from the proposed guardian). Nothing changes until the accept step is mined. The relay broadcasts only the accept steps: the current holder signs and sends the propose step from their own wallet.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "guardian"
+                    ]
+                  },
+                  "step": {
+                    "type": "string",
+                    "enum": [
+                      "propose",
+                      "accept"
+                    ]
+                  },
+                  "next": {
+                    "description": "Required for propose: the incoming owner or guardian.",
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "breaker": {
+                    "description": "Which receiver for role 'guardian'. Default decision.",
+                    "type": "string",
+                    "enum": [
+                      "decision",
+                      "detection"
+                    ]
+                  },
+                  "controller": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "receiver": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                },
+                "required": [
+                  "role",
+                  "step"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/clearing/diagnose": {
       "get": {
         "operationId": "clearing_diagnose",
         "summary": "Diagnose the clearing engine and its bindings",
-        "description": "Check the clearing engine on Lasna: funding (an indebted engine means a closed epoch never clears, silently), and that the engine, ledger and settlement vault are bound to each other.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Check the clearing engine on Lasna: funding (an indebted engine means a closed epoch never clears, silently), and that the engine, ledger and settlement vault are bound to each other.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 4 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -1655,6 +2579,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -1665,8 +2599,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1693,7 +2656,7 @@
       "get": {
         "operationId": "clearing_get_epoch",
         "summary": "Read a clearing epoch: obligations, expected netting, engine progress, settlement",
-        "description": "Read one epoch: its obligations from the ledger, the expected netting (gross, net per participant, the payments, the amount moved), the engine's progress (close seen, obligations seen, cleared), and the vault's settlement (settled, participant balances). Defaults to the ledger's current epoch. Single token, single chain. If `obligationsComplete` is false the netting preview is partial; `obligationsScan.truncated` says whether the log walk hit its window cap.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Read one epoch: its obligations from the ledger, the expected netting (gross, net per participant, the payments, the amount moved, and whether the ledger or engine limits refuse it), the engine's progress (close seen, obligations seen, cleared, FAILED), the ledger's limits and the open epoch's participant count, and the vault's view (settled, unwound, closedAt, unwindableAt, unwindable now, the lockers, and per participant the FREE balance and the amount LOCKED in this epoch). A failed epoch moves nothing and returns every lock; an unwindable one can be unwound by anyone (clearing_prepare_unwind). Defaults to the ledger's current epoch. Single token, single chain. If `obligationsComplete` is false the netting preview is partial; `obligationsScan.truncated` says whether the log walk hit its window cap.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 25 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -1718,6 +2681,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -1728,8 +2701,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1746,8 +2748,8 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[0-9]+$",
-              "maxLength": 78
+              "maxLength": 78,
+              "pattern": "^[0-9]+$"
             }
           },
           {
@@ -1767,7 +2769,7 @@
       "post": {
         "operationId": "clearing_preview",
         "summary": "Preview multilateral netting for supplied obligations (offline)",
-        "description": "Compute the multilateral netting the engine would run, for obligations you supply, without touching a chain. Returns gross, each participant's net, the minimal payments (at most n-1) and the amount moved.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Compute the multilateral netting the engine would run, for obligations you supply, without touching a chain. Returns gross, each participant's net, the minimal payments (at most n-1) and the amount moved, plus `ok` and `reason`: whether the ledger would refuse the obligations (more than maxObligations, an amount below minAmount) or the engine would FAIL the epoch (more than 32 obligations, more than maxParticipants, an amount outside 1..2^128-1, a zero or self party). A failed epoch moves nothing. Pass the ledger's limits (clearing_get_epoch returns them); without them only the engine's fixed limits are checked.\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
         "tags": [
           "read"
         ],
@@ -1784,6 +2786,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1812,8 +2824,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1831,6 +2872,8 @@
                 "type": "object",
                 "properties": {
                   "obligations": {
+                    "minItems": 1,
+                    "maxItems": 64,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -1845,19 +2888,31 @@
                         },
                         "amount": {
                           "type": "string",
-                          "pattern": "^[0-9]+$",
-                          "maxLength": 78
+                          "maxLength": 78,
+                          "pattern": "^[0-9]+$"
                         }
                       },
                       "required": [
                         "debtor",
                         "creditor",
                         "amount"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 64
+                      ]
+                    }
+                  },
+                  "maxParticipants": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 16
+                  },
+                  "maxObligations": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                  },
+                  "minAmount": {
+                    "type": "string",
+                    "maxLength": 78,
+                    "pattern": "^[0-9]+$"
                   }
                 },
                 "required": [
@@ -1873,8 +2928,8 @@
     "/v1/clearing/prepare/register": {
       "post": {
         "operationId": "clearing_prepare_register",
-        "summary": "Prepare an unsigned obligation registration (sender is the debtor)",
-        "description": "Build the UNSIGNED registration of an obligation the SENDER owes to `creditor`, in the ledger's current epoch. The sender is always the debtor: nobody can register a debt in someone else's name. Amount in the token's units (6 decimals for the demo token).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "summary": "Prepare an unsigned obligation registration (sender is the debtor; deposits first if the free balance is short)",
+        "description": "Build the UNSIGNED registration of an obligation the SENDER (`debtor`) owes to `creditor`, in the ledger's current epoch. The sender is always the debtor: nobody can register a debt in someone else's name. Registering LOCKS the amount from the debtor's FREE balance in the settlement vault until the epoch settles or is unwound, so the debtor must DEPOSIT FIRST. With `debtor`, every ledger check is read from the chain (vault bound, minimum amount, epoch full, participant cap, free balance) and, if the free balance is short, the result starts with approve + deposit of the difference. Without `debtor` only the register step is returned and the balance is NOT checked. Amount in the token's units (6 decimals for the demo token).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 2 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -1899,6 +2954,16 @@
               }
             }
           },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Body too large.",
             "content": {
@@ -1919,8 +2984,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1943,8 +3037,13 @@
                   },
                   "amount": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 78
+                    "maxLength": 39,
+                    "pattern": "^[0-9]+$"
+                  },
+                  "debtor": {
+                    "description": "The account that will sign (the debtor). Enables the balance and limit checks.",
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
                   },
                   "ledger": {
                     "type": "string",
@@ -1966,7 +3065,7 @@
       "post": {
         "operationId": "clearing_prepare_close",
         "summary": "Prepare an unsigned epoch close",
-        "description": "Build the UNSIGNED close of the current epoch. Clearer only. The engine nets the epoch once it has seen every obligation, then the vault moves only the net. Check clearing_diagnose first: an unfunded engine means the epoch never clears.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build the UNSIGNED close of the current epoch. The clearer may close at any time; anyone may close an epoch that has been open for the vault's SETTLEMENT_TIMEOUT (the ledger's openClosableAt). The engine nets the epoch once it has seen every obligation, then the vault moves only the net (one settlement callback per epoch, even a balanced one). Check clearing_diagnose first: an unfunded engine means the epoch never clears and its collateral stays locked until someone unwinds it.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -1983,6 +3082,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2011,8 +3120,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2045,7 +3183,7 @@
       "post": {
         "operationId": "clearing_prepare_deposit",
         "summary": "Prepare unsigned settlement deposit or withdrawal",
-        "description": "Build UNSIGNED transactions to deposit collateral into the settlement vault (approve + deposit) or withdraw credited balance. Net payers need enough deposited before an epoch settles, or they get a recorded shortfall.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build UNSIGNED transactions to deposit collateral into the settlement vault (approve + deposit) or withdraw FREE balance. Deposit BEFORE registering an obligation: registering locks the amount from the free balance. Locked collateral is not withdrawable until its epoch settles or is unwound.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -2062,6 +3200,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2090,8 +3238,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2117,8 +3294,8 @@
                   },
                   "amount": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 78
+                    "maxLength": 78,
+                    "pattern": "^[0-9]+$"
                   },
                   "vault": {
                     "type": "string",
@@ -2140,11 +3317,11 @@
         }
       }
     },
-    "/v1/clearing/prepare/cover-shortfall": {
+    "/v1/clearing/prepare/unwind": {
       "post": {
-        "operationId": "clearing_prepare_cover_shortfall",
-        "summary": "Prepare an unsigned shortfall cover",
-        "description": "Build the UNSIGNED cover of a recorded shortfall. It only ever moves the payer's own deposited funds to the receiver the engine named for that epoch.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "operationId": "clearing_prepare_unwind",
+        "summary": "Prepare an unsigned unwind of an epoch whose settlement missed its deadline",
+        "description": "Build the UNSIGNED unwind of a closed epoch whose settlement did not land by its deadline (closedAt + the vault's SETTLEMENT_TIMEOUT). Anyone may send it. It returns every participant's locked collateral to their free balance WITHOUT netting, and a settlement callback that arrives later is ignored. The result includes the epoch's state read from the vault (`status.unwindable` false means it would revert now: NotClosed, AlreadyFinal or TooEarly).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -2161,6 +3338,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2189,8 +3376,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2209,21 +3425,8 @@
                 "properties": {
                   "epoch": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 78
-                  },
-                  "from": {
-                    "type": "string",
-                    "pattern": "^0x[0-9a-fA-F]{40}$"
-                  },
-                  "to": {
-                    "type": "string",
-                    "pattern": "^0x[0-9a-fA-F]{40}$"
-                  },
-                  "amount": {
-                    "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 78
+                    "maxLength": 78,
+                    "pattern": "^[0-9]+$"
                   },
                   "vault": {
                     "type": "string",
@@ -2231,10 +3434,7 @@
                   }
                 },
                 "required": [
-                  "epoch",
-                  "from",
-                  "to",
-                  "amount"
+                  "epoch"
                 ],
                 "additionalProperties": false
               }
@@ -2246,8 +3446,8 @@
     "/v1/prepare/commit": {
       "post": {
         "operationId": "wrackline_prepare_commit",
-        "summary": "Prepare unsigned approve + commit transactions",
-        "description": "Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet. COMMIT BEFORE THE ORIGIN EVENT: an event that arrives first is consumed and is not retroactively released. `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "summary": "Prepare unsigned approve + commit transactions (sponsor-bound id, optional required outcome)",
+        "description": "Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet, from `sponsor`: the returned commitmentId is bound to the sponsor and the required outcome, so a different sender creates a different commitment. COMMIT BEFORE THE ORIGIN EVENT: a proof recorded before the commit can never release it. `requiredTopic0` limits which origin event may release it (for a Talos saga, 'talosSagaRecovered' so a rolled-back saga cannot pay). `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay (at least 600 s). After the origin event's callback lands, someone must RELEASE it (wrackline_prepare_release).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -2264,6 +3464,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2292,8 +3502,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2316,8 +3555,8 @@
                   },
                   "originChainId": {
                     "type": "integer",
-                    "exclusiveMinimum": true,
                     "minimum": 0,
+                    "exclusiveMinimum": true,
                     "maximum": 9007199254740991
                   },
                   "originContract": {
@@ -2328,35 +3567,59 @@
                     "type": "string",
                     "pattern": "^0x[0-9a-fA-F]{64}$"
                   },
+                  "sponsor": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$",
+                    "description": "The account that will sign and send the commit."
+                  },
                   "beneficiary": {
                     "type": "string",
                     "pattern": "^0x[0-9a-fA-F]{40}$"
                   },
                   "token": {
+                    "description": "Default: Talos' 6-decimal demo USDC on Base Sepolia.",
                     "type": "string",
-                    "pattern": "^0x[0-9a-fA-F]{40}$",
-                    "description": "Default: Talos' 6-decimal demo USDC on Base Sepolia."
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
                   },
                   "amount": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 39
+                    "maxLength": 39,
+                    "pattern": "^[0-9]+$"
                   },
                   "minOriginAmount": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 39
+                    "maxLength": 39,
+                    "pattern": "^[0-9]+$"
                   },
                   "reclaimAfter": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 20
+                    "maxLength": 20,
+                    "pattern": "^[0-9]+$"
+                  },
+                  "requiredTopic0": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "any",
+                          "talosSagaRecovered",
+                          "talosSagaRolledBack",
+                          "clearaSettlementExecuted"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^0x[0-9a-fA-F]{64}$"
+                      }
+                    ],
+                    "description": "Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'talosSagaRecovered', 'talosSagaRolledBack', 'clearaSettlementExecuted', or a raw 32-byte topic0."
                   }
                 },
                 "required": [
                   "originChainId",
                   "originContract",
                   "key",
+                  "sponsor",
                   "beneficiary",
                   "amount",
                   "reclaimAfter"
@@ -2368,11 +3631,11 @@
         }
       }
     },
-    "/v1/prepare/reclaim": {
+    "/v1/prepare/release": {
       "post": {
-        "operationId": "wrackline_prepare_reclaim",
-        "summary": "Prepare an unsigned reclaim",
-        "description": "Build the UNSIGNED reclaim transaction for a commitment. The only recovery when no origin event comes. Sponsor only, only while Funded, only at or after reclaimAfter by the chain's clock.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "operationId": "wrackline_prepare_release",
+        "summary": "Prepare an unsigned release against the gate's proof (finds the proof if no eventId is given)",
+        "description": "Build the UNSIGNED release(commitmentId, eventId) that pays a funded commitment's beneficiary against the gate's recorded proof of the origin event. Anyone may send it; it can only pay the recorded beneficiary. Without `eventId` it searches the gate's Proven events for the commitment's key (and required outcome), walking back up to `lookbackSeconds` (default 6 h) or from `fromBlock`, and picks a proof recorded AFTER the commit with an origin amount at least the commitment's minimum. The result carries the commitment, the proof, `check` (the gate's own checks, run offline: NotFunded, NotProven, WrongKey, WrongOutcome, ProvenBeforeCommit, BelowMinimum) and `search` (where the scan stopped; an incomplete scan that found nothing does NOT mean there is no proof). No transaction is returned when the check fails. Release promptly: from reclaimAfter the sponsor can reclaim it.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 20 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -2389,6 +3652,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2417,8 +3690,176 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gate": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "commitmentId": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  },
+                  "eventId": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$"
+                  },
+                  "lookbackSeconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 86400
+                  },
+                  "fromBlock": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "pattern": "^[0-9]+$"
+                  }
+                },
+                "required": [
+                  "commitmentId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prepare/reclaim": {
+      "post": {
+        "operationId": "wrackline_prepare_reclaim",
+        "summary": "Prepare an unsigned reclaim",
+        "description": "Build the UNSIGNED reclaim transaction for a commitment. The only recovery when no origin event comes. Sponsor only, only while Funded, only at or after reclaimAfter by the chain's clock.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2458,7 +3899,7 @@
       "post": {
         "operationId": "wrackline_prepare_claim",
         "summary": "Prepare an unsigned claim of escrowed payout",
-        "description": "Build the UNSIGNED claim transaction for a payout that could not be sent directly and was credited to escrow. Beneficiary only.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build the UNSIGNED claim transaction for a payout that could not be sent directly and was credited to escrow. Beneficiary only.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -2475,6 +3916,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2503,8 +3954,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2541,7 +4021,7 @@
       "post": {
         "operationId": "wrackline_prepare_fund_watch",
         "summary": "Prepare an unsigned REACT deposit for a watch",
-        "description": "Build the UNSIGNED depositTo transaction that funds a watch on Reactive Lasna. It repays any debt first and credits the rest to reserves. It fixes delivery of NEW events only. Missed events are not replayed. valueWei is in REACT wei (1 REACT = 1000000000000000000).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build the UNSIGNED depositTo transaction that funds a watch on Reactive Lasna. It repays any debt first and credits the rest to reserves. It fixes delivery of NEW events only. Missed events are not replayed. valueWei is in REACT wei (1 REACT = 1000000000000000000).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -2558,6 +4038,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2586,8 +4076,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2610,8 +4129,8 @@
                   },
                   "valueWei": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 78
+                    "maxLength": 78,
+                    "pattern": "^[0-9]+$"
                   }
                 },
                 "required": [
@@ -2628,7 +4147,7 @@
       "post": {
         "operationId": "wrackline_prepare_fund_gate",
         "summary": "Prepare an unsigned ETH deposit for a gate",
-        "description": "Build the UNSIGNED depositTo transaction that funds a gate at the Base Sepolia callback proxy. The gate pays for every callback in ETH, and a gate in debt receives no callbacks with no error. valueWei is in wei.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key.",
+        "description": "Build the UNSIGNED depositTo transaction that funds a gate at the Base Sepolia callback proxy. The gate pays for every callback in ETH, and a gate in debt receives no callbacks with no error. valueWei is in wei.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
         "tags": [
           "prepare (unsigned transactions)"
         ],
@@ -2645,6 +4164,16 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2673,8 +4202,37 @@
               }
             }
           },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2697,8 +4255,8 @@
                   },
                   "valueWei": {
                     "type": "string",
-                    "pattern": "^[0-9]+$",
-                    "maxLength": 78
+                    "maxLength": 78,
+                    "pattern": "^[0-9]+$"
                   }
                 },
                 "required": [
@@ -2721,6 +4279,16 @@
         "responses": {
           "200": {
             "description": "ok"
+          },
+          "403": {
+            "description": "host_not_allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -2783,7 +4351,10 @@
                   "payload_too_large",
                   "writes_disabled",
                   "rate_limited",
+                  "host_not_allowed",
+                  "origin_not_allowed",
                   "upstream_error",
+                  "deadline_exceeded",
                   "not_found",
                   "internal_error"
                 ]
@@ -2812,7 +4383,15 @@
               },
               "reason": {
                 "type": "string",
-                "description": "On upstream_error: a stable class such as upstream_http, upstream_timeout, upstream_rpc_error, contract_reverted, contract_no_data."
+                "description": "On upstream_error and deadline_exceeded: a stable class such as upstream_http, upstream_timeout, upstream_rpc_error, contract_reverted, contract_no_data, deadline_exceeded, aborted."
+              },
+              "cost": {
+                "type": "integer",
+                "description": "On a read-budget 429: what the route costs."
+              },
+              "retryAfter": {
+                "type": "integer",
+                "description": "On a read-budget 429: seconds to wait (also in the Retry-After header)."
               },
               "detail": {
                 "type": "string",
@@ -2845,7 +4424,7 @@
   "x-limits": [
     {
       "id": "routed-not-settled",
-      "text": "ROUTED is not SETTLED. Wrackline releases a payout when an origin event is proven. It does not prove the origin obligation is economically complete."
+      "text": "ROUTED is not SETTLED. Wrackline releases a payout against a proven origin event. It does not prove the origin obligation is economically complete."
     },
     {
       "id": "no-absence-detection",
@@ -2853,11 +4432,15 @@
     },
     {
       "id": "no-delivery-ack",
-      "text": "Reactive Network gives no acknowledgement for a callback. 'requested' means asked, not delivered. The gate's Wracklined event is the proof."
+      "text": "Reactive Network gives no acknowledgement for a callback. 'requested' means asked, not delivered. The gate's Proven event, in the callback transaction, is the proof that it landed. It moves no money: the payout needs a separate release transaction (anyone may send it), whose Wracklined event is the receipt."
     },
     {
       "id": "commit-before-event",
-      "text": "Commit before the event. An event that arrives with no funded commitment is consumed and is not retroactively released."
+      "text": "Commit before the event. A proof releases only commitments funded BEFORE it was recorded (exact on-chain ordering). A proof recorded before the commit can never release it."
+    },
+    {
+      "id": "release-race",
+      "text": "Release promptly. From reclaimAfter the sponsor can reclaim a commitment that is still funded, even if its proof has landed and nobody has released it yet."
     },
     {
       "id": "debt-is-silent",

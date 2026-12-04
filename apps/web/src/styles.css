@@ -7,7 +7,7 @@
   --line: #e2e2e0;
   --ok: #1f7a4d;
   --info: #2f5d9f;
-  --warning: #a36500;
+  --warning: #945c00; /* 5.2:1 on --bg, 5.5:1 under white text (WCAG AA; axe in the browser smoke test) */
   --unknown: #6a4c93;
   --critical: #b3261e;
   --accent: #1d1d1f;
@@ -36,6 +36,9 @@ a { color: var(--info); }
 nav { display: flex; gap: 4px; flex: 1; }
 nav a { padding: 6px 12px; border-radius: 6px; text-decoration: none; color: var(--ink); }
 nav a.active { background: var(--ink); color: #fff; }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.steps:focus { outline: none; }
+.steps:focus-visible { outline: 2px solid var(--info); }
 .wallet { text-align: right; }
 
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
@@ -115,4 +118,4 @@ textarea { width: 100%; font-family: ui-monospace, monospace; }
 .shortfall { margin-bottom: 8px; }
 
 .limits { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85em; }
-.limits h4 { margin: 0 0 4px; color: var(--ink); }
+.limits h2 { margin: 0 0 4px; color: var(--ink); font-size: 1em; }

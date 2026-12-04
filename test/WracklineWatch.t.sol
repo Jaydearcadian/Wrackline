@@ -179,11 +179,22 @@ contract WracklineWatchTest is OmniTest {
         assertGe(req.gasLimit, 100_000, "network ignores requests under 100k gas");
 
         assertEq(bytes4(req.payload), IWracklineGate.route.selector);
-        (address slot0, uint256 originChain, address emitter, bytes32 key, uint256 amt, uint256 txh, uint256 idx) =
-            abi.decode(_stripSelector(req.payload), (address, uint256, address, bytes32, uint256, uint256, uint256));
+        (
+            address slot0,
+            uint256 originChain,
+            address emitter,
+            bytes32 key,
+            uint256 topic0,
+            uint256 amt,
+            uint256 txh,
+            uint256 idx
+        ) = abi.decode(
+            _stripSelector(req.payload), (address, uint256, address, bytes32, uint256, uint256, uint256, uint256)
+        );
         assertEq(slot0, address(0), "slot 0 is the reserved placeholder");
         assertEq(originChain, SEPOLIA);
         assertEq(emitter, CLEARA);
+        assertEq(topic0, OriginEvents.CLEARA_SETTLEMENT_EXECUTED, "topic0 forwarded so a commitment can pick one");
         assertEq(key, obligation, "key is topic1 = obligationId");
         assertEq(amt, amount, "amount decoded from data word 5");
         assertEq(txh, 0xAAAA);
@@ -195,8 +206,10 @@ contract WracklineWatchTest is OmniTest {
 
         assertEq(watch.requested(), 1);
         MockSystem.Request memory req = _lastRequest();
-        (, uint256 originChain, address emitter, bytes32 key, uint256 amt, uint256 txh, uint256 idx) =
-            abi.decode(_stripSelector(req.payload), (address, uint256, address, bytes32, uint256, uint256, uint256));
+        (, uint256 originChain, address emitter, bytes32 key, uint256 topic0, uint256 amt, uint256 txh, uint256 idx) = abi.decode(
+            _stripSelector(req.payload), (address, uint256, address, bytes32, uint256, uint256, uint256, uint256)
+        );
+        assertEq(topic0, OriginEvents.TALOS_SAGA_RECOVERED);
         assertEq(originChain, BASE_SEPOLIA);
         assertEq(emitter, RealTalosFixture.VAULT);
         assertEq(key, RealTalosFixture.SAGA_ID);
