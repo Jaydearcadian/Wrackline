@@ -10,6 +10,12 @@ export interface ClientOptions {
   timeoutMs?: number;
   /** Retries on transport errors. Default 2. */
   retryCount?: number;
+  /**
+   * Group concurrent reads into JSON-RPC batch requests. Default off. The web app turns it on: a monitor sweep issues
+   * dozens of reads at once, and Base Sepolia's public RPC answers bursts with HTTP 429. All three default RPCs accept
+   * batches (checked 2026-12-04).
+   */
+  batch?: boolean;
 }
 
 /**
@@ -25,7 +31,7 @@ export function createClients(opts: ClientOptions = {}): Clients {
     const url = opts.rpc?.[key] ?? env ?? info.defaultRpc;
     return createPublicClient({
       chain: info.chain,
-      transport: http(url, { timeout: opts.timeoutMs ?? 20_000, retryCount: opts.retryCount ?? 2 }),
+      transport: http(url, { timeout: opts.timeoutMs ?? 20_000, retryCount: opts.retryCount ?? 2, batch: opts.batch ? { batchSize: 25, wait: 20 } : false }),
     }) as PublicClient;
   };
   return { sepolia: make("sepolia"), baseSepolia: make("baseSepolia"), lasna: make("lasna") };

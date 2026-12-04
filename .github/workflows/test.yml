@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install and test the SDK, MCP server, API and skill
+      - name: Install, build and test the SDK, MCP server, API, skill and web app
         run: |
           npm ci
           npm test

@@ -1,6 +1,6 @@
 # Building on Wrackline
 
-Developer tools for three pieces of one stack. Everything here is **testnet, unaudited**, and every example below was run
+Developer tools for one reactive stack used three ways (release, freeze, net), plus the two origin systems it watches. Everything here is **testnet, unaudited**, and every example below was run
 against the live deployments before being written down.
 
 | Slice | What it is | Real contracts behind it |
@@ -8,12 +8,18 @@ against the live deployments before being written down.
 | **`wrackline`** (full stack) | Lock a payout, watch an origin chain, release it when an event is proven, reclaim if none comes | `WracklineWatch` (Lasna) and `WracklineGate` (Base Sepolia) |
 | **`talos`** (recoverability) | Escrow a saga, forward part of it, unwind the rest if a dependent leg fails | The owner's `TalosSagaVault`, unmodified |
 | **`cleara`** (settlement) | Signed authorization, then a debtor-executed settlement that emits `SettlementExecuted` | The owner's `SettlementAdapterV2`, unmodified |
+| **`breaker`** (freeze) | A guardian's decision, or a detector's rule breach, on one chain freezes guarded contracts on another. Unfreeze is local and timelocked | `GuardianController`, `BreakerWatch` / `DetectionWatch`, `BreakerReceiver`, `FreezableVault` |
+| **`clearing`** (net) | Debtors register obligations, the clearer closes an epoch, the engine nets it on Lasna and the vault moves only the net | `ObligationLedger`, `ClearingEngine`, `SettlementVault` |
+| **`monitorAll`** | One health sweep over every deployed component, for a dashboard, an alert job or an agent | all of the above |
+
+Surfaces: the SDK, an MCP server, an HTTP API, an agent skill, a deploy script for your own stacks, and a web app with a
+monitoring board (`apps/web`).
 
 ## Read this first: what the slices are not
 
-- **`cleara` is the source-chain *settlement* adapter, not Cleara's clearing engine.** Cleara's clearing, which nets
-  reciprocal obligations, runs on Creditcoin and is not part of anything here. The slice is named `cleara`, never
-  "clearing".
+- **`cleara` is the source-chain *settlement* adapter, not Cleara's clearing engine.** Cleara's own clearing runs on
+  Creditcoin and is not part of anything here. The `clearing` slice is a separate engine designed on Reactive Network
+  (`docs/CLEARING_DESIGN.md`), not Cleara's.
 - **The live Cleara and Talos contracts are not independent.** They are the owner's unmodified code, freshly deployed for
   this buildathon by the same operator who runs Wrackline. Anything you demonstrate against them shows the pieces working
   together, not an unrelated party's event releasing a payout.
@@ -55,8 +61,11 @@ did not configure for writes cannot be asked to write. When on, the relay:
 - allows only the **contracts and functions in this stack** (an allowlist per chain). The gate's `commit`, `reclaim`,
   `claim` and `coverDebt`; the watch's `coverDebt`, `pause`, `resume`, `setGate`; `depositTo` on the Reactive system
   contract and callback proxies; `approve` on the two demo tokens; the Talos vault's four lifecycle calls; Cleara's
-  `authorizeSettlement` and `executeSettlement`. **No** transfers, no mint, no contract creation, no plain value sends, no
-  gate `route`, no ownership or upgrade functions;
+  `authorizeSettlement` and `executeSettlement`; the breaker controller's `trip`; each receiver's `requestUnfreeze`,
+  `executeUnfreeze`, `cancelUnfreeze`; the guarded vaults' `deposit` and `withdraw`; the detector's `rearm`; the ledger's
+  `register` and `requestClearing`; the settlement vault's `deposit`, `withdraw`, `coverShortfall`; `coverDebt` on the
+  reactive contracts. **No** transfers, no mint, no contract creation, no plain value sends, no gate `route`, no receiver
+  `trip` (callback-proxy only), no vault `applyNetting`, no `setGuardian`, no ownership or upgrade functions;
 - refuses the right address on the wrong chain, value on a non-payable function, and calldata that does not decode;
 - never lets the caller name a chain, an RPC URL or a key: the signed bytes name their own chain, and unknown fields are
   rejected;
@@ -207,6 +216,67 @@ A Talos full unwind emits `SagaRecovered` (after a forward effect) or `SagaRolle
 
 The locally computed EIP-712 digest equals the digest the live adapter computes (tested against the chain).
 
+### Breaker: freeze, and check that a freeze would actually land
+
+```ts
+import { breaker, createClients, DEPLOYMENTS } from "@wrackline/sdk";
+const B = DEPLOYMENTS.breaker;
+
+const d = await breaker.diagnoseBreaker(clients, B.lasna.watch, "decision");     // or DEPLOYMENTS.detection..., "detection"
+d.findings;   // reactive-in-debt, destinations-not-set, receiver-wrong-sender, global-frozen, detector-latched, ...
+
+const s = await breaker.getScopeState(clients, B.baseSepolia.receiver, B.scope);
+s.frozen;              // what a guarded contract sees (this scope OR global)
+s.unfreezeExecutable;  // judged by the chain's clock
+
+const trip = breaker.prepareTrip(B.sepolia.controller, B.scope, "suspected exploit");   // guardian only, no remote undo
+const req  = breaker.prepareRequestUnfreeze(B.baseSepolia.receiver, B.scope);           // local guardian, then wait
+const exec = breaker.prepareExecuteUnfreeze(B.baseSepolia.receiver, B.scope);
+```
+
+`breaker.scopeOf(label)` is `keccak256(label)`, the convention the live deployments use. `breaker.GLOBAL_SCOPE` (zero)
+freezes every guarded contract on every destination. A detector that tripped stays latched until its owner calls
+`prepareRearmDetector(watch)`; re-arming does not unfreeze anything.
+
+### Clearing: preview the netting, then run an epoch
+
+```ts
+import { clearing, DEPLOYMENTS } from "@wrackline/sdk";
+const C = DEPLOYMENTS.clearing;
+
+clearing.previewClearing([{ debtor: A, creditor: B, amount: 100n }, { debtor: B, creditor: C, amount: 80n }, { debtor: C, creditor: A, amount: 60n }]);
+// { gross: 240n, moved: 40n, payments: [A->B 20, A->C 20], net }   the same greedy netting the engine runs on-chain
+
+const ledger = await clearing.getLedgerState(clients, C.baseSepolia.ledger);   // open epoch, count, clearer, token
+const obs = await clearing.getEpochObligations(clients, C.baseSepolia.ledger, 0n, { fromBlock: C.ledgerDeployedAtBlock });
+const eng = await clearing.getEngineEpoch(clients, C.lasna.engine, 0n);        // closeSeen, obligationsSeen, cleared
+const set = await clearing.getSettlement(clients, C.baseSepolia.vault, 0n, [A, B, C], [{ from: A, to: B }]);
+
+clearing.prepareRegisterObligation(C.baseSepolia.ledger, creditor, amount);   // the SENDER is the debtor
+clearing.prepareRequestClearing(C.baseSepolia.ledger);                        // clearer only
+clearing.prepareSettlementDeposit(C.baseSepolia.vault, token, amount);        // approve + deposit
+clearing.prepareCoverShortfall(C.baseSepolia.vault, epoch, from, to, amount);
+```
+
+`getEpochObligations` walks the ledger's logs backwards in 200-block windows (the Base public RPC's limit, about 40
+seconds each). Pass `fromBlock`/`toBlock` for an old epoch; a time look-back alone misses events as they age.
+
+### One health sweep: `monitorAll`
+
+```ts
+import { monitorAll } from "@wrackline/sdk";
+const r = await monitorAll(clients);
+r.overall;       // ok | info | warning | unknown | critical. `unknown` (reads failed) ranks WORSE than warning
+r.components;    // wrackline-live, wrackline-failure-demo, breaker-decision, breaker-detection, clearing:
+                 //   { status, headline, metrics, findings, addresses, error? }
+```
+
+Every component is read independently. One whose reads fail is reported `unknown`, never healthy: silence is the failure
+this stack has to catch. `getReactiveHealth(clients, address)` is the shared funding check behind every reactive contract.
+
+`createClients({ batch: true })` groups concurrent reads into JSON-RPC batches. The web app uses it because a sweep sends
+dozens of reads at once and Base Sepolia's public RPC answers bursts with HTTP 429.
+
 ### Contract ABIs
 
 Generated from the compiled contracts, so they cannot drift: `forge build && origins/build.sh && npm run gen:abis`. A test
@@ -216,7 +286,7 @@ fails if the committed `abis.ts` is stale.
 
 ## MCP server: `@wrackline/mcp`
 
-Sixteen tools over stdio by default, plus one write tool that is **not even listed** unless the operator sets `WRACKLINE_ENABLE_WRITE=1`. The sixteen are annotated `readOnlyHint: true`, `destructiveHint: false`. The write tool is annotated `readOnlyHint: false`, `destructiveHint: true` (a mined transaction cannot be undone), so a client that asks for confirmation will.
+Thirty tools over stdio by default, plus one write tool that is **not even listed** unless the operator sets `WRACKLINE_ENABLE_WRITE=1`. The thirty are annotated `readOnlyHint: true`, `destructiveHint: false`. The write tool is annotated `readOnlyHint: false`, `destructiveHint: true` (a mined transaction cannot be undone), so a client that asks for confirmation will.
 
 ```json
 {
@@ -247,6 +317,16 @@ After `npm install && npm run build`. The `env` block is optional: public RPC de
 | `wrackline_prepare_fund_watch` / `_fund_gate` | prepare | Unsigned REACT / ETH deposits |
 | `wrackline_simulate_transaction` | read | Would it succeed? Gas, nonce, and a decoded revert, before anyone signs |
 | `wrackline_get_transaction` | read | `success`, `reverted`, `pending` or `not-found` |
+| `wrackline_monitor` | read | Every component's health in one call. `unknown` is never healthy |
+| `breaker_diagnose` | read | Breaker or detector watch funding and bindings, and every receiver it fans out to (`kind`: decision or detection) |
+| `breaker_get_scope`, `breaker_get_vault` | read | Is a scope frozen (by itself or GLOBAL), is an unfreeze pending; a guarded vault and an account's balance |
+| `breaker_prepare_trip` | prepare | Unsigned trip. Guardian only, freezes every destination, no remote undo |
+| `breaker_prepare_unfreeze` | prepare | Unsigned `request`, `execute` or `cancel`, on one chain |
+| `breaker_prepare_rearm` | prepare | Unsigned detector re-arm |
+| `clearing_diagnose` | read | Engine funding and the engine/ledger/vault bindings |
+| `clearing_get_epoch` | read | One epoch end to end: obligations, expected netting, engine progress, settlement |
+| `clearing_preview` | read | Net a list of obligations offline |
+| `clearing_prepare_register`, `_close`, `_deposit`, `_cover_shortfall` | prepare | Unsigned clearing writes |
 | `wrackline_send_signed_transaction` | **write**, off by default | Broadcast a transaction you already signed, if it passes the allowlist |
 
 The server's `instructions` carry the limits, so a client that surfaces them tells the agent. Amounts are decimal strings
@@ -286,6 +366,11 @@ uses, validated with an independent OpenAPI validator, and checked by a test aga
 | `POST /v1/transactions/simulate` | `wrackline_simulate_transaction` |
 | `GET /v1/transaction?chain=&hash=` | `wrackline_get_transaction` |
 | `POST /v1/transactions/send` | **write.** `wrackline_send_signed_transaction`. `403 writes_disabled` unless enabled |
+| `GET /v1/monitor` | `wrackline_monitor` |
+| `GET /v1/breaker/diagnose?kind=`, `GET /v1/breaker/scope?breaker=&label=`, `GET /v1/breaker/vault?breaker=&account=` | the breaker reads |
+| `POST /v1/breaker/prepare/trip`, `/unfreeze`, `/rearm` | the breaker prepare tools |
+| `GET /v1/clearing/diagnose`, `GET /v1/clearing/epoch?epoch=`, `POST /v1/clearing/preview` | the clearing reads |
+| `POST /v1/clearing/prepare/register`, `/close`, `/deposit`, `/cover-shortfall` | the clearing prepare tools |
 | `GET /healthz`, `GET /v1/limits` | liveness (states `signs: false, holdsKeys: false`), the limits |
 
 ```bash
@@ -313,6 +398,59 @@ Behaviour you can rely on:
 
 ---
 
+## Deploy your own stack: `script/deploy.sh`
+
+```bash
+cp .env.example .env          # RPCs and options. Never a private key: sign with a Foundry keystore
+script/deploy.sh breaker      # GuardianController (Sepolia), BreakerWatch (Lasna), BreakerReceiver + FreezableVault (Base Sepolia)
+script/deploy.sh detection    # MetricEmitter (Sepolia, demo), DetectionWatch (Lasna), BreakerReceiver + FreezableVault (Base Sepolia)
+script/deploy.sh clearing     # ObligationLedger + SettlementVault (Base Sepolia), ClearingEngine (Lasna)
+```
+
+Signing is `ACCOUNT=<keystore> PASSWORD_FILE=<file>`, or `LOCAL_ANVIL=1` for a local fork only (refused on a real network).
+The script resolves the deploy cycles (`setDestinations` once for the watches; the clearing vault's address is predicted
+from the nonce because the engine's vault is immutable), reads every binding back from the chain, stops at the first
+mismatch, and writes addresses and hashes to `deployments/<stack>.env`. All three paths were run against the live testnets
+on 2026-12-04 into a scratch directory; those test stacks are not the recorded deployments. Options are listed at the top
+of the script and in `.env.example`. Fund the watch or engine generously, then watch it on the board.
+
+---
+
+## Web app: `apps/web`
+
+A static React app that runs entirely in the browser. Reads go straight to the public RPCs through the SDK. Writes go
+through **your own browser wallet** (any EIP-1193 provider, such as MetaMask). There is no server and no key.
+
+```bash
+npm install && npm run build -w @wrackline/sdk
+npm run dev -w @wrackline/web       # local dev server
+npm run build -w @wrackline/web     # static site in apps/web/dist (relative paths, hash routes: host it anywhere)
+```
+
+| Page | Reads | Writes (each through your wallet) |
+|---|---|---|
+| **Monitor** | `monitorAll` every 30 s: an overall banner and one tile per component, with findings, fixes and explorer links | none |
+| **Release** | the watch and gate diagnosis, the origins it watches, any commitment by key, label or id | commit (approve + commit), reclaim, claim escrow, fund the watch or gate |
+| **Freeze** | scope state, receiver guardian and delay, watch or detector state, the guarded vault and your balance | trip (behind a confirm, with a GLOBAL warning), request/execute/cancel unfreeze, re-arm, vault deposit/withdraw, fund the watch |
+| **Net** | ledger, engine, one epoch's obligations, the expected netting, the settlement and open shortfalls; an offline netting scratchpad | register, close the epoch, deposit/withdraw, cover a shortfall, fund the engine |
+
+Every write follows the same path. The form builds the SDK's prepared transactions and shows what each does and what must
+be true. **Simulate and send** then simulates each step as your account (allowlist plus `eth_call`, revert decoded) and
+stops if it would fail, so the wallet is never asked to sign a failing transaction. When the simulation passes, the app
+switches the wallet's network (adding Reactive Lasna if the wallet does not know it), the wallet signs and sends, and the
+app polls the receipt before simulating the next step.
+
+The app adds two **demo-harness** writes to the SDK's allowlist, for this app only: `mint` on Talos' open-mint test USDC
+(to get tokens to deposit) and `emitWithdrawal` on the detection demo's metric emitter. Anyone can already call both
+on-chain. They are deliberately not in the relay's default policy, which still refuses every mint, so the HTTP API's
+broadcast path stays narrower than the app.
+
+RPCs can be overridden at build time with `VITE_WRACKLINE_RPC_SEPOLIA`, `VITE_WRACKLINE_RPC_BASE_SEPOLIA` and
+`VITE_WRACKLINE_RPC_LASNA`. The styling is plain defaults meant to be replaced: class names are stable and colours are CSS
+variables in `src/styles.css`.
+
+---
+
 ## What was verified, and what was not
 
 | Layer | Verified by |
@@ -325,9 +463,12 @@ Behaviour you can rely on:
 | MCP | 23 tests over an in-memory transport and the real stdio binary, including that no tool accepts a key-shaped input and that the write tool is hidden unless enabled |
 | API | 48 tests in-process, over a real socket and through the real binary, including writes off by default, rate limiting and the 403 gate. OpenAPI validated independently |
 | Live write | A real transaction, signed by the deployer keystore, sent through the shipped binary, mined and read back, resent idempotently, with a forbidden transaction refused and never sent (`docs/EVIDENCE.md` Run F) |
-| Skill | 7 mechanical checks against the tool list and the limits |
+| Skill | 8 mechanical checks against the tool list and the limits |
+| Breaker, clearing, monitor slices | 17 offline tests: netting properties on random sets (conservation, full clearing, at most n-1 payments), prepared calldata, the relay refusing receiver `trip`, `applyNetting` and guardian management, funding findings, and `unknown` never ranking healthy. 7 live tests against the deployed stacks, including that the TypeScript preview of epoch 0 equals what the vault settled |
+| Web app | 23 offline tests (jsdom): the transaction runner stops at a simulated revert or at the allowlist and never reaches the wallet, sends exactly the prepared transaction, and gates guarded actions behind a confirm; wallet chain switching adds Lasna; the board shows unread components as Unverified. 4 live tests render every page against the testnets. A headless-Chromium smoke test (`npm run smoke -w @wrackline/web`) loads the built site, reads all four pages, and drives two writes with a fake wallet that refuses to send: one stopped by a decoded revert (`InsufficientBalance`), one that passed simulation and reached the wallet on the right chain |
 
-Totals: **136 tests offline, 168 with `WRACKLINE_LIVE=1`** (`npm test`, `npm run test:live`). The live tests only read public testnet RPCs and send nothing. The one real write (Run F) was a separate, recorded run, not part of the suite.
+Totals, from the runs on 2026-12-04: **SDK, MCP, API and skill: 158 offline, 200 with `WRACKLINE_LIVE=1`. Web app: 23 offline, 27 live** (`npm test`, `npm run test:live`). The live tests only read public testnet RPCs and send nothing. The one real write (Run F) was a separate, recorded run, not part of the suite.
 
-**Not verified:** a client in the wild (I tested MCP with the SDK's own client and raw JSON-RPC, not a specific agent
+**Not verified:** the web app with a real wallet extension (the smoke test injects a fake EIP-1193 provider, so no
+transaction has been sent from the app itself), mobile layouts, a client in the wild (I tested MCP with the SDK's own client and raw JSON-RPC, not a specific agent
 product), the API behind a real proxy, load or rate behaviour, authentication (there is none: bind it to loopback or a trusted network, and keep writes off unless you need them), and anything on a network other than the three testnets.

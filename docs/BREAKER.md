@@ -85,6 +85,11 @@ idempotent re-trips, the timelocked local unfreeze, that no cross-chain unfreeze
 across two destination chains with a fuzzed `react()` that never reverts. The receiver's guards, delay and global override
 were mutation-tested, 4 of 4 caught.
 
+## Tooling
+
+SDK `breaker` slice, `breaker_*` MCP tools and `/v1/breaker/*` API routes, `script/deploy.sh breaker` or `detection` for
+your own stack, and the web app's Freeze page and monitoring board. See [`docs/DEVELOPERS.md`](DEVELOPERS.md).
+
 ## Where it fits
 
 The breaker shares every piece with Wrackline and the clearing design: watch an event on one chain, act on another,
