@@ -10,15 +10,28 @@
    - **The scene:** receipt pins over the beads, and Pip running to the newest bead.
    - **Bento row under the card:** "One stack, three uses." with a "No keys, anywhere" pill, a white card with the live
      healthy count, and dark tiles for Release, Freeze and Net with round arrow buttons.
-2. **Three uses:** Release, Freeze (the dark card), Net. Each has an illustration that plays once on view, a real
-   number, and its run IDs.
-3. **The failure nobody sees:** the Run E pinned scroll story (GSAP ScrollTrigger + Lenis), in four beats plus "the
-   board catches it".
-4. **The board:** five live stations plus the dark summary, read in the browser every 30 s.
-5. **Evidence:** a carousel of the eight runs (1, 2, D, E, F, G, H, I), each with explorer links. **Not "A–I".**
-6. **For builders:** SDK / MCP / API tabs with real snippets.
-7. **What it doesn't do:** six limit cards.
-8. **Close:** Pip with the bead, the tagline, "Open the board" and "Read the code".
+2. **The problem** (`#problem`): "Cross-chain needs a bot. Bots die quietly." Three cards: a bot you have to run, a key on
+   a server, and it fails without a sound. The third is the dark card, with Pip asleep.
+3. **How it works** (`#how`): "It happens there. Here, it responds." A Release / Freeze / Net tab switch above three
+   stages (There → Reactive Network, the dark card → Here). Each stage shows its chain mark, the real contract and the
+   event names. A pulse travels the solid leg, then the dashed leg, and the receipt bead lights. It loops only while in
+   view.
+4. **Three uses** (`#uses`): Release, Freeze (dark), Net, each with an illustration, a real number and its runs.
+5. **The failure nobody sees:** the Run E pinned story.
+6. **The board** (`#board`): five live stations plus the dark summary.
+7. **Why it's different** (`#why`): "Nothing to run. Nothing to trust blindly." One dark feature card spanning two
+   rows, six light ones, then an honest comparison table: your own keeper bot vs Wrackline, including what Wrackline
+   can't do.
+8. **Evidence** (`#evidence`): the eight-run carousel.
+9. **For builders** (`#builders`): six tool cards (SDK, HTTP API, MCP, agent skill, Guardable, deploy.sh), each with an
+   honest status pill ("GitHub · npm after audit", "Self-host", "stdio"), then the SDK / MCP / API code tabs.
+10. **What it doesn't do** (`#limits`).
+11. **Questions** (`#faq`): seven answers in an accordion. It opens with the nav's timings: 400 ms `power3.out` height,
+    items 80 ms later; closes in 140 ms linear.
+12. **Close**, then the footer (the user's reference is coming).
+
+The hero frame also carries a **Runs on** strip: the three chain marks, plus a note that the live origins are the
+operator's own code.
 
 **Why the headline is top-left, not bottom-left as in the reference:** the receipts lie along the bottom of the scene,
 and text there would cover them. "The sky holds the promise, the beach holds the proof."

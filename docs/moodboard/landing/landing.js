@@ -458,7 +458,7 @@ curl -s localhost:8787/v1/monitor | jq <span class="s">'.result.overall'</span>
 
 curl -s -X POST localhost:8787/v1/breaker/prepare/trip \\
   -H <span class="s">'content-type: application/json'</span> -d <span class="s">'{"reason":"suspected exploit"}'</span>
-<span class="c"># → an unsigned transaction. Sign it yourself, then POST /v1/transactions/send.</span>`,
+<span class="c"># Returns an unsigned transaction. Sign it yourself, then POST /v1/transactions/send.</span>`,
 };
 const tabs = [...document.querySelectorAll("#tabs button")], code = $("#code");
 const tabHl = slidingHighlight($("#tabs"), []);
@@ -476,3 +476,89 @@ $("#tabs").addEventListener("keydown", (e) => {
 });
 code.innerHTML = SNIP.sdk;
 document.fonts?.ready.then(() => { tabHl.set(tabs[0]); ST?.refresh(); });
+
+// ---------------------------------------------------------------- How it works: one diagram, three uses
+(() => {
+  const HOW = {
+    release: { run: "Recorded as Runs 1 and 2", a: "sepolia", c: "base",
+      aTitle: "A settlement executes", aBody: "Cleara's adapter emits SettlementExecuted for an obligation a sponsor already committed a payout to.", aCode: "SettlementExecuted(obligationId, …)",
+      bTitle: "The watch hears it", bBody: "WracklineWatch's react() checks the origin and the minimum amount, then asks Reactive Network for a callback to the gate.", bCode: "WracklineWatch.react() · Seen, Requested",
+      cTitle: "The payout is released", cBody: "The gate checks the callback came from the proxy and the right watch, pays the beneficiary, and leaves the receipt.", cCode: "WracklineGate · Wracklined" },
+    freeze: { run: "Recorded as Runs G and H", a: "sepolia", c: "base",
+      aTitle: "A guardian trips, or a rule breaks", aBody: "A guardian calls trip() on the controller, or a withdrawal over the cap is emitted on the watched contract.", aCode: "BreakerTripped · Withdrawal(…)",
+      bTitle: "The breaker fans out", bBody: "BreakerWatch (a decision) or DetectionWatch (a rule breach) requests a freeze on every destination chain at once.", bCode: "react() · FreezeRequested",
+      cTitle: "Guarded contracts freeze", cBody: "The receiver records the freeze. Anything inheriting Guardable refuses withdrawals until a local, timelocked unfreeze.", cCode: "BreakerReceiver · Frozen" },
+    net: { run: "Recorded as Run I", a: "base", c: "base",
+      aTitle: "An epoch is closed", aBody: "Debtors registered what they owe on the ledger. The clearer closes the epoch and announces how many there are.", aCode: "ObligationRegistered ×3 · ClearingRequested",
+      bTitle: "The engine nets it", bBody: "ClearingEngine waits until it has seen every obligation, in any order, then works out the net payments.", bCode: "react() · EpochCleared(0, 3, 2)",
+      cTitle: "Only the net moves", cBody: "The settlement vault moves the net: 240 owed, 40 paid. A payer short of funds leaves a recorded shortfall, not a revert.", cCode: "SettlementVault · Settled" },
+  };
+  const CN = { sepolia: "Ethereum Sepolia", base: "Base Sepolia" };
+  const flow = $("#how-flow"), tabsEl = $("#how-tabs"), tabsB = [...tabsEl.querySelectorAll("button")];
+  const hl = slidingHighlight(tabsEl, []);
+  const fill = (u) => {
+    const d = HOW[u];
+    flow.querySelectorAll("[data-k]").forEach((el) => (el.textContent = d[el.dataset.k]));
+    flow.querySelector("[data-chain-a]").innerHTML = `${chainLogo(d.a, 22)}${CN[d.a]}`;
+    flow.querySelector("[data-chain-c]").innerHTML = `${chainLogo(d.c, 22)}${CN[d.c]}`;
+    $("#how-run").textContent = d.run;
+  };
+  const set = (b) => {
+    tabsB.forEach((t) => t.setAttribute("aria-selected", String(t === b)));
+    hl.set(b);
+    const texts = flow.querySelectorAll("[data-k], [data-chain-a], [data-chain-c]");
+    if (gsap && !calm) gsap.timeline().to(texts, { opacity: 0, y: -4, duration: 0.12, ease: "power1.in" })
+      .add(() => fill(b.dataset.use)).to(texts, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out", stagger: 0.015 });
+    else fill(b.dataset.use);
+  };
+  tabsB.forEach((b) => b.addEventListener("click", () => set(b)));
+  tabsEl.addEventListener("keydown", (e) => {
+    const i = tabsB.findIndex((t) => t.getAttribute("aria-selected") === "true");
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabsB[(i + (e.key === "ArrowRight" ? 1 : tabsB.length - 1)) % tabsB.length]; n.focus(); set(n); }
+  });
+  fill("release");
+  document.fonts?.ready.then(() => hl.set(tabsB[0]));
+
+  // The event travels: solid to Reactive, dashed to the destination, and the receipt lights only once it "lands".
+  if (!gsap || calm) { flow.querySelectorAll(".receipt i").forEach((i) => Object.assign(i.style, { opacity: 1, transform: "none" })); return; }
+  const [c1, c2] = flow.querySelectorAll(".conn"), p1 = c1.querySelector(".pulse"), p2 = c2.querySelector(".pulse");
+  const rec = flow.querySelector(".receipt i"), bStage = flow.querySelector('[data-stage="b"]');
+  const vertical = () => matchMedia("(max-width: 960px)").matches;
+  const along = (el, conn) => (vertical() ? { top: conn.clientHeight - 12 } : { left: conn.clientWidth - 12 });
+  const start = (el) => (vertical() ? { top: 0, left: -5 } : { left: 0, top: -5 });
+  const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.6, paused: true })
+    .set([p1, p2], { opacity: 0 }).set(rec, { opacity: 0.25, scale: 0.7 })
+    .add(() => { gsap.set(p1, start(p1)); gsap.set(p2, start(p2)); })
+    .to(p1, { opacity: 1, duration: 0.12 })
+    .to(p1, { ...along(p1, c1), duration: 0.7, ease: "power2.inOut" })
+    .to(p1, { opacity: 0, duration: 0.12 })
+    .fromTo(bStage, { boxShadow: "0 0 0 0 rgba(18,194,207,0)" }, { boxShadow: "0 0 0 6px rgba(18,194,207,.35)", duration: 0.25, yoyo: true, repeat: 1, ease: "power1.inOut" }, "<")
+    .to(p2, { opacity: 1, duration: 0.12 })
+    .to(p2, { ...along(p2, c2), duration: 0.9, ease: "power1.inOut" })
+    .to(p2, { opacity: 0, duration: 0.12 })
+    .to(rec, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(3)" }, "<")
+    .to({}, { duration: 1.4 });
+  if (ST) ST.create({ trigger: flow, start: "top 80%", end: "bottom 10%", onToggle: (s) => (s.isActive ? loop.play() : loop.pause()) });
+  else loop.play();
+})();
+
+// ---------------------------------------------------------------- FAQ: opens like the nav panel (same timings)
+(() => {
+  const D = calm || !gsap ? 0 : 1;
+  document.querySelectorAll("#faq-list .qa").forEach((qa) => {
+    const btn = qa.querySelector("button"), ans = qa.querySelector(".ans"), inner = ans.firstElementChild, chev = btn.querySelector(".chev");
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open)); qa.classList.toggle("open", open);
+      if (!gsap) { ans.style.height = open ? "auto" : "0px"; return; }
+      gsap.ticker.tick();
+      gsap.to(chev, { rotate: open ? 180 : 0, transformOrigin: "50% 50%", duration: 0.26 * D, ease: "power3.out" });
+      if (open) {
+        gsap.timeline().fromTo(ans, { height: 0 }, { height: inner.offsetHeight, duration: 0.4 * D, ease: "power3.out", onComplete: () => (ans.style.height = "auto") })
+          .fromTo(inner, { opacity: 0, y: -6, filter: "blur(2px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.2 * D, ease: "power1.out" }, 0.08 * D);
+      } else {
+        gsap.timeline().to(inner, { opacity: 0, duration: 0.06 * D }).fromTo(ans, { height: ans.offsetHeight }, { height: 0, duration: 0.14 * D, ease: "none" }, 0.015 * D);
+      }
+    });
+  });
+})();

@@ -13,6 +13,9 @@ Status values:
 
 | # | Decision | Status | Notes |
 |---|---|---|---|
+| L1 | Build the landing sections: Problem, How it works, Why it's different, Build on Wrackline, FAQ | approved | User: "2, yes" |
+| P3 | The docs get their own page or site, separate from the landing page | directed | "The docs should have it's own page" |
+| P4 | Publish the SDK to npm only after an audit and a review for user and developer friendliness. Until then, link to GitHub and say "npm after audit" | directed | |
 | N1 | Nav drops down like the user's reference clip: the bar grows into the panel, the page dims, items fade in late, switching closes then reopens | directed | "that's the way the nav bar should drop-down … watch each motion to grasp its fluidity". Measured frame by frame; see motion.md |
 | N0 | Nav items: logo · How it works · Use cases ▾ · Developers ▾ · Evidence · GitHub · CTA | default | Proposed; the user's reply addressed the motion, not the items |
 | P2 | The in-app read/write UI with wallet connect comes later, after the landing page and docs | directed | "an in app with read and write and wallet connect will be a task for later" |
@@ -32,6 +35,8 @@ Status values:
 | D11 | No Rive. The barrier is SVG + GSAP | default | Rive files need the Rive editor |
 
 ## Open
+
+- **Public API writes and MCP writes:** the user asked whether the API should be writable and what the concerns are for a writable MCP. Recommendation given; awaiting a decision.
 
 - **D3:** Geist or Inter? Geist is shipped.
 - **D4:** Keep a serif just for the wordmark? Currently no.

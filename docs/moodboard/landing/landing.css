@@ -225,3 +225,94 @@ pre.code .c { color: #8A8A8A; } pre.code .k { color: var(--teal); } pre.code .s 
 .close .pipc { width: 150px; margin: 0 auto; }
 .close .ctas { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
 .note-proto { max-width: 1240px; margin: 0 auto 12px; display: flex; justify-content: center; }
+
+/* ---------------- Runs on (inside the hero frame) ---------------- */
+.runs-on { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 16px 10px 6px; }
+.ro-chain { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.ro-note { margin-left: auto; max-width: 52ch; }
+
+/* ---------------- Problem ---------------- */
+.prob .card { min-height: 330px; display: flex; flex-direction: column; }
+.prob h3, .feats h3, .stage h3 { font-size: 22px; letter-spacing: -.035em; font-weight: 500; margin: 8px 0 6px; line-height: 1.12; }
+.prob p { color: var(--ink2); font-size: 14.5px; }
+.prob .card.dark p { color: var(--on-dark2); }
+.p-ill { height: 130px; margin: -4px -6px 16px; border-radius: 14px; background: var(--surface); display: grid; place-items: center; overflow: hidden; }
+.card.dark .p-ill { background: var(--dark2); }
+.p-ill svg { width: 84%; height: auto; max-height: 118px; }
+.card.dark .p-ill .pip { width: 46%; }
+.p-beat { stroke-dasharray: 90; stroke-dashoffset: 0; animation: beat 2.4s var(--slack) infinite; }
+@keyframes beat { 0%, 55% { stroke-dashoffset: 0; opacity: 1; } 70% { opacity: .2; } 80%, 100% { stroke-dashoffset: 90; opacity: 0; } }
+.p-warn { animation: blink 1.2s steps(1) infinite; }
+
+/* ---------------- How it works ---------------- */
+.how-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.how { display: grid; grid-template-columns: 1fr 72px 1fr 72px 1fr; align-items: stretch; }
+.stage { display: flex; flex-direction: column; min-height: 300px; position: relative; }
+.stage p { color: var(--ink2); font-size: 14px; }
+.stage.dark p { color: var(--on-dark2); }
+.st-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.st-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--dark); color: var(--on-dark); }
+.stage.dark .st-n { background: var(--white); color: var(--ink); }
+.st-chain { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+.st-code { margin-top: auto; padding-top: 14px; font-size: 12px; color: var(--ink2); overflow-wrap: anywhere; }
+.stage.dark .st-code { color: var(--on-dark2); }
+.conn { position: relative; align-self: center; height: 2px; margin: 0 6px; }
+.conn .ln { position: absolute; inset: 0; background: var(--ink); border-radius: 2px; }
+.conn.dashed .ln { background: repeating-linear-gradient(90deg, var(--ink3) 0 6px, transparent 6px 12px); }
+.conn .pulse { position: absolute; top: -5px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px var(--blue); opacity: 0; }
+.receipt { position: absolute; right: 18px; bottom: 18px; width: 18px; height: 18px; display: grid; place-items: center; }
+.receipt i { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); opacity: .25; transform: scale(.7); }
+.stage [data-k] { transition: opacity var(--swell) var(--foam-ease); }
+@media (max-width: 960px) {
+  .how { grid-template-columns: 1fr; gap: 0; }
+  .conn { width: 2px; height: 40px; margin: 6px auto; }
+  .conn .ln { background: var(--ink); }
+  .conn.dashed .ln { background: repeating-linear-gradient(180deg, var(--ink3) 0 6px, transparent 6px 12px); }
+  .conn .pulse { left: -5px; top: 0; }
+}
+
+/* ---------------- Why it's different ---------------- */
+.feats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.feats .card { min-height: 200px; display: flex; flex-direction: column; }
+.feats .card p { color: var(--ink2); font-size: 14px; }
+.feats .f-big { grid-row: span 2; }
+.feats .f-big p { color: var(--on-dark2); }
+.feats .f-big h3 { font-size: 30px; margin-top: 16px; }
+.f-art { margin-top: auto; }
+.f-art svg { width: 100%; height: auto; }
+.f-ic { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; margin-bottom: 4px; }
+.f-ic svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--wave) var(--foam-ease); }
+.lift:hover .f-ic svg { transform: scale(1.08) rotate(-4deg); }
+.lift-d { transition: transform var(--swell) var(--foam-ease); }
+.lift-d:hover { transform: translateY(-3px); }
+@media (max-width: 960px) { .feats { grid-template-columns: 1fr 1fr; } .feats .f-big { grid-column: 1 / -1; grid-row: auto; } }
+@media (max-width: 560px) { .feats { grid-template-columns: 1fr; } }
+.cmp { margin-top: 14px; padding: 8px 8px; overflow-x: auto; }
+.cmp table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+.cmp th, .cmp td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp tr:last-child td { border-bottom: 0; }
+.cmp th { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.cmp th.us { color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.cmp td:first-child { color: var(--ink2); width: 22%; }
+.cmp td:nth-child(2) { color: var(--ink2); width: 36%; }
+.cmp td:nth-child(3) { font-weight: 500; background: rgba(43, 213, 102, .06); }
+.cmp a { color: var(--ink); }
+
+/* ---------------- Build: tool cards ---------------- */
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+.tool { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 6px; min-height: 180px; }
+.tool b { font-size: 18px; font-weight: 500; letter-spacing: -.03em; margin-top: 6px; }
+.tool small { color: var(--ink2); font-size: 13.5px; line-height: 1.45; }
+.tool .st { margin-top: auto; align-self: flex-start; }
+@media (max-width: 860px) { .tools { grid-template-columns: 1fr; } }
+
+/* ---------------- FAQ: the same motion language as the nav ---------------- */
+.faq { display: grid; gap: 10px; max-width: 920px; }
+.qa { background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; transition: background var(--swell), box-shadow var(--swell); }
+.qa.open { background: var(--white); box-shadow: var(--shadow-sm); }
+.qa button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; font: inherit; font-size: 17px; font-weight: 500; letter-spacing: -.02em;
+  color: var(--ink); background: none; border: 0; padding: 18px 22px; cursor: pointer; text-align: left; }
+.qa .chev { width: 12px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.qa .ans { height: 0; overflow: hidden; }
+.qa .ans > div { padding: 0 22px 20px; color: var(--ink2); font-size: 15px; max-width: 72ch; }
+.qa .ans p { margin: 0; }
