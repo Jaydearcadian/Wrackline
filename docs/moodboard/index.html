@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css" integrity="sha384-gvLq/iOMNnPchdosgVym5huSVkKipHCQaqSw2Eg0V52Mzmlf169ZOsXcNc2cNu8x" crossorigin="anonymous" />
 <link rel="stylesheet" href="styles.css" />
-<script>if (localStorage.getItem("wl-calm") === "1") document.documentElement.dataset.calm = "";</script>
+<script>try { if (localStorage.getItem("wl-calm") === "1") document.documentElement.dataset.calm = ""; } catch {}</script>
 </head>
 <body>
 
@@ -66,13 +66,13 @@
       <div class="bottom">
         <div class="num">4<small>/5</small></div>
         <div style="text-align:right">
-          <div class="micro" style="line-height:1.6">Watchers healthy</div>
+          <div class="micro" style="line-height:1.6">Watchers healthy · live read, 4 Dec</div>
           <span data-art="status:warning" data-text="1 latched"></span>
         </div>
       </div>
     </div>
   </div>
-  <p class="why"><b>Why</b>This is reference 2's layout carrying our proof: two-tone headline, a red pill label, big numbers with grey units, one dark card. The three.js water now lives inside the dark card as faint contour lines, where reference 2 has its faint arrow. Figures are from the live board and the recorded runs on 4 Dec; in the app they are read live.</p>
+  <p class="why"><b>Why</b>This is reference 2's layout carrying our proof: two-tone headline, a red pill label, big numbers with grey units, one dark card. The three.js water now lives inside the dark card as faint contour lines, where reference 2 has its faint arrow. Figures are a snapshot of the live board and the recorded runs on 4 Dec; in the app they are read live. The demo board in 07 stages one failed read, so it says 3/5.</p>
 </section>
 
 <!-- WHAT CHANGED -->
@@ -95,7 +95,7 @@
     <p>Precise, unhurried and honest about what it can't see. Quiet when things are fine, loud only when something is wrong.</p></div>
   <div class="g3">
     <div class="card lift"><span class="micro muted">Positioning</span><p style="margin-top:12px;font-size:16px">An event on one chain releases a payout, freezes a contract or nets debts on another. No bot to run, a receipt you can check, and a board that tells you when it has gone silent.</p></div>
-    <div class="card dark"><span class="micro">Emotional hook</span><p style="margin-top:12px;font-size:26px;line-height:1.1;letter-spacing:-.035em;font-weight:500">The scariest failure is the silent one.</p><p class="muted small" style="margin-top:12px">Run E: a watch with no REACT took one event, owed 0.0188 REACT, then stopped hearing. No error anywhere.</p></div>
+    <div class="card dark"><span class="micro">Emotional hook</span><p style="margin-top:12px;font-size:26px;line-height:1.1;letter-spacing:-.035em;font-weight:500">The scariest failure is the silent one.</p><p class="muted small" style="margin-top:12px">Run E: a watch deployed with no REACT took one event, owed 0.0188 REACT, then missed the next. No error anywhere.</p></div>
     <div class="card lift"><span class="micro muted">Who it's for</span><ol style="margin:12px 0 0;padding-left:18px"><li>Protocol and security engineers</li><li>Judges and Reactive Network's team</li><li>Agent builders (MCP and API)</li></ol></div>
     <div class="card span3"><span class="micro muted">Five metaphors, no more</span>
       <div class="g4" style="grid-template-columns:repeat(5,1fr);margin-top:14px">
@@ -164,7 +164,8 @@
     <div class="card"><span class="micro muted">Shape language</span><p class="small" style="margin-top:10px">Teardrop body, round head, needle beak, hairline legs, dot eye. Same line weight as the icons, white fill. <b>One accent: a red leg band</b>, like the bands researchers put on real shorebirds. It matches the bead. On dark cards Pip inverts (the "Asleep" card).</p></div>
     <div class="card"><span class="micro muted">Where Pip lives</span><ul class="rules small" style="margin:10px 0 0;padding-left:16px">
       <li><span class="ok">Yes</span> board cards, empty states, onboarding, 404</li><li><span class="ok">Yes</span> social posts, three deck slides</li>
-      <li><span class="x">Never</span> next to freeze confirmations, irreversible actions or critical errors. A cute bird beside "this freezes every contract" makes a security product look unserious.</li></ul></div>
+      <li><span class="x">Never</span> next to freeze confirmations, irreversible actions, or errors about your own transaction (a failed simulation, a wallet prompt). A cute bird beside "this freezes every contract" makes a security product look unserious.</li>
+      <li><span class="ok">Yes</span> on a board card, Pip shows the watcher's state, asleep beside Critical included: that is the silent failure.</li></ul></div>
     <div class="card dark"><span class="micro">Personality</span><p style="margin-top:12px;font-size:22px;line-height:1.15;letter-spacing:-.03em;font-weight:500">Watchful. Quick. Unbothered by noise. Alarmed only by real trouble.</p><p class="small muted" style="margin-top:10px">Pip never speaks. No speech bubbles. The product speaks; Pip shows the state.</p></div>
   </div>
 </section>
@@ -176,30 +177,30 @@
     <p>The page stays neutral so colour means something. Pops appear only as dots, pills, big numbers and the bead. Small text uses the darker "ink" version of each pop, which passes WCAG AA (computed).</p></div>
   <span class="micro muted">Neutrals</span>
   <div class="neutrals" style="margin:10px 0 18px">
-    <div class="sw"><div class="chip" style="background:#E9E9E7"></div><div class="meta"><b>Canvas</b><span class="mono">#E9E9E7</span><br/>behind everything</div></div>
-    <div class="sw"><div class="chip" style="background:#F4F4F3"></div><div class="meta"><b>Surface</b><span class="mono">#F4F4F3</span><br/>section containers</div></div>
-    <div class="sw"><div class="chip" style="background:#FBFBFA"></div><div class="meta"><b>Card</b><span class="mono">#FBFBFA</span><br/>cards, pills</div></div>
-    <div class="sw"><div class="chip" style="background:#8A8A8A"></div><div class="meta"><b>Ink 3</b><span class="mono">#8A8A8A</span><br/>grey headline line<span class="ratio">3.1 : 1, large text only</span></div></div>
-    <div class="sw"><div class="chip" style="background:#5C5C5C"></div><div class="meta"><b>Ink 2</b><span class="mono">#5C5C5C</span><br/>body, captions<span class="ratio">6.0 : 1</span></div></div>
-    <div class="sw"><div class="chip" style="background:#1C1C1C"></div><div class="meta"><b>Dark</b><span class="mono">#1C1C1C</span><br/>nav, the dark card<span class="ratio">ink #141414: 16.6 : 1</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--canvas)"></div><div class="meta"><b>Canvas</b><span class="mono">#E9E9E7</span><br/>behind everything</div></div>
+    <div class="sw"><div class="chip" style="background:var(--surface)"></div><div class="meta"><b>Surface</b><span class="mono">#F4F4F3</span><br/>section containers</div></div>
+    <div class="sw"><div class="chip" style="background:var(--card)"></div><div class="meta"><b>Card</b><span class="mono">#FBFBFA</span><br/>cards, pills</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink3)"></div><div class="meta"><b>Ink 3</b><span class="mono">#8A8A8A</span><br/>grey headline line<span class="ratio">3.1 : 1, large text only</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink2)"></div><div class="meta"><b>Ink 2</b><span class="mono">#5C5C5C</span><br/>body, captions<span class="ratio">6.0 : 1</span></div></div>
+    <div class="sw"><div class="chip" style="background:var(--dark)"></div><div class="meta"><b>Dark</b><span class="mono">#1C1C1C</span><br/>nav, the dark card<span class="ratio">on-dark #F2F2F2 on it: 15.2 : 1</span></div></div>
   </div>
   <span class="micro muted">Pops · pop / ink</span>
   <div class="pops" style="margin-top:10px">
-    <div class="sw"><div class="chip" style="background:#FF4A2B"></div><div class="meta"><b>Red · freeze</b><span class="mono">#FF4A2B / #C4301A</span><br/>critical, the bead</div></div>
-    <div class="sw"><div class="chip" style="background:#2BD566"></div><div class="meta"><b>Green · release</b><span class="mono">#2BD566 / #187A43</span><br/>ok, live, done</div></div>
-    <div class="sw"><div class="chip" style="background:#12C2CF"></div><div class="meta"><b>Teal · net</b><span class="mono">#12C2CF / #0B7A84</span><br/>netting, slack water</div></div>
-    <div class="sw"><div class="chip" style="background:#FFB020"></div><div class="meta"><b>Amber · warning</b><span class="mono">#FFB020 / #9A5B00</span><br/>low funds, latched</div></div>
-    <div class="sw"><div class="chip" style="background:#0052FF"></div><div class="meta"><b>Blue · Base, pending</b><span class="mono">#0052FF</span><br/>in transit, info</div></div>
-    <div class="sw"><div class="chip" style="background:#627EEA"></div><div class="meta"><b>Indigo · Sepolia</b><span class="mono">#627EEA</span><br/>chain dot only</div></div>
+    <div class="sw"><div class="chip" style="background:var(--red)"></div><div class="meta"><b>Red · freeze</b><span class="mono">#FF4A2B / #C4301A</span><br/>critical, the bead</div></div>
+    <div class="sw"><div class="chip" style="background:var(--green)"></div><div class="meta"><b>Green · release</b><span class="mono">#2BD566 / #187A43</span><br/>ok, live, done</div></div>
+    <div class="sw"><div class="chip" style="background:var(--teal)"></div><div class="meta"><b>Teal · net</b><span class="mono">#12C2CF / #0B7A84</span><br/>netting, slack water</div></div>
+    <div class="sw"><div class="chip" style="background:var(--amber)"></div><div class="meta"><b>Amber · warning</b><span class="mono">#FFB020 / #9A5B00</span><br/>low funds, latched</div></div>
+    <div class="sw"><div class="chip" style="background:var(--blue)"></div><div class="meta"><b>Blue · Base, pending</b><span class="mono">#0052FF</span><br/>in transit, info</div></div>
+    <div class="sw"><div class="chip" style="background:var(--eth)"></div><div class="meta"><b>Indigo · Sepolia</b><span class="mono">#627EEA</span><br/>chain dot only</div></div>
   </div>
   <div class="g2" style="margin-top:14px">
     <div class="card"><span class="micro muted">How a pop is used</span>
       <div class="pop-demo" style="margin-top:14px">
         <span data-art="status:ok" data-text="Released"></span><span data-art="status:critical" data-text="Frozen on Base"></span><span data-art="status:warning" data-text="Low funds"></span><span data-art="status:unknown"></span>
-        <span class="num" style="font-size:44px;color:var(--teal)">40<small>/240</small></span>
+        <span class="num" style="font-size:44px;color:var(--teal-ink)">40<small>/240</small></span>
       </div></div>
     <div class="card"><span class="micro muted">Proportion on a typical screen</span>
-      <div class="proportion"><div style="flex:44;background:#E9E9E7"></div><div style="flex:30;background:#FBFBFA"></div><div style="flex:18;background:#1C1C1C"></div><div style="flex:3;background:#2BD566"></div><div style="flex:2;background:#12C2CF"></div><div style="flex:2;background:#FFB020"></div><div style="flex:1;background:#FF4A2B"></div></div>
+      <div class="proportion"><div style="flex:44;background:var(--canvas)"></div><div style="flex:30;background:var(--card)"></div><div style="flex:18;background:var(--dark)"></div><div style="flex:3;background:var(--green)"></div><div style="flex:2;background:var(--teal)"></div><div style="flex:2;background:var(--amber)"></div><div style="flex:1;background:var(--red)"></div></div>
       <p class="small muted" style="margin-top:12px">About 92% neutral, 8% pops. Red stays rare, so when it shows it means a freeze or a real failure.</p></div>
   </div>
 </section>
@@ -245,7 +246,7 @@
       <p class="small muted" style="margin-top:14px">Circle: ok. Diamond: note. Triangle: warning. Square, blinking: critical. Dashed ring, no glow: unverified, because a read that failed must never look calm. Unverified ranks worse than a warning.</p>
       <div class="card dark" style="margin-top:16px;padding:16px"><div class="status-row"><span data-art="status:ok"></span><span data-art="status:warning"></span><span data-art="status:critical"></span><span data-art="status:unknown"></span></div></div>
       <p class="micro muted" style="margin-top:16px">Chains: the official mark and a name</p>
-      <p style="margin:8px 0 0;font-size:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="display:inline-flex;gap:8px;align-items:center"><span data-art="chain:sepolia:22"></span>Ethereum Sepolia</span><span style="display:inline-flex;gap:8px;align-items:center"><span data-art="chain:base:22"></span>Base Sepolia</span><span style="display:inline-flex;gap:8px;align-items:center"><span data-art="chain:lasna:22"></span>Reactive Lasna</span></p>
+      <p style="margin:8px 0 0;font-size:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="display:inline-flex;gap:8px;align-items:center"><span data-art="chain:sepolia:22" data-decorative></span>Ethereum Sepolia</span><span style="display:inline-flex;gap:8px;align-items:center"><span data-art="chain:base:22" data-decorative></span>Base Sepolia</span><span style="display:inline-flex;gap:8px;align-items:center"><span data-art="chain:lasna:22" data-decorative></span>Reactive Lasna</span></p>
       <p class="small muted" style="margin-top:8px">Official marks, unmodified, on a white disc. They keep their own colours. Sources: <a href="assets/logos/SOURCES.md">assets/logos/SOURCES.md</a>.</p>
       <p class="why"><b>Changed</b>The coastal warning flags from v1 became the dot shapes, which fit the pill style of reference 2.</p></div>
   </div>
@@ -262,7 +263,7 @@
   <div class="board" id="board">
     <div class="card dark summary" id="summary"></div>
   </div>
-  <p class="small muted" style="margin:10px 0 26px">Figures from the live board on 4 Dec. The striped card shows how a failed read looks. "Drain" replays Run E on the live card: Pip falls asleep, the card turns critical and moves to the front, and the dark summary card updates.</p>
+  <p class="small muted" style="margin:10px 0 26px"><b>Demo data.</b> Figures from the live board on 4 Dec, except Clearing, which is shown unread on purpose: the striped card is how a failed read looks, and it isn't counted as healthy, so this board says 3/5 where the hero's live snapshot says 4/5. "Drain" replays Run E on the live card: Pip falls asleep, the card turns critical and moves to the front, and the dark summary card updates.</p>
 
   <div class="g3">
     <div class="card span2" id="passage-panel">
@@ -281,7 +282,7 @@
         <button class="btn" id="play-fail">Play: simulation fails</button>
         <button class="btn" id="play-slow">Play: not seen yet</button>
       </div>
-      <p class="why"><b>Rule</b>The dashed leg to Base stays dashed until the freeze is read back on Base, because Reactive Network gives no delivery acknowledgement. Holding for 1.2 s means an irreversible action needs intent.</p>
+      <p class="why"><b>Rule</b>The dashed leg to Base stays dashed until the freeze is read back on Base, because Reactive Network gives no delivery acknowledgement. Holding for 1.2 s means an irreversible action needs intent. The hold is timed on its own clock, so it still takes 1.2 s with Calm water on.</p>
     </div>
     <div class="card dark barrier-card">
       <span class="micro">Barrier · Base Sepolia</span>
@@ -355,9 +356,9 @@
         <div><b>CSS transitions</b>hover, focus, press<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
         <div><b>CSS keyframes</b>glows, fog, Pip's legs, pulses<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
         <div><b>CSS scroll-driven</b>reveals, the nav's logo ring<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
-        <div><b>Lenis</b>smooth scroll, landing only<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
+        <div><b>Lenis</b>smooth scroll on the landing page and this moodboard, never in the app<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
         <div><b>GSAP + ScrollTrigger</b>logo draw, nav highlight, passage, barrier, Run E story<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
-        <div><b>three.js / R3F</b>water in the hero's dark card<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
+        <div><b>three.js / R3F</b>water in this hero's dark card; the landing's beach scene<br/><span class="on" data-art="status:ok" data-text="On this page"></span></div>
         <div><b>Motion</b>routes, board re-sort, shared elements<br/><span class="on" data-art="status:info" data-text="In the app"></span></div>
         <div><b>React Spring</b>gauges, counters<br/><span class="on" data-art="status:info" data-text="In the app"></span></div>
         <div><b>AutoAnimate</b>findings, steps, toasts<br/><span class="on" data-art="status:info" data-text="In the app"></span></div>
@@ -378,25 +379,25 @@
   <div class="story-pin">
     <div class="story-copy">
       <div class="cap"><span class="tag">Run E · 1</span><h3><span class="g">A watcher</span>on the coast.</h3><p>A reactive watch on Lasna listens for events on another chain. Its fuel is REACT.</p></div>
-      <div class="cap"><span class="tag">2</span><h3><span class="g">Its fuel runs out.</span>Nothing says so.</h3><p>No warning on-chain. No error in any log.</p></div>
+      <div class="cap"><span class="tag">2</span><h3><span class="g">It was deployed with no REACT.</span>Nothing says so.</h3><p>Run E's watch started with 0 REACT. No warning on-chain, no error in any log.</p></div>
       <div class="cap"><span class="tag">3</span><h3><span class="g">The first event still lands.</span>Now it owes.</h3><p>Observed live: it ran once, then owed 0.0188 REACT.</p></div>
-      <div class="cap"><span class="tag">4</span><h3><span class="g">Then it</span>stops hearing.</h3><p>Every later event was lost. No error, no alert, and missed events are never replayed.</p></div>
-      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher, flags the debt and prepares the fix. Silence is the failure, so we look for it.</p></div>
+      <div class="cap"><span class="tag">4</span><h3><span class="g">Then it</span>stops hearing.</h3><p>The next event was lost. No error, no alert, and it was never replayed. A 1 REACT top-up brought back new events only.</p></div>
+      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, and the SDK prepares the top-up for your wallet to sign. Silence is the failure, so we look for it.</p></div>
     </div>
     <div class="story-stage">
-      <svg viewBox="0 0 640 360" role="img" aria-label="Pip watches events arrive, runs out of fuel and falls asleep while events pass">
+      <svg viewBox="0 0 640 360" role="img" aria-label="A watch deployed with no REACT hears one event, falls into debt and falls asleep, and the next event passes it by">
         <rect width="640" height="360" rx="18" fill="#1C1C1C"/>
         <path d="M0 262 C 80 250, 160 272, 240 262 S 400 250, 480 262 S 600 272, 640 262" fill="none" stroke="#F2F2F2" stroke-width="2"/>
         <path d="M0 300 C 120 290, 260 310, 380 298 S 560 290, 640 300" fill="none" stroke="#12C2CF" stroke-width="1.2" opacity=".4"/>
-        <g id="ev"><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/></g>
+        <g id="ev"><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/></g>
         <g id="s-awake" class="pip" transform="translate(262 128) scale(1.5)"></g>
         <g id="s-asleep" class="pip" transform="translate(262 128) scale(1.5)" opacity="0"></g>
         <g transform="translate(548 92)">
           <rect id="s-tube" x="0" y="0" width="28" height="170" rx="14" fill="#262626" stroke="#F2F2F2" stroke-width="1.5"/>
           <clipPath id="tubeclip"><rect x="2" y="2" width="24" height="166" rx="12"/></clipPath>
-          <rect id="s-fuel" x="0" y="64" width="28" height="106" fill="#F2F2F2" clip-path="url(#tubeclip)"/>
+          <rect id="s-fuel" x="0" y="170" width="28" height="0" fill="#F2F2F2" clip-path="url(#tubeclip)"/>
           <line x1="-6" x2="34" y1="140" y2="140" stroke="#FF4A2B" stroke-width="2"/>
-          <text x="14" y="194" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#A6A6A6" letter-spacing=".8">REACT</text>
+          <text x="14" y="194" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#A6A6A6" letter-spacing=".8">0 REACT</text>
           <text id="s-debt" x="14" y="212" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#FF4A2B" opacity="0">owes 0.0188</text>
         </g>
         <g id="s-card" opacity="0" transform="translate(36 34)">
@@ -404,7 +405,7 @@
           <rect x="16" y="16" width="10" height="10" rx="1.5" fill="#FF4A2B"/>
           <text x="34" y="25.5" font-family="Geist" font-size="10.5" font-weight="600" letter-spacing="1" fill="#141414">CRITICAL</text>
           <text x="16" y="52" font-family="Geist" font-size="16" font-weight="600" fill="#141414">Wrackline (failure demo)</text>
-          <text x="16" y="74" font-family="Geist" font-size="12.5" fill="#5C5C5C">Owes 0.0188 REACT. Prepare fix: top up 0.5 REACT</text>
+          <text x="16" y="74" font-family="Geist" font-size="12.5" fill="#5C5C5C">Owes 0.0188 REACT. Run E's fix: top up 1 REACT</text>
         </g>
       </svg>
     </div>
@@ -413,13 +414,17 @@
 <section class="box">
   <span class="micro muted">Landing page, top to bottom</span>
   <div class="wire" style="margin-top:12px">
-    <div><b>Hero</b>two-tone headline, bento of proof, the dark card with water<i>three.js / R3F</i></div>
-    <div><b>Three uses</b>Release, Freeze, Net cards, one real number each<i>scroll-driven reveal</i></div>
+    <div><b>Hero</b>framed night-beach scene, receipt pins, Pip, the live panel, a light bento row<i>three.js</i></div>
+    <div><b>The problem</b>bots die quietly: three cards, one dark<i>CSS loops</i></div>
+    <div><b>How it works</b>there → Reactive → here, a tab per use<i>GSAP</i></div>
+    <div><b>Three uses</b>Release, Freeze, Net cards, one real number each<i>GSAP + ScrollTrigger</i></div>
     <div><b>The failure</b>this Run E story, pinned<i>GSAP + Lenis</i></div>
-    <div><b>Live board</b>the real board, embedded<i>Motion</i></div>
-    <div><b>Evidence</b>runs A–I as a carousel of cards with hashes<i>Motion drag</i></div>
-    <div><b>For builders</b>SDK, MCP, API tabs. "No keys, anywhere."<i>AutoAnimate</i></div>
-    <div><b>What it doesn't do</b>the limits, plainly<i>still</i></div>
+    <div><b>The board</b>five watchers read live, worst first<i>GSAP FLIP (Motion in the app)</i></div>
+    <div><b>Why it's different</b>feature bento and an honest comparison<i>CSS</i></div>
+    <div><b>Evidence</b>the eight runs (1, 2, D–I) as a carousel of cards with hashes<i>scroll-snap, drag</i></div>
+    <div><b>For builders</b>tool cards, then SDK, MCP, API tabs. "No keys, anywhere."<i>GSAP</i></div>
+    <div><b>What it doesn't do</b>all eight limits, plainly<i>still</i></div>
+    <div><b>Questions</b>an accordion with the nav's timings<i>GSAP</i></div>
   </div>
 </section>
 
@@ -446,22 +451,22 @@
   <div class="head-row"><h2 class="h2"><span class="g">Eleven slides.</span>Pip on three.</h2>
     <p>Same system as the site: grey slides, two-tone headlines, a red pill per slide, one dark card where the proof is.</p></div>
   <div class="deck">
-    <figure class="reveal"><div class="slide dark"><div class="in" style="justify-content:center;align-items:center;text-align:center"><span data-art="badge:64"></span><h5 class="wordmark" style="font-size:9cqi;margin-top:3cqi">wrackline</h5><p style="max-width:none">When it happens there, it happens here.</p></div><span class="n">01</span></div><figcaption>Title. The bead drops.</figcaption></figure>
-    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">Problem</span><h5><span class="g">Cross-chain reactions need bots.</span>And they fail silently.</h5><span data-art="pip:sleep" style="position:absolute;right:0;bottom:0;width:22cqi"></span></div><span class="n">02</span></div><figcaption>Pip asleep, small.</figcaption></figure>
-    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">The idea</span><h5><span class="g">Event there.</span>Effect here, with a receipt.</h5>
+    <figure class="reveal"><div class="slide dark"><div class="in" style="justify-content:center;align-items:center;text-align:center"><span data-art="badge:64"></span><h3 class="wordmark" style="font-size:9cqi;margin-top:3cqi">wrackline</h3><p style="max-width:none">When it happens there, it happens here.</p></div><span class="n">01</span></div><figcaption>Title. The bead drops.</figcaption></figure>
+    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">Problem</span><h3><span class="g">Cross-chain reactions need bots.</span>And they fail silently.</h3><span data-art="pip:sleep" style="position:absolute;right:0;bottom:0;width:22cqi"></span></div><span class="n">02</span></div><figcaption>Pip asleep, small.</figcaption></figure>
+    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">The idea</span><h3><span class="g">Event there.</span>Effect here, with a receipt.</h3>
       <svg viewBox="0 0 300 60" style="margin-top:auto;width:100%"><path d="M10 40 C 60 20, 110 20, 150 40 S 240 60, 290 34" fill="none" stroke="#141414" stroke-width="2.4"/><circle cx="10" cy="40" r="6" fill="#627EEA"/><circle cx="290" cy="34" r="6" fill="#0052FF"/><circle cx="252" cy="44" r="5" fill="#FF4A2B"/><path d="M150 8a9 9 0 1 0 6 15 7.6 7.6 0 0 1-6-15z" fill="#141414"/></svg></div><span class="n">03</span></div><figcaption>One diagram.</figcaption></figure>
     <figure class="reveal"><div class="slide"><div class="in"><span class="tg">One stack, three uses</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqi;margin-top:3cqi;flex:1">
-      <div class="sc"><span style="display:inline-block;width:1.6cqi;height:1.6cqi;border-radius:50%;background:#2BD566"></span><div style="font-size:3.4cqi;font-weight:600;margin-top:1cqi">Release</div><p style="max-width:none;font-size:2.2cqi">A proven event pays out.</p></div>
-      <div class="sc dk"><span style="display:inline-block;width:1.6cqi;height:1.6cqi;background:#FF4A2B"></span><div style="font-size:3.4cqi;font-weight:600;margin-top:1cqi">Freeze</div><p style="max-width:none;font-size:2.2cqi;color:#A6A6A6">A decision there freezes contracts here.</p></div>
-      <div class="sc"><span style="display:inline-block;width:1.6cqi;height:1.6cqi;border-radius:50%;background:#12C2CF"></span><div style="font-size:3.4cqi;font-weight:600;margin-top:1cqi">Net</div><p style="max-width:none;font-size:2.2cqi">Only the net moves.</p></div></div></div><span class="n">04</span></div><figcaption>The three uses.</figcaption></figure>
-    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">Freeze · Run G</span><div class="sc dk" style="margin-top:3cqi;flex:1;display:flex;flex-direction:column;justify-content:flex-end"><div class="stat">&lt;15<small>s</small></div><p style="color:#A6A6A6;max-width:none">Sepolia decided. Base froze. Unfrozen later by a local timelock.</p></div></div><span class="n">05</span></div><figcaption>Proof in the dark card.</figcaption></figure>
-    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">Net · Run I</span><div style="margin-top:auto"><div class="stat" style="color:#12C2CF">40<small>/240</small></div><p>A three-party ring owed 240. The vault moved 40.</p></div></div><span class="n">06</span></div><figcaption>Teal pops for net.</figcaption></figure>
+      <div class="sc"><span style="display:inline-block;width:1.6cqi;height:1.6cqi;border-radius:50%;background:var(--green)"></span><div style="font-size:3.4cqi;font-weight:600;margin-top:1cqi">Release</div><p style="max-width:none;font-size:2.2cqi">A proven event pays out.</p></div>
+      <div class="sc dk"><span style="display:inline-block;width:1.6cqi;height:1.6cqi;background:var(--red)"></span><div style="font-size:3.4cqi;font-weight:600;margin-top:1cqi">Freeze</div><p style="max-width:none;font-size:2.2cqi;color:var(--on-dark2)">A decision there freezes contracts here.</p></div>
+      <div class="sc"><span style="display:inline-block;width:1.6cqi;height:1.6cqi;border-radius:50%;background:var(--teal)"></span><div style="font-size:3.4cqi;font-weight:600;margin-top:1cqi">Net</div><p style="max-width:none;font-size:2.2cqi">Only the net moves.</p></div></div></div><span class="n">04</span></div><figcaption>The three uses.</figcaption></figure>
+    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">Freeze · Run G</span><div class="sc dk" style="margin-top:3cqi;flex:1;display:flex;flex-direction:column;justify-content:flex-end"><div class="stat">&lt;15<small>s</small></div><p style="color:var(--on-dark2);max-width:none">Sepolia decided. Base froze. Unfrozen later by a local timelock.</p></div></div><span class="n">05</span></div><figcaption>Proof in the dark card.</figcaption></figure>
+    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">Net · Run I</span><div style="margin-top:auto"><div class="stat" style="color:var(--teal-ink)">40<small>/240</small></div><p>A three-party ring owed 240. The vault moved 40.</p></div></div><span class="n">06</span></div><figcaption>Teal pops for net.</figcaption></figure>
     <figure class="reveal"><div class="slide"><div class="in"><span class="tg">The silent failure · Run E</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqi;margin-top:3cqi;flex:1">
       <div class="sc" style="display:grid;place-items:end center"><span data-art="pip:one" style="width:80%"></span></div><div class="sc dk" style="display:grid;place-items:end center"><span data-art="pip:sleep" data-dark style="width:80%"></span></div><div class="sc" style="display:grid;place-items:center"><span data-art="status:critical" data-text="Caught"></span></div></div></div><span class="n">07</span></div><figcaption>Pip carries the story.</figcaption></figure>
-    <figure class="reveal"><div class="slide dark"><div class="in" style="justify-content:center"><h5><span class="g">Live demo.</span>Watch the other chain prove it.</h5></div><span class="n">08</span></div><figcaption>Switch to the browser.</figcaption></figure>
-    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">For builders</span><h5><span class="g">SDK, MCP, API, skill.</span>No server holds a key.</h5><p>Every write is simulated first, then signed by you.</p></div><span class="n">09</span></div><figcaption>Developer tools.</figcaption></figure>
-    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">What it doesn't do</span><ul style="font-size:2.5cqi;margin:2.5cqi 0 0;padding-left:3cqi;line-height:1.55;color:#5C5C5C"><li>Routed is not settled.</li><li>It can't see an event that never happens.</li><li>No delivery confirmation from Reactive.</li><li>Testnet. Not audited.</li><li>One operator controls every contract.</li></ul></div><span class="n">10</span></div><figcaption>Honesty as a feature.</figcaption></figure>
-    <figure class="reveal"><div class="slide"><div class="in" style="justify-content:center;align-items:center;text-align:center"><span data-art="pip:bead" style="width:22cqi"></span><h5 style="font-size:5cqi"><span class="g">When it happens there,</span>it happens here.</h5><span class="mono" style="font-size:2cqi;margin-top:2cqi;color:#5C5C5C">github.com/Jaydearcadian/Wrackline</span></div><span class="n">11</span></div><figcaption>Pip holding the bead.</figcaption></figure>
+    <figure class="reveal"><div class="slide dark"><div class="in" style="justify-content:center"><h3><span class="g">Live demo.</span>Watch the other chain prove it.</h3></div><span class="n">08</span></div><figcaption>Switch to the browser.</figcaption></figure>
+    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">For builders</span><h3><span class="g">SDK, MCP, API, skill.</span>No server holds a key.</h3><p>Every write is simulated first, then signed by you.</p></div><span class="n">09</span></div><figcaption>Developer tools.</figcaption></figure>
+    <figure class="reveal"><div class="slide"><div class="in"><span class="tg">What it doesn't do</span><ul style="font-size:2.5cqi;margin:2.5cqi 0 0;padding-left:3cqi;line-height:1.55;color:var(--ink2)"><li>Routed is not settled.</li><li>It can't see an event that never happens.</li><li>No delivery confirmation from Reactive.</li><li>Testnet. Not audited.</li><li>One operator controls every contract.</li></ul></div><span class="n">10</span></div><figcaption>Honesty as a feature.</figcaption></figure>
+    <figure class="reveal"><div class="slide"><div class="in" style="justify-content:center;align-items:center;text-align:center"><span data-art="pip:bead" style="width:22cqi"></span><h3 style="font-size:5cqi"><span class="g">When it happens there,</span>it happens here.</h3><span class="mono" style="font-size:2cqi;margin-top:2cqi;color:var(--ink2)">github.com/Jaydearcadian/Wrackline</span></div><span class="n">11</span></div><figcaption>Pip holding the bead.</figcaption></figure>
   </div>
 </section>
 
@@ -470,14 +475,14 @@
   <span class="tag">12 · Social</span>
   <div class="head-row"><h2 class="h2"><span class="g">Three posts.</span>One idea each.</h2><p>Square, the same bento language, the badge as the avatar.</p></div>
   <div class="social">
-    <div class="post reveal"><div class="in"><span class="tg">Run E</span><h6><span class="g">Your watcher fell asleep.</span>Nobody told you.</h6>
+    <div class="post reveal"><div class="in"><span class="tg">Run E</span><h3><span class="g">Your watcher fell asleep.</span>Nobody told you.</h3>
       <div class="comic"><div><span data-art="pip:one" style="width:100%"></span></div><div class="dk"><span data-art="pip:sleep" data-dark style="width:100%"></span></div><div style="place-items:center"><span data-art="status:critical" data-text="Caught"></span></div></div>
       <div class="foot"><span data-art="badge:40" style="width:9cqi"></span>wrackline</div></div></div>
-    <div class="post dark reveal"><div class="in"><span class="tg">Run G</span><h6><span class="g">Ethereum decided.</span>Base froze.</h6><p>Under 15 seconds. No bot.</p>
+    <div class="post dark reveal"><div class="in"><span class="tg">Run G</span><h3><span class="g">Ethereum decided.</span>Base froze.</h3><p>Under 15 seconds. No bot.</p>
       <svg viewBox="0 0 300 70" style="margin-top:auto;width:100%"><path d="M12 40 H 132" stroke="#F2F2F2" stroke-width="3"/><path d="M132 40 H 268" stroke="#F2F2F2" stroke-width="3" stroke-dasharray="7 6"/><circle cx="12" cy="40" r="9" fill="#627EEA"/><circle cx="132" cy="40" r="9" fill="#2BD566"/><rect x="266" y="18" width="24" height="44" rx="3" fill="#FF4A2B"/></svg>
       <div class="foot" style="margin-top:4cqi"><span data-art="badge:40" style="width:9cqi"></span>wrackline</div></div></div>
-    <div class="post reveal"><div class="in"><span class="tg">Run I</span><h6><span class="g">240 owed.</span>40 moved.</h6><p>Reactive multilateral netting, live on testnet.</p>
-      <div style="margin-top:auto;display:flex;gap:2cqi;align-items:end;height:26cqi"><div style="flex:1;background:#1C1C1C;height:100%;border-radius:2cqi"></div><div style="flex:1;background:#12C2CF;height:17%;border-radius:2cqi;box-shadow:0 0 20px rgba(18,194,207,.5)"></div></div>
+    <div class="post reveal"><div class="in"><span class="tg">Run I</span><h3><span class="g">240 owed.</span>40 moved.</h3><p>Reactive multilateral netting, live on testnet.</p>
+      <div style="margin-top:auto;display:flex;gap:2cqi;align-items:end;height:26cqi"><div style="flex:1;background:var(--dark);height:100%;border-radius:2cqi"></div><div style="flex:1;background:var(--teal);height:17%;border-radius:2cqi;box-shadow:0 0 20px color-mix(in srgb, var(--teal) 50%, transparent)"></div></div>
       <div class="foot" style="margin-top:4cqi"><span data-art="badge:40" style="width:9cqi"></span>wrackline</div></div></div>
   </div>
 </section>
@@ -507,9 +512,9 @@
 <footer><span>Wrackline moodboard, draft v2, 4 Dec 2026. <a href="landing/index.html">Landing page prototype</a> · <a href="v1/index.html">See draft v1</a>. Fonts: Geist and Geist Mono (SIL OFL), from Google Fonts for this preview. GSAP, ScrollTrigger, Lenis and three.js from jsDelivr.</span></footer>
 <button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" integrity="sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj" crossorigin="anonymous"></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

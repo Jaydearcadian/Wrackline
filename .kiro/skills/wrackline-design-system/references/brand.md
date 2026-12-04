@@ -47,17 +47,23 @@ more than was observed.
 | No findings | Nothing to report. Calm water. |
 | Empty epoch | Nothing owed this epoch. Calm water. |
 | Panel freshness | Read 10:58:18 from Lasna and Base Sepolia. Again in 30 s. |
+| Freshness, one chain failed | Read 10:58:18 from Base Sepolia. Lasna didn't answer, so every watcher shows as unverified. |
+| Freshness, nothing read | Couldn't reach Lasna or Base Sepolia. Nothing is shown as healthy. |
 
 Amounts are human units with the token ("0.0188 REACT"), never raw wei. Hashes are shown short (`0x31649a43…80f9`)
 with an explorer link.
 
-The limits must appear on every surface (`packages/sdk/src/limits.ts`). Keep their meaning when shortening them:
-- Routed is not settled.
-- It can't see what never happens.
-- There is no delivery confirmation.
-- Debt is silent.
-- Testnet, unaudited.
-- One operator controls every contract.
+The limits must appear on every surface. All eight come from `LIMITS` in `packages/sdk/src/limits.ts` (on
+`devtools-webapp`), in this order. A surface that claims to list them lists all eight. Keep their meaning when
+shortening them:
+1. `routed-not-settled`: routed is not settled.
+2. `no-absence-detection`: it can't see what never happens; the sponsor's timelocked reclaim is the only remedy.
+3. `no-delivery-ack`: there is no delivery confirmation; the destination receipt is the proof.
+4. `commit-before-event`: commit before the event; an event with no funded commitment is consumed and never released later.
+5. `debt-is-silent`: debt is silent; missed events are never replayed, and funding restores new events only.
+6. `payout-not-origin-amount`: the payout is the committed amount in the committed token, never the origin's own amount.
+7. `testnet-unaudited`: testnet, unaudited, not for real funds.
+8. `not-independent`: one operator deployed and controls every contract, including the Cleara and Talos origins.
 
 ## Logo
 
@@ -86,14 +92,16 @@ Sanderlings run along the exact edge of the waves, picking up what the tide brin
 | `run` | pending, crossing chains |
 | `bead` (holding the bead) | receipt landed |
 | `curious` (head cocked) | warning |
-| `sleep` | in debt: silent |
+| `sleep` | in debt: silent (shown beside Critical on board cards, decision A2) |
 | `fog` | unknown |
 | `alone` | empty state |
 
 - **Yes:** board cards, empty states, onboarding, 404, the hero (running to the newest receipt), social posts, three
   deck slides.
-- **Never:** next to freeze confirmations, irreversible actions or critical errors. Pip never speaks; there are no speech
-  bubbles.
+- **Never:** next to freeze confirmations, hold-to-confirm, irreversible actions, wallet prompts, or errors about the
+  user's own transaction (a failed simulation). Pip never speaks; there are no speech bubbles.
+- **State, not reaction:** on a board card or summary Pip shows the watcher's state, so a critical (in-debt) station shows
+  Pip asleep. Pip there is decorative (`hidden: true`): the status pill carries the meaning (decision A2).
 
 ## Chain marks
 
@@ -106,7 +114,9 @@ and usage rules in `SOURCES.md`.
 | `base` | Base Sepolia | `base.svg`, "The Square" from base/brand-kit | 0.44 |
 | `lasna` | Reactive Lasna | `reactive.svg`, the press-kit symbol for light backgrounds | 0.70 |
 
-- Use `chainLogo(key, size)`, or `data-art="chain:<key>:<size>"` in HTML.
+- Use `chainLogo(key, size, { label })`, or `data-art="chain:<key>:<size>"` in HTML. Give the image a name only when
+  no visible chain name sits next to it: in HTML add `data-decorative` where the name is printed beside the mark; in JS
+  pass `{ label: true }` where it isn't.
 - Chain marks are exempt from the pops rule. Never recolour, rotate, stretch or add effects. The Reactive press kit
   says this explicitly.
 - Where a mark can't render, fall back to a dot and the chain's name. The dot colours are `--eth`, `--blue`, and

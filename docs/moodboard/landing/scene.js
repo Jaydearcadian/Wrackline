@@ -56,8 +56,9 @@ export async function startScene({ canvas, beads, calm, onFrame, placeAt }) {
   let THREE;
   try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/+esm"); } catch { return null; }
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  // "default", not "high-performance": a decorative hero shouldn't wake a laptop's discrete GPU. DPR 1 on phones (audit F-17).
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" }); } catch { return null; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(max-width: 860px)").matches ? 1 : 1.75));
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -164,13 +165,13 @@ export async function startScene({ canvas, beads, calm, onFrame, placeAt }) {
   const glowTex = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 128;
     const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.18, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)");
+    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.18, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); // tokens-allow: a white luminance mask for the additive glow sprite, not a UI colour
     g.fillStyle = r; g.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
   })();
   const beadObjs = beads.map((b) => {
     const pos = new THREE.Vector3(b.x, sandY(b.x, wrackZ(b.x)) + 0.03, wrackZ(b.x));
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color).lerp(new THREE.Color("#ffffff"), 0.35) }));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color).lerp(new THREE.Color(1, 1, 1), 0.35) }));
     core.position.copy(pos);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(b.color), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     glow.position.copy(pos); glow.scale.setScalar(0.5);

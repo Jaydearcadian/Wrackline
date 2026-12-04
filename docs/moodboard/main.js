@@ -1,4 +1,4 @@
-import { C, dot, mark, paint, pip, statusPill } from "./art.js";
+import { C, dot, mark, paint, pauseOffscreen, pip, statusPill } from "./art.js";
 
 const root = document.documentElement;
 const calm = "calm" in root.dataset || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,11 +9,18 @@ if (gsap && ST) gsap.registerPlugin(ST);
 const ARROW = `<svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 document.querySelectorAll("[data-arrow]").forEach((el) => (el.innerHTML = ARROW));
 paint();
+pauseOffscreen();
 
 // ---------------------------------------------------------------- Calm water
 const calmBtn = document.getElementById("calm");
 calmBtn.setAttribute("aria-pressed", String("calm" in root.dataset));
-calmBtn.addEventListener("click", () => { localStorage.setItem("wl-calm", "calm" in root.dataset ? "0" : "1"); location.reload(); });
+calmBtn.addEventListener("click", () => {
+  try { localStorage.setItem("wl-calm", "calm" in root.dataset ? "0" : "1"); location.reload(); }
+  catch { // storage blocked: stop the CSS loops for this visit at least
+    if ("calm" in root.dataset) delete root.dataset.calm; else root.dataset.calm = "";
+    calmBtn.setAttribute("aria-pressed", String("calm" in root.dataset));
+  }
+});
 
 // ---------------------------------------------------------------- Lenis, driven by GSAP's ticker
 if (!calm && window.Lenis && gsap) {
@@ -144,11 +151,11 @@ function stationEl(s) {
   const el = document.createElement("article");
   el.className = `card station lift ${s.status}`;
   el.dataset.id = s.id;
-  el.innerHTML = `<div class="top"><h4>${s.name}</h4>${statusPill(s.status)}</div>
+  el.innerHTML = `<div class="top"><h3>${s.name}</h3>${statusPill(s.status)}</div>
     <p class="head">${s.head}</p>
     <div class="row"><div class="bar ${s.status === "unknown" ? "dashed" : ""}"><div class="fill" style="--level:${s.level}%"></div><div class="mark"></div></div>
       <div><div class="num">${s.big}</div><div class="num-cap" style="font-size:12.5px;margin-top:2px">${s.unit}</div></div>
-      <div class="pipbox">${pip(POSE[s.status], { label: `Pip, ${s.status}` })}</div></div>`;
+      <div class="pipbox">${pip(POSE[s.status], { hidden: true })}</div></div>`;
   return el;
 }
 function renderSummary() {
@@ -160,8 +167,8 @@ function renderSummary() {
     <p class="lead" style="margin:16px 0 18px;color:var(--on-dark)">${text}</p>
     <div style="margin-top:auto;display:flex;align-items:end;justify-content:space-between">
       <div><div class="num">${healthy}<small>/${stations.length}</small></div><div class="num-cap" style="color:var(--on-dark2)">watchers healthy</div></div>
-      <div style="width:64px">${pip(overall === "critical" ? "sleep" : overall === "ok" ? "one" : "curious", { dark: true })}</div></div>
-    <p class="small" style="color:var(--on-dark2);margin-top:14px">Read every 30 s from Sepolia, Base Sepolia and Lasna.</p>`;
+      <div style="width:64px">${pip(POSE[overall], { dark: true, hidden: true })}</div></div>
+    <p class="small" style="color:var(--on-dark2);margin-top:14px">Demo data. In the app, re-read every 30 s from Lasna and Base Sepolia.</p>`;
 }
 function renderBoard(animate) {
   const before = new Map([...board.querySelectorAll(".station")].map((c) => [c.dataset.id, c.getBoundingClientRect()]));
@@ -268,15 +275,23 @@ async function playFail() {
 setBarrier(false, true);
 document.getElementById("play-fail").addEventListener("click", playFail);
 document.getElementById("play-slow").addEventListener("click", () => playFreeze({ slow: true }));
-const trip = document.getElementById("trip");
-let holdTween;
+// Hold to confirm. The 1.2 s hold is timed on its own clock (setTimeout), never by the fill animation, so it still takes
+// 1.2 s with Calm water on, under reduced motion and without GSAP (audit F-10). The fill is only feedback.
+const HOLD_MS = 1200;
+const trip = document.getElementById("trip"), tripLabel = trip.querySelector("span"), TRIP_TEXT = tripLabel.textContent;
+let holdTimer = null, holdTween = null;
+const resetHold = (animate) => {
+  holdTween?.kill(); holdTween = null; tripLabel.textContent = TRIP_TEXT;
+  if (gsap && animate && !calm) gsap.to(trip, { "--p": 0, duration: 0.2 }); else trip.style.setProperty("--p", 0);
+};
 const startHold = (e) => {
   e.preventDefault();
-  if (running) return;
-  if (!gsap || calm) { playFreeze(); return; }
-  holdTween = gsap.to(trip, { "--p": 1, duration: 1.2, ease: "none", onComplete: () => { gsap.set(trip, { "--p": 0 }); playFreeze(); } });
+  if (running || holdTimer) return;
+  holdTimer = setTimeout(() => { holdTimer = null; resetHold(false); playFreeze(); }, HOLD_MS);
+  tripLabel.textContent = "Keep holding… 1.2 s"; // the cue that works without motion
+  if (gsap && !calm) holdTween = gsap.fromTo(trip, { "--p": 0 }, { "--p": 1, duration: HOLD_MS / 1000, ease: "none" });
 };
-const endHold = () => { if (holdTween && holdTween.progress() < 1) { holdTween.kill(); gsap.to(trip, { "--p": 0, duration: 0.2 }); } };
+const endHold = () => { if (!holdTimer) return; clearTimeout(holdTimer); holdTimer = null; resetHold(true); };
 trip.addEventListener("pointerdown", startHold);
 ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => trip.addEventListener(ev, endHold));
 trip.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) startHold(e); });
@@ -285,7 +300,7 @@ trip.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") 
 // ---------------------------------------------------------------- Net: currents cancel, only the net moves
 const netCount = document.getElementById("net-count");
 const counter = { v: 240 };
-const showCount = () => { netCount.innerHTML = `${Math.round(counter.v)}<small>${counter.v > 40.5 ? "owed" : "moved"}</small>`; netCount.style.color = counter.v <= 40.5 ? "var(--teal)" : ""; };
+const showCount = () => { netCount.innerHTML = `${Math.round(counter.v)}<small>${counter.v > 40.5 ? "owed" : "moved"}</small>`; netCount.style.color = counter.v <= 40.5 ? "var(--teal-ink)" : ""; };
 document.getElementById("net-go").addEventListener("click", () => {
   if (!gsap) return;
   const d = calm ? 0 : 1;
@@ -311,7 +326,7 @@ asleep.innerHTML = inner(pip("sleep", { dark: true }));
 if (calm || !gsap || !ST) {
   story.classList.add("static");
   gsap?.set(asleep, { opacity: 1 }); gsap?.set(awake, { opacity: 0 });
-  gsap?.set("#s-fuel", { attr: { y: 170, height: 0 } }); gsap?.set("#s-debt, #s-card", { opacity: 1 });
+  gsap?.set("#s-debt, #s-card", { opacity: 1 });
 } else {
   const caps = [...story.querySelectorAll(".cap")];
   const ev = [...story.querySelectorAll("#ev .e")];
@@ -319,7 +334,8 @@ if (calm || !gsap || !ST) {
   const capSwap = (i, at) => tl.to(caps[i - 1], { opacity: 0, y: -12, duration: 0.3 }, at).fromTo(caps[i], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.15);
   tl.to({}, { duration: 1 });
   capSwap(1, 1);
-  tl.to("#s-fuel", { attr: { y: 170, height: 0 }, duration: 2 }, 1.2);
+  // Run E's watch never had fuel: the tube starts empty, and its outline turns amber as the caption says so.
+  tl.to("#s-tube", { attr: { stroke: C.amber }, duration: 0.4 }, 1.2);
   capSwap(2, 3.2);
   tl.fromTo(ev[0], { attr: { cx: -20 } }, { attr: { cx: 274 }, duration: 1.1 }, 3.2)
     .to(ev[0], { attr: { r: 4 }, fill: C.red, duration: 0.2 }, 4.3)
@@ -328,7 +344,7 @@ if (calm || !gsap || !ST) {
   capSwap(3, 4.8);
   tl.to(awake, { opacity: 0, duration: 0.5 }, 5).to(asleep, { opacity: 1, duration: 0.5 }, 5).to(ev[0], { opacity: 0, duration: 0.3 }, 5);
   ev.slice(1).forEach((e, i) => {
-    tl.fromTo(e, { attr: { cx: -20 }, opacity: 1 }, { attr: { cx: 680 }, duration: 1.6 }, 5.6 + i * 0.55).to(e, { fill: "#5C5C5C", duration: 0.2 }, 5.6 + i * 0.55 + 0.75);
+    tl.fromTo(e, { attr: { cx: -20 }, opacity: 1 }, { attr: { cx: 680 }, duration: 1.6 }, 5.6 + i * 0.55).to(e, { fill: C.ink2, duration: 0.2 }, 5.6 + i * 0.55 + 0.75); // lost, never replayed
   });
   capSwap(4, 8.2);
   tl.fromTo("#s-card", { opacity: 0, y: 60 }, { opacity: 1, y: 34, duration: 0.6, ease: "power3.out" }, 8.4).to({}, { duration: 1.2 });

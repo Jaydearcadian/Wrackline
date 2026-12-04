@@ -9,7 +9,8 @@
    - **Right:** the floating white live panel ("Read a watcher, live.").
    - **The scene:** receipt pins over the beads, and Pip running to the newest bead.
    - **Bento row under the card:** "One stack, three uses." with a "No keys, anywhere" pill, a white card with the live
-     healthy count, and dark tiles for Release, Freeze and Net with round arrow buttons.
+     healthy count and its note, and light tiles for Release, Freeze and Net with dark round arrow buttons (light
+     because the scene is the frame's one dark surface, decision A1).
 2. **The problem** (`#problem`): "Cross-chain needs a bot. Bots die quietly." Three cards: a bot you have to run, a key on
    a server, and it fails without a sound. The third is the dark card, with Pip asleep.
 3. **How it works** (`#how`): "It happens there. Here, it responds." A Release / Freeze / Net tab switch above three
@@ -17,18 +18,23 @@
    event names. A pulse travels the solid leg, then the dashed leg, and the receipt bead lights. It loops only while in
    view.
 4. **Three uses** (`#uses`): Release, Freeze (dark), Net, each with an illustration, a real number and its runs.
-5. **The failure nobody sees:** the Run E pinned story.
-6. **The board** (`#board`): five live stations plus the dark summary.
+5. **The failure nobody sees:** the Run E pinned story, told as `docs/EVIDENCE.md` records it: deployed with 0 REACT,
+   event 1 delivered and then 0.0188 REACT owed, event 2 lost and never replayed, a 1 REACT top-up restoring new events
+   only.
+6. **The board** (`#board`): five live stations plus the dark summary, whose Overall is the worst station.
 7. **Why it's different** (`#why`): "Nothing to run. Nothing to trust blindly." One dark feature card spanning two
    rows, six light ones, then an honest comparison table: your own keeper bot vs Wrackline, including what Wrackline
    can't do.
-8. **Evidence** (`#evidence`): the eight-run carousel.
+8. **Evidence** (`#evidence`): the eight-run carousel (runs 1, 2, D, E, F, G, H, I), all light cards.
 9. **For builders** (`#builders`): six tool cards (SDK, HTTP API, MCP, agent skill, Guardable, deploy.sh), each with an
-   honest status pill ("GitHub · npm after audit", "Self-host", "stdio"), then the SDK / MCP / API code tabs.
-10. **What it doesn't do** (`#limits`).
+   honest status pill ("GitHub · npm after audit", "Self-host", "stdio"), then the SDK / MCP / API code tabs. The links
+   go to the `devtools-webapp` branch, where 30 tools, 33 routes, `monitorAll` and `deploy.sh` exist; they move to
+   `main` when PR #2 merges (decision A4). Guardable links to `main`, where it is identical.
+10. **What it doesn't do** (`#limits`): all eight limits from `packages/sdk/src/limits.ts`.
 11. **Questions** (`#faq`): seven answers in an accordion. It opens with the nav's timings: 400 ms `power3.out` height,
-    items 80 ms later; closes in 140 ms linear.
-12. **Close**, then the footer (the user's reference is coming).
+    items 80 ms later; closes in 140 ms linear. Closed answers are `hidden`.
+12. **Close**, then the footer (the user's reference is coming). The footer says the browser reads Lasna and Base
+    Sepolia directly from their public RPCs.
 
 The hero frame also carries a **Runs on** strip: the three chain marks, plus a note that the live origins are the
 operator's own code.
@@ -60,13 +66,23 @@ and text there would cover them. "The sky holds the promise, the beach holds the
   - Placement: solved so they land at fixed fractions of the frame's width, 7%–67% on desktop (clear of the panel)
     and 10%–90% on mobile.
   - Look: a bright core plus an additive glow. The hovered bead's glow grows.
-- **Fallback:** without WebGL, the card shows a static night gradient and the text and panel still work.
+- **Renderer:** `powerPreference: "default"`, DPR ≤ 1.75 (1 on phones).
+- **Fallback:** without a WebGL context, or with `?scene=0`, the card gets `.no-webgl`:
+  - the card shows a static night gradient made from tokens (`--ink`, `--dark2`, a `--white` tint);
+  - the pins, Pip and the tooltip are removed (`display: none`, so they also leave the tab order);
+  - a static receipts row (`.receipts`) shows the same eight runs as small links with their colour dots, bottom-left,
+    clear of the panel (under the scene on phones);
+  - the text and the live panel work as normal.
+
+  Until the scene places its first frame (`.scene-on`), pins and Pip are hidden, so nothing stacks in a corner while
+  three.js loads.
 
 ## Moodboard (`docs/moodboard/index.html`, draft v2)
 
 Sections 00–13: hero, what changed, core, brand, Pip, system (colour), type, icons and status, components, motion, story,
-words, deck, social, and "Your call" (decisions D1–D12). Draft v1 (chart-paper style) stays at
-`docs/moodboard/v1/` for comparison.
+words, deck, social, and "Your call" (decisions D1–D12). The hero's "4/5" is a labelled snapshot of the live board; the
+components board is labelled demo data and stages one failed read, so it says 3/5. Draft v1 (chart-paper style) stays at
+`docs/moodboard/v1/` for comparison; it is archived and exempt from the token check.
 
 ## The app (`apps/web`)
 

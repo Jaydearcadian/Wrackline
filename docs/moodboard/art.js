@@ -42,9 +42,11 @@ const LEGS = {
   runA: `<g class="run-a"><path d="M49 63 L41 76 L36.5 76 M57 62 L65.5 74.5 L70 74" fill="none"/>${band(45.9, 68.1, 43.7, 71.6)}</g>`,
   runB: `<g class="run-b"><path d="M49 63 L53 78 L57.5 78 M57 62 L55 77 L50.5 77.5" fill="none"/>${band(50.5, 68.6, 51.6, 72.8)}</g>`,
 };
-export function pip(pose = "stand", { size, cls = "", label, dark = false } = {}) {
+/** Pip in a pose. `hidden: true` marks Pip decorative (aria-hidden), for places where a status pill already says the state. */
+export function pip(pose = "stand", { size, cls = "", label, dark = false, hidden = false } = {}) {
   const w = size ? `width="${size}"` : "";
-  const open = (vb = "0 0 100 90") => `<svg class="pip ${cls} ${pose === "run" ? "running" : ""}" viewBox="${vb}" ${w} role="img" aria-label="${label ?? `Pip, ${pose}`}">
+  const a11y = (l) => (hidden ? `aria-hidden="true"` : `role="img" aria-label="${l}"`);
+  const open = (vb = "0 0 100 90") => `<svg class="pip ${cls} ${pose === "run" ? "running" : ""}" viewBox="${vb}" ${w} ${a11y(label ?? `Pip, ${pose}`)}>
     <g stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`;
   const close = `</g></svg>`;
   const bird = (legs, head = HEAD(), extra = "") => `<g class="bob"><path class="breathe" d="${BODY}" fill="${C.white}"/>${WING}${head}${extra}</g>${legs}`;
@@ -68,7 +70,7 @@ export function pip(pose = "stand", { size, cls = "", label, dark = false } = {}
           <path class="fogband" d="M-8 58 q 10 -6 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0"/>
           <path class="fogband" d="M-2 72 q 10 -6 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0" opacity=".6"/></g>` + close; break;
     case "alone":
-      s = `<svg class="pip ${cls}" viewBox="0 0 300 90" ${w} role="img" aria-label="${label ?? "Pip alone on an empty beach"}">
+      s = `<svg class="pip ${cls}" viewBox="0 0 300 90" ${w} ${a11y(label ?? "Pip alone on an empty beach")}>
         <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="${C.ink}" stroke-width="1.6"/>
         <g transform="translate(206 49) scale(.36)" stroke="${C.ink}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">${bird(LEGS.one)}</g>
         <circle cx="76" cy="76.5" r="1.6" fill="${C.grey}"/><circle cx="120" cy="80" r="1.2" fill="${C.grey}"/></svg>`; break;
@@ -106,7 +108,7 @@ export const STATUS = {
   net: { word: "Net", color: C.teal, shape: "diamond" },
 };
 export function dot(status, size = 10) {
-  const s = STATUS[status], c = s.color, h = size / 2;
+  const s = STATUS[status], c = s.color, h = size / 2, g = `g${uid++}`;
   const shape = {
     circle: `<circle cx="${h}" cy="${h}" r="${h}" fill="${c}"/>`,
     diamond: `<rect x="${h * 0.3}" y="${h * 0.3}" width="${size * 0.7}" height="${size * 0.7}" fill="${c}" transform="rotate(45 ${h} ${h})"/>`,
@@ -114,7 +116,10 @@ export function dot(status, size = 10) {
     square: `<rect width="${size}" height="${size}" rx="1.5" fill="${c}"/>`,
     ring: `<circle cx="${h}" cy="${h}" r="${h - 1}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="2 1.6"/>`,
   }[s.shape];
-  return `<svg class="sdot sdot-${status}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true" style="--glow:${c}">${shape}</svg>`;
+  // The glow is a static radial halo, not a CSS drop-shadow: a filter on an SVG whose child breathes is re-rasterised every
+  // frame (audit F-11). Unknown gets no glow, because a failed read must never look calm.
+  const halo = s.shape === "ring" ? "" : `<defs><radialGradient id="${g}"><stop offset=".35" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="${h}" cy="${h}" r="${size}" fill="url(#${g})"/>`;
+  return `<svg class="sdot sdot-${status}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">${halo}${shape}</svg>`;
 }
 export const statusPill = (status, text) => `<span class="st st-${status}">${dot(status)}<span>${text ?? STATUS[status].word}</span></span>`;
 
@@ -141,6 +146,34 @@ export function paint(root = document) {
     else if (kind === "fav") el.innerHTML = favicon({ size: Number(arg), dark });
     else if (kind === "icon") el.innerHTML = icon(arg);
     else if (kind === "status") el.innerHTML = statusPill(arg, el.dataset.text);
-    else if (kind === "chain") el.outerHTML = chainLogo(arg, Number(extra || 26), { label: true });
+    // data-decorative: the chain's name is printed next to the mark, so the image needs no name of its own.
+    else if (kind === "chain") el.outerHTML = chainLogo(arg, Number(extra || 26), { label: !("decorative" in el.dataset) });
   });
 }
+
+/** A colour from the palette with an alpha, for script-driven styles (GSAP tweens, canvas). CSS uses color-mix() instead. */
+export const alpha = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+
+/** Pause the infinite CSS loops (Pip, status glows, pulses) inside any of `selector` while it is off screen (audit F-11).
+ *  styles.css: `.off-screen *:not(.reveal) { animation-play-state: paused }`. Scroll-driven reveals are left alone. */
+export function pauseOffscreen(selector = "main > section, .story") {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("off-screen", !e.isIntersecting)), { rootMargin: "120px 0px" });
+  document.querySelectorAll(selector).forEach((el) => io.observe(el));
+}
+
+// ---------------------------------------------------------------- Hero row tiles (landing): the three uses, drawn light
+// Light on purpose: the hero frame's one dark surface is the scene itself (decision A1 in the skill: at most one dark card per view).
+const TILE = (body) => `<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${body}</svg>`;
+export const TILE_ART = {
+  release: TILE(`<path d="M0 150 q 18 -7 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" stroke="${C.teal}" stroke-width="2" fill="none" opacity=".55"/>
+    <rect x="58" y="54" width="7" height="110" rx="2" fill="${C.ink}"/><rect x="155" y="54" width="7" height="110" rx="2" fill="${C.ink}"/><rect x="52" y="48" width="116" height="8" rx="4" fill="${C.ink}"/>
+    <rect x="65" y="68" width="45" height="64" rx="3" fill="${C.white}" stroke="${C.ink}" stroke-width="1.8"/><rect x="110" y="68" width="45" height="64" rx="3" fill="${C.white}" stroke="${C.ink}" stroke-width="1.8"/>
+    <circle cx="110" cy="100" r="9" fill="${C.green}"/>`),
+  freeze: TILE(`<rect x="0" y="96" width="104" height="80" fill="${C.ink3}" opacity=".28"/><rect x="116" y="138" width="104" height="38" fill="${C.ink3}" opacity=".28"/>
+    <rect x="98" y="30" width="7" height="146" rx="2" fill="${C.ink}"/><rect x="115" y="30" width="7" height="146" rx="2" fill="${C.ink}"/>
+    <rect x="105" y="92" width="10" height="56" rx="2" fill="${C.red}"/>`),
+  net: TILE(`<g stroke="${C.ink3}" stroke-width="2" fill="none"><path d="M44 80 C 90 50, 130 50, 176 80"/><path d="M182 98 C 176 136, 136 148, 116 146"/><path d="M104 146 C 72 146, 42 130, 38 98"/></g>
+    <g stroke="${C.teal}" stroke-width="3" fill="none"><path d="M48 86 C 92 74, 128 74, 172 84"/><path d="M44 100 C 62 128, 82 138, 104 140"/></g>
+    <g fill="${C.white}" stroke="${C.ink}" stroke-width="1.8"><circle cx="38" cy="88" r="12"/><circle cx="182" cy="88" r="12"/><circle cx="110" cy="146" r="12" fill="${C.ink}"/></g>`),
+};

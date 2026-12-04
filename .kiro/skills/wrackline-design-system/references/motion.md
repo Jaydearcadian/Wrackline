@@ -27,11 +27,11 @@ Every library reads these values. None uses its own defaults.
 | Library | Owns | Never |
 |---|---|---|
 | CSS transitions | hover, focus, press | layout, sequences |
-| CSS keyframes | ambient loops: dot glow, blink, fog, Pip's legs and breath, the pending pulse | anything driven by data |
+| CSS keyframes | ambient loops: dot glow, blink, fog, Pip's legs and breath, the pending pulse. They pause while their section is off screen (`pauseOffscreen()` in `art.js` sets `.off-screen`), and they never animate a `filter` on SVG | anything driven by data |
 | CSS scroll-driven animations | reveals, the nav's logo ring. Always inside `@supports`, with content visible by default | pinned stories |
-| Lenis | smooth scrolling on the landing page only, driven by GSAP's ticker | app pages with forms and tables |
+| Lenis | smooth scrolling on the landing page and the moodboard, driven by GSAP's ticker | app pages with forms and tables |
 | GSAP + ScrollTrigger | logo draw, nav highlight, the passage timeline, barrier, net diagram, the Run E pinned story, hero intro (pins rise, Pip runs) | component layout |
-| three.js / React Three Fiber | the hero beach scene, landing only (`landing/scene.js`) | app pages |
+| three.js / React Three Fiber | the landing's hero beach (`landing/scene.js`) and the moodboard hero's water contours (`main.js`), each a dynamic import | app pages |
 | Motion (`motion/react`) | route transitions, the board re-sort (`layout`), shared elements (tile to page), dialogs, carousel drag | SVG path work |
 | React Spring | gauge levels, counters | mount and unmount |
 | AutoAnimate | lists that change: findings, steps, toasts, obligations | custom choreography |
@@ -53,7 +53,7 @@ to them. Our curve stays within ±7% of the reference at every frame between 67 
 | Part | Reference | Ours (`landing.js`, `#nav`) |
 |---|---|---|
 | Shape | The bar itself grows downward into the panel. It's one surface, the page is not pushed, and the width never changes | Same. `.nav-panels` uses `contain: inline-size`; the radius stays 28 px |
-| Trigger | Opens ~70–100 ms after the pointer arrives | 80 ms hover intent. Leaving the nav closes it after 140 ms |
+| Trigger | Opens ~70–100 ms after the pointer arrives | 80 ms hover intent. Leaving the nav closes a hover-opened menu after 140 ms. A click on a hover-opened trigger pins the menu instead of closing it |
 | Page dim | Starts first, reaches ~32% black, 90% of the way by 200 ms | `opacity .32`, 360 ms, `power2.out`, at t=0 |
 | Panel open | 36% at 33 ms, 57% at 67 ms, 90% at 200 ms, done by ~370 ms | 400 ms, `power3.out`, starting at 33 ms |
 | Items in | Start ~100 ms after the dim, ~90% by 233 ms, settling a few px down | 200 ms, `power1.out`, from y −6 px and 2 px blur, 25 ms stagger, starting at 110 ms |
@@ -61,8 +61,10 @@ to them. Our curve stays within ±7% of the reference at every frame between 67 
 | Close | Items vanish in ~60 ms, then the panel collapses almost linearly in ~170 ms | Items 60 ms; panel 140 ms, linear, starting at 15 ms |
 | Switch menus | Closes fully, then reopens. The dim dips to ~25% and doesn't clear | A serialised state machine (`request(id)`): close, then open. The dim dips to .075 while switching |
 
-Also: Escape closes and returns focus to the trigger. ArrowDown opens and focuses the first item. Clicking the dim,
-scrolling or tabbing out closes. On phones, a menu button opens one combined panel with the same motion.
+Also: Enter, Space or ArrowDown opens and focuses the first item; Tab walks the items and, past the last, closes the menu
+and moves on; Escape closes and returns focus to the trigger (the full contract is in `components.md`, "Nav drop-down
+internals"). Clicking the dim, scrolling or tabbing out of the nav closes. On phones, a menu button opens one combined
+panel with the same motion.
 
 **Implementation note:** Lenis needs `gsap.ticker.lagSmoothing(0)`. A heavy WebGL frame can starve the ticker, and a
 tween created on a stale clock jumps to its end. Call `gsap.ticker.tick()` before building each nav timeline, and keep
@@ -77,12 +79,20 @@ the hero scene off the main thread's critical path.
 - Pins appear without the intro, and Pip stands without running.
 - Loops stop.
 - Status changes still update instantly. Information never depends on motion.
+- Safety timings don't change: hold-to-confirm still needs 1.2 s, timed on its own clock, with a text cue instead of the
+  sweep.
 
 ## Performance budgets
 
-- **App shell:** ≤ 300 KB gzip. three.js loads on the landing page only, as a dynamic import.
-- **Rendering:** animate only `transform` and `opacity` outside SVG and WebGL.
-- **Hero scene:** DPR capped at 1.75. It pauses when off screen (IntersectionObserver) and renders on demand under Calm
-  water.
-- **Live reads:** batched JSON-RPC (one request per chain), every 30 s, with a 12 s timeout. A failure shows
-  Unverified.
+- **App shell:** ≤ 300 KB gzip. three.js never loads in the app.
+- **Landing page:**
+  - JS before the scene ≤ 120 KB gzip; total first load ≤ 300 KB. Today it is ~437 KB with WebGL (three.js `+esm` is
+    ~153 KB of it) and ~284 KB with `?scene=0`, so the scene is over budget.
+  - CLS ≤ 0.05 (today 0.066, from the Geist font swap); no long task over 200 ms after first paint (today one of
+    ~400–500 ms at scene start, on SwiftShader).
+  - Idle main thread ≤ 5% (today ~3% with `?scene=0`, after pausing off-screen loops).
+- **Rendering:** animate only `transform` and `opacity` outside SVG and WebGL. No `filter` on looping SVG.
+- **Hero scene:** `powerPreference: "default"`; DPR capped at 1.75, and at 1 on phones (≤ 860 px). It pauses when off
+  screen (IntersectionObserver) and renders on demand under Calm water.
+- **Live reads:** batched JSON-RPC (one request per chain), every 30 s, with a 12 s timeout. No polling while
+  `document.hidden`; a tab that becomes visible re-reads if the last read is over 30 s old. A failure shows Unverified.
