@@ -125,6 +125,7 @@ main { padding: 100px 20px 40px; }
 /* ---------------- 00 Hero ---------------- */
 .hero .head-row { margin-top: 26px; grid-template-columns: 1fr 270px; }
 @media (min-width: 861px) { .hero h1 .g, .hero h1 .b { white-space: nowrap; } }
+@media (max-width: 860px) { .hero .head-row { grid-template-columns: 1fr; } }
 .hero h1 { font-size: clamp(40px, 5.1vw, 74px); line-height: 1; letter-spacing: -.05em; font-weight: 500; margin: 0; }
 .hero h1 .g { color: var(--ink3); display: block; }
 .hero .define { font-size: 13.5px; color: var(--ink2); margin-top: 18px; }
