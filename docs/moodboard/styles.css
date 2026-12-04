@@ -102,6 +102,16 @@ main { padding: 100px 20px 40px; }
 @keyframes glow { 50% { opacity: .65; } }
 @keyframes blink { 50% { opacity: .35; } }
 
+/* Chain marks: the official logo on a white disc. Exempt from the pops rule: never recoloured. */
+.cmark { display: inline-grid; place-items: center; border-radius: 50%; background: var(--white); flex: none; vertical-align: middle;
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, .08); }
+.cmark img { display: block; }
+.chains { display: flex; }
+.chains .cmark { margin-left: -8px; box-shadow: 0 0 0 2px var(--card), 0 2px 6px rgba(0, 0, 0, .15); transition: transform var(--swell) var(--foam-ease); }
+.chains .cmark:first-child { margin-left: 0; }
+.chains:hover .cmark { transform: translateY(-2px); }
+.chains:hover .cmark:nth-child(2) { transition-delay: 40ms; } .chains:hover .cmark:nth-child(3) { transition-delay: 80ms; }
+
 /* ---------------- Buttons: pills, like the nav ---------------- */
 .btn { font: inherit; font-size: 14.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px;
   border: 1px solid var(--line2); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; position: relative; overflow: hidden;
@@ -136,12 +146,6 @@ main { padding: 100px 20px 40px; }
 .hero-bento .c4 { grid-column: 2; grid-row: 3; display: flex; align-items: center; padding: 14px 18px; }
 .hero-bento .c5 { grid-column: 3; grid-row: 1 / 4; display: flex; flex-direction: column; min-height: 360px; transform: translateY(-6px); }
 .hero-bento .grow { flex: 1; }
-.chains { display: flex; }
-.chains span { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--card); margin-left: -8px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .15); transition: transform var(--swell) var(--foam-ease); }
-.chains span:first-child { margin-left: 0; }
-.chains:hover span { transform: translateY(-2px); }
-.chains:hover span:nth-child(2) { transition-delay: 40ms; } .chains:hover span:nth-child(3) { transition-delay: 80ms; }
 #water { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
 .c5 > *:not(canvas) { position: relative; z-index: 1; }
 .c5 .lead { max-width: 30ch; color: var(--on-dark); }

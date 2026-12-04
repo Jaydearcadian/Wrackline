@@ -1,4 +1,4 @@
-import { C, dot, paint, pip, statusPill } from "../art.js";
+import { C, chainLogo, dot, paint, pip, statusPill } from "../art.js";
 import { sandY, wrackZ } from "./scene.js";
 
 const root = document.documentElement;
@@ -106,7 +106,7 @@ let scene = null, hotId = null;
 function showTip(i, x, y) {
   const r = RUNS[i], [chain, hash] = r.receipt, [cname, ccol] = CHAIN[chain];
   tip.innerHTML = `${statusPill(r.status, `Run ${r.id} · ${r.use}`)}<div class="t">${r.title}</div><div class="d">${r.detail}</div>
-    <div class="h">${dotHtml(ccol)}${cname} · <span class="mono">${short(hash)}</span></div>`;
+    <div class="h">${chainLogo(chain === "base" ? "base" : chain, 16)}${cname} · <span class="mono">${short(hash)}</span></div>`;
   tip.classList.add("show");
   pins.forEach((p, j) => p.classList.toggle("on", j === i));
   hotId = r.id; scene?.setHot(r.id);
@@ -339,7 +339,7 @@ const track = $("#track");
 track.innerHTML = RUNS.map((r, i) => `<article class="card run ${r.status === "critical" ? "dark" : ""}" aria-roledescription="slide" aria-label="Run ${r.id}, ${i + 1} of ${RUNS.length}">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${statusPill(r.status, r.use)}<span class="micro ${r.status === "critical" ? "" : "muted"}">Run ${r.id}</span></div>
   <h4>${r.title}</h4><p>${r.detail}</p>
-  <div class="legs">${r.legs.map(([what, ch, h]) => `<a href="${EXP[ch] + h}" target="_blank" rel="noreferrer">${dotHtml(ch === "lasna" && r.status === "critical" ? "#F2F2F2" : CHAIN[ch][1])}<span class="what">${what}</span><span class="mono">${short(h)}</span>${ARROW}</a>`).join("")}</div>
+  <div class="legs">${r.legs.map(([what, ch, h]) => `<a href="${EXP[ch] + h}" target="_blank" rel="noreferrer">${chainLogo(ch, 18)}<span class="what">${what}</span><span class="mono">${short(h)}</span>${ARROW}</a>`).join("")}</div>
 </article>`).join("");
 const cards = [...track.children], count = $("#car-count"), prev = $("#car-prev"), next = $("#car-next");
 const step = () => cards[0].getBoundingClientRect().width + 14;

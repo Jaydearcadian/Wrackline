@@ -118,6 +118,18 @@ export function dot(status, size = 10) {
 }
 export const statusPill = (status, text) => `<span class="st st-${status}">${dot(status)}<span>${text ?? STATUS[status].word}</span></span>`;
 
+// ---------------------------------------------------------------- Chain marks (official, unmodified: assets/logos/SOURCES.md)
+export const CHAIN_MARK = {
+  // `scale` balances the marks optically on the disc: the Base square reads heavier than the diamond or the ring.
+  sepolia: { name: "Ethereum Sepolia", file: "ethereum.svg", scale: 0.64 },
+  base: { name: "Base Sepolia", file: "base.svg", scale: 0.44 },
+  lasna: { name: "Reactive Lasna", file: "reactive.svg", scale: 0.7 },
+};
+export const chainSrc = (key) => new URL(`./assets/logos/${CHAIN_MARK[key].file}`, import.meta.url).href;
+/** A chain's official mark on its own white disc. `label` adds the chain's name for screen readers. */
+export const chainLogo = (key, size = 18, { label = false } = {}) =>
+  `<span class="cmark" style="width:${size}px;height:${size}px"><img src="${chainSrc(key)}" alt="${label ? CHAIN_MARK[key].name : ""}" width="${Math.round(size * CHAIN_MARK[key].scale)}" height="${Math.round(size * CHAIN_MARK[key].scale)}" loading="lazy" decoding="async"/></span>`;
+
 // Fill every [data-art] placeholder.
 export function paint(root = document) {
   root.querySelectorAll("[data-art]").forEach((el) => {
@@ -129,5 +141,6 @@ export function paint(root = document) {
     else if (kind === "fav") el.innerHTML = favicon({ size: Number(arg), dark });
     else if (kind === "icon") el.innerHTML = icon(arg);
     else if (kind === "status") el.innerHTML = statusPill(arg, el.dataset.text);
+    else if (kind === "chain") el.outerHTML = chainLogo(arg, Number(extra || 26), { label: true });
   });
 }
