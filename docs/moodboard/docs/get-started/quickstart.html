@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quickstart · Wrackline docs</title>
+<meta name="description" content="Read the live testnet deployments with the SDK in about five minutes. Nothing here signs, sends or needs a key." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../styles.css" />
+<link rel="stylesheet" href="../docs.css" />
+<link rel="alternate" type="text/markdown" href="quickstart.md" />
+<script src="../../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk2"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#141414" mask="url(#mk2)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#141414" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="what-is-wrackline.html" data-nav data-current>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref">Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="../evidence/post-audit.html" data-nav>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../../landing/index.html#board">Open the board <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="../learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="../learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="../learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="../learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="../learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="../build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="../build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="../build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="../build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="../build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="../reference/deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="../reference/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="../reference/mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="../reference/api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="../reference/errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="../evidence/post-audit.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Get started</span><b>Quickstart</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="what-is-wrackline.html">What Wrackline is</a></li><li><a href="quickstart.html" aria-current="page">Quickstart</a></li><li><a href="run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../learn/release.html">How release works</a></li><li><a href="../learn/freeze.html">How freeze works</a></li><li><a href="../learn/net.html">How net works</a></li><li><a href="../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../learn/limits.html">Limits</a></li><li><a href="../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../build/sdk.html">SDK</a></li><li><a href="../build/mcp.html">MCP server</a></li><li><a href="../build/api.html">HTTP API</a></li><li><a href="../build/agent-skill.html">Agent skill</a></li><li><a href="../build/deploy.html">Deploy your own stack</a></li><li><a href="../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="../reference/contracts.html">Contracts</a><ul class="sub"><li><a href="../reference/contracts/release.html">Release stack</a></li><li><a href="../reference/contracts/breaker.html">Breaker</a></li><li><a href="../reference/contracts/clearing.html">Clearing</a></li><li><a href="../reference/contracts/origins.html">Origins</a></li></ul></li><li><a href="../reference/deployments.html">Deployments</a></li><li><a href="../reference/sdk.html">SDK API</a><ul class="sub"><li><a href="../reference/sdk/release.html">Release</a></li><li><a href="../reference/sdk/evidence.html">Evidence and receipts</a></li><li><a href="../reference/sdk/relay.html">Simulate and send</a></li><li><a href="../reference/sdk/monitor.html">Monitoring and funding</a></li><li><a href="../reference/sdk/breaker.html">Breaker</a></li><li><a href="../reference/sdk/clearing.html">Clearing</a></li><li><a href="../reference/sdk/talos-cleara.html">Talos and Cleara</a></li><li><a href="../reference/sdk/clients-chains.html">Clients and chains</a></li><li><a href="../reference/sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="../reference/sdk/events-ids.html">Events and ids</a></li><li><a href="../reference/sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="../reference/mcp-tools.html">MCP tools</a></li><li><a href="../reference/api-routes.html">API routes</a></li><li><a href="../reference/errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="../evidence/post-audit.html">Post-audit runs</a></li><li><a href="../evidence/pre-audit.html">Pre-audit runs</a></li><li><a href="../evidence/raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../changelog.html">Changelog</a></li><li><a href="../glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Get started</li><li><span aria-current="page">Quickstart</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">Get started</span>Quickstart</h1><p class="lead">Read the live testnet deployments with the SDK in about five minutes. Nothing here signs, sends or needs a key.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#build">1. Build the SDK</a></li><li class="d2"><a href="#read">2. Read every component</a></li><li class="d2"><a href="#verify">3. Verify a recorded run</a></li><li class="d2"><a href="#own-project">4. Use it from your own project</a></li><li class="d2"><a href="#next">Next</a></li></ul></nav></details>
+      <p>The SDK is not on npm yet: it will be published after an audit. Until then you build it from the repository, on the
+<code>devtools-webapp</code> branch (it moves to <code>main</code> when PR #2 merges).</p>
+<p>You need git and Node 22.12 or later to build the repository. The built SDK runs on Node 20 or later and in browsers.</p>
+<h2 id="build">1. Build the SDK<a class="anchor" href="#build" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">git clone --branch devtools-webapp https://github.com/Jaydearcadian/Wrackline.git
+<span class="k">cd</span> Wrackline
+npm install
+npm run build -w @wrackline/sdk</code></pre></div>
+<p>The repository is an npm workspace, so a script inside it can import <code>@wrackline/sdk</code> directly.</p>
+<h2 id="read">2. Read every component<a class="anchor" href="#read" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Save this as <code>quickstart.mjs</code> in the repository root.</p>
+<div class="code"><div class="code-bar"><span class="lang">js</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-js"><span class="k">import</span> { createClients, monitorAll, diagnoseWatch, breaker, clearing, DEPLOYMENTS } <span class="k">from</span> <span class="s">&quot;@wrackline/sdk&quot;</span>;
+
+<span class="c">// Public testnet RPCs. batch: true groups reads, because Base Sepolia&#39;s public RPC answers bursts with HTTP 429.</span>
+<span class="k">const</span> clients = createClients({ batch: <span class="k">true</span> });
+
+<span class="c">// 1. Every component at once. A component whose reads fail is &quot;unknown&quot;, never healthy.</span>
+<span class="k">const</span> report = <span class="k">await</span> monitorAll(clients);
+console.log(<span class="s">&quot;overall:&quot;</span>, report.overall);
+<span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> report.components) console.log(c.status, c.name, <span class="s">&quot;-&quot;</span>, c.headline);
+
+<span class="c">// 2. The release watch in detail: funding, debt, bindings.</span>
+<span class="k">const</span> d = <span class="k">await</span> diagnoseWatch(clients, DEPLOYMENTS.live.lasna.watch, DEPLOYMENTS.live.baseSepolia.gate);
+console.log(<span class="s">&quot;healthy:&quot;</span>, d.healthy, d.findings.map((f) =&gt; <span class="s">`${f.severity} ${f.code}`</span>), <span class="s">&quot;events left:&quot;</span>, d.estimatedEventsRemaining);
+
+<span class="c">// 3. Is the decision breaker&#39;s scope frozen on Base Sepolia?</span>
+<span class="k">const</span> s = <span class="k">await</span> breaker.getScopeState(clients, DEPLOYMENTS.breaker.baseSepolia.receiver, DEPLOYMENTS.breaker.scope);
+console.log(<span class="s">&quot;frozen:&quot;</span>, s.frozen);
+
+<span class="c">// 4. Net a three-party ring offline, with the engine&#39;s own algorithm.</span>
+<span class="k">const</span> [A, B, C] = [<span class="s">&quot;0x00000000000000000000000000000000000000a1&quot;</span>, <span class="s">&quot;0x00000000000000000000000000000000000000b2&quot;</span>, <span class="s">&quot;0x00000000000000000000000000000000000000c3&quot;</span>];
+<span class="k">const</span> p = clearing.previewClearing([
+  { debtor: A, creditor: B, amount: 100n },
+  { debtor: B, creditor: C, amount: 80n },
+  { debtor: C, creditor: A, amount: 60n },
+]);
+console.log(<span class="s">&quot;gross:&quot;</span>, p.gross, <span class="s">&quot;moved:&quot;</span>, p.moved, p.payments);</code></pre></div>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">node quickstart.mjs</code></pre></div>
+<p>One read, made while this page was written. Your statuses and numbers will differ.</p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text">overall: warning
+ok Wrackline (live) - Watching 3 origin events. 2 payouts released.
+ok Breaker (guardian decision) - Armed. Vault open. 1 decisions seen.
+warning Breaker (automatic detection) - The detector has tripped and is latched. It will not trip again until the owner re-arms it.
+ok Clearing (multilateral netting) - 1 epoch(s) cleared, 0 failed. Epoch 1 open with 0 obligation(s) and 0 participant(s).
+healthy: true [ &#39;ok watch-funded&#39; ] events left: 15n
+frozen: false
+gross: 240n moved: 40n [ ... two payments of 20n from A ... ]</code></pre></div>
+<p>The detection breaker reads <code>warning</code> because Run Hb left it tripped and latched on purpose
+(<a href="../evidence/post-audit.html#run-hb">Evidence</a>). The ring is the same one as Run Ib: 240 owed, 40 moved.</p>
+<h2 id="verify">3. Verify a recorded run<a class="anchor" href="#verify" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>verifyRun</code> reads a whole release back from three chains and trusts nothing you pass. These are the hashes of Run 1b.</p>
+<div class="code"><div class="code-bar"><span class="lang">js</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-js"><span class="k">import</span> { createClients, verifyRun, DEPLOYMENTS } <span class="k">from</span> <span class="s">&quot;@wrackline/sdk&quot;</span>;
+
+<span class="k">const</span> v = <span class="k">await</span> verifyRun(createClients({ batch: <span class="k">true</span> }), {
+  originTx: <span class="s">&quot;0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998&quot;</span>, <span class="c">// Cleara executeSettlement, Sepolia</span>
+  originChain: <span class="s">&quot;sepolia&quot;</span>,
+  reactiveTx: <span class="s">&quot;0x0b30e69db0651fb1300209a3b486de157e688d07957cdb285f552b41e530cb0f&quot;</span>, <span class="c">// react() on Lasna</span>
+  destTx: <span class="s">&quot;0xd487359920b4f0602f68f921ba2f1090037cece15a99faa3cd13c61f645813fb&quot;</span>, <span class="c">// the callback: Proven</span>
+  releaseTx: <span class="s">&quot;0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9&quot;</span>, <span class="c">// the release: Wracklined</span>
+  gate: DEPLOYMENTS.live.baseSepolia.gate,
+  watch: DEPLOYMENTS.live.lasna.watch,
+});
+console.log(v.verified, v.origin); <span class="c">// true REAL ORIGIN</span>
+<span class="k">for</span> (<span class="k">const</span> r <span class="k">of</span> v.rows) console.log(r.status, r.hop, r.detail);</code></pre></div>
+<p><code>verified</code> is true only if no row is <code>FAIL</code> or <code>UNVERIFIED</code>. One <code>NOTE</code> row says the system contract&#39;s <code>getCallbacks</code>
+record was empty: it never gates, because it stayed empty for deliveries that were otherwise proven.</p>
+<h2 id="own-project">4. Use it from your own project<a class="anchor" href="#own-project" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Pack the SDK in the repository, then install the tarball and viem (a peer dependency, <code>^2.21.0</code>) in your project:</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash"><span class="c"># in the Wrackline repository</span>
+npm pack -w @wrackline/sdk              <span class="c"># writes wrackline-sdk-0.1.0.tgz (prepack builds it first)</span>
+
+<span class="c"># in your project</span>
+npm install /path/to/Wrackline/wrackline-sdk-0.1.0.tgz viem</code></pre></div>
+<p>ESM and CommonJS are both shipped, each with its own types. Smaller imports: <code>@wrackline/sdk/breaker</code>, <code>/clearing</code>,
+<code>/talos</code>, <code>/cleara</code>, <code>/errors</code>, <code>/abis</code>.</p>
+<h2 id="next">Next<a class="anchor" href="#next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Write path: <a href="../build/sdk.html#write">prepare, simulate, sign in your own wallet, send</a>.</li>
+<li>What the numbers mean: <a href="../build/monitoring.html">Monitoring</a>.</li>
+<li>How the pieces fit: <a href="../learn/release.html">How release works</a>.</li>
+</ul>
+
+    </article>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/get-started/quickstart.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/DEVELOPERS.md">docs/DEVELOPERS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/README.md">packages/sdk/README.md</a> · <a href="quickstart.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="what-is-wrackline.html"><span class="micro muted">Previous</span><b>What Wrackline is</b></a><a class="card lift pn-next" href="run-it-yourself.html"><span class="micro muted">Next</span><b>Run it yourself</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#build">1. Build the SDK</a></li><li class="d2"><a href="#read">2. Read every component</a></li><li class="d2"><a href="#verify">3. Verify a recorded run</a></li><li class="d2"><a href="#own-project">4. Use it from your own project</a></li><li class="d2"><a href="#next">Next</a></li></ul></nav></aside>
+</div>
+<!-- FOOTER PLACEHOLDER. The owner will send a footer reference (skill decisions.md P1); replace this <footer> with it. -->
+<footer class="doc-foot"><span>Wrackline docs. Testnet only, not independently audited. Built from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737">devtools-webapp 3725f67</a>.</span><span><a href="../../landing/index.html">Landing page</a> · <a href="../llms.txt">llms.txt</a> · <a class="ext" href="https://github.com/Jaydearcadian/Wrackline">GitHub</a></span></footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="#141414" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="#141414" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="#141414" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="../docs.js"></script>
+</body>
+</html>

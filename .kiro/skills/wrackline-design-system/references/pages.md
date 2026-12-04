@@ -32,19 +32,59 @@
 8. **Evidence** (`#evidence`): the eight-run carousel (runs 1, 2, D, E, F, G, H, I), all light cards.
 9. **For builders** (`#builders`): six tool cards (SDK, HTTP API, MCP, agent skill, Guardable, deploy.sh), each with an
    honest status pill ("GitHub · npm after audit", "Self-host", "stdio"), then the SDK / MCP / API code tabs. The links
-   go to the `devtools-webapp` branch, where 30 tools, 33 routes, `monitorAll` and `deploy.sh` exist; they move to
+   go to the `devtools-webapp` branch, where 32 tools (plus an opt-in send), 35 routes, `monitorAll` and `deploy.sh` exist; they move to
    `main` when PR #2 merges (decision A4). Guardable links to `main`, where it is identical.
-10. **What it doesn't do** (`#limits`): all eight limits from `packages/sdk/src/limits.ts`.
+10. **What it doesn't do** (`#limits`): all nine limits from `packages/sdk/src/limits.ts`.
 11. **Questions** (`#faq`): seven answers in an accordion. It opens with the nav's timings: 400 ms `power3.out` height,
     items 80 ms later; closes in 140 ms linear. Closed answers are `hidden`.
 12. **Close**, then the footer (the user's reference is coming). The footer says the browser reads Lasna and Base
     Sepolia directly from their public RPCs.
+
+The nav's **Docs** item, the Developers menu's Docs item and the phone menu link to the docs site, `../docs/index.html`
+(decision A29).
 
 The hero frame also carries a **Runs on** strip: the three chain marks, plus a note that the live origins are the
 operator's own code.
 
 **Why the headline is top-left, not bottom-left as in the reference:** the receipts lie along the bottom of the scene,
 and text there would cover them. "The sky holds the promise, the beach holds the proof."
+
+## Docs pages (`docs/moodboard/docs/`)
+
+A separate static site, not part of the landing page (decision P3). Built by `node docs/moodboard/docs/build.mjs`, which
+writes the HTML next to itself; the output is checked in, because githack serves files as-is (A19).
+
+- **Sources.** Authored pages are Markdown in `docs/moodboard/docs/content/` (front matter: `title`, `description`,
+  `kicker`, optional `h1`, `nav`, `sources`). Generated pages come from the `devtools-webapp` branch at the commit pinned
+  in `SOURCE` at the top of `build.mjs`, read with `git show` (run `git fetch origin devtools-webapp` first): Deployments
+  (`deployments.ts`), SDK API (the TSDoc in `packages/sdk/src`, one page per module group), MCP tools (`tools.ts` plus the
+  OpenAPI inputs), API routes (`openapi.json`), Errors, the contract ABI tables (`abis.ts`), the raw `evidence.sh`
+  outputs and the SDK changelog. Counts (`{{mcp.total}}` and the like) and the limits list are derived from the code,
+  never typed. Each generated page names its source files and the commit.
+- **Markdown extensions** (documented at the top of `build.mjs`): `page:` links (the build fails on a missing page or
+  anchor), `src:` links (on GitHub at `SOURCE_BASE`; the build fails if the file isn't in the commit), `tx:`/`addr:`
+  explorer links (explorer URLs read from `shared.js`), `[[chain:x]]`, `[[status:x]]`, and the blocks `:::note`,
+  `:::warning`, `:::critical`, `:::tabs` (`@tab` lines), `:::steps`, `:::cards`, `:::dark`, `:::search`. Raw HTML in
+  Markdown is escaped.
+- **Outputs.** `<section>/<page>.html`, a Markdown twin `<page>.md` for each, `search-index.json`, `llms.txt`
+  (llmstxt.org format: H1, blockquote, sections of links to the twins) and `llms-full.txt` (every page). The build is
+  deterministic and removes only stale `.html`/`.md` files under the docs folder.
+- **Anatomy, top to bottom.** Skip link; the landing's nav (`dropNav()`, decision A21) with a search pill; a three-column
+  shell: the sidebar (`nav[aria-label=Docs]`, grouped, sticky, a disclosure under 900 px), the article in a `--surface`
+  container (breadcrumb, two-tone `h1` with the section as the grey line, lead, content, "Edit this page on GitHub" or the
+  generated-from line, "View as Markdown", prev/next cards), and "On this page" (h2 and h3, sticky, the current section
+  marked `aria-current`; inline as a `<details>` under 1200 px). Then the footer placeholder, Calm water, the search dialog.
+- **Search.** `docs.js` fetches `search-index.json` on first open. `/`, Cmd+K or Ctrl+K opens a modal `<dialog>`; the
+  input is a combobox over a `listbox`, every query word must match, title and heading matches rank first.
+- **CSP.** `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self';
+  connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'`. No `'unsafe-inline'`:
+  nothing in the docs has a `style=""` attribute (A22). Scripts: vendored GSAP (for the nav) and `docs.js`. No Lenis (A24).
+- **Links are relative**, so the site works from any `rawcdn.githack.com/<commit>/docs/moodboard/docs/` URL.
+- **Checks before reporting docs work as done:** the build runs clean and twice gives no diff; `check-tokens.mjs` passes;
+  every page at 1440 and 390 px has no console or page errors, no CSP violations, no horizontal overflow at 390, axe 0;
+  every internal link and anchor resolves; search finds a function name and an error name; the nav works by click and
+  keyboard; every address on Deployments equals `deployments.ts`, and every transaction on the Evidence pages appears in
+  `docs/EVIDENCE.md`.
 
 ## Hero scene spec (`landing/scene.js`)
 
@@ -115,6 +155,7 @@ an exact version, with its licence and sha384 in `vendor/README.md`:
 - three.js 0.187.0 (MIT): an esbuild bundle of only the 16 classes in `vendor/three/entry.js`, 132 KB gzip against
   186 KB for the full library. To use another class, add it to `entry.js` and rebuild with the command in the README.
 - Geist and Geist Mono (SIL OFL): Google Fonts' variable latin and latin-ext subsets.
+- marked 18.4.0 (MIT): build-time only, for `docs/build.mjs`; no page loads it.
 
 `check-tokens.mjs` skips `vendor/`. To update a library: `npm pack`, copy the file and its licence, update the README's
 table, render both pages. Never add a `<script src="https://…">`: the CSP blocks it.

@@ -1,6 +1,6 @@
 # Vendored third-party code
 
-The landing page and the moodboard load no code from a CDN (audit F-12). Everything they run from outside this repo is
+The landing page, the docs and the moodboard load no code from a CDN (audit F-12). Everything they run from outside this repo is
 here, at an exact version, with its licence. This lets the pages run offline and under a strict Content Security Policy
 (`default-src 'self'`, see the design-system skill's `references/pages.md`).
 
@@ -15,6 +15,9 @@ here, at an exact version, with its licence. This lets the pages run offline and
 | `three/three.min.js` | npm `three`, `build/three.module.js`, tree-shaken to `three/entry.js` (see below) | 0.187.0 | MIT (`three/LICENSE`) | 541,470 | 134,775 | `TPTvtkaHzkuiPEDzn2ueO4LjixXYaGMFiz14t9t2cbQPVFgvf0hbpuvIuC8aYGzg` |
 | `fonts/geist-latin.woff2`, `fonts/geist-latin-ext.woff2` | Google Fonts, Geist v5 (variable, wght 300–700) | v5 | SIL OFL 1.1 (`fonts/OFL.txt`) | 29,400 + 16,512 | (already compressed) | `tOfKDG7s…/35Rh`, `SbY0HmKy…d/hsf` |
 | `fonts/geist-mono-latin.woff2`, `fonts/geist-mono-latin-ext.woff2` | Google Fonts, Geist Mono v6 (variable, wght 400–600) | v6 | SIL OFL 1.1 | 23,128 + 14,696 | (already compressed) | `RVJo9B5J…u/JL`, `jD+2tV8P…z65` |
+| `marked/marked.esm.mjs` | npm `marked`, `lib/marked.esm.js` (renamed `.mjs` so Node loads it as a module) | 18.4.0 | MIT (`marked/LICENSE`) | 56,581 | 17,168 | `gVZYvNlZeHzofbBk9aPGpilVvOe51uFEDHXK+qP0BeCCDNBVKvj8+Q4HF58nSUNP` |
+
+`marked` is build-time only: `../docs/build.mjs` uses it to turn the docs' Markdown into HTML. No page loads it.
 
 The GSAP and Lenis files are byte-identical to the jsDelivr files the pages used before, whose SRI hashes were in the
 HTML (the hashes above are the same values). `fonts/OFL.txt` is `LICENSE.txt` from the npm `geist` package (1.9.2).

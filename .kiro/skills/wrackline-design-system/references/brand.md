@@ -53,17 +53,18 @@ more than was observed.
 Amounts are human units with the token ("0.0188 REACT"), never raw wei. Hashes are shown short (`0x31649a43…80f9`)
 with an explorer link.
 
-The limits must appear on every surface. All eight come from `LIMITS` in `packages/sdk/src/limits.ts` (on
-`devtools-webapp`), in this order. A surface that claims to list them lists all eight. Keep their meaning when
-shortening them:
+The limits must appear on every surface. All nine come from `LIMITS` in `packages/sdk/src/limits.ts` (on
+`devtools-webapp`), in this order. A surface that claims to list them lists all nine (decision A30). Keep their meaning
+when shortening them:
 1. `routed-not-settled`: routed is not settled.
 2. `no-absence-detection`: it can't see what never happens; the sponsor's timelocked reclaim is the only remedy.
 3. `no-delivery-ack`: there is no delivery confirmation; the destination receipt is the proof.
 4. `commit-before-event`: commit before the event; an event with no funded commitment is consumed and never released later.
-5. `debt-is-silent`: debt is silent; missed events are never replayed, and funding restores new events only.
-6. `payout-not-origin-amount`: the payout is the committed amount in the committed token, never the origin's own amount.
-7. `testnet-unaudited`: testnet, unaudited, not for real funds.
-8. `not-independent`: one operator deployed and controls every contract, including the Cleara and Talos origins.
+5. `release-race`: leave time for delivery before `reclaimAfter`; until the proof lands, the sponsor can still reclaim.
+6. `debt-is-silent`: debt is silent; missed events are never replayed, and funding restores new events only.
+7. `payout-not-origin-amount`: the payout is the committed amount in the committed token, never the origin's own amount.
+8. `testnet-unaudited`: testnet, unaudited, not for real funds.
+9. `not-independent`: one operator deployed and controls every contract, including the Cleara and Talos origins.
 
 ## Logo
 

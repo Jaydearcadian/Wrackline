@@ -1,8 +1,8 @@
 ---
 name: wrackline-design-system
-description: Wrackline's design system and brand rules. Covers colour tokens and the "colour only as pops" rule, Geist typography with two-tone headlines, the floating dark pill nav, bento cards and dark cards, status pills with shaped dots, chain logos, Pip the sanderling mascot, the moonlit-beach hero scene, motion tokens, which animation library owns which job, microcopy and accessibility. Use when building, styling, reviewing or changing any Wrackline UI: the landing page, the moodboard, the web app (apps/web), the pitch deck, social graphics, or when choosing colours, fonts, icons, animations or copy. Also use when the user approves or rejects a design decision, so the decision log stays current.
+description: Wrackline's design system and brand rules. Covers colour tokens and the "colour only as pops" rule, Geist typography with two-tone headlines, the floating dark pill nav, bento cards and dark cards, status pills with shaped dots, chain logos, Pip the sanderling mascot, the moonlit-beach hero scene, motion tokens, which animation library owns which job, microcopy and accessibility. Use when building, styling, reviewing or changing any Wrackline UI: the landing page, the docs site, the moodboard, the web app (apps/web), the pitch deck, social graphics, or when choosing colours, fonts, icons, animations or copy. Also use when the user approves or rejects a design decision, so the decision log stays current.
 metadata:
-  version: "0.5"
+  version: "0.6"
   status: "draft, refined as the landing page and app UI are finished"
 ---
 
@@ -10,13 +10,14 @@ metadata:
 
 The design system is in progress. Its live reference is the moodboard and the landing prototype in the repo:
 
-- `docs/moodboard/index.html` (draft v2) and `docs/moodboard/landing/index.html` (landing prototype)
+- `docs/moodboard/index.html` (draft v2), `docs/moodboard/landing/index.html` (landing prototype) and the docs site,
+  `docs/moodboard/docs/` (built by `docs/build.mjs` from `docs/content/*.md`; `references/pages.md`, "Docs pages")
 - `docs/moodboard/styles.css` (tokens and shared components), `docs/moodboard/landing/landing.css` (landing-only pieces)
 - `docs/moodboard/art.js` (mark, Pip, icons, status dots, chain marks, hero tiles, `alpha()`, `pauseOffscreen()`)
-- `docs/moodboard/shared.js` (code both pages share: addresses and chain constants, motion and Calm water, Lenis, nav
-  highlight, RPC batches, station and summary cards, the board announcer, the Run E story, when to load a scene)
-- `docs/moodboard/landing/landing.js` (nav, live board, panel, carousel, tabs, FAQ) and `landing/scene.js` (the three.js beach)
-- `docs/moodboard/vendor/` (GSAP, Lenis, minimal three.js, Geist fonts, pinned, with licences) and `boot.js` (Calm water before paint)
+- `docs/moodboard/shared.js` (code the pages share: addresses and chain constants, motion and Calm water, Lenis, the
+  drop-down nav (`dropNav()`), nav highlight, tabs (`rove()`), RPC batches, station and summary cards, the board announcer, the Run E story, when to load a scene)
+- `docs/moodboard/landing/landing.js` (live board, panel, carousel, tabs, FAQ) and `landing/scene.js` (the three.js beach)
+- `docs/moodboard/vendor/` (GSAP, Lenis, minimal three.js, Geist fonts, and marked for the docs build, pinned, with licences) and `boot.js` (Calm water before paint)
 
 Published for review at `https://rawcdn.githack.com/Jaydearcadian/Wrackline/<commit>/docs/moodboard/...` (branch `design-moodboard`).
 
@@ -26,7 +27,7 @@ Published for review at `https://rawcdn.githack.com/Jaydearcadian/Wrackline/<com
 2. `references/brand.md`: the concept, the five metaphors, voice and microcopy, the eight limits, logo, Pip and chain marks.
 3. `references/components.md`: every component with its anatomy, states, interactions and keyboard contract.
 4. `references/motion.md`: motion tokens, which library owns which job, the observed-fact rule, reduced motion, budgets.
-5. `references/pages.md`: the landing page structure, the hero scene, its lazy loading and static fallback, where
+5. `references/pages.md`: the landing page and docs structure, the hero scene, its lazy loading and static fallback, where
    addresses live, vendoring, font loading, and the CSP and hosting headers.
 6. `references/decisions.md`: what the user approved, rejected or left open. **It overrides everything else here.**
 

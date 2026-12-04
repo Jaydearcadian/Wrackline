@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Raw evidence.sh outputs · Wrackline docs</title>
+<meta name="description" content="The unedited readback of the post-audit Cleara and Talos runs." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../styles.css" />
+<link rel="stylesheet" href="../docs.css" />
+<link rel="alternate" type="text/markdown" href="raw-outputs.md" />
+<script src="../../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk102"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#141414" mask="url(#mk102)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#141414" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="../get-started/what-is-wrackline.html" data-nav>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref">Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="post-audit.html" data-nav data-current>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../../landing/index.html#board">Open the board <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="../learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="../learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="../learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="../learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="../learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="../build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="../build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="../build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="../build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="../build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="../get-started/quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="../reference/deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="../reference/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="../reference/mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="../reference/api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="../reference/errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="../get-started/what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="post-audit.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Evidence</span><b>Raw outputs</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../get-started/quickstart.html">Quickstart</a></li><li><a href="../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../learn/release.html">How release works</a></li><li><a href="../learn/freeze.html">How freeze works</a></li><li><a href="../learn/net.html">How net works</a></li><li><a href="../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../learn/limits.html">Limits</a></li><li><a href="../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../build/sdk.html">SDK</a></li><li><a href="../build/mcp.html">MCP server</a></li><li><a href="../build/api.html">HTTP API</a></li><li><a href="../build/agent-skill.html">Agent skill</a></li><li><a href="../build/deploy.html">Deploy your own stack</a></li><li><a href="../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="../reference/contracts.html">Contracts</a><ul class="sub"><li><a href="../reference/contracts/release.html">Release stack</a></li><li><a href="../reference/contracts/breaker.html">Breaker</a></li><li><a href="../reference/contracts/clearing.html">Clearing</a></li><li><a href="../reference/contracts/origins.html">Origins</a></li></ul></li><li><a href="../reference/deployments.html">Deployments</a></li><li><a href="../reference/sdk.html">SDK API</a><ul class="sub"><li><a href="../reference/sdk/release.html">Release</a></li><li><a href="../reference/sdk/evidence.html">Evidence and receipts</a></li><li><a href="../reference/sdk/relay.html">Simulate and send</a></li><li><a href="../reference/sdk/monitor.html">Monitoring and funding</a></li><li><a href="../reference/sdk/breaker.html">Breaker</a></li><li><a href="../reference/sdk/clearing.html">Clearing</a></li><li><a href="../reference/sdk/talos-cleara.html">Talos and Cleara</a></li><li><a href="../reference/sdk/clients-chains.html">Clients and chains</a></li><li><a href="../reference/sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="../reference/sdk/events-ids.html">Events and ids</a></li><li><a href="../reference/sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="../reference/mcp-tools.html">MCP tools</a></li><li><a href="../reference/api-routes.html">API routes</a></li><li><a href="../reference/errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="post-audit.html">Post-audit runs</a></li><li><a href="pre-audit.html">Pre-audit runs</a></li><li><a href="raw-outputs.html" aria-current="page">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../changelog.html">Changelog</a></li><li><a href="../glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Evidence</li><li><span aria-current="page">Raw outputs</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">Evidence</span>Raw evidence.sh outputs</h1><p class="lead">The unedited readback of the post-audit Cleara and Talos runs.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#run-1b-cleara">run-1b-cleara.txt</a></li><li class="d2"><a href="#run-2b-talos">run-2b-talos.txt</a></li><li class="d2"><a href="#pre-audit">Pre-audit outputs</a></li></ul></nav></details>
+      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-cleara.txt" class="ext"><code>docs/evidence/post-audit/run-1b-cleara.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-talos.txt" class="ext"><code>docs/evidence/post-audit/run-2b-talos.txt</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737" class="ext"><code>3725f67</code></a> (devtools-webapp, 2026-12-04).</p>
+<p>The unedited output of <code>script/evidence.sh</code> for the post-audit Cleara and Talos runs. The script reads every hop back from the chains and exits 0 only if every gating row verifies. <code>NOTE</code> rows never gate. Re-run it with the command on <a href="post-audit.html#reproduce">Post-audit runs</a>.</p>
+<h2 id="run-1b-cleara">run-1b-cleara.txt<a class="anchor" href="#run-1b-cleara" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-cleara.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-04T17:46:01Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12270860
+OK           origin event emitted                       by 0x52ee91df05783b31d5a12a8636c350499fab4316, key 0x59a1bebd62f6.., log index 185
+OK           emitter is one of the watch&#39;s origins      0x52ee91df05783b31d5a12a8636c350499fab4316 on chain 11155111, topic 0xd06c6eeb16..
+OK           ORIGIN                                     REAL ORIGIN (CLEARA_ADAPTER recorded in origins/deployments/live.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x52ee91df05783b31d5a12a8636c350499fab4316, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x59a1bebd62f6.., chain 11155111, origin tx, log index 185)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67418014
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xef929380481f.. key 0x9584e04f2c06.. topic0 0xd06c6eeb16.., origin amount 340000000000000000000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 185)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xd06c6eeb16..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67422331
+OK           release came after the proof               block 67422331 &gt;= callback block 67418014
+OK           Wracklined receipt from the gate           commitment 0xa643e1700574.. event 0xef929380481f..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x798f07d29c8913266d2ab58f8bcca2e58bc4a271  payout 1500000
+OK           origin amount reported                     340000000000000000000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 185)
+OK           commitment and proof share the key         keyId 0x9584e04f2c06..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1500000  (7100000 -&gt; 8600000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2
+OK           watch points at this gate                  0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07
+
+ORIGIN: REAL ORIGIN (CLEARA_ADAPTER recorded in origins/deployments/live.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="run-2b-talos">run-2b-talos.txt<a class="anchor" href="#run-2b-talos" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-talos.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-04T17:36:42Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67418168
+OK           origin event emitted                       by 0x3e371d82d91c9919a41d3e371edf711acf207efe, key 0x0504e6cee1cf.., log index 30
+OK           emitter is one of the watch&#39;s origins      0x3e371d82d91c9919a41d3e371edf711acf207efe on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (TALOS_VAULT recorded in origins/deployments/live.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0x3e371d82d91c9919a41d3e371edf711acf207efe, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x0504e6cee1cf.., chain 84532, origin tx, log index 30)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67418175
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xdc36c6375e77.. key 0xc328a944c7f8.. topic0 0x0f94649b9b.., origin amount 114000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 30)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67418511
+OK           release came after the proof               block 67418511 &gt;= callback block 67418175
+OK           Wracklined receipt from the gate           commitment 0xb6eaf5237e22.. event 0xdc36c6375e77..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x798f07d29c8913266d2ab58f8bcca2e58bc4a271  payout 1000000
+OK           origin amount reported                     114000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 30)
+OK           commitment and proof share the key         keyId 0xc328a944c7f8..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (6100000 -&gt; 7100000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2
+OK           watch points at this gate                  0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07
+
+ORIGIN: REAL ORIGIN (TALOS_VAULT recorded in origins/deployments/live.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="pre-audit">Pre-audit outputs<a class="anchor" href="#pre-audit" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The same tool&#39;s output for the pre-audit runs, on GitHub:</p>
+<ul>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-1.txt" class="ext"><code>docs/evidence/failure-event-1.txt</code></a></li>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-3.txt" class="ext"><code>docs/evidence/failure-event-3.txt</code></a></li>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-1-cleara.txt" class="ext"><code>docs/evidence/run-1-cleara.txt</code></a></li>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-2-talos.txt" class="ext"><code>docs/evidence/run-2-talos.txt</code></a></li>
+</ul>
+
+    </article>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/">docs/evidence/post-audit/</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737">3725f67</a>. · <a href="raw-outputs.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="pre-audit.html"><span class="micro muted">Previous</span><b>Pre-audit runs</b></a><a class="card lift pn-next" href="../changelog.html"><span class="micro muted">Next</span><b>Changelog</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#run-1b-cleara">run-1b-cleara.txt</a></li><li class="d2"><a href="#run-2b-talos">run-2b-talos.txt</a></li><li class="d2"><a href="#pre-audit">Pre-audit outputs</a></li></ul></nav></aside>
+</div>
+<!-- FOOTER PLACEHOLDER. The owner will send a footer reference (skill decisions.md P1); replace this <footer> with it. -->
+<footer class="doc-foot"><span>Wrackline docs. Testnet only, not independently audited. Built from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737">devtools-webapp 3725f67</a>.</span><span><a href="../../landing/index.html">Landing page</a> · <a href="../llms.txt">llms.txt</a> · <a class="ext" href="https://github.com/Jaydearcadian/Wrackline">GitHub</a></span></footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="#141414" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="#141414" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="#141414" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="../docs.js"></script>
+</body>
+</html>

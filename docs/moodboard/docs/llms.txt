@@ -1,0 +1,64 @@
+# Wrackline docs
+
+> Wrackline is one reactive stack on Reactive Network used three ways: an event proven on one chain releases a pre-funded payout on another, a decision or a detector freezes guarded contracts cross-chain, and obligations are netted on Lasna so only the difference moves. Testnet only (Ethereum Sepolia, Base Sepolia, Reactive Lasna), not independently audited, and one operator controls every contract.
+
+These docs are built from the `devtools-webapp` branch at 3725f67. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
+
+## Get started
+
+- [What Wrackline is](get-started/what-is-wrackline.md): One reactive stack, used three ways. An event on one chain releases a payout, freezes a contract or nets a set of debts on another, with no bot in between.
+- [Quickstart](get-started/quickstart.md): Read the live testnet deployments with the SDK in about five minutes. Nothing here signs, sends or needs a key.
+- [Run it yourself](get-started/run-it-yourself.md): Deploy your own stack on the three testnets and drive a live end-to-end run. The runbook has every command; this page is the map.
+
+## Learn
+
+- [How release works](learn/release.md): A sponsor locks a payout on Base Sepolia. When the matching event is proven on another chain, anyone can release it to the beneficiary. If no event comes, the sponsor reclaims.
+- [How freeze works](learn/freeze.md): A guardian's decision, or a detector's rule breach, on one chain freezes guarded contracts on another. Freezing is fast and cross-chain; unfreezing is slow and local.
+- [How net works](learn/net.md): Debtors deposit, then register what they owe, which locks the amount. The engine on Lasna nets the epoch, and the vault moves only the difference out of the locks.
+- [Reactive Network basics](learn/reactive-network.md): The parts of Reactive Network this stack depends on (Lasna, subscriptions, the callback proxy, REACT funding) and the failure that comes with them, silent debt.
+- [Limits](learn/limits.md): What Wrackline does not guarantee. All nine limits, word for word from the SDK, then what each means in practice.
+- [Security](learn/security.md): An internal review, not an independent audit. What it covered, what it found, what was fixed before the redeploy, and what is still open.
+
+## Build
+
+- [SDK](build/sdk.md): @wrackline/sdk: TypeScript on viem. Read and diagnose the chains, prepare unsigned transactions, simulate them, and send what your own wallet signed.
+- [MCP server](build/mcp.md): @wrackline/mcp: read, prepare and simulate tools for any MCP client over stdio. One write tool, hidden unless the operator turns writes on.
+- [HTTP API](build/api.md): @wrackline/api: the same operations over HTTP, with an OpenAPI 3.0 document. Loopback, closed CORS and no writes by default; the one write route broadcasts only what the caller signed.
+- [Agent skill](build/agent-skill.md): skills/wrackline/SKILL.md tells an agent when to use each Wrackline tool, what it must say every time, and how to answer the common questions.
+- [Deploy your own stack](build/deploy.md): script/deploy.sh deploys a breaker, detection or clearing stack and reads every binding back. The release stack is deployed with Foundry scripts.
+- [Monitoring](build/monitoring.md): Every reactive contract here can go silent with no error. monitorAll, the diagnoses and preflight.sh are how you find out before it matters.
+
+## Reference
+
+- [Contracts](reference/contracts.md): Every contract in the stack, where it runs, how its ids are derived, and its functions, events and errors from the generated ABIs.
+- [Release stack](reference/contracts/release.md): WracklineWatch on Reactive Lasna and WracklineGate on Base Sepolia. Functions, events, errors and structs from the generated ABIs.
+- [Breaker contracts](reference/contracts/breaker.md): GuardianController, BreakerWatch, DetectionWatch, BreakerReceiver and the FreezableVault demo. Functions, events and errors from the generated ABIs.
+- [Clearing contracts](reference/contracts/clearing.md): ObligationLedger, ClearingEngine and SettlementVault. Functions, events and errors from the generated ABIs.
+- [Origin contracts](reference/contracts/origins.md): The owner's Cleara settlement adapter and Talos saga vault, with their test tokens. Unmodified code, deployed by the same operator who runs Wrackline.
+- [Deployments](reference/deployments.md): Every address the SDK records, with explorer links, and the retired pre-audit contracts.
+- [SDK API](reference/sdk.md): Every documented export of @wrackline/sdk, grouped by module, from its TSDoc.
+- [Release](reference/sdk/release.md): SDK reference: wrackline.ts.
+- [Evidence and receipts](reference/sdk/evidence.md): SDK reference: evidence.ts.
+- [Simulate and send](reference/sdk/relay.md): SDK reference: relay.ts.
+- [Monitoring and funding](reference/sdk/monitor.md): SDK reference: monitor.ts, reactive.ts.
+- [Breaker](reference/sdk/breaker.md): SDK reference: breaker.ts.
+- [Clearing](reference/sdk/clearing.md): SDK reference: clearing.ts.
+- [Talos and Cleara](reference/sdk/talos-cleara.md): SDK reference: talos.ts, cleara.ts.
+- [Clients and chains](reference/sdk/clients-chains.md): SDK reference: clients.ts, chains.ts.
+- [Deployments and configuration](reference/sdk/deployments-config.md): SDK reference: deployments.ts, config.ts, targets.ts.
+- [Events and ids](reference/sdk/events-ids.md): SDK reference: events.ts, ids.ts.
+- [Types, errors and limits](reference/sdk/types-errors.md): SDK reference: types.ts, prepared.ts, errors.ts, limits.ts.
+- [MCP tools](reference/mcp-tools.md): All 33 tool definitions of @wrackline/mcp, with their inputs.
+- [API routes](reference/api-routes.md): All 35 operations of @wrackline/api, from its OpenAPI document.
+- [Errors](reference/errors.md): SDK error codes, safe error classes, API error codes and every contract custom error.
+
+## Evidence
+
+- [Post-audit runs](evidence/post-audit.md): The live runs on the current contracts, 2026-12-04. Every transaction links to its explorer. Read back from the chains by script/evidence.sh.
+- [Pre-audit runs](evidence/pre-audit.md): The first live runs, 2026-12-03 to 2026-12-04, on the contracts from before the audit. Kept as history. Run E, the silent failure, is only here.
+- [Raw evidence.sh outputs](evidence/raw-outputs.md): The unedited readback of the post-audit Cleara and Talos runs.
+
+## Optional
+
+- [SDK changelog](changelog.md): What changed in @wrackline/sdk, from its CHANGELOG.md.
+- [Glossary](glossary.md): The words these docs use, each in a sentence or two, with a link to where it is explained.

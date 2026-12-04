@@ -33,6 +33,7 @@
         <button type="button" class="trig" data-menu="uses" aria-expanded="false" aria-controls="np-uses">Use cases<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
         <button type="button" class="trig" data-menu="dev" aria-expanded="false" aria-controls="np-dev">Developers<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
         <a href="#evidence" data-nav>Evidence</a>
+        <a href="../docs/index.html" data-nav>Docs</a>
       </div>
       <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" target="_blank" rel="noreferrer" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
@@ -54,10 +55,10 @@
       <div class="np" id="np-dev" role="region" aria-label="Developers">
         <div class="np-grid two">
           <div class="np-col">
-            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/DEVELOPERS.md" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Docs</b><small>Guides, concepts and reference.</small></span></a>
+            <a class="mi" href="../docs/index.html"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Docs</b><small>Guides, concepts and reference.</small></span></a>
             <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/sdk" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Chain"></span><span class="mt"><b>SDK</b><small>TypeScript. Read, prepare, simulate.</small></span></a>
             <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Explorer"></span><span class="mt"><b>HTTP API</b><small>REST with an OpenAPI spec.</small></span></a>
-            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/mcp" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Reactive"></span><span class="mt"><b>MCP server</b><small>30 tools for any agent.</small></span></a>
+            <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/mcp" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Reactive"></span><span class="mt"><b>MCP server</b><small>32 tools for any agent, plus an opt-in send.</small></span></a>
             <a class="mi" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/skills/wrackline/SKILL.md" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Receipt"></span><span class="mt"><b>Agent skill</b><small>Teach an agent to use Wrackline.</small></span></a>
           </div>
           <div class="np-feat">
@@ -76,6 +77,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
           <a class="mi" href="#board"><span class="md" data-art="icon:Gauge"></span><span class="mt"><b>The board</b><small>Every watcher, read live.</small></span></a>
           <a class="mi" href="#evidence"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Evidence</b><small>Eight runs, every hash clickable.</small></span></a>
           <a class="mi" href="#builders"><span class="md" data-art="icon:Chain"></span><span class="mt"><b>Developers</b><small>SDK, API, MCP, agent skill.</small></span></a>
+          <a class="mi" href="../docs/index.html"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Docs</b><small>Guides, concepts and reference.</small></span></a>
           <a class="mi" href="https://github.com/Jaydearcadian/Wrackline" target="_blank" rel="noreferrer"><span class="md" data-art="icon:Explorer"></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a>
         </div>
       </div>
@@ -312,12 +314,12 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <span class="tag">For builders</span>
   <div class="head-row"><h2 class="h2"><span class="g">SDK, MCP, API.</span>No keys, anywhere.</h2>
     <p>Every write comes back unsigned. You simulate it, your own wallet signs it, and the broadcast only accepts this stack's contracts and functions.</p></div>
-  <!-- Links to devtools-only content (SDK monitorAll, 33 routes, 30 tools, the skill, deploy.sh) point at the devtools-webapp
+  <!-- Links to devtools-only content (SDK monitorAll, 35 routes, 32 tools + 1 opt-in send, the skill, deploy.sh) point at the devtools-webapp
        branch until PR #2 merges; then move them to /main/. Guardable.sol is identical on main. -->
   <div class="tools">
     <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/sdk" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Chain"></span><b>SDK</b><small>TypeScript on viem. Read, diagnose, prepare, simulate.</small><span data-art="status:info" data-text="GitHub · npm after audit"></span></a>
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Explorer"></span><b>HTTP API</b><small>33 routes with an OpenAPI spec. Writes broadcast only what you signed.</small><span data-art="status:info" data-text="Self-host"></span></a>
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/mcp" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Reactive"></span><b>MCP server</b><small>30 read and prepare tools. The send tool stays hidden unless you enable it.</small><span data-art="status:info" data-text="stdio"></span></a>
+    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Explorer"></span><b>HTTP API</b><small>35 routes with an OpenAPI spec. Writes broadcast only what you signed.</small><span data-art="status:info" data-text="Self-host"></span></a>
+    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/mcp" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Reactive"></span><b>MCP server</b><small>32 read and prepare tools. The send tool stays hidden unless you enable it.</small><span data-art="status:info" data-text="stdio"></span></a>
     <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/skills/wrackline/SKILL.md" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Receipt"></span><b>Agent skill</b><small>Teaches an agent when to use each tool, and what to always say.</small><span data-art="status:ok" data-text="Ready"></span></a>
     <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/main/src/breaker/Guardable.sol" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Freeze"></span><b>Guardable</b><small>Inherit it to make any contract freezable from another chain.</small><span data-art="status:ok" data-text="Solidity"></span></a>
     <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/script/deploy.sh" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Release"></span><b>deploy.sh</b><small>Your own breaker, detector or clearing stack. Every binding is read back.</small><span data-art="status:ok" data-text="Foundry"></span></a>

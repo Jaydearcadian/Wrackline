@@ -4,7 +4,7 @@
 //   1. Chains, contracts and recorded runs: the one place to edit addresses
 //   2. Small helpers: $, short(), h() (DOM built with textContent), arrows
 //   3. Motion: Calm water + prefers-reduced-motion, followed live; Lenis
-//   4. Nav pieces: the sliding highlight, the logo draw, the bead drop
+//   4. Nav pieces: the drop-down nav, the sliding highlight, the logo draw, the bead drop
 //   5. Live reads: JSON-RPC batches keyed by name
 //   6. The board: RANK/POSE, station and summary cards, the status announcer
 //   7. The Run E story timeline
@@ -183,6 +183,133 @@ export function slidingHighlight(container, items = [...container.querySelectorA
     } });
   });
   return { set: (a) => { current = a; moveTo(a); } };
+}
+/**
+ * The drop-down nav (motion measured from the user's reference). The landing page and the docs call it once; the markup is
+ * #nav, #nav-panels, #nav-dim and one .np#np-<id> panel per .trig[data-menu=<id>].
+ *
+ * One surface: the pill grows downward into the panel. A small state machine serialises the motion so switching menus
+ * closes, then reopens, exactly as in the reference, and fast hovering never leaves two panels half open.
+ * Keyboard and click contract (skill components.md, "Nav"): Enter, Space or ArrowDown opens a menu and focuses its first
+ * item; Tab walks the items and leaves after the last; Escape closes and returns focus. A click never closes a menu the
+ * pointer opened by hovering: it pins it instead, and the next click closes it.
+ */
+export function dropNav() {
+  const nav = $("#nav"), wrap = $("#nav-panels"), dim = $("#nav-dim"), row = nav.querySelector(".nav-row");
+  const trigs = [...nav.querySelectorAll(".trig")];
+  const panelOf = (id) => $(`#np-${id}`);
+  const D = () => (motion.calm || !gsap ? 0 : 1); // read per motion, so a live switch to Calm water applies at once
+  // via: how the open menu was opened. "hover" menus close when the pointer leaves; "click" and "key" menus stay.
+  const M = { open: null, busy: false, want: undefined, via: null, focusFirst: false };
+  const itemsOf = (p) => p.querySelectorAll(".mi, .np-foot, .np-feat");
+  const linksOf = (id) => [...panelOf(id).querySelectorAll("a[href]")];
+  const trigOf = (id) => trigs.find((t) => t.dataset.menu === id);
+  const focusFirst = (id) => linksOf(id)[0]?.focus({ preventScroll: true });
+  const nextAfter = (t) => { const f = [...row.querySelectorAll("a[href], button")].filter((el) => el.offsetParent !== null); return f[f.indexOf(t) + 1]; };
+
+  function setTrig(id, on) {
+    const t = trigOf(id); if (!t) return;
+    t.setAttribute("aria-expanded", String(on));
+    const chev = t.querySelector(".chev");
+    if (chev && gsap) gsap.to(chev, { rotate: on ? 180 : 0, transformOrigin: "50% 50%", duration: 0.26 * D(), ease: "power3.out" });
+  }
+  // Lenis needs gsap.ticker.lagSmoothing(0). If no frame ran for a while (an idle or throttled tab), the ticker's clock
+  // is stale and a new tween would jump to its end on the next frame. A tick first keeps every nav motion whole.
+  const fresh = () => gsap?.ticker.tick();
+  function openTl(id) {
+    fresh();
+    const p = panelOf(id), d = D();
+    p.classList.add("on");
+    const ht = p.offsetHeight;
+    setTrig(id, true); dim.classList.add("on");
+    if (!gsap) { wrap.style.height = `${ht}px`; dim.style.opacity = 0.32; return Promise.resolve(); }
+    return new Promise((done) => gsap.timeline({ onComplete: done })
+      .to(dim, { opacity: 0.32, duration: 0.36 * d, ease: "power2.out" }, 0)                // the page dims first
+      .fromTo(wrap, { height: 0 }, { height: ht, duration: 0.4 * d, ease: "power3.out" }, 0.033 * d) // then the bar grows
+      .fromTo(itemsOf(p), { opacity: 0, y: -6, filter: "blur(2px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.2 * d, ease: "power1.out", stagger: 0.025 * d }, 0.11 * d));
+  }
+  function closeTl(id, { switching = false } = {}) {
+    fresh();
+    const p = panelOf(id), d = D();
+    setTrig(id, false);
+    if (!gsap) { wrap.style.height = "0px"; p.classList.remove("on"); if (!switching) { dim.style.opacity = 0; dim.classList.remove("on"); } return Promise.resolve(); }
+    return new Promise((done) => gsap.timeline({ onComplete: () => { p.classList.remove("on"); if (!switching) dim.classList.remove("on"); done(); } })
+      .to(itemsOf(p), { opacity: 0, duration: 0.06 * d, ease: "power1.in" }, 0)            // items go first
+      .to(wrap, { height: 0, duration: 0.14 * d, ease: "none" }, 0.015 * d)                // measured: close to linear
+      .to(dim, { opacity: switching ? 0.075 : 0, duration: (switching ? 0.17 : 0.26) * d, ease: "power1.out" }, 0.015 * d)); // the dim dips, not clears, between menus
+  }
+  async function run() {
+    if (M.busy) return;
+    while (M.want !== undefined && M.want !== M.open) {
+      const next = M.want; M.busy = true;
+      if (M.open) { const cur = M.open; M.open = null; await closeTl(cur, { switching: next !== null }); }
+      if (next && M.want === next) {
+        M.open = next;
+        const opening = openTl(next);
+        if (M.focusFirst) { M.focusFirst = false; focusFirst(next); } // the panel is display:block from here on
+        await opening;
+      }
+      M.busy = false;
+    }
+    M.want = undefined;
+  }
+  const request = (id, via = null) => { if (id) M.via = via; else M.focusFirst = false; M.want = id; run(); };
+  const mine = (id) => M.open === id || M.want === id;
+
+  // Hover intent: open after 80 ms on a trigger, close 140 ms after leaving the whole nav (so a diagonal move into the
+  // panel never closes it). Hovering a plain link while a hover-opened menu is open closes the menu.
+  let openT, closeT;
+  const hover = matchMedia("(hover: hover)").matches;
+  const closeIfHovered = () => { if (M.via === "hover") request(null); };
+  trigs.forEach((t) => {
+    const id = t.dataset.menu;
+    if (hover && id !== "all") t.addEventListener("mouseenter", () => { clearTimeout(closeT); clearTimeout(openT); openT = setTimeout(() => { if (!mine(id)) request(id, "hover"); }, 80); });
+    t.addEventListener("click", (e) => {
+      clearTimeout(openT);
+      const key = e.detail === 0; // Enter and Space fire a click with no pointer detail
+      if (mine(id) && M.via === "hover") { M.via = key ? "key" : "click"; if (key) focusFirst(id); return; } // pin, don't close
+      if (mine(id)) { request(null); return; }
+      M.focusFirst = key; request(id, key ? "key" : "click");
+    });
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); if (M.open === id) focusFirst(id); else { M.focusFirst = true; request(id, "key"); } }
+      // The panels sit after the CTA in the DOM. Tab from an open menu's trigger goes into its panel, not to the next link.
+      if (e.key === "Tab" && !e.shiftKey && M.open === id) { e.preventDefault(); focusFirst(id); }
+    });
+  });
+  wrap.addEventListener("keydown", (e) => {
+    if (!M.open) return;
+    const links = linksOf(M.open), i = links.indexOf(document.activeElement);
+    if (i < 0) return;
+    const go = (j) => { e.preventDefault(); links[(j + links.length) % links.length].focus({ preventScroll: true }); };
+    if (e.key === "ArrowDown") go(i + 1);
+    else if (e.key === "ArrowUp") go(i - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(links.length - 1);
+    else if (e.key === "Tab" && e.shiftKey && i === 0) { e.preventDefault(); trigOf(M.open)?.focus(); }
+    else if (e.key === "Tab" && !e.shiftKey && i === links.length - 1) {
+      const n = nextAfter(trigOf(M.open)); if (!n) return;
+      e.preventDefault(); request(null); n.focus();
+    }
+  });
+  nav.querySelectorAll("[data-nav], .cta, .gh, .logo").forEach((a) => a.addEventListener("mouseenter", () => { clearTimeout(openT); if (M.open && M.via === "hover") { clearTimeout(closeT); closeT = setTimeout(closeIfHovered, 140); } }));
+  nav.addEventListener("mouseleave", () => { clearTimeout(openT); closeT = setTimeout(closeIfHovered, 140); });
+  nav.addEventListener("mouseenter", () => clearTimeout(closeT));
+  wrap.addEventListener("click", (e) => { if (e.target.closest("a")) request(null); });
+  dim.addEventListener("click", () => request(null));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && M.open) { const t = trigOf(M.open); request(null); t?.focus(); } });
+  nav.addEventListener("focusout", (e) => { if (!nav.contains(e.relatedTarget)) request(null); });
+  addEventListener("scroll", () => { if (M.open && !M.busy) request(null); }, { passive: true });
+}
+/** Tabs with a roving tabindex (landing tabs, docs code tabs): only the selected tab is a Tab stop. ArrowLeft and
+ *  ArrowRight (wrapping), Home and End move the focus and call select(tab). */
+export function rove(list, e, select) {
+  const i = list.findIndex((t) => t.getAttribute("aria-selected") === "true");
+  const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: list.length - 1 }[e.key];
+  if (j === undefined) return;
+  e.preventDefault();
+  const n = list[(j + list.length) % list.length]; n.focus(); select(n);
 }
 /** The logo draws itself once: the wave strokes in, the moon fades, the bead drops. */
 export function drawLogo(svg, delay = 0) {

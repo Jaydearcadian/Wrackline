@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SDK changelog · Wrackline docs</title>
+<meta name="description" content="What changed in @wrackline/sdk, from its CHANGELOG.md." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../styles.css" />
+<link rel="stylesheet" href="docs.css" />
+<link rel="alternate" type="text/markdown" href="changelog.md" />
+<script src="../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk103"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#141414" mask="url(#mk103)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#141414" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="get-started/what-is-wrackline.html" data-nav>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref">Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="evidence/post-audit.html" data-nav>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../landing/index.html#board">Open the board <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="get-started/quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="reference/deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="reference/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="reference/mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="reference/api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="reference/errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="get-started/what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="evidence/post-audit.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">More</span><b>Changelog</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="get-started/quickstart.html">Quickstart</a></li><li><a href="get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="learn/release.html">How release works</a></li><li><a href="learn/freeze.html">How freeze works</a></li><li><a href="learn/net.html">How net works</a></li><li><a href="learn/reactive-network.html">Reactive Network basics</a></li><li><a href="learn/limits.html">Limits</a></li><li><a href="learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="build/sdk.html">SDK</a></li><li><a href="build/mcp.html">MCP server</a></li><li><a href="build/api.html">HTTP API</a></li><li><a href="build/agent-skill.html">Agent skill</a></li><li><a href="build/deploy.html">Deploy your own stack</a></li><li><a href="build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="reference/contracts.html">Contracts</a><ul class="sub"><li><a href="reference/contracts/release.html">Release stack</a></li><li><a href="reference/contracts/breaker.html">Breaker</a></li><li><a href="reference/contracts/clearing.html">Clearing</a></li><li><a href="reference/contracts/origins.html">Origins</a></li></ul></li><li><a href="reference/deployments.html">Deployments</a></li><li><a href="reference/sdk.html">SDK API</a><ul class="sub"><li><a href="reference/sdk/release.html">Release</a></li><li><a href="reference/sdk/evidence.html">Evidence and receipts</a></li><li><a href="reference/sdk/relay.html">Simulate and send</a></li><li><a href="reference/sdk/monitor.html">Monitoring and funding</a></li><li><a href="reference/sdk/breaker.html">Breaker</a></li><li><a href="reference/sdk/clearing.html">Clearing</a></li><li><a href="reference/sdk/talos-cleara.html">Talos and Cleara</a></li><li><a href="reference/sdk/clients-chains.html">Clients and chains</a></li><li><a href="reference/sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="reference/sdk/events-ids.html">Events and ids</a></li><li><a href="reference/sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="reference/mcp-tools.html">MCP tools</a></li><li><a href="reference/api-routes.html">API routes</a></li><li><a href="reference/errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="evidence/post-audit.html">Post-audit runs</a></li><li><a href="evidence/pre-audit.html">Pre-audit runs</a></li><li><a href="evidence/raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="changelog.html" aria-current="page">Changelog</a></li><li><a href="glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Docs</a></li><li>More</li><li><span aria-current="page">Changelog</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">More</span>SDK changelog</h1><p class="lead">What changed in @wrackline/sdk, from its CHANGELOG.md.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#unreleased-contract-audit-fixes">Unreleased: contract audit fixes</a></li><li class="d3"><a href="#deployments-redeployed-2026-12-04">Deployments (redeployed 2026-12-04)</a></li><li class="d3"><a href="#release-gate">Release (gate)</a></li><li class="d3"><a href="#clearing">Clearing</a></li><li class="d3"><a href="#breaker">Breaker</a></li><li class="d3"><a href="#relay-allowlist-and-limits">Relay allowlist and limits</a></li><li class="d2"><a href="#010-unreleased">0.1.0 (unreleased)</a></li><li class="d3"><a href="#packaging">Packaging</a></li><li class="d3"><a href="#added">Added</a></li><li class="d3"><a href="#changed">Changed</a></li><li class="d3"><a href="#removed">Removed</a></li></ul></nav></details>
+      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md" class="ext"><code>packages/sdk/CHANGELOG.md</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737" class="ext"><code>3725f67</code></a> (devtools-webapp, 2026-12-04).</p>
+<p>All notable changes to <code>@wrackline/sdk</code>. Semver within 0.x: a minor version may change the API, a patch version does
+not. The recorded deployment addresses (<code>DEPLOYMENTS</code>) are data: a redeploy ships as a minor version, and its entry
+lists the changed addresses.</p>
+<h2 id="unreleased-contract-audit-fixes">Unreleased: contract audit fixes<a class="anchor" href="#unreleased-contract-audit-fixes" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>0.1.0 has not been published, so these changes ship in the first published version; &quot;breaking&quot; is relative to the
+0.1.0 entry below. Follows the contract changes of the 2026-12 audit (docs/audit/CONTRACT_CHANGES.md). Breaking
+changes are marked (breaking).</p>
+<h3 id="deployments-redeployed-2026-12-04">Deployments (redeployed 2026-12-04)<a class="anchor" href="#deployments-redeployed-2026-12-04" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>(breaking) Every Wrackline contract was redeployed with the fixes, and <code>DEPLOYMENTS</code> names the new ones
+(<code>recordedAt: &quot;2026-12-04&quot;</code>; records in <code>deployments/*.env</code>). The Cleara and Talos origins did not change.<ul>
+<li><code>live</code>: gate <code>0xab24…5D92</code> -&gt; <code>0x116F…9B07</code>; watch (Lasna) <code>0x798f…a271</code> -&gt; <code>0x5374…28a2</code>. <code>talosTestUsdc</code> on
+Base Sepolia is still <code>0x798f…a271</code>.</li>
+<li><code>breaker</code>: controller <code>0xcD2d…3482</code> -&gt; <code>0xC8AA…C0Ee</code>, watch <code>0x4CAc…da77</code> -&gt; <code>0x8de9…3D43</code>, receiver
+<code>0x39Cb…2b6D</code> -&gt; <code>0xC1Ab…8799</code>, vault <code>0x85f3…0Fc8</code> -&gt; <code>0x5f53…E757</code>; <code>scope</code> is now
+<code>keccak256(&quot;breaker.vault.base&quot;)</code> = <code>0x6206…9f40</code>.</li>
+<li><code>detection</code>: emitter <code>0xa321…888a</code> -&gt; <code>0xDf3A…ee6D</code>, watch <code>0x0197…62Ee</code> -&gt; <code>0x616e…B145</code>, receiver
+<code>0x9385…71cD</code> -&gt; <code>0xE54B…DF2B</code>, vault <code>0x116e…e5B8</code> -&gt; <code>0x797D…608e</code>; <code>scope</code> unchanged.</li>
+<li><code>clearing</code>: ledger <code>0x3fE7…43D5</code> -&gt; <code>0xF004…A689</code>, vault <code>0x7AE9…b40d</code> -&gt; <code>0x32FE…Ffdb</code>, engine <code>0xa250…cB3B</code> -&gt;
+<code>0xcD2d…3482</code> (on Lasna; the same address was the pre-audit breaker controller on Sepolia);
+<code>ledgerDeployedAtBlock</code> <code>67177238</code> -&gt; <code>67411278</code>.</li>
+</ul>
+</li>
+<li>(breaking) <code>DEPLOYMENTS.failureDemo</code> is removed: its pre-audit gate and watch do not fit these ABIs. <code>monitorAll</code>
+therefore reports four components by default (no <code>wrackline-failure-demo</code>), and the relay&#39;s default allowlist no
+longer lists a failure-demo gate or watch. The optional <code>failureDemo</code> section of <code>Deployment</code> is still honoured for
+your own deployments.</li>
+<li>New <code>PRE_AUDIT_DEPLOYMENTS</code> (frozen): the contracts of the first live runs (2026-12-03, docs/EVIDENCE.md), kept so the
+evidence stays checkable. Do not drive them with this SDK.</li>
+</ul>
+<h3 id="release-gate">Release (gate)<a class="anchor" href="#release-gate" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>(breaking) <code>commitmentIdOf(originChainId, originContract, key, sponsor, requiredTopic0 = 0n)</code>: the id is bound to the
+sponsor (the account that sends <code>commit</code>) and the required outcome. Calling it without a sponsor throws
+<code>INVALID_ARGUMENT</code>. New <code>keyIdOf(originChainId, originContract, key)</code> (the old 3-argument encoding).</li>
+<li>(breaking) <code>CommitParams</code> needs <code>sponsor</code> and takes <code>requiredTopic0</code> (bigint or 32-byte hex; 0 = any outcome).
+<code>prepareCommit</code> validates the uint128/uint64 ranges and names the sponsor-bound id in the commit&#39;s description.
+New <code>commitmentIdForParams(p)</code>, <code>outcomeLabel(topic0)</code>, <code>ANY_OUTCOME</code>.</li>
+<li>(breaking) <code>getCommitment</code> args need <code>sponsor</code> (and optionally <code>requiredTopic0</code>). <code>Commitment</code> gains <code>createdSeq</code>,
+<code>keyId</code> and <code>requiredTopic0</code>.</li>
+<li>The callback now records a proof; payout is a separate <code>release</code>. New <code>getProof(clients, gate, eventId)</code> (reads
+<code>proofOf</code>), <code>checkRelease(commitment, proof)</code> (the gate&#39;s checks, offline, in order), <code>findProof(clients, gate, commitmentOrId, opts)</code> (walks <code>Proven</code> logs filtered by <code>keyId</code> and the required outcome, picks a proof with
+<code>seq &gt; createdSeq</code> and <code>originAmount &gt;= minOriginAmount</code>, reports where it stopped), <code>prepareRelease(gate, commitmentId, eventId)</code>, <code>PROOF_SCAN_MAX_WINDOWS</code>.</li>
+<li>Events: <code>EVENT_SIGNATURES</code> / <code>TOPICS</code> gain <code>proven</code> and <code>committed</code> (with the trailing <code>requiredTopic0</code>); new
+<code>PROVEN_EVENT</code> and <code>COMMITTED_EVENT</code> ABI items. <code>Wracklined</code> is unchanged but is now emitted in the release
+transaction.</li>
+<li>(breaking) <code>verifyRun</code> checks the two-transaction flow: <code>destTx</code> is the callback (it must carry <code>Proven</code>, whose
+<code>eventId</code> and <code>keyId</code> are recomputed from the origin log) and the new <code>releaseTx</code> carries <code>Wracklined</code> (it must use
+that proof; the released commitment&#39;s id must recompute from the origin key and its recorded sponsor and outcome).
+Without <code>releaseTx</code> the payout row is UNVERIFIED. Hop rows are renumbered (5 release, 6 binding).</li>
+<li><code>WatchState.counters.skippedPaused</code>. A paused watch is now a <code>warning</code> (was <code>info</code>).</li>
+<li>Audit R-01: the gate keeps a per-key list of proofs and refuses a <code>reclaim</code> while a proof that would release the
+commitment is recorded (<code>ReleasableByProof(commitmentId, eventId)</code>). New <code>getReleasingProof(clients, gate, commitmentId)</code> (one <code>releasingProofOf</code> read; <code>null</code> if none or not Funded). <code>findProof</code> asks the gate first and
+returns that proof without scanning logs (its <code>match.txHash</code> is then <code>0x</code> and <code>windows</code> 0); it falls back to the log
+walk when the gate names none or the read fails. <code>prepareReclaim</code> lists the new requirement. ABIs gain
+<code>proofsOfKey(bytes32)</code>, <code>releasingProofOf(bytes32)</code> and the <code>ReleasableByProof</code> error.</li>
+</ul>
+<h3 id="clearing">Clearing<a class="anchor" href="#clearing" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>(breaking) Removed <code>prepareCoverShortfall</code> and <code>SettlementView.shortfalls</code> (shortfalls cannot occur any more);
+<code>getSettlement(clients, vault, epoch, accounts)</code> drops the <code>pairs</code> argument and returns <code>unwound</code>, <code>closedAt</code>,
+<code>unwindableAt</code>, <code>settlementTimeout</code>, <code>chainTime</code>, <code>unwindable</code>, <code>lockers</code>, and per account <code>balance</code> (free) and
+<code>locked</code> (this epoch).</li>
+<li>New <code>prepareUnwind(vault, epoch)</code>, <code>getCollateral(clients, vault, account, currentEpoch, { epochs })</code> (free balance
+plus locks in recent epochs), <code>prepareRegister(clients, { ledger, debtor, creditor, amount })</code> (every ledger check
+from chain state; deposits the shortfall of the debtor&#39;s FREE vault balance first).</li>
+<li><code>LedgerState</code> gains <code>vault</code>, <code>vaultBound</code>, <code>maxParticipants</code>, <code>minAmount</code>, <code>currentEpochParticipants</code>,
+<code>openClosableAt</code>. <code>EngineEpochState.failed</code>, <code>EngineState.epochsFailed</code>.</li>
+<li>(breaking) <code>previewClearing(obligations, { maxParticipants, maxObligations, minAmount })</code>: <code>reason</code> is now a
+<code>ClearingRefusal</code> (ledger: <code>TooManyObligations</code>, <code>AmountTooSmall</code>; engine: <code>NoObligations</code>, <code>TooManyObligations</code>,
+<code>AmountOutOfRange</code>, <code>InvalidParty</code>, <code>TooManyParticipants</code>) with <code>refusedBy</code>. New <code>ENGINE_MAX_OBLIGATIONS</code>,
+<code>MAX_OBLIGATION_AMOUNT</code>.</li>
+<li><code>diagnoseClearing</code> checks <code>ledger.vault()</code> and <code>vault.LEDGER()</code> against the engine, and the most recent closed epochs:
+a failed epoch and an epoch past its settlement deadline (<code>epoch-unwindable</code>) are warnings. Returns <code>ledger</code> and
+<code>recentEpochs</code>.</li>
+<li>Descriptions of register, close, deposit and withdraw explain the free/locked collateral model.</li>
+</ul>
+<h3 id="breaker">Breaker<a class="anchor" href="#breaker" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>New <code>prepareTransferOwnership</code> / <code>prepareAcceptOwnership</code> (controller) and <code>prepareProposeGuardian</code> /
+<code>prepareAcceptGuardian</code> (receiver): both handovers are two-step. New <code>preparePauseWatch</code> / <code>prepareResumeWatch</code>.</li>
+<li>New <code>getControllerState</code> (<code>owner</code>, <code>pendingOwner</code>), <code>ReceiverState.pendingGuardian</code>, <code>BreakerWatchState.active</code>,
+<code>getEmitterOwner</code> and <code>emitterOwnerAbi</code> (the demo emitters are owner-only).</li>
+<li><code>diagnoseBreaker</code>: a paused watch is a warning; a pending guardian handover is info.</li>
+</ul>
+<h3 id="relay-allowlist-and-limits">Relay allowlist and limits<a class="anchor" href="#relay-allowlist-and-limits" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>The gate allows <code>release</code>; the settlement vault allows <code>deposit</code>, <code>withdraw</code>, <code>unwind</code>, <code>coverDebt</code> (no
+<code>coverShortfall</code>); the controller allows <code>trip</code>, <code>acceptOwnership</code>; receivers allow <code>acceptGuardian</code>. The proposing
+steps (<code>transferOwnership</code>, receiver <code>setGuardian</code>) stay off the relay.</li>
+<li><code>LIMITS</code>: <code>no-delivery-ack</code> says the callback&#39;s proof is <code>Proven</code> and payout needs a release; <code>commit-before-event</code>
+describes the exact ordering; new <code>release-race</code>: leave time for delivery before <code>reclaimAfter</code>, because until the
+proof lands the sponsor can reclaim a funded commitment even if the origin event happened (once a releasing proof is
+on the gate, reclaim reverts, audit R-01).</li>
+<li><code>monitorAll</code> metrics: <code>active</code> on watch tiles, <code>skippedPaused</code>, and for clearing <code>epochsFailed</code>, <code>openParticipants</code>,
+<code>unwindableEpochs</code>, <code>vaultBound</code>.</li>
+</ul>
+<h2 id="010-unreleased">0.1.0 (unreleased)<a class="anchor" href="#010-unreleased" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>First publishable version. Testnet only, unaudited.</p>
+<h3 id="packaging">Packaging<a class="anchor" href="#packaging" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>ESM (<code>dist/esm</code>) and CommonJS (<code>dist/cjs</code>) builds, each with its own <code>.d.ts</code>, declaration maps and source maps that
+resolve to the shipped <code>src/</code>. <code>exports</code> has <code>import</code> and <code>require</code> conditions with <code>types</code> first, plus
+<code>./package.json</code>.</li>
+<li><code>viem</code> is a peer dependency (<code>^2.21.0</code>).</li>
+<li><code>sideEffects: false</code>. Subpath entry points: <code>@wrackline/sdk/abis</code>, <code>/breaker</code>, <code>/clearing</code>, <code>/talos</code>, <code>/cleara</code>,
+<code>/errors</code>.</li>
+<li><code>prepack</code> does a clean build; <code>prepublishOnly</code> builds, checks TSDoc coverage and runs the tests.</li>
+</ul>
+<h3 id="added">Added<a class="anchor" href="#added" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>WracklineError</code> with stable codes, <code>isWracklineError</code>, <code>toJSONSafe</code>, <code>jsonReplacer</code>. <code>RelayRejected</code> is now a
+<code>WracklineError</code> (<code>RELAY_REJECTED</code>).</li>
+<li>Your own deployment: <code>Deployment</code>, <code>defineDeployment</code>, <code>resolveDeployment</code>, <code>rulesFor</code>, and a <code>{ deployments }</code>
+option on every function that reads infrastructure addresses, including <code>monitorAll</code>.</li>
+<li><code>createClients({ transports, signal, onRequest })</code>: custom viem transports, cancellation, metering.</li>
+<li><code>signal</code> option on <code>findWracklined</code>, <code>clearing.getEpochObligations</code>, <code>sendSignedTransaction</code>.</li>
+<li><code>checkPreparedTarget</code>: is a prepared transaction&#39;s target (and an approval&#39;s spender) a known deployment.</li>
+<li><code>previewClearing(obligations, { maxParticipants })</code> returns <code>ok</code>, <code>reason</code>, <code>participants</code>.
+<code>clearing.getEngineState</code> returns <code>maxParticipants</code>.</li>
+<li><code>wrackline</code> namespace (the release slice, also exported flat), <code>SEVERITY_RANK</code>, <code>worstSeverity</code>, <code>isHealthy</code>,
+<code>DiagnosisBase</code>, <code>isChainKey</code>, <code>assertChainKey</code>, <code>CALLBACK_REQUEST_TOPIC</code>, <code>SendStatus</code>, <code>TxStatusResult</code>.</li>
+</ul>
+<h3 id="changed">Changed<a class="anchor" href="#changed" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>getTransactionStatus</code> throws <code>READ_FAILED</code> when the node cannot be asked, instead of returning <code>not-found</code>.
+<code>sendSignedTransaction</code> reports <code>status: &quot;unknown&quot;</code> if every status read after a good broadcast failed.</li>
+<li><code>cleara.getAuthorization</code> returns <code>NONE</code> only for <code>UnknownAuthorization</code>; other failures throw <code>READ_FAILED</code>.</li>
+<li><code>inspectSignedTransaction</code> refuses high-s signatures, validates input before hashing (<code>txHash: &quot;0x&quot;</code> for non-hex),
+and returns <code>to</code> checksummed.</li>
+<li><code>compileRules</code> throws <code>CONFIG_ERROR</code> for an overloaded bare function name and for duplicate (chain, address) rules.</li>
+<li><code>decodeRevert</code> decodes every generated ABI&#39;s errors plus the OpenZeppelin ERC-20, SafeERC20, Ownable and
+ReentrancyGuard errors. The error ABI is built on first use.</li>
+<li><code>previewClearing</code> / <code>netPositions</code> treat differently cased spellings of an address as one party.</li>
+<li><code>verifyRun</code> picks the origin log the receipt&#39;s <code>eventId</code> names and checks the callback request&#39;s topics; a receipt
+that could not be read is reported as such.</li>
+<li>Validation errors are <code>WracklineError</code> (<code>INVALID_ARGUMENT</code>, <code>UNSUPPORTED_CHAIN</code>) instead of plain <code>Error</code>.</li>
+<li><code>DEPLOYMENTS</code>, <code>CHAINS</code>, <code>CHAIN_BY_ID</code> and <code>TOPICS</code> are frozen.</li>
+<li>Every <code>PreparedTx.description</code> names amounts, tokens, spenders, recipients and the target contract.</li>
+<li><code>Diagnosis.limits</code> is <code>typeof LIMITS</code>, like the other diagnoses.</li>
+</ul>
+<h3 id="removed">Removed<a class="anchor" href="#removed" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>The accidental re-exports of viem&#39;s <code>toFunctionSelector</code> and <code>PublicClient</code> type. Import them from <code>viem</code>.</li>
+</ul>
+
+    </article>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md">packages/sdk/CHANGELOG.md</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737">3725f67</a>. · <a href="changelog.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="evidence/raw-outputs.html"><span class="micro muted">Previous</span><b>Raw outputs</b></a><a class="card lift pn-next" href="glossary.html"><span class="micro muted">Next</span><b>Glossary</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#unreleased-contract-audit-fixes">Unreleased: contract audit fixes</a></li><li class="d3"><a href="#deployments-redeployed-2026-12-04">Deployments (redeployed 2026-12-04)</a></li><li class="d3"><a href="#release-gate">Release (gate)</a></li><li class="d3"><a href="#clearing">Clearing</a></li><li class="d3"><a href="#breaker">Breaker</a></li><li class="d3"><a href="#relay-allowlist-and-limits">Relay allowlist and limits</a></li><li class="d2"><a href="#010-unreleased">0.1.0 (unreleased)</a></li><li class="d3"><a href="#packaging">Packaging</a></li><li class="d3"><a href="#added">Added</a></li><li class="d3"><a href="#changed">Changed</a></li><li class="d3"><a href="#removed">Removed</a></li></ul></nav></aside>
+</div>
+<!-- FOOTER PLACEHOLDER. The owner will send a footer reference (skill decisions.md P1); replace this <footer> with it. -->
+<footer class="doc-foot"><span>Wrackline docs. Testnet only, not independently audited. Built from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737">devtools-webapp 3725f67</a>.</span><span><a href="../landing/index.html">Landing page</a> · <a href="llms.txt">llms.txt</a> · <a class="ext" href="https://github.com/Jaydearcadian/Wrackline">GitHub</a></span></footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="#141414" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="#141414" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="#141414" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="docs.js"></script>
+</body>
+</html>

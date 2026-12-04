@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Origin contracts · Wrackline docs</title>
+<meta name="description" content="The owner&#39;s Cleara settlement adapter and Talos saga vault, with their test tokens. Unmodified code, deployed by the same operator who runs Wrackline." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../../../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../../styles.css" />
+<link rel="stylesheet" href="../../docs.css" />
+<link rel="alternate" type="text/markdown" href="origins.md" />
+<script src="../../../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../../../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk79"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#141414" mask="url(#mk79)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#141414" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="../../get-started/what-is-wrackline.html" data-nav>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref" data-current>Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="../../evidence/post-audit.html" data-nav>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../../../landing/index.html#board">Open the board <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="../../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="../../learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="../../learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="../../learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="../../learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="../../learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="../../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="../../build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="../../build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="../../build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="../../build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="../../build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="../../get-started/quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="../contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="../deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="../sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="../mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="../api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="../errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="../../get-started/what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="../../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="../../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="../contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="../../evidence/post-audit.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Reference</span><b>Origins</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../../get-started/quickstart.html">Quickstart</a></li><li><a href="../../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../../learn/release.html">How release works</a></li><li><a href="../../learn/freeze.html">How freeze works</a></li><li><a href="../../learn/net.html">How net works</a></li><li><a href="../../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../../learn/limits.html">Limits</a></li><li><a href="../../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../../build/sdk.html">SDK</a></li><li><a href="../../build/mcp.html">MCP server</a></li><li><a href="../../build/api.html">HTTP API</a></li><li><a href="../../build/agent-skill.html">Agent skill</a></li><li><a href="../../build/deploy.html">Deploy your own stack</a></li><li><a href="../../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="../contracts.html">Contracts</a><ul class="sub open"><li><a href="release.html">Release stack</a></li><li><a href="breaker.html">Breaker</a></li><li><a href="clearing.html">Clearing</a></li><li><a href="origins.html" aria-current="page">Origins</a></li></ul></li><li><a href="../deployments.html">Deployments</a></li><li><a href="../sdk.html">SDK API</a><ul class="sub"><li><a href="../sdk/release.html">Release</a></li><li><a href="../sdk/evidence.html">Evidence and receipts</a></li><li><a href="../sdk/relay.html">Simulate and send</a></li><li><a href="../sdk/monitor.html">Monitoring and funding</a></li><li><a href="../sdk/breaker.html">Breaker</a></li><li><a href="../sdk/clearing.html">Clearing</a></li><li><a href="../sdk/talos-cleara.html">Talos and Cleara</a></li><li><a href="../sdk/clients-chains.html">Clients and chains</a></li><li><a href="../sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="../sdk/events-ids.html">Events and ids</a></li><li><a href="../sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="../mcp-tools.html">MCP tools</a></li><li><a href="../api-routes.html">API routes</a></li><li><a href="../errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="../../evidence/post-audit.html">Post-audit runs</a></li><li><a href="../../evidence/pre-audit.html">Pre-audit runs</a></li><li><a href="../../evidence/raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../../changelog.html">Changelog</a></li><li><a href="../../glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Docs</a></li><li>Reference</li><li><span aria-current="page">Origins</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">Contracts</span>Origin contracts</h1><p class="lead">The owner&#39;s Cleara settlement adapter and Talos saga vault, with their test tokens. Unmodified code, deployed by the same operator who runs Wrackline.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#cleara-adapter">Cleara SettlementAdapterV2</a></li><li class="d2"><a href="#cleara-token">Cleara MockERC20</a></li><li class="d2"><a href="#talos-vault">Talos TalosSagaVault</a></li><li class="d2"><a href="#talos-token">Talos TestUsdc</a></li></ul></nav></details>
+      <aside class="callout warning" aria-label="Not independent"><span class="st st-warning"><svg class="sdot sdot-warning" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><defs><radialGradient id="g78"><stop offset=".35" stop-color="#FFB020" stop-opacity=".5"/><stop offset="1" stop-color="#FFB020" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="5" cy="5" r="10" fill="url(#g78)"/><path d="M5 0 L10 10 L0 10 Z" fill="#FFB020"/></svg><span>Not independent</span></span><div class="callout-body"><p>These are the owner&#39;s unmodified Cleara and Talos contracts, built with their own compiler settings from pinned commits
+(<code>origins/vendor/MANIFEST.md</code>) and freshly deployed for this buildathon by the same operator who runs Wrackline. Runs
+against them show the pieces working together, not an unrelated party&#39;s event releasing a payout.</p>
+</div></aside><p>Addresses: <a href="../deployments.html#live">Deployments</a>. The watch subscribes to three of their events:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Contract</th>
+<th>Chain</th>
+<th>Key (<code>topic1</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SettlementExecuted</code> (V2, nine fields, three indexed topics)</td>
+<td>Cleara <code>SettlementAdapterV2</code></td>
+<td>Ethereum Sepolia</td>
+<td><code>obligationId</code></td>
+</tr>
+<tr>
+<td><code>SagaRecovered</code></td>
+<td>Talos <code>TalosSagaVault</code></td>
+<td>Base Sepolia</td>
+<td><code>sagaId</code></td>
+</tr>
+<tr>
+<td><code>SagaRolledBack</code></td>
+<td>Talos <code>TalosSagaVault</code></td>
+<td>Base Sepolia</td>
+<td><code>sagaId</code></td>
+</tr>
+</tbody></table>
+</div>
+<p>Talos also emits <code>SagaContained</code> for a partial unwind. Wrackline deliberately doesn&#39;t act on it: its amount is what is
+still unresolved. A Talos full unwind emits <code>SagaRecovered</code> after a forward effect, or <code>SagaRolledBack</code> with none.</p>
+<p><code>cleara</code> in the SDK covers only this source-chain settlement adapter, not Cleara&#39;s clearing engine, which runs on
+Creditcoin. The locally computed EIP-712 digest of an authorization equals the one the live adapter computes.</p>
+<h2 id="cleara-adapter">Cleara SettlementAdapterV2<a class="anchor" href="#cleara-adapter" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Generated from <code>clearaSettlementAdapterAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737" class="ext"><code>3725f67</code></a>.</p>
+<p><strong>Constructor:</strong> <code>constructor(address authorizationAdmin_, address authorizationSigner_, address supportedToken_)</code>.</p>
+<p><strong>Functions (14)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Mutability</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>authorizationAdmin()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>authorizationDigest(bytes32 obligationId, bytes32 settlementId, bytes32 residualId, address debtor, address creditor, bytes32 assetClassId, address token, uint256 amount, uint64 expiresAt)</code></td>
+<td>view</td>
+<td><code>bytes32</code></td>
+</tr>
+<tr>
+<td><code>authorizationSigner()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>authorizeSettlement(bytes32 obligationId, bytes32 settlementId, bytes32 residualId, address debtor, address creditor, bytes32 assetClassId, address token, uint256 amount, uint64 expiresAt, bytes signature)</code></td>
+<td>nonpayable</td>
+<td><code>bytes32</code></td>
+</tr>
+<tr>
+<td><code>cancelSettlement(bytes32 obligationId)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>canExecute(bytes32 obligationId)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>eip712Domain()</code></td>
+<td>view</td>
+<td><code>bytes1 fields, string name, string version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] extensions</code></td>
+</tr>
+<tr>
+<td><code>executeSettlement(bytes32 obligationId)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>getAuthorization(bytes32 obligationId)</code></td>
+<td>view</td>
+<td><code>SettlementAuthorization authorization</code></td>
+</tr>
+<tr>
+<td><code>obligationByResidualId(bytes32)</code></td>
+<td>view</td>
+<td><code>bytes32</code></td>
+</tr>
+<tr>
+<td><code>obligationBySettlementId(bytes32)</code></td>
+<td>view</td>
+<td><code>bytes32</code></td>
+</tr>
+<tr>
+<td><code>SETTLEMENT_AUTHORIZATION_TYPEHASH()</code></td>
+<td>view</td>
+<td><code>bytes32</code></td>
+</tr>
+<tr>
+<td><code>supportedToken()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>supportedTokenCodeHash()</code></td>
+<td>view</td>
+<td><code>bytes32</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Events (4)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>EIP712DomainChanged()</code></td>
+</tr>
+<tr>
+<td><code>SettlementAuthorizationCancelled(bytes32 indexed obligationId)</code></td>
+</tr>
+<tr>
+<td><code>SettlementAuthorized(bytes32 indexed obligationId, bytes32 indexed settlementId, bytes32 indexed residualId, address debtor, address creditor, bytes32 assetClassId, address token, uint256 amount, uint64 expiresAt, address signer)</code></td>
+</tr>
+<tr>
+<td><code>SettlementExecuted(bytes32 indexed obligationId, bytes32 indexed settlementId, bytes32 indexed residualId, address debtor, address creditor, bytes32 assetClassId, address token, uint256 amount, uint64 expiresAt)</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Errors (18)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AuthorizationAlreadyExists(bytes32 obligationId)</code></td>
+</tr>
+<tr>
+<td><code>AuthorizationExpired(bytes32 obligationId, uint64 expiresAt)</code></td>
+</tr>
+<tr>
+<td><code>ECDSAInvalidSignature()</code></td>
+</tr>
+<tr>
+<td><code>ECDSAInvalidSignatureLength(uint256 length)</code></td>
+</tr>
+<tr>
+<td><code>ECDSAInvalidSignatureS(bytes32 s)</code></td>
+</tr>
+<tr>
+<td><code>InvalidAuthorization()</code></td>
+</tr>
+<tr>
+<td><code>InvalidAuthorizationSignature()</code></td>
+</tr>
+<tr>
+<td><code>InvalidAuthorizationState(bytes32 obligationId, uint8 status)</code></td>
+</tr>
+<tr>
+<td><code>InvalidShortString()</code></td>
+</tr>
+<tr>
+<td><code>InvalidTokenTransfer()</code></td>
+</tr>
+<tr>
+<td><code>ResidualAlreadyBound(bytes32 residualId, bytes32 obligationId)</code></td>
+</tr>
+<tr>
+<td><code>SafeERC20FailedOperation(address token)</code></td>
+</tr>
+<tr>
+<td><code>SettlementAlreadyBound(bytes32 settlementId, bytes32 obligationId)</code></td>
+</tr>
+<tr>
+<td><code>StringTooLong(string str)</code></td>
+</tr>
+<tr>
+<td><code>UnauthorizedAuthorizationAdmin(address caller)</code></td>
+</tr>
+<tr>
+<td><code>UnauthorizedDebtor(address caller, address debtor)</code></td>
+</tr>
+<tr>
+<td><code>UnknownAuthorization(bytes32 obligationId)</code></td>
+</tr>
+<tr>
+<td><code>UnsupportedToken(address token)</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Structs</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Struct</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SettlementAuthorization</code></td>
+<td><code>bytes32 obligationId, bytes32 settlementId, bytes32 residualId, address debtor, address creditor, bytes32 assetClassId, address token, uint256 amount, uint64 expiresAt, uint8 status</code></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="cleara-token">Cleara MockERC20<a class="anchor" href="#cleara-token" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>18 decimals.</p>
+<p>Generated from <code>clearaMockTokenAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737" class="ext"><code>3725f67</code></a>.</p>
+<p><strong>Constructor:</strong> <code>constructor()</code>.</p>
+<p><strong>Functions (10)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Mutability</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>allowance(address owner, address spender)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>approve(address spender, uint256 value)</code></td>
+<td>nonpayable</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>balanceOf(address account)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>decimals()</code></td>
+<td>view</td>
+<td><code>uint8</code></td>
+</tr>
+<tr>
+<td><code>mint(address to, uint256 amount)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name()</code></td>
+<td>view</td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>symbol()</code></td>
+<td>view</td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>totalSupply()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>transfer(address to, uint256 value)</code></td>
+<td>nonpayable</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>transferFrom(address from, address to, uint256 value)</code></td>
+<td>nonpayable</td>
+<td><code>bool</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Events (2)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Approval(address indexed owner, address indexed spender, uint256 value)</code></td>
+</tr>
+<tr>
+<td><code>Transfer(address indexed from, address indexed to, uint256 value)</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Errors (6)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ERC20InsufficientAllowance(address spender, uint256 allowance, uint256 needed)</code></td>
+</tr>
+<tr>
+<td><code>ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)</code></td>
+</tr>
+<tr>
+<td><code>ERC20InvalidApprover(address approver)</code></td>
+</tr>
+<tr>
+<td><code>ERC20InvalidReceiver(address receiver)</code></td>
+</tr>
+<tr>
+<td><code>ERC20InvalidSender(address sender)</code></td>
+</tr>
+<tr>
+<td><code>ERC20InvalidSpender(address spender)</code></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="talos-vault">Talos TalosSagaVault<a class="anchor" href="#talos-vault" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Generated from <code>talosSagaVaultAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737" class="ext"><code>3725f67</code></a>.</p>
+<p><strong>Constructor:</strong> <code>constructor()</code>.</p>
+<p><strong>Functions (16)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Mutability</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>confirmSaga(bytes32 sagaId, address marketVault)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dispatchSaga(bytes32 sagaId)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>emergencyAgentWithdraw(bytes32 sagaId)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>executeForwardEffect(bytes32 sagaId, uint256 forwardAmount, uint256 feeAmount, bytes32 evidenceHash)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>getRecoveryCovenant(bytes32 sagaId)</code></td>
+<td>view</td>
+<td><code>bytes32 covenantId, bytes32 boundSagaId, address agent, address collateralToken, uint256 reservedAmount, uint256 maxCompensation, uint256 deadline, bytes32 recoveryRouteId, bytes32 routeCommitment</code></td>
+</tr>
+<tr>
+<td><code>getSagaAccounting(bytes32 sagaId)</code></td>
+<td>view</td>
+<td><code>uint8 state, uint256 reservedAmount, uint256 remainingAmount, uint256 forwardEffect, uint256 validFees, uint256 deadline</code></td>
+</tr>
+<tr>
+<td><code>getSagaRoutes(bytes32 sagaId)</code></td>
+<td>view</td>
+<td><code>address settlementRecipient, address forwardRecipient, address feeRecipient, bytes32 recoveryRouteId, bytes32 routeCommitment, bytes32 forwardEvidenceHash</code></td>
+</tr>
+<tr>
+<td><code>getSagaState(bytes32 sagaId)</code></td>
+<td>view</td>
+<td><code>uint8 state, uint256 remainingAmount, uint256 deadline, address agent, address recoveryRecipient, bytes32 recoveryRouteId</code></td>
+</tr>
+<tr>
+<td><code>initiateSaga(bytes32 sagaId, address token, uint256 amount, uint256 timeoutSeconds)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>initiateSagaWithCovenant(bytes32 sagaId, bytes32 covenantId, address token, uint256 amount, uint256 timeoutSeconds, address settlementRecipient, address forwardRecipient, address feeRecipient)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>initiateSagaWithRoutes(bytes32 sagaId, address token, uint256 amount, uint256 timeoutSeconds, address settlementRecipient, address forwardRecipient, address feeRecipient)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isRelayer(address)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>owner()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>setRelayer(address relayer, bool enabled)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>triggerRollback(bytes32 sagaId, bytes unwindParams, string faultReason)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>triggerRollbackByCommittedRoute(bytes32 sagaId, uint256 deltaAmount, string faultReason)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Events (10)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RecoveryCovenantCommitted(bytes32 indexed sagaId, bytes32 indexed covenantId, uint256 maxCompensation, uint256 deadline, bytes32 routeCommitment, bytes32 recoveryRouteId)</code></td>
+</tr>
+<tr>
+<td><code>RelayerUpdated(address indexed relayer, bool enabled)</code></td>
+</tr>
+<tr>
+<td><code>SagaConfirmed(bytes32 indexed sagaId, address indexed marketVault, uint256 amount)</code></td>
+</tr>
+<tr>
+<td><code>SagaContained(bytes32 indexed sagaId, uint256 unresolvedAmount, string faultReason)</code></td>
+</tr>
+<tr>
+<td><code>SagaDispatched(bytes32 indexed sagaId)</code></td>
+</tr>
+<tr>
+<td><code>SagaEscrowed(bytes32 indexed sagaId, address indexed agent, uint256 amount, uint256 deadline, bytes32 recoveryRouteId)</code></td>
+</tr>
+<tr>
+<td><code>SagaForwardEffect(bytes32 indexed sagaId, uint256 forwardAmount, uint256 feeAmount, uint256 remainingAmount, bytes32 evidenceHash)</code></td>
+</tr>
+<tr>
+<td><code>SagaRecovered(bytes32 indexed sagaId, address indexed agent, uint256 amount, string faultReason)</code></td>
+</tr>
+<tr>
+<td><code>SagaRolledBack(bytes32 indexed sagaId, address indexed agent, uint256 amount, string faultReason)</code></td>
+</tr>
+<tr>
+<td><code>SagaRoutesCommitted(bytes32 indexed sagaId, address indexed settlementRecipient, address forwardRecipient, address feeRecipient, bytes32 routeCommitment)</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Errors (14)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DeadlineNotExceeded()</code></td>
+</tr>
+<tr>
+<td><code>EvidenceRequired()</code></td>
+</tr>
+<tr>
+<td><code>ForwardEffectExceedsEscrow()</code></td>
+</tr>
+<tr>
+<td><code>InvalidAmount()</code></td>
+</tr>
+<tr>
+<td><code>InvalidRecipient()</code></td>
+</tr>
+<tr>
+<td><code>InvalidRoute()</code></td>
+</tr>
+<tr>
+<td><code>InvalidSagaState()</code></td>
+</tr>
+<tr>
+<td><code>InvalidToken()</code></td>
+</tr>
+<tr>
+<td><code>InvalidUnwindParams()</code></td>
+</tr>
+<tr>
+<td><code>Reentrancy()</code></td>
+</tr>
+<tr>
+<td><code>SagaAlreadyExists()</code></td>
+</tr>
+<tr>
+<td><code>TransferFailed()</code></td>
+</tr>
+<tr>
+<td><code>Unauthorized()</code></td>
+</tr>
+<tr>
+<td><code>UnexpectedTokenAmount()</code></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="talos-token">Talos TestUsdc<a class="anchor" href="#talos-token" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>6 decimals, open mint. Also the payout token of the recorded release stack and the clearing token.</p>
+<p>Generated from <code>talosTestUsdcAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737" class="ext"><code>3725f67</code></a>.</p>
+<p><strong>Functions (10)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Mutability</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>allowance(address, address)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>approve(address spender, uint256 amount)</code></td>
+<td>nonpayable</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>balanceOf(address)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>decimals()</code></td>
+<td>view</td>
+<td><code>uint8</code></td>
+</tr>
+<tr>
+<td><code>mint(address to, uint256 amount)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name()</code></td>
+<td>view</td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>symbol()</code></td>
+<td>view</td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>totalSupply()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>transfer(address to, uint256 amount)</code></td>
+<td>nonpayable</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>transferFrom(address from, address to, uint256 amount)</code></td>
+<td>nonpayable</td>
+<td><code>bool</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Events (2)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Approval(address indexed owner, address indexed spender, uint256 value)</code></td>
+</tr>
+<tr>
+<td><code>Transfer(address indexed from, address indexed to, uint256 value)</code></td>
+</tr>
+</tbody></table>
+</div>
+
+    </article>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts/origins.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/ORIGINS.md">docs/ORIGINS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md">docs/EVIDENCE.md</a> · <a href="origins.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="clearing.html"><span class="micro muted">Previous</span><b>Clearing</b></a><a class="card lift pn-next" href="../deployments.html"><span class="micro muted">Next</span><b>Deployments</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#cleara-adapter">Cleara SettlementAdapterV2</a></li><li class="d2"><a href="#cleara-token">Cleara MockERC20</a></li><li class="d2"><a href="#talos-vault">Talos TalosSagaVault</a></li><li class="d2"><a href="#talos-token">Talos TestUsdc</a></li></ul></nav></aside>
+</div>
+<!-- FOOTER PLACEHOLDER. The owner will send a footer reference (skill decisions.md P1); replace this <footer> with it. -->
+<footer class="doc-foot"><span>Wrackline docs. Testnet only, not independently audited. Built from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737">devtools-webapp 3725f67</a>.</span><span><a href="../../../landing/index.html">Landing page</a> · <a href="../../llms.txt">llms.txt</a> · <a class="ext" href="https://github.com/Jaydearcadian/Wrackline">GitHub</a></span></footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="#141414" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="#141414" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="#141414" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../../../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="../../docs.js"></script>
+</body>
+</html>

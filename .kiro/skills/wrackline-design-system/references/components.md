@@ -1,6 +1,7 @@
 # Components
 
-All of these exist in `docs/moodboard/styles.css`, `art.js`, `shared.js`, `landing/landing.css` and `landing/landing.js`.
+All of these exist in `docs/moodboard/styles.css`, `art.js`, `shared.js`, `landing/landing.css` and `landing/landing.js`, plus
+the docs pieces in `docs/docs.css` and `docs/docs.js` ("Docs" below).
 Anything both pages render (station and summary cards, the story, the nav highlight, the logo draw) lives once in
 `shared.js`; drawings live in `art.js`. Never copy one of them into a page script. Reuse the
 class names. The "interaction" column names the library that owns the motion (see `motion.md`). Timings are the code's.
@@ -30,7 +31,7 @@ class names. The "interaction" column names the library that owns the motion (se
 
 | Component | Anatomy | Interaction |
 |---|---|---|
-| **Nav** (`.nav-wrap > .nav.drop`) | A floating dark pill, fixed and centred at the top, `--shadow-lg`. `.nav-row`: white logo circle (`.logo`, 44 px), How it works, Use cases ▾, Developers ▾ (`.trig` buttons), Evidence, GitHub icon (`.gh`), white CTA pill (`.cta`, "Open the board"; in the app, the wallet: chain mark and short address, or "Connect wallet"). On phones: logo, menu button (`.burger`), CTA. Below the row, `.nav-panels` holds one `.np` per menu, part of the same surface. `.nav-dim` dims the page. | Logo: hover turns it −8° and scales 1.04 (CSS); a red ring fills with page scroll (CSS scroll-driven). A highlight pill slides under the hovered or current link (GSAP, ScrollTrigger for the current section). CTA scales to 0.97 on press. Drop-down motion: `motion.md`. |
+| **Nav** (`.nav-wrap > .nav.drop`) | A floating dark pill, fixed and centred at the top, `--shadow-lg`. `.nav-row`: white logo circle (`.logo`, 44 px), How it works, Use cases ▾, Developers ▾ (`.trig` buttons), Evidence, GitHub icon (`.gh`), white CTA pill (`.cta`, "Open the board"; in the app, the wallet: chain mark and short address, or "Connect wallet"). On phones: logo, menu button (`.burger`), CTA. Below the row, `.nav-panels` holds one `.np` per menu, part of the same surface. `.nav-dim` dims the page. | Logo: hover turns it −8° and scales 1.04 (CSS); a red ring fills with page scroll (CSS scroll-driven). A highlight pill slides under the hovered or current link (GSAP, ScrollTrigger for the current section). CTA scales to 0.97 on press. Drop-down motion: `motion.md`. The nav's markup and `dropNav()` are shared with the docs (decision A21); the styles are in `styles.css`. |
 | **Nav drop-down internals** | `.np-grid` (`.one` or `.two` columns) of `.mi` items: a 40 px disc `.md` with an icon, a title and line `.mt`, an optional number `.mn`. Use cases ends with `.np-foot` ("All eight runs…"). Developers adds `.np-feat`, a white card with a 3-line code sample. The burger opens `#np-all`, one combined list. | **Pointer:** hover opens after 80 ms; a hover-opened menu closes 140 ms after the pointer leaves the nav, or when it moves onto a plain link. **A click never closes a menu that hover opened: it pins it** (it then stays until a second click, Escape, the dim, scrolling or focus leaving the nav). **Keyboard:** Enter, Space or ArrowDown on a trigger opens the menu and focuses its first item. Tab from an open trigger enters the panel; Tab walks the items; Tab past the last item closes the menu and moves to the next nav control; Shift+Tab from the first item returns to the trigger. ArrowUp/ArrowDown/Home/End move within the panel. Escape closes and returns focus to the trigger. `aria-expanded` and `aria-controls` on every trigger. |
 | **Section container** (`.box`) | `--surface`, 30 px radius, 56/64 px padding, `--shadow-box`. Two faint vertical guide lines sit 28 px in from each side. | None on the landing. The moodboard's deck and social figures use `.reveal` (CSS scroll-driven, visible by default). |
 | **Section head** (`.tag` + `.head-row`) | A red pill label (small uppercase, `--red-ink`), then a two-tone `.h2` on the left and a muted paragraph aligned right. | None. |
@@ -94,3 +95,21 @@ class names. The "interaction" column names the library that owns the motion (se
 | **Passage** (`.route`) | Waypoint pills (Reviewed, Simulated, Signed, origin chain, destination chain) joined by legs. The cross-chain leg is dashed. | A state machine: each step advances only on its observed fact. A blue dot travels the dashed leg while waiting. A failed simulation shakes the step and turns it red, and the wallet is never asked to sign. |
 | **Barrier** | An SVG on a dark card: two posts, a red gate, water on both sides. The state shows as a word and a status pill. | The gate drops with a bounce and the held water rises, but only when the freeze is read back on the destination chain. Built in SVG + GSAP, not Rive. |
 | **Net diagram** | Three participants with gross obligations as grey arrows. | "Net it": the gross arrows fade, teal net arrows draw in, and the counter goes 240 → 40 (in `--teal-ink`). |
+
+## Docs
+
+In `docs/moodboard/docs/docs.css` and `docs.js`; the build writes the markup (`build.mjs`). See `pages.md`, "Docs pages".
+
+| Component | Anatomy | Interaction |
+|---|---|---|
+| **Docs shell** (`.shell`) | Sidebar (`.side > nav.side-nav`, grouped by `.side-h`, current page `aria-current="page"` on a white pill; the SDK API pages nest under `.sub`), the article (`main.doc`, `--surface`, 30 px radius) and "On this page" (`.toc`). | The sidebar scrolls the current page into view. Under 1200 px the TOC moves inline (`details.toc-inline`); under 900 px the sidebar becomes a disclosure (`.side-toggle`, `aria-expanded`). |
+| **Docs headline** (`.doc-head h1`) | Two-tone: `.g` is the section or kicker in `--ink3` (large text only), then the title in ink; a lead paragraph in `--ink2`. | None. |
+| **Search pill** (`.nav-search`) and **search dialog** (`dialog.search`) | A dark pill in the nav row (icon, "Search", a `/` key hint; icon only under 960 px, `aria-label` "Search the docs"). The dialog: a labelled `input[role=combobox]`, a `ul[role=listbox]` of `li[role=option]` (heading, section · page, a snippet with `<mark>`), an empty state with Pip alone, a key hint and a polite status line. | `/`, Cmd+K or Ctrl+K opens; ArrowUp/ArrowDown move (`aria-activedescendant`, `aria-selected`); Enter opens the result; Escape or the backdrop closes and focus returns to the opener. Opens with a `--wave` fade, off under Calm water. |
+| **Code block** (`.code`) | Dark chrome, not a card (A1, A25): `.code-bar` with the language and a `.copy-btn` pill, then `pre > code` in Geist Mono with `.c` (`--on-dark2`), `.k` (`--teal`), `.s` (`--green`). | Copy writes the code to the clipboard, the button reads "Copied" for 1.6 s and `#docs-live` says so; without clipboard access the code is selected instead. A `pre` that scrolls sideways becomes focusable with a unique region name. |
+| **Code tabs** (`.tabset`) | The landing's `.tabs` track (`role=tablist`, sliding white `.hl`) over one `role=tabpanel` per tab; the others are `hidden`. | Roving tabindex (`rove()` in `shared.js`): ArrowLeft/ArrowRight wrap, Home, End. |
+| **Callout** (`aside.callout`) | A light card with a status pill: `note` (info), `warning`, `critical` (red border and halo). | None. |
+| **Steps** (`.steps`) | A numbered timeline: dark 30 px discs joined by a hairline. | None. |
+| **Path cards** (`.cards`) | Light cards in an auto-fill grid; the first link stretches over the card. | Hover raises 3 px; the focus ring wraps the card. |
+| **Table** (`.table-wrap`) | A light card around a GFM table; linked hashes and addresses stay on one line. | Scrolls sideways when it must, and is then focusable with a unique region name. |
+| **Prev/next** (`.pn`) | Two `.card.lift` links: a micro label and the page title. | `.lift`. |
+

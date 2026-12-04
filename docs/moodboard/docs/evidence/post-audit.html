@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Post-audit runs · Wrackline docs</title>
+<meta name="description" content="The live runs on the current contracts, 2026-12-04. Every transaction links to its explorer. Read back from the chains by script/evidence.sh." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../styles.css" />
+<link rel="stylesheet" href="../docs.css" />
+<link rel="alternate" type="text/markdown" href="post-audit.md" />
+<script src="../../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk98"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#141414" mask="url(#mk98)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#141414" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="../get-started/what-is-wrackline.html" data-nav>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref">Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="post-audit.html" data-nav data-current>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../../landing/index.html#board">Open the board <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="../learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="../learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="../learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="../learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="../learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="../build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="../build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="../build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="../build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="../build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="../get-started/quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="../reference/deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="../reference/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="../reference/mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="../reference/api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="../reference/errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="../get-started/what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="post-audit.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Evidence</span><b>Post-audit runs</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../get-started/quickstart.html">Quickstart</a></li><li><a href="../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../learn/release.html">How release works</a></li><li><a href="../learn/freeze.html">How freeze works</a></li><li><a href="../learn/net.html">How net works</a></li><li><a href="../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../learn/limits.html">Limits</a></li><li><a href="../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../build/sdk.html">SDK</a></li><li><a href="../build/mcp.html">MCP server</a></li><li><a href="../build/api.html">HTTP API</a></li><li><a href="../build/agent-skill.html">Agent skill</a></li><li><a href="../build/deploy.html">Deploy your own stack</a></li><li><a href="../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="../reference/contracts.html">Contracts</a><ul class="sub"><li><a href="../reference/contracts/release.html">Release stack</a></li><li><a href="../reference/contracts/breaker.html">Breaker</a></li><li><a href="../reference/contracts/clearing.html">Clearing</a></li><li><a href="../reference/contracts/origins.html">Origins</a></li></ul></li><li><a href="../reference/deployments.html">Deployments</a></li><li><a href="../reference/sdk.html">SDK API</a><ul class="sub"><li><a href="../reference/sdk/release.html">Release</a></li><li><a href="../reference/sdk/evidence.html">Evidence and receipts</a></li><li><a href="../reference/sdk/relay.html">Simulate and send</a></li><li><a href="../reference/sdk/monitor.html">Monitoring and funding</a></li><li><a href="../reference/sdk/breaker.html">Breaker</a></li><li><a href="../reference/sdk/clearing.html">Clearing</a></li><li><a href="../reference/sdk/talos-cleara.html">Talos and Cleara</a></li><li><a href="../reference/sdk/clients-chains.html">Clients and chains</a></li><li><a href="../reference/sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="../reference/sdk/events-ids.html">Events and ids</a></li><li><a href="../reference/sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="../reference/mcp-tools.html">MCP tools</a></li><li><a href="../reference/api-routes.html">API routes</a></li><li><a href="../reference/errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="post-audit.html" aria-current="page">Post-audit runs</a></li><li><a href="pre-audit.html">Pre-audit runs</a></li><li><a href="raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../changelog.html">Changelog</a></li><li><a href="../glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Evidence</li><li><span aria-current="page">Post-audit runs</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">Evidence</span>Post-audit runs</h1><p class="lead">The live runs on the current contracts, 2026-12-04. Every transaction links to its explorer. Read back from the chains by script/evidence.sh.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#deployments">Deployments and bindings</a></li><li class="d2"><a href="#run-1b">Run 1b: real Cleara settlement, proof, then release through the API</a></li><li class="d2"><a href="#run-2b">Run 2b: real Talos recovery, outcome-specific commitments</a></li><li class="d2"><a href="#run-db">Run Db: reclaim when no event comes</a></li><li class="d2"><a href="#run-gb">Run Gb: a guardian&#39;s decision freezes a vault on another chain</a></li><li class="d2"><a href="#run-hb">Run Hb: detection freezes a vault with no human decision</a></li><li class="d2"><a href="#run-ib">Run Ib: clearing with collateral locked at registration</a></li><li class="d2"><a href="#not-rerun">Not re-run</a></li><li class="d2"><a href="#reproduce">Reproduce</a></li></ul></nav></details>
+      <p>After the internal audit every Wrackline contract was fixed and <strong>redeployed</strong> from commit <code>d11f556</code>. The Cleara and
+Talos origins were not: the fixes are all in Wrackline&#39;s own code. These runs were made on the new contracts between
+17:29 and 17:50 UTC on 2026-12-04. Transcribed from
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md" class="ext"><code>docs/EVIDENCE.md</code>, &quot;Post-audit redeployment and runs&quot;</a>.</p>
+<aside class="callout note" aria-label="What these runs are, and are not"><span class="st st-info"><svg class="sdot sdot-info" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><defs><radialGradient id="g97"><stop offset=".35" stop-color="#0052FF" stop-opacity=".5"/><stop offset="1" stop-color="#0052FF" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="5" cy="5" r="10" fill="url(#g97)"/><rect x="1.5" y="1.5" width="7" height="7" fill="#0052FF" transform="rotate(45 5 5)"/></svg><span>What these runs are, and are not</span></span><div class="callout-body"><p>Real origin code, freshly deployed. <strong>Not independent:</strong> one person controls Wrackline, Cleara and Talos, and the same
+deployer key played several roles. No run used the mock emitter. Testnet, test tokens, not independently audited.</p>
+</div></aside><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Use</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#run-1b">1b</a></td>
+<td>Release</td>
+<td>A real Cleara settlement, its proof, and a release sent through the API (Run F&#39;s write path)</td>
+</tr>
+<tr>
+<td><a href="#run-2b">2b</a></td>
+<td>Release</td>
+<td>A real Talos recovery and outcome-specific commitments: only the recovered-only one paid</td>
+</tr>
+<tr>
+<td><a href="#run-db">Db</a></td>
+<td>Reclaim</td>
+<td>No event came, so the sponsor reclaimed</td>
+</tr>
+<tr>
+<td><a href="#run-gb">Gb</a></td>
+<td>Freeze</td>
+<td>A guardian&#39;s decision on Sepolia froze a vault on Base Sepolia, then a timelocked unfreeze</td>
+</tr>
+<tr>
+<td><a href="#run-hb">Hb</a></td>
+<td>Freeze</td>
+<td>A detector froze a vault with no human decision</td>
+</tr>
+<tr>
+<td><a href="#run-ib">Ib</a></td>
+<td>Net</td>
+<td>A three-party ring with collateral locked at registration: 240 owed, 40 moved</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="deployments">Deployments and bindings<a class="anchor" href="#deployments" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Every binding was read back by <code>script/deploy.sh</code> or <code>script/preflight.sh all</code> (22 passed, 0 failed) before use. The
+addresses are on <a href="../reference/deployments.html">Deployments</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chain</th>
+<th>Transaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>WracklineWatch</code> deployed (3 real origin subscriptions, 0.35 REACT)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0x45e2b4b3525996667db25890d7128ffd9dbf7990decfc1006919a9d666a41225" class="ext"><code>0x45e2b4b3…1225</code></a></td>
+</tr>
+<tr>
+<td><code>WracklineGate</code> deployed (reclaim delay 600 s, 0.0015 ETH)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x55c5a5fb3a1c48795660be4065de756253683035effd6ff4c5a4c9d341059697" class="ext"><code>0x55c5a5fb…9697</code></a></td>
+</tr>
+<tr>
+<td><code>setGate</code>, the one-shot binding</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0x36e305194f4e77ca6c8767af39d9c7a17e1e17441369d59e10126a51724d59a2" class="ext"><code>0x36e30519…59a2</code></a></td>
+</tr>
+<tr>
+<td><code>BreakerWatch.setDestinations</code> (0.2 REACT)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0x02c495db4175877fe0c0045d1310570a42879a5483784f47b3ad18dbff263549" class="ext"><code>0x02c495db…3549</code></a></td>
+</tr>
+<tr>
+<td><code>DetectionWatch.setDestinations</code> (cap 1,000,000 units, 0.2 REACT)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0xc3a85924f9bcfe64a5d099fce08305ad5047b6b919c21cf5f7a5a2c51ac7fd27" class="ext"><code>0xc3a85924…fd27</code></a></td>
+</tr>
+<tr>
+<td><code>ledger.bindVault(vault)</code> (settlement timeout 3,600 s)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x575c9e491d489875f0c0c7f675d6dcddd8f6282a3bb0c6f8e50611107f02c0c0" class="ext"><code>0x575c9e49…c0c0</code></a></td>
+</tr>
+<tr>
+<td>0.005 Sepolia ETH to the Reactive faucet, to fund Lasna</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0xf3b5f92864242d76e64568311379866be18ecbd7494b152a5e8265d0e8e79029" class="ext"><code>0xf3b5f928…9029</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p>The other deploy transactions are in <code>deployments/breaker.env</code>, <code>detection.env</code> and <code>clearing.env</code> in the repository.</p>
+<h2 id="run-1b">Run 1b: real Cleara settlement, proof, then release through the API<a class="anchor" href="#run-1b" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hop</th>
+<th>Chain</th>
+<th>Transaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Commit (sponsor-bound id <code>0xa643e170…ebe78</code>, any outcome)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xdaefddcf0185fc6f08a9322ce97a0863ee50fe3b901bf4ebf63887e97209d173" class="ext"><code>0xdaefddcf…d173</code></a></td>
+</tr>
+<tr>
+<td>Origin: Cleara <code>executeSettlement</code></td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998" class="ext"><code>0x2cb25e1b…1998</code></a></td>
+</tr>
+<tr>
+<td>Reactive transaction (<code>Seen</code>, <code>Requested</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0x0b30e69db0651fb1300209a3b486de157e688d07957cdb285f552b41e530cb0f" class="ext"><code>0x0b30e69d…cb0f</code></a></td>
+</tr>
+<tr>
+<td>Callback (<code>Proven</code>, no money moved)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xd487359920b4f0602f68f921ba2f1090037cece15a99faa3cd13c61f645813fb" class="ext"><code>0xd4873599…13fb</code></a></td>
+</tr>
+<tr>
+<td>Release: prepared by <code>POST /v1/prepare/release</code>, signed locally by the beneficiary, broadcast by <code>POST /v1/transactions/send</code></td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9" class="ext"><code>0xa71c1af7…0fd9</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p><code>script/evidence.sh</code> exited 0 with every hop verified and <strong>REAL ORIGIN</strong>:
+<a href="raw-outputs.html#run-1b-cleara">raw output</a>. The origin reported 340,000,000,000,000,000,000,000 (origin
+units); the payout was 1,500,000 (1.50 test USDC). The API found the proof with one <code>releasingProofOf</code> call
+(<code>windows: 0</code>) and logged the send as one scrubbed JSON line. This release is also Run F&#39;s write path on the post-audit
+contracts: the API prepared it and broadcast the beneficiary&#39;s signed bytes without seeing a key.</p>
+<p><strong>R-01, live.</strong> At 17:45:08, after <code>reclaimAfter</code> and with the proof on the gate but before the release, the sponsor&#39;s
+<code>reclaim</code> was simulated against the chain. It reverts <code>ReleasableByProof(0xa643e170…, 0xef929380…)</code>. Before the fix it
+would have returned the money to the sponsor.</p>
+<h2 id="run-2b">Run 2b: real Talos recovery, outcome-specific commitments<a class="anchor" href="#run-2b" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Two commitments on the same saga key from the same sponsor: one releasable only by <code>SagaRecovered</code>, one only by
+<code>SagaRolledBack</code> (audit C-13). The saga ended recovered.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hop</th>
+<th>Chain</th>
+<th>Transaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Commit, recovered-only (<code>0xb6eaf523…c434</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x4aefddcb5c6e0e6708853e536a1cf58c423aa82890c8dde320fae5562f4902a6" class="ext"><code>0x4aefddcb…02a6</code></a></td>
+</tr>
+<tr>
+<td>Commit, rolled-back-only (<code>0x769b46fe…7d96</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xc0c15797c10b8c5132caf84614ceb03772d972e2744270f702bb0882003017b7" class="ext"><code>0xc0c15797…17b7</code></a></td>
+</tr>
+<tr>
+<td>Origin: Talos <code>SagaRecovered</code></td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xb6fee351b80e0cf660eae1298f0316e881977a6e0097551d7460220a6fec2853" class="ext"><code>0xb6fee351…2853</code></a></td>
+</tr>
+<tr>
+<td>Reactive transaction</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0xf890958f283e033a3de64e6bd932623510a3bf567a280e3988f94e2855ac3be3" class="ext"><code>0xf890958f…3be3</code></a></td>
+</tr>
+<tr>
+<td>Callback (<code>Proven</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xffda8ee055aaeb2496b61ad12c8c98e9cbdd3a2694c838f57d923d5b6eee36b8" class="ext"><code>0xffda8ee0…36b8</code></a></td>
+</tr>
+<tr>
+<td>Release of the recovered-only commitment</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xc9515bf02c046dd86e9c924b58c15664dc1ed6c7c4c03b47af2c6d7699d574be" class="ext"><code>0xc9515bf0…74be</code></a></td>
+</tr>
+<tr>
+<td>Rolled-back-only commitment: <code>release</code> simulated reverts <code>WrongOutcome</code>; reclaimed after its delay</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xf5f5bb627e71a18c8147f5b239da2640d8e83ccdfef65123e81a2975c0fb41b4" class="ext"><code>0xf5f5bb62…41b4</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p><code>script/evidence.sh</code> exited 0, <strong>REAL ORIGIN</strong>: <a href="raw-outputs.html#run-2b-talos">raw output</a>.</p>
+<h2 id="run-db">Run Db: reclaim when no event comes<a class="anchor" href="#run-db" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Commitment <code>0x9c038ea7…7851</code> on a Cleara key that was never settled. <code>releasingProofOf</code> returned 0, and the sponsor
+reclaimed after 660 seconds.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chain</th>
+<th>Transaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Commit</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x14930dac8b3c83a0c50c1020396c385cb231c6f2bd58a804f65a27a223970bc3" class="ext"><code>0x14930dac…0bc3</code></a></td>
+</tr>
+<tr>
+<td>First commit attempt with <code>RECLAIM_IN=600</code>: reverted on-chain <code>ReclaimTooSoon</code></td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xc4e0b027f2b5ec38a0280d69ab45c85899c67122a61afdd0bc740d8b5f74c875" class="ext"><code>0xc4e0b027…c875</code></a></td>
+</tr>
+<tr>
+<td>Reclaim</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x2b34e26108eced1faba853066e2b11fc6855beb230f3aa15655e1f450f4afa96" class="ext"><code>0x2b34e261…fa96</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p>The failed attempt computed the time at simulation, a few seconds before inclusion. <code>Commit.s.sol</code> now adds a
+120-second <code>RECLAIM_MARGIN</code> and requires <code>TOKEN</code> explicitly.</p>
+<h2 id="run-gb">Run Gb: a guardian&#39;s decision freezes a vault on another chain<a class="anchor" href="#run-gb" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chain</th>
+<th>Transaction</th>
+<th>Time (UTC)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Deposit 2 tUSDC into the guarded vault</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x920e0d1a4bc1d8ea2bdf63c02c3bd34c93a74665aadd7c4d8903b0d05b8c175d" class="ext"><code>0x920e0d1a…175d</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>trip(scope, reason)</code></td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x9d235eb858d8649d70123d7787556cb64408958d9f1e5fe73cfd01ec7ac58d2f" class="ext"><code>0x9d235eb8…8d2f</code></a></td>
+<td>17:32:05 sent</td>
+</tr>
+<tr>
+<td><code>BreakerWatch</code> reacts</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0xc62ad5ef6b516c4271de6ae79b74d05dd431fde0923cd15bb726e2bcc15aca54" class="ext"><code>0xc62ad5ef…ca54</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td>Freeze callback, through the proxy</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xa8ae3643e45bbed3bea53a168d7c7046082709f57bfd96cdf7eddf5728ef9481" class="ext"><code>0xa8ae3643…9481</code></a></td>
+<td><code>isFrozen</code> true at 17:32:23</td>
+</tr>
+<tr>
+<td><code>withdraw</code> simulated while frozen</td>
+<td></td>
+<td>reverts <code>Frozen(0x6206d45f…)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>requestUnfreeze</code></td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x94ec7c6cd649136da149127748fe2423a0079f8de4aefc0700d540b5d5449d86" class="ext"><code>0x94ec7c6c…9d86</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>executeUnfreeze</code>, after 600 s</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x54a92bb318a24b048f3e50b0189ae7e34193a3c396de7d6115d0e6504db312f3" class="ext"><code>0x54a92bb3…12f3</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>withdraw</code> 1 tUSDC after the unfreeze</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x1939a3e52f9a3b5c903693ec90b729adc2bb6bde10af4ca3d6d8ffd91841611b" class="ext"><code>0x1939a3e5…611b</code></a></td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="run-hb">Run Hb: detection freezes a vault with no human decision<a class="anchor" href="#run-hb" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chain</th>
+<th>Transaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>emitWithdrawal(…, 2,500,000)</code> from the <code>MetricEmitter</code>&#39;s owner, over the 1,000,000 cap</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0xbfcf17a824e73c5da21dfc41f6be122d2b280e90f983a3db21cf61cb7e252d4f" class="ext"><code>0xbfcf17a8…2d4f</code></a></td>
+</tr>
+<tr>
+<td><code>DetectionWatch</code> trips</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0x25bbadffc70549d3329d4747e09e9993bd1dcfa71bbd57381217c2a516e73203" class="ext"><code>0x25bbadff…3203</code></a></td>
+</tr>
+<tr>
+<td>The callback freezes the detection vault</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xf4972cebb1ee0cc82d386ea99d043a5433829f0f189841f7a60b3f17cf19dd3d" class="ext"><code>0xf4972ceb…dd3d</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p>Read back: frozen, and the detector latched. Left frozen and latched on purpose, as in Run H, which is why <code>monitorAll</code>
+reports the detection breaker as <code>warning</code>.</p>
+<h2 id="run-ib">Run Ib: clearing with collateral locked at registration<a class="anchor" href="#run-ib" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Three accounts each deposited first and then registered one debt of a ring: A owes B 100, B owes C 80, C owes A 60 tUSDC
+(240 gross). The vault locked each debtor&#39;s amount at registration (A 100, B 80, C 60 locked, 0 free).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chain</th>
+<th>Transaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Registration, A</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x1ae4d0c43bd406e6448047c5891e90da859b97638f04236e25bcecb6426f09c0" class="ext"><code>0x1ae4d0c4…09c0</code></a></td>
+</tr>
+<tr>
+<td>Registration, B</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x3f79ea3af786e278ee758463ea19970af1f3412f1a1e525920cd8dadfa462df7" class="ext"><code>0x3f79ea3a…2df7</code></a></td>
+</tr>
+<tr>
+<td>Registration, C</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xee21f75c464c9aeaf59275175cf2f3cbc63d393c233805487c48a1ee30d83af8" class="ext"><code>0xee21f75c…3af8</code></a></td>
+</tr>
+<tr>
+<td><code>requestClearing</code> (closes epoch 0)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x5203aba8cc2f1a049e178c0971cbefda76e5b8812e12e0f1cf409cace51bde6f" class="ext"><code>0x5203aba8…de6f</code></a></td>
+</tr>
+<tr>
+<td>Engine reacts to registration 1</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0x8c74f922f47f915fb4c42677db856b759542c7f12bcfedc474b293838260c526" class="ext"><code>0x8c74f922…c526</code></a></td>
+</tr>
+<tr>
+<td>Engine reacts to registration 2</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0xb9e0deb166c8692ec90ee863136a0ebaa1025e01ba56bd0d9c94c53798424969" class="ext"><code>0xb9e0deb1…4969</code></a></td>
+</tr>
+<tr>
+<td>Engine reacts to registration 3</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0x2d1866b7a02ab53f392b1e3c4424dcd47da1bbaa76502cfd7bd356f0451ba262" class="ext"><code>0x2d1866b7…a262</code></a></td>
+</tr>
+<tr>
+<td>Engine reacts to the close, nets the epoch</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/tx/0xeb33da5bb1a178b437e1285c27c9daaa9d4f193decb32f6616df9463d3a12146" class="ext"><code>0xeb33da5b…2146</code></a></td>
+</tr>
+<tr>
+<td>Settlement callback: <code>Settled(0, payments 2, unlocked 3)</code></td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x4336bf0215c3995f2e7acc56b9e567b01555ca26fc1b0e6289c1eb4fca451355" class="ext"><code>0x4336bf02…1355</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p>After settlement: A free 60, B free 100, C free 80, nothing locked. Net movement 40: A paid 20 to B and 20 to C. Engine:
+<code>cleared(0)</code> true, <code>failed(0)</code> false, <code>epochsCleared</code> 1.</p>
+<p>Simulated against the live ledger before the close: a <code>register</code> from an address with no deposit reverts
+<code>InsufficientBalance</code> (the C-03 attack can no longer start), and a <code>register</code> of 2^256 − 1 reverts <code>AmountTooLarge</code>
+(C-01).</p>
+<h2 id="not-rerun">Not re-run<a class="anchor" href="#not-rerun" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>Run E</strong> (an unfunded watch goes silent) shows Reactive Network behaviour, not a Wrackline bug, and repeating it would
+cost another watch. It stays on the pre-audit contracts: <a href="pre-audit.html#run-e">Run E</a>.</p>
+<h2 id="reproduce">Reproduce<a class="anchor" href="#reproduce" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>script/evidence.sh</code> reads one run back from the chains and exits 0 only if every gating hop verifies. It reads historic
+balances, so it needs RPCs that serve archive state; the public endpoints used here did. For Run 1b:</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">script/evidence.sh --origin-tx 0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998 --origin-chain sepolia \
+  --reactive-tx 0x0b30e69db0651fb1300209a3b486de157e688d07957cdb285f552b41e530cb0f \
+  --dest-tx 0xd487359920b4f0602f68f921ba2f1090037cece15a99faa3cd13c61f645813fb \
+  --release-tx 0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9 \
+  --gate 0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07 --watch 0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2</code></pre></div>
+<p>Or from TypeScript, with the SDK&#39;s <code>verifyRun</code>: <a href="../get-started/quickstart.html#verify">Quickstart</a>.</p>
+
+    </article>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/evidence/post-audit.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md">docs/EVIDENCE.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-cleara.txt">docs/evidence/post-audit/run-1b-cleara.txt</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-talos.txt">docs/evidence/post-audit/run-2b-talos.txt</a> · <a href="post-audit.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="../reference/errors.html"><span class="micro muted">Previous</span><b>Errors</b></a><a class="card lift pn-next" href="pre-audit.html"><span class="micro muted">Next</span><b>Pre-audit runs</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#deployments">Deployments and bindings</a></li><li class="d2"><a href="#run-1b">Run 1b: real Cleara settlement, proof, then release through the API</a></li><li class="d2"><a href="#run-2b">Run 2b: real Talos recovery, outcome-specific commitments</a></li><li class="d2"><a href="#run-db">Run Db: reclaim when no event comes</a></li><li class="d2"><a href="#run-gb">Run Gb: a guardian&#39;s decision freezes a vault on another chain</a></li><li class="d2"><a href="#run-hb">Run Hb: detection freezes a vault with no human decision</a></li><li class="d2"><a href="#run-ib">Run Ib: clearing with collateral locked at registration</a></li><li class="d2"><a href="#not-rerun">Not re-run</a></li><li class="d2"><a href="#reproduce">Reproduce</a></li></ul></nav></aside>
+</div>
+<!-- FOOTER PLACEHOLDER. The owner will send a footer reference (skill decisions.md P1); replace this <footer> with it. -->
+<footer class="doc-foot"><span>Wrackline docs. Testnet only, not independently audited. Built from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737">devtools-webapp 3725f67</a>.</span><span><a href="../../landing/index.html">Landing page</a> · <a href="../llms.txt">llms.txt</a> · <a class="ext" href="https://github.com/Jaydearcadian/Wrackline">GitHub</a></span></footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="#141414" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="#141414" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="#141414" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="../docs.js"></script>
+</body>
+</html>

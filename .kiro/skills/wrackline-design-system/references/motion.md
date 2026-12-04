@@ -29,7 +29,7 @@ Every library reads these values. None uses its own defaults.
 | CSS transitions | hover, focus, press | layout, sequences |
 | CSS keyframes | ambient loops: dot glow, blink, fog, Pip's legs and breath, the pending pulse. They pause while their section is off screen (`pauseOffscreen()` in `art.js` sets `.off-screen`), and they never animate a `filter` on SVG | anything driven by data |
 | CSS scroll-driven animations | reveals, the nav's logo ring. Always inside `@supports`, with content visible by default | pinned stories |
-| Lenis | smooth scrolling on the landing page and the moodboard, driven by GSAP's ticker (`smoothScroll()` in `shared.js`) | app pages with forms and tables |
+| Lenis | smooth scrolling on the landing page and the moodboard, driven by GSAP's ticker (`smoothScroll()` in `shared.js`) | app pages with forms and tables, the docs (decision A24) |
 | GSAP + ScrollTrigger | logo draw, nav highlight, the passage timeline, barrier, net diagram, the Run E pinned story, hero intro (pins rise, Pip runs) | component layout |
 | three.js / React Three Fiber | the landing's hero beach (`landing/scene.js`) and the moodboard hero's water contours (`main.js`): the vendored minimal build, imported lazily (after load, in view, idle) and never under reduced motion (`pages.md`, "Loading") | app pages |
 | Motion (`motion/react`) | route transitions, the board re-sort (`layout`), shared elements (tile to page), dialogs, carousel drag | SVG path work |
@@ -50,7 +50,7 @@ If time or bundle size forces cuts, drop in this order:
 The user's reference clip is 2 s at 30 fps. Each value below was measured from its frames, then the timeline was fitted
 to them. Our curve stays within ±7% of the reference at every frame between 67 and 300 ms.
 
-| Part | Reference | Ours (`landing.js`, `#nav`) |
+| Part | Reference | Ours (`dropNav()` in `shared.js`, `#nav`; landing and docs) |
 |---|---|---|
 | Shape | The bar itself grows downward into the panel. It's one surface, the page is not pushed, and the width never changes | Same. `.nav-panels` uses `contain: inline-size`; the radius stays 28 px |
 | Trigger | Opens ~70–100 ms after the pointer arrives | 80 ms hover intent. Leaving the nav closes a hover-opened menu after 140 ms. A click on a hover-opened trigger pins the menu instead of closing it |
