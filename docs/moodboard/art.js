@@ -103,6 +103,7 @@ export const STATUS = {
   warning: { word: "Warning", color: C.amber, shape: "triangle" },
   critical: { word: "Critical", color: C.red, shape: "square" },
   unknown: { word: "Unverified", color: C.grey, shape: "ring" },
+  net: { word: "Net", color: C.teal, shape: "diamond" },
 };
 export function dot(status, size = 10) {
   const s = STATUS[status], c = s.color, h = size / 2;

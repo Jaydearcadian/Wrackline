@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wrackline · when it happens there, it happens here</title>
+<meta name="description" content="Release, freeze or net across chains on Reactive Network. No bot to run, and a receipt you can check. Landing page prototype." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css" />
+<link rel="stylesheet" href="../styles.css" />
+<link rel="stylesheet" href="landing.css" />
+<script>if (localStorage.getItem("wl-calm") === "1") document.documentElement.dataset.calm = "";</script>
+</head>
+<body>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#top" aria-label="Wrackline, back to top">
+      <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+      <span data-art="mark:moon:30"></span>
+    </a>
+    <div class="links" id="nav-links">
+      <span class="hl"></span>
+      <a href="#uses">Uses</a><a href="#story-intro">Story</a><a href="#board">Board</a><a href="#evidence">Evidence</a><a href="#builders">Builders</a>
+    </div>
+    <a class="cta" href="#board">Open the board <span data-arrow></span></a>
+  </nav>
+</div>
+
+<main>
+
+<!-- HERO -->
+<section class="box hero-l" id="top" aria-label="Wrackline">
+  <canvas id="water" aria-hidden="true"></canvas>
+
+  <div class="hero-copy">
+    <div>
+      <span class="tag">Reactive Network · testnet</span>
+      <h1><span class="g">When it happens there,</span><span>it happens here.</span></h1>
+    </div>
+    <div class="side">
+      <p>Release, freeze or net across chains. No bot to run, and a receipt you can check.</p>
+      <p class="define">A <b>wrack line</b> is the line a tide leaves on the beach: proof the water got there.</p>
+      <div class="ctas"><a class="btn dark" href="#board">Open the board <span class="ic" data-arrow></span></a><a class="btn" href="#story-intro">Watch the story</a></div>
+    </div>
+  </div>
+
+  <div class="tide-zone" id="tide-zone">
+    <div class="moon" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><mask id="moonmask"><rect width="64" height="64" fill="#fff"/><circle cx="40" cy="25" r="16" fill="#000"/></mask></defs><circle cx="32" cy="32" r="18" fill="#141414" mask="url(#moonmask)"/></svg></div>
+    <div class="tide-hint"><span data-art="status:info" data-text="Each bead is a real receipt"></span><span>Hover or tab to one. Click to open it in the explorer.</span></div>
+  </div>
+  <svg class="tide" id="tide" aria-label="The tide line: one bead per recorded run" role="group"></svg>
+  <div class="hero-pip" id="hero-pip" aria-hidden="true"></div>
+  <div class="tip" id="tip" role="tooltip"></div>
+
+  <div class="proof">
+    <div class="card"><p class="lead">A decision on Sepolia froze a vault on Base in</p><div class="num">&lt;15<small>s</small></div><div class="num-cap muted">Run G, cross-chain freeze</div></div>
+    <div class="card"><p class="lead">A three-party ring owed 240. The vault moved</p><div class="num" style="color:var(--teal)">40<small>/240</small></div><div class="num-cap muted">Run I, reactive netting</div></div>
+    <div class="card dark" id="live-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="micro">Read from the chains, now</span><span id="live-pill"></span></div>
+      <div class="live-row">
+        <div><div class="num" id="live-healthy">–<small>/5</small></div><div class="num-cap" style="color:var(--on-dark2)">watchers healthy</div></div>
+        <div style="text-align:right"><div class="num" id="live-released" style="font-size:40px">–</div><div class="num-cap" style="color:var(--on-dark2)">payouts released</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THREE USES -->
+<section class="box uses" id="uses">
+  <span class="tag">One stack, three uses</span>
+  <div class="head-row"><h2 class="h2"><span class="g">Watch an event there.</span>Act on it here.</h2>
+    <p>The same reactive stack, used three ways. Each one ran live on testnet, and each card shows its real result.</p></div>
+  <div class="g3">
+    <div class="card lift" data-use="release">
+      <span data-art="status:ok" data-text="Release"></span>
+      <div class="ill"><svg viewBox="0 0 220 120" aria-hidden="true">
+        <path d="M0 96 q 18 -7 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" stroke="#12C2CF" stroke-width="2" fill="none" opacity=".55"/>
+        <rect x="58" y="20" width="8" height="84" rx="2" fill="#141414"/><rect x="154" y="20" width="8" height="84" rx="2" fill="#141414"/><rect x="52" y="14" width="116" height="9" rx="4.5" fill="#141414"/>
+        <rect class="gate-l" x="66" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="#141414" stroke-width="2"/>
+        <rect class="gate-r" x="110" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="#141414" stroke-width="2"/>
+        <circle class="coin" cx="110" cy="61" r="9" fill="#2BD566" opacity="0"/></svg></div>
+      <h3>Release</h3><p>A sponsor locks a payout on Base. When the matching event is proven on another chain, the gate pays out and leaves a receipt.</p>
+      <div class="foot"><div><div class="num">2</div><div class="num-cap small">real origins released payouts</div></div><span class="micro muted">Runs 1, 2</span></div>
+    </div>
+    <div class="card dark" data-use="freeze">
+      <span data-art="status:critical" data-text="Freeze"></span>
+      <div class="ill"><svg viewBox="0 0 220 120" aria-hidden="true">
+        <rect class="wl" x="0" y="78" width="104" height="42" fill="#3A3A3A"/><rect x="116" y="78" width="104" height="42" fill="#3A3A3A"/>
+        <rect x="98" y="10" width="7" height="110" rx="2" fill="#F2F2F2"/><rect x="115" y="10" width="7" height="110" rx="2" fill="#F2F2F2"/>
+        <rect class="gate" x="105" y="14" width="10" height="40" rx="2" fill="#FF4A2B"/></svg></div>
+      <h3>Freeze</h3><p>A guardian's decision, or a detector's rule breach, on one chain freezes guarded contracts on another. Unfreezing is local and timelocked.</p>
+      <div class="foot"><div><div class="num">&lt;15<small>s</small></div><div class="num-cap small" style="color:var(--on-dark2)">Sepolia to Base</div></div><span class="micro">Runs G, H</span></div>
+    </div>
+    <div class="card lift" data-use="net">
+      <span data-art="status:net"></span>
+      <div class="ill"><svg viewBox="0 0 220 120" aria-hidden="true">
+        <g class="gross" stroke="#8A8A8A" stroke-width="2" fill="none"><path d="M40 40 C 90 10, 130 10, 180 40"/><path d="M186 58 C 180 96, 140 108, 112 104"/><path d="M100 104 C 70 104, 40 90, 34 58"/></g>
+        <g class="netl" stroke="#12C2CF" stroke-width="3" fill="none" opacity="0"><path d="M44 46 C 90 34, 130 34, 176 44"/><path d="M42 60 C 60 88, 80 98, 102 100"/></g>
+        <g fill="#FFFFFF" stroke="#141414" stroke-width="2"><circle cx="34" cy="48" r="12"/><circle cx="186" cy="48" r="12"/><circle cx="110" cy="104" r="12" fill="#141414"/></g></svg></div>
+      <h3>Net</h3><p>Debtors register what they owe. The engine on Lasna nets the epoch, and the vault moves only the difference.</p>
+      <div class="foot"><div><div class="num" style="color:var(--teal)">40<small>/240</small></div><div class="num-cap small">moved vs owed</div></div><span class="micro muted">Run I</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="box" id="story-intro" style="margin-bottom:14px">
+  <span class="tag">The failure nobody sees</span>
+  <div class="head-row"><h2 class="h2"><span class="g">The dangerous failure</span>is the silent one.</h2>
+    <p>Run E, as it happened. Keep scrolling.</p></div>
+</section>
+<section class="story" id="story" aria-label="Run E, told in four steps">
+  <div class="story-pin">
+    <div class="story-copy">
+      <div class="cap"><span class="tag">Run E · 1</span><h3><span class="g">A watcher</span>on the coast.</h3><p>A reactive watch on Lasna listens for events on another chain. Its fuel is REACT.</p></div>
+      <div class="cap"><span class="tag">2</span><h3><span class="g">Its fuel runs out.</span>Nothing says so.</h3><p>No warning on-chain. No error in any log.</p></div>
+      <div class="cap"><span class="tag">3</span><h3><span class="g">The first event still lands.</span>Now it owes.</h3><p>Observed live: it ran once, then owed 0.0188 REACT.</p></div>
+      <div class="cap"><span class="tag">4</span><h3><span class="g">Then it</span>stops hearing.</h3><p>Every later event was lost. No error, no alert, and missed events are never replayed.</p></div>
+      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher, flags the debt and prepares the fix. Silence is the failure, so we look for it.</p></div>
+    </div>
+    <div class="story-stage">
+      <svg viewBox="0 0 640 360" role="img" aria-label="Pip watches events arrive, runs out of fuel and falls asleep while events pass">
+        <rect width="640" height="360" rx="18" fill="#1C1C1C"/>
+        <path d="M0 262 C 80 250, 160 272, 240 262 S 400 250, 480 262 S 600 272, 640 262" fill="none" stroke="#F2F2F2" stroke-width="2"/>
+        <path d="M0 300 C 120 290, 260 310, 380 298 S 560 290, 640 300" fill="none" stroke="#12C2CF" stroke-width="1.2" opacity=".4"/>
+        <g id="ev"><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/><circle class="e" cx="-20" cy="255" r="7" fill="#0052FF"/></g>
+        <g id="s-awake" class="pip" transform="translate(262 128) scale(1.5)"></g>
+        <g id="s-asleep" class="pip" transform="translate(262 128) scale(1.5)" opacity="0"></g>
+        <g transform="translate(548 92)">
+          <rect id="s-tube" width="28" height="170" rx="14" fill="#262626" stroke="#F2F2F2" stroke-width="1.5"/>
+          <clipPath id="tubeclip"><rect x="2" y="2" width="24" height="166" rx="12"/></clipPath>
+          <rect id="s-fuel" x="0" y="64" width="28" height="106" fill="#F2F2F2" clip-path="url(#tubeclip)"/>
+          <line x1="-6" x2="34" y1="140" y2="140" stroke="#FF4A2B" stroke-width="2"/>
+          <text x="14" y="194" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#A6A6A6" letter-spacing=".8">REACT</text>
+          <text id="s-debt" x="14" y="212" text-anchor="middle" font-family="Geist" font-size="11" font-weight="600" fill="#FF4A2B" opacity="0">owes 0.0188</text>
+        </g>
+        <g id="s-card" opacity="0" transform="translate(36 34)">
+          <rect width="300" height="92" rx="16" fill="#FBFBFA"/><rect x="16" y="16" width="10" height="10" rx="1.5" fill="#FF4A2B"/>
+          <text x="34" y="25.5" font-family="Geist" font-size="10.5" font-weight="600" letter-spacing="1" fill="#141414">CRITICAL</text>
+          <text x="16" y="52" font-family="Geist" font-size="16" font-weight="600" fill="#141414">Wrackline (failure demo)</text>
+          <text x="16" y="74" font-family="Geist" font-size="12.5" fill="#5C5C5C">Owes 0.0188 REACT. Prepare fix: top up 0.5 REACT</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- BOARD -->
+<section class="box" id="board">
+  <span class="tag">The board</span>
+  <div class="head-row"><h2 class="h2"><span class="g">Five watchers.</span>Read right now.</h2>
+    <p>Each card below is read in your browser from Reactive Lasna and Base Sepolia's public RPCs. A card that can't be read says so. It never shows as healthy.</p></div>
+  <div class="board-l" id="board-grid"></div>
+  <p class="why" id="board-note"><b>Prototype</b>This page runs a simplified version of the SDK's monitorAll: funding and debt for each reactive contract, whether the detector is latched, and whether the guarded vaults are frozen. The app uses the full check.</p>
+</section>
+
+<!-- EVIDENCE -->
+<section class="box" id="evidence">
+  <span class="tag">Evidence</span>
+  <div class="head-row"><h2 class="h2"><span class="g">Eight runs.</span>Every hash is clickable.</h2>
+    <p>The same receipts as the beads on the tide line. Drag, use the arrows, or use your keyboard.</p></div>
+  <div class="car-head"><span class="micro muted">Recorded on testnet, 3–4 Dec 2026</span>
+    <div class="car-btns"><span class="count" id="car-count" aria-live="polite"></span>
+      <button class="round" id="car-prev" aria-label="Previous run"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M15 5H2M6 1L2 5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="round" id="car-next" aria-label="Next run"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+  <div class="track" id="track" role="region" aria-roledescription="carousel" aria-label="Evidence runs" tabindex="0"></div>
+</section>
+
+<!-- BUILDERS -->
+<section class="box" id="builders">
+  <span class="tag">For builders</span>
+  <div class="head-row"><h2 class="h2"><span class="g">SDK, MCP, API.</span>No keys, anywhere.</h2>
+    <p>Every write comes back unsigned. You simulate it, your own wallet signs it, and the broadcast only accepts this stack's contracts and functions.</p></div>
+  <div class="tabs" role="tablist" id="tabs"><span class="hl"></span>
+    <button role="tab" aria-selected="true" data-tab="sdk">SDK</button><button role="tab" aria-selected="false" data-tab="mcp">MCP</button><button role="tab" aria-selected="false" data-tab="api">HTTP API</button></div>
+  <pre class="code" id="code" role="tabpanel"></pre>
+</section>
+
+<!-- LIMITS -->
+<section class="box" id="limits">
+  <span class="tag">What it doesn't do</span>
+  <div class="head-row"><h2 class="h2"><span class="g">Said plainly,</span>before you ask.</h2><p>Every surface of the product carries these: the SDK, the MCP tools, the API, the app.</p></div>
+  <div class="limits-l">
+    <div class="card"><span data-art="status:warning" data-text="Routed"></span><b>Routed is not settled</b><p>A release proves an origin event happened. It doesn't prove the obligation behind it is economically complete.</p></div>
+    <div class="card"><span data-art="status:warning" data-text="Absence"></span><b>It can't see what never happens</b><p>No event, no trigger. The sponsor's timelocked reclaim is the only remedy.</p></div>
+    <div class="card"><span data-art="status:warning" data-text="Delivery"></span><b>No delivery confirmation</b><p>Reactive Network doesn't acknowledge callbacks. The receipt on the destination chain is the proof.</p></div>
+    <div class="card"><span data-art="status:critical" data-text="Silent"></span><b>Debt is silent</b><p>A contract that owes REACT stops hearing events, with no error. Missed events are never replayed.</p></div>
+    <div class="card"><span data-art="status:unknown" data-text="Testnet"></span><b>Testnet, unaudited</b><p>Not for real funds.</p></div>
+    <div class="card"><span data-art="status:unknown" data-text="One operator"></span><b>Not independent</b><p>One operator deployed and controls every contract here, including the Cleara and Talos origins.</p></div>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section class="box close">
+  <div class="pipc" data-art="pip:bead" data-label="Pip holding a bead"></div>
+  <h2><span class="g">When it happens there,</span>it happens here.</h2>
+  <div class="ctas"><a class="btn dark" href="#board">Open the board <span class="ic" data-arrow></span></a><a class="btn" href="https://github.com/Jaydearcadian/Wrackline">Read the code</a></div>
+</section>
+</main>
+
+<footer><span>Landing page prototype, 4 Dec 2026. Built on <a href="../index.html">moodboard draft v2</a>. Testnet only, not audited.</span></footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script type="module" src="landing.js"></script>
+</body>
+</html>
