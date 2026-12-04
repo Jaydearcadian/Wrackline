@@ -36,6 +36,36 @@ export const DEPLOYMENTS = {
     baseSepolia: { gate: a("0x0119A8A24870Ce3C671233dC347458B10325340C") },
     lasna: { watch: a("0xab242cDf96b5826A495fD648c03e66713F265D92") },
   },
+  /**
+   * Cross-chain circuit breaker, decision-triggered (docs/EVIDENCE.md Run G). A guardian trips a scope on Sepolia; the
+   * watch on Lasna freezes it on Base Sepolia. The vault is a demo `Guardable` target.
+   */
+  breaker: {
+    sepolia: { controller: a("0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482") },
+    lasna: { watch: a("0x4CAc41C3e79A9c03fB24D9828e6028c9DCE7da77") },
+    baseSepolia: { receiver: a("0x39Cb6DAc813D5393B7e8Faeda07802Bd228f2b6D"), vault: a("0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8") },
+    scope: "0xd6df59bafe95019fc9f1fc698877c99309263c072d0b00b8e11cdecaefcb65ae" as const,
+  },
+  /**
+   * Breaker with automatic detection (docs/EVIDENCE.md Run H). A `Withdrawal` over the per-event cap on Sepolia trips the
+   * detector on Lasna, which freezes the scope on Base Sepolia. Left frozen and latched after the live run.
+   */
+  detection: {
+    sepolia: { metricEmitter: a("0xa321D59bFd7Df9664b1b196F6f39498130Fc888a") },
+    lasna: { watch: a("0x0197f535f1B2d03243e01F081D0C796223ad62Ee") },
+    baseSepolia: { receiver: a("0x938572Fac88015EE5C3752D464D5355D12a871cD"), vault: a("0x116e9c780f25e59e2548778201e3551450aBe5B8") },
+    scope: "0xefd9ed71c42b3bbfb46fe72344016fde398a6347a845dbb1824bb9e0a6a41c50" as const,
+  },
+  /**
+   * Reactive multilateral clearing (docs/EVIDENCE.md Run I). Ledger and settlement vault on Base Sepolia, engine on
+   * Lasna. Single token: Talos' 6-decimal test USDC.
+   */
+  clearing: {
+    baseSepolia: { ledger: a("0x3fE7a43Da7FD805f42fad4Ad47B38eF9DDC643D5"), vault: a("0x7AE9D6887681B9187bC41627187306d65D62b40d") },
+    lasna: { engine: a("0xa2509cd51B69da47837DfeF553231A3033efcB3B") },
+    /** First Base Sepolia block with the ledger's code. No obligation log can be older, so log reads stop here. */
+    ledgerDeployedAtBlock: 67_177_238n,
+  },
   /** Earlier deployments found on-chain. Their operator keys are not held here, so they cannot be driven. */
   preExisting: {
     sepolia: { clearaSettlementAdapter: a("0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e") },

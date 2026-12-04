@@ -202,13 +202,15 @@ export interface WracklinedReceipt {
 export async function findWracklined(
   clients: Clients,
   gate: Address,
-  opts: { lookbackSeconds?: number; limit?: number; commitmentId?: Hex } = {},
+  opts: { lookbackSeconds?: number; limit?: number; commitmentId?: Hex; fromBlock?: bigint; toBlock?: bigint } = {},
 ): Promise<{ receipts: WracklinedReceipt[]; scannedFromBlock: bigint; scannedToBlock: bigint; windows: number; complete: boolean }> {
   const info = CHAINS.baseSepolia;
   const client = clients.baseSepolia;
-  const head = await client.getBlockNumber();
+  // An explicit block range wins over a time-relative lookback. Use it when you know where to look: a lookback counted
+  // back from "now" silently stops covering an event as it ages.
+  const head = opts.toBlock ?? (await client.getBlockNumber());
   const lookback = BigInt(Math.ceil((opts.lookbackSeconds ?? 900) * info.blocksPerSecond));
-  const floor = head > lookback ? head - lookback : 0n;
+  const floor = opts.fromBlock ?? (head > lookback ? head - lookback : 0n);
   const limit = opts.limit ?? 50;
   const out: WracklinedReceipt[] = [];
   let to = head;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   type Clients, type Address, type Hex, DEPLOYMENTS, LIMITS, diagnoseWatch, getCommitment, getGateState, getWatchState, verifyRun, findWracklined,
-  talos, cleara, simulateTransaction, sendSignedTransaction, getTransactionStatus, RelayRejected, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, clearaObligationKey, talosSagaKey, commitmentIdOf,
+  talos, cleara, breaker, clearing, monitorAll, simulateTransaction, sendSignedTransaction, getTransactionStatus, RelayRejected, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, clearaObligationKey, talosSagaKey, commitmentIdOf,
 } from "@wrackline/sdk";
 import { toJson } from "./serialize.js";
 
@@ -175,6 +175,162 @@ export const TOOLS: ToolDef[] = [
         throw e;
       }
     },
+  },
+  {
+    name: "wrackline_monitor",
+    title: "Monitor every component (silent-failure board)",
+    kind: "read",
+    description:
+      "Check every deployed component at once: the Wrackline watches and gates, the decision breaker, the automatic-detection breaker, and the clearing engine. Each reports a status (ok, info, warning, critical, or unknown if its reads failed), a one-line headline and key metrics. Every reactive contract here goes silent with no error when it owes REACT, so this is the check that something is still listening. 'unknown' is never healthy.",
+    input: {},
+    run: async (c) => withLimits(await monitorAll(c)),
+  },
+  {
+    name: "breaker_diagnose",
+    title: "Diagnose a circuit breaker",
+    kind: "read",
+    description:
+      "Check a breaker watch on Lasna (kind 'decision' for a guardian-triggered breaker, 'detection' for the automatic detector) and every receiver it freezes. Flags an unfunded or indebted watch (a trip that would never freeze), destinations not set, a receiver that trusts a different watch, a latched detector, and a frozen GLOBAL scope. Defaults to the live decision breaker.",
+    input: { kind: z.enum(["decision", "detection"]).optional(), watch: address.optional() },
+    run: async (c, a: { kind?: "decision" | "detection"; watch?: string }) => {
+      const kind = a.kind ?? "decision";
+      const watch = (a.watch ?? (kind === "decision" ? DEPLOYMENTS.breaker.lasna.watch : DEPLOYMENTS.detection.lasna.watch)) as Address;
+      return withLimits(await breaker.diagnoseBreaker(c, watch, kind));
+    },
+  },
+  {
+    name: "breaker_get_scope",
+    title: "Is a scope frozen?",
+    kind: "read",
+    description:
+      "Read a scope on a breaker receiver: frozen or not (a scope also reads frozen when GLOBAL is frozen), who froze it and in which origin transaction, and any pending unfreeze with whether the chain's clock has passed it. Defaults to the live decision breaker's scope. Pass breaker:'detection' for the detector's.",
+    input: { breaker: z.enum(["decision", "detection"]).optional(), receiver: address.optional(), scope: bytes32.optional(), label: z.string().min(1).max(64).optional() },
+    run: async (c, a: { breaker?: "decision" | "detection"; receiver?: string; scope?: string; label?: string }) => {
+      const set = a.breaker === "detection" ? DEPLOYMENTS.detection : DEPLOYMENTS.breaker;
+      const scope = (a.scope ?? (a.label ? breaker.scopeOf(a.label) : set.scope)) as Hex;
+      return withLimits(await breaker.getScopeState(c, (a.receiver ?? set.baseSepolia.receiver) as Address, scope));
+    },
+  },
+  {
+    name: "breaker_get_vault",
+    title: "Read a guarded vault",
+    kind: "read",
+    description: "Read a Guardable vault: frozen or not, its scope and breaker, and an account's credited balance. Deposits stay open while frozen; withdrawals revert.",
+    input: { breaker: z.enum(["decision", "detection"]).optional(), vault: address.optional(), account: address.optional() },
+    run: async (c, a: { breaker?: "decision" | "detection"; vault?: string; account?: string }) => {
+      const set = a.breaker === "detection" ? DEPLOYMENTS.detection : DEPLOYMENTS.breaker;
+      return withLimits(await breaker.getGuardedVault(c, (a.vault ?? set.baseSepolia.vault) as Address, a.account as Address | undefined));
+    },
+  },
+  {
+    name: "breaker_prepare_trip",
+    title: "Prepare an unsigned breaker trip (the decision)",
+    kind: "prepare",
+    description:
+      "Build the UNSIGNED trip transaction for the guardian controller on Sepolia. Once delivered it freezes the scope on every destination chain. There is NO remote undo: unfreezing is local to each chain, guardian-only and timelocked. The GLOBAL scope (0x00..00) freezes every guarded contract. Confirm intent with the user before they sign.",
+    input: { controller: address.optional(), scope: bytes32.optional(), label: z.string().min(1).max(64).optional(), reason: z.string().min(1).max(200) },
+    run: async (_c, a: { controller?: string; scope?: string; label?: string; reason: string }) => {
+      const scope = (a.scope ?? (a.label ? breaker.scopeOf(a.label) : DEPLOYMENTS.breaker.scope)) as Hex;
+      return withLimits(breaker.prepareTrip((a.controller ?? DEPLOYMENTS.breaker.sepolia.controller) as Address, scope, a.reason));
+    },
+  },
+  {
+    name: "breaker_prepare_unfreeze",
+    title: "Prepare an unsigned local unfreeze step",
+    kind: "prepare",
+    description: "Build the UNSIGNED unfreeze step on a receiver: 'request' starts the timelock, 'execute' lifts the freeze once the chain's clock passes it, 'cancel' abandons a pending one. Local guardian only, this chain only.",
+    input: { step: z.enum(["request", "execute", "cancel"]), breaker: z.enum(["decision", "detection"]).optional(), receiver: address.optional(), scope: bytes32.optional() },
+    run: async (_c, a: { step: "request" | "execute" | "cancel"; breaker?: "decision" | "detection"; receiver?: string; scope?: string }) => {
+      const set = a.breaker === "detection" ? DEPLOYMENTS.detection : DEPLOYMENTS.breaker;
+      const r = (a.receiver ?? set.baseSepolia.receiver) as Address, sc = (a.scope ?? set.scope) as Hex;
+      const fn = a.step === "request" ? breaker.prepareRequestUnfreeze : a.step === "execute" ? breaker.prepareExecuteUnfreeze : breaker.prepareCancelUnfreeze;
+      return withLimits(fn(r, sc));
+    },
+  },
+  {
+    name: "breaker_prepare_rearm",
+    title: "Prepare an unsigned detector re-arm",
+    kind: "prepare",
+    description: "Build the UNSIGNED re-arm for a latched detector on Lasna. After a trip the detector will not trip again until re-armed, so a persistent condition cannot loop. Owner only. Handle the alert first.",
+    input: { watch: address.optional() },
+    run: async (_c, a: { watch?: string }) => withLimits(breaker.prepareRearmDetector((a.watch ?? DEPLOYMENTS.detection.lasna.watch) as Address)),
+  },
+  {
+    name: "clearing_diagnose",
+    title: "Diagnose the clearing engine",
+    kind: "read",
+    description: "Check the clearing engine on Lasna: funding (an indebted engine means a closed epoch never clears, silently), and that the engine, ledger and settlement vault are bound to each other.",
+    input: { engine: address.optional() },
+    run: async (c, a: { engine?: string }) => {
+      const e = (a.engine ?? DEPLOYMENTS.clearing.lasna.engine) as Address;
+      const exp = a.engine ? undefined : { ledger: DEPLOYMENTS.clearing.baseSepolia.ledger, vault: DEPLOYMENTS.clearing.baseSepolia.vault };
+      return withLimits(await clearing.diagnoseClearing(c, e, exp));
+    },
+  },
+  {
+    name: "clearing_get_epoch",
+    title: "Read a clearing epoch end to end",
+    kind: "read",
+    description:
+      "Read one epoch: its obligations from the ledger, the expected netting (gross, net per participant, the payments, the amount moved), the engine's progress (close seen, obligations seen, cleared), and the vault's settlement (settled, participant balances). Defaults to the ledger's current epoch. Single token, single chain.",
+    input: { epoch: uint.optional(), lookbackSeconds: z.number().int().min(60).max(86_400).optional() },
+    run: async (c, a: { epoch?: string; lookbackSeconds?: number }) => {
+      const D = DEPLOYMENTS.clearing;
+      const ledger = await clearing.getLedgerState(c, D.baseSepolia.ledger);
+      const epoch = a.epoch !== undefined ? BigInt(a.epoch) : ledger.currentEpoch;
+      const ob = await clearing.getEpochObligations(c, D.baseSepolia.ledger, epoch, { lookbackSeconds: a.lookbackSeconds ?? 86_400, fromBlock: D.ledgerDeployedAtBlock });
+      const preview = clearing.previewClearing(ob.obligations);
+      const engine = await clearing.getEngineEpoch(c, D.lasna.engine, epoch);
+      const participants = [...preview.net.keys()];
+      const settlement = await clearing.getSettlement(c, D.baseSepolia.vault, epoch, participants, preview.payments.map((p) => ({ from: p.from, to: p.to })));
+      return withLimits({ ledger, epoch, obligations: ob.obligations, obligationsComplete: ob.complete, expectedCount: ob.expected, preview: { gross: preview.gross, moved: preview.moved, payments: preview.payments, net: Object.fromEntries(preview.net) }, engine, settlement });
+    },
+  },
+  {
+    name: "clearing_preview",
+    title: "Preview netting for a set of obligations (offline)",
+    kind: "read",
+    description: "Compute the multilateral netting the engine would run, for obligations you supply, without touching a chain. Returns gross, each participant's net, the minimal payments (at most n-1) and the amount moved.",
+    input: { obligations: z.array(z.object({ debtor: address, creditor: address, amount: uint })).min(1).max(64) },
+    run: async (_c, a: { obligations: { debtor: string; creditor: string; amount: string }[] }) => {
+      const p = clearing.previewClearing(a.obligations.map((o) => ({ debtor: o.debtor as Address, creditor: o.creditor as Address, amount: BigInt(o.amount) })));
+      return withLimits({ gross: p.gross, moved: p.moved, payments: p.payments, net: Object.fromEntries(p.net) });
+    },
+  },
+  {
+    name: "clearing_prepare_register",
+    title: "Prepare an unsigned obligation registration",
+    kind: "prepare",
+    description: "Build the UNSIGNED registration of an obligation the SENDER owes to `creditor`, in the ledger's current epoch. The sender is always the debtor: nobody can register a debt in someone else's name. Amount in the token's units (6 decimals for the demo token).",
+    input: { creditor: address, amount: uint, ledger: address.optional() },
+    run: async (_c, a: { creditor: string; amount: string; ledger?: string }) => withLimits(clearing.prepareRegisterObligation((a.ledger ?? DEPLOYMENTS.clearing.baseSepolia.ledger) as Address, a.creditor as Address, BigInt(a.amount))),
+  },
+  {
+    name: "clearing_prepare_close",
+    title: "Prepare an unsigned epoch close",
+    kind: "prepare",
+    description: "Build the UNSIGNED close of the current epoch. Clearer only. The engine nets the epoch once it has seen every obligation, then the vault moves only the net. Check clearing_diagnose first: an unfunded engine means the epoch never clears.",
+    input: { ledger: address.optional() },
+    run: async (_c, a: { ledger?: string }) => withLimits(clearing.prepareRequestClearing((a.ledger ?? DEPLOYMENTS.clearing.baseSepolia.ledger) as Address)),
+  },
+  {
+    name: "clearing_prepare_deposit",
+    title: "Prepare unsigned settlement-vault deposit or withdrawal",
+    kind: "prepare",
+    description: "Build UNSIGNED transactions to deposit collateral into the settlement vault (approve + deposit) or withdraw credited balance. Net payers need enough deposited before an epoch settles, or they get a recorded shortfall.",
+    input: { action: z.enum(["deposit", "withdraw"]), amount: uint, vault: address.optional(), token: address.optional() },
+    run: async (_c, a: { action: "deposit" | "withdraw"; amount: string; vault?: string; token?: string }) => {
+      const v = (a.vault ?? DEPLOYMENTS.clearing.baseSepolia.vault) as Address;
+      return withLimits(a.action === "deposit" ? clearing.prepareSettlementDeposit(v, (a.token ?? DEPLOYMENTS.live.baseSepolia.talosTestUsdc) as Address, BigInt(a.amount)) : clearing.prepareSettlementWithdraw(v, BigInt(a.amount)));
+    },
+  },
+  {
+    name: "clearing_prepare_cover_shortfall",
+    title: "Prepare an unsigned shortfall cover",
+    kind: "prepare",
+    description: "Build the UNSIGNED cover of a recorded shortfall. It only ever moves the payer's own deposited funds to the receiver the engine named for that epoch.",
+    input: { epoch: uint, from: address, to: address, amount: uint, vault: address.optional() },
+    run: async (_c, a: { epoch: string; from: string; to: string; amount: string; vault?: string }) => withLimits(clearing.prepareCoverShortfall((a.vault ?? DEPLOYMENTS.clearing.baseSepolia.vault) as Address, BigInt(a.epoch), a.from as Address, a.to as Address, BigInt(a.amount))),
   },
   {
     name: "wrackline_prepare_commit",

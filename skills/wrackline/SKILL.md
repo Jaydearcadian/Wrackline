@@ -1,6 +1,6 @@
 ---
 name: wrackline
-description: Inspect, verify, prepare, simulate and (when enabled) send caller-signed transactions for Wrackline, which releases a pre-funded payout on Base Sepolia when a Cleara settlement or Talos recovery is proven on another chain via Reactive Network. Use when asked to check whether a Wrackline watch or gate is healthy, why a payout did not arrive, whether a run really worked, how to fund or reclaim a commitment, or how to read a Talos saga or Cleara settlement authorization. Testnet only, unaudited.
+description: Inspect, verify, prepare, simulate and (when enabled) send caller-signed transactions for Wrackline's reactive stack on Reactive Network - releasing pre-funded payouts on proven cross-chain events, a cross-chain circuit breaker (a decision or an automatic detection on one chain freezes contracts on another), and multilateral clearing (net obligations, settle only the net). Use when asked to check whether any watch, breaker or clearing engine is healthy, whether something is frozen, how to trip or unfreeze a breaker, how an epoch netted, why a payout did not arrive, whether a run really worked, how to fund or reclaim a commitment, or how to read a Talos saga or Cleara settlement authorization. Testnet only, unaudited.
 ---
 
 # Wrackline
@@ -19,6 +19,16 @@ the prepared transaction for the user's own wallet. Never ask for or accept a pr
 the transaction. Never skip simulate. Never report a send as done until `wrackline_get_transaction` says `success`:
 `pending` and `not-found` are not success. The send tool is **not listed at all** when writes are off, so if it is
 missing, say writes are disabled on this server and stop.
+
+## Three uses of one stack
+
+| Use | What happens | Tools prefix |
+|---|---|---|
+| **Release** | A proven origin event releases a pre-funded payout | `wrackline_` |
+| **Freeze** | A guardian's decision, or an automatic detection, on one chain freezes guarded contracts on another | `breaker_` |
+| **Net** | Debtors register obligations; the engine nets an epoch and the vault moves only the net | `clearing_` |
+
+Start any health question with `wrackline_monitor`: it checks every component at once.
 
 ## Say these every time they apply
 
@@ -66,6 +76,35 @@ Read (no side effects):
 | `talos_get_saga` | read a Talos saga: state, escrowed, forwarded, fees, remaining |
 | `cleara_get_authorization` | read a Cleara settlement authorization: status, parties, amount, expiry |
 
+Breaker (freeze):
+
+| Tool | Use it to |
+|---|---|
+| `breaker_diagnose` | check a breaker watch (`decision` or `detection`) and the receivers it freezes |
+| `breaker_get_scope` | see whether a scope is frozen, by which origin transaction, and whether an unfreeze is pending |
+| `breaker_get_vault` | read a guarded vault: frozen or not, and an account's balance |
+| `breaker_prepare_trip` | build the decision. **No remote undo**: confirm intent first. GLOBAL (`0x00..00`) freezes everything |
+| `breaker_prepare_unfreeze` | build a local unfreeze step: `request`, then `execute` after the timelock, or `cancel` |
+| `breaker_prepare_rearm` | re-arm a latched detector after the alert is handled |
+
+Clearing (net):
+
+| Tool | Use it to |
+|---|---|
+| `clearing_diagnose` | check the engine's funding and its ledger/vault bindings |
+| `clearing_get_epoch` | read an epoch end to end: obligations, expected netting, engine progress, settlement |
+| `clearing_preview` | compute the netting for obligations you supply, offline |
+| `clearing_prepare_register` | build a registration. The SENDER is always the debtor |
+| `clearing_prepare_close` | build the epoch close (clearer only) |
+| `clearing_prepare_deposit` | build collateral deposit or withdrawal for the settlement vault |
+| `clearing_prepare_cover_shortfall` | build the cover for a recorded shortfall, payer's own funds to the named receiver only |
+
+Monitoring:
+
+| Tool | Use it to |
+|---|---|
+| `wrackline_monitor` | every component's status, headline and metrics. `unknown` means it could not be read: never report it as healthy |
+
 Write (only when the operator enabled it; irreversible once mined):
 
 | Tool | Does |
@@ -108,6 +147,31 @@ Call `wrackline_verify_run` with the origin tx, the Lasna reactive tx and the Ba
 - If the origin was the mock emitter, pass `mock: true` and state that it proves the loop and the gate, not Cleara or Talos
   integration.
 
+### "Is everything OK?"
+
+1. `wrackline_monitor`. Report each component's status and headline. `warning`, `critical` and `unknown` are not OK.
+2. For a breaker problem, `breaker_diagnose` with the right `kind`. For clearing, `clearing_diagnose`.
+3. A reactive contract in debt is the silent failure: it receives nothing and nothing says so. Offer
+   `wrackline_prepare_fund_watch` with its address (it works for any reactive contract on Lasna).
+
+### "Freeze it" / "Unfreeze it"
+
+- **Freeze** is `breaker_prepare_trip`. Say plainly that it freezes the scope on every destination chain and that there is
+  no remote undo. Confirm the scope (and whether GLOBAL is really meant) before the user signs. Check `breaker_diagnose`
+  first: an unfunded breaker watch means the trip would never arrive.
+- **Unfreeze** is local and slow, per chain: `breaker_prepare_unfreeze` with `request`, wait until `breaker_get_scope`
+  says `unfreezeExecutable`, then `execute`. A fresh trip cancels a pending unfreeze.
+- A breaker **contains, it does not prevent**: the event that caused the freeze has already happened.
+- A detector that has tripped is **latched**. It will not trip again until re-armed (`breaker_prepare_rearm`), by design.
+
+### "Clear these obligations"
+
+1. Each debtor registers what they owe with `clearing_prepare_register` (signed by the debtor themselves).
+2. Net payers deposit enough collateral (`clearing_prepare_deposit`), or they get a recorded shortfall.
+3. `clearing_preview` shows what will move before anyone closes. Report gross and the amount actually moved.
+4. The clearer closes with `clearing_prepare_close`. Then `clearing_get_epoch` until `engine.cleared` and
+   `settlement.settled` are true. Clearing is single-token and within one chain: say so if asked about anything wider.
+
 ### "Send it for me"
 
 1. Use the matching `wrackline_prepare_*` tool.
@@ -140,7 +204,9 @@ Call `wrackline_verify_run` with the origin tx, the Lasna reactive tx and the Ba
 
 - Do not claim a payout "settled" an obligation, or that Wrackline "guarantees" anything.
 - Do not call a run independent, trustless, secure, or production-ready.
-- Do not call the Cleara slice "clearing".
+- Do not call the Cleara slice "clearing". The `clearing_` tools are Wrackline's own reactive netting engine, a different
+  thing from the owner's Cleara settlement adapter (`cleara_` tools).
+- Do not prepare a trip without stating that it freezes every destination and cannot be undone remotely.
 - Do not report `UNVERIFIED` or a debt warning as a pass.
 - Do not ask for, accept, store or echo a private key, mnemonic or keystore. If one is pasted, tell the user to treat it as
   compromised.

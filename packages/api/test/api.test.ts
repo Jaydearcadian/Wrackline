@@ -386,3 +386,58 @@ describe("live write-adjacent reads (public RPC, nothing is sent)", () => {
     expect(nf.result.status).toBe("not-found");
   });
 });
+
+describe("breaker, clearing and monitor routes (offline)", () => {
+  it("POST /v1/clearing/preview nets the ring without touching a chain", async () => {
+    const A = "0x000000000000000000000000000000000000000A", B = "0x000000000000000000000000000000000000000b", C = "0x000000000000000000000000000000000000000C";
+    const j: any = await (await post("/v1/clearing/preview", { obligations: [
+      { debtor: A, creditor: B, amount: "100" }, { debtor: B, creditor: C, amount: "80" }, { debtor: C, creditor: A, amount: "60" },
+    ] })).json();
+    expect(j.result.gross).toBe("240");
+    expect(j.result.moved).toBe("40");
+    expect(j.result.payments).toHaveLength(2);
+  });
+  it("POST /v1/breaker/prepare/trip returns an unsigned trip that warns there is no remote undo", async () => {
+    const j: any = await (await post("/v1/breaker/prepare/trip", { reason: "drill" })).json();
+    expect(j.result.chain).toBe("sepolia");
+    expect(j.result.to).toBe(DEPLOYMENTS.breaker.sepolia.controller);
+    expect(j.result.description).toMatch(/no remote undo/);
+  });
+  it("POST /v1/breaker/prepare/unfreeze requires a valid step", async () => {
+    expect((await post("/v1/breaker/prepare/unfreeze", { step: "now" })).status).toBe(400);
+    const j: any = await (await post("/v1/breaker/prepare/unfreeze", { step: "request", breaker: "detection" })).json();
+    expect(j.result.to).toBe(DEPLOYMENTS.detection.baseSepolia.receiver);
+  });
+  it("POST /v1/clearing/prepare/register encodes the sender as debtor", async () => {
+    const j: any = await (await post("/v1/clearing/prepare/register", { creditor: "0x000000000000000000000000000000000000000b", amount: "5" })).json();
+    expect(j.result.to).toBe(DEPLOYMENTS.clearing.baseSepolia.ledger);
+    expect(j.result.description).toMatch(/SENDER owes/);
+  });
+  it("GET /v1/monitor with dead RPCs reports every component unknown, never healthy", async () => {
+    const dead = createApp({ rpc: { baseSepolia: "http://127.0.0.1:9", sepolia: "http://127.0.0.1:9", lasna: "http://127.0.0.1:9" }, timeoutMs: 500, retryCount: 0 });
+    const j: any = await (await dead.request("/v1/monitor")).json();
+    expect(j.result.overall).toBe("unknown");
+    expect(j.result.components.every((c: any) => c.status === "unknown")).toBe(true);
+  });
+});
+
+describe("breaker, clearing and monitor routes (live, read-only)", () => {
+  live("GET /v1/monitor returns all five components with real data", async () => {
+    const j: any = await (await get("/v1/monitor")).json();
+    expect(j.result.components).toHaveLength(5);
+    expect(j.result.components.some((c: any) => c.status === "unknown")).toBe(false);
+  });
+  live("GET /v1/breaker/scope?breaker=detection shows the detector's freeze and its origin tx", async () => {
+    const j: any = await (await get("/v1/breaker/scope?breaker=detection")).json();
+    expect(j.result.frozen).toBe(true);
+    expect(j.result.originTxHash).toBe("0x7c70d6131467511a78ffdb659f3fe6dceb8beec606f7ff00803981dac2a9c5fb");
+  });
+  live("GET /v1/clearing/epoch?epoch=0 shows 240 gross, 40 moved, cleared and settled", async () => {
+    const j: any = await (await get("/v1/clearing/epoch?epoch=0")).json();
+    expect(j.result.obligationsComplete).toBe(true);
+    expect(j.result.preview.gross).toBe("240000000");
+    expect(j.result.preview.moved).toBe("40000000");
+    expect(j.result.engine.cleared).toBe(true);
+    expect(j.result.settlement.settled).toBe(true);
+  }, 120_000);
+});

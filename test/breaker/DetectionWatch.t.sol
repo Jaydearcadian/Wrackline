@@ -11,7 +11,7 @@ import { FreezableVault } from "../../src/breaker/FreezableVault.sol";
 import { Guardable } from "../../src/breaker/Guardable.sol";
 import { IPayable } from "@reactive/src/interfaces/IPayable.sol";
 import { OmniTest, MockSystem } from "../utils/OmniHarness.sol";
-import { MetricEmitter } from "./mocks/MetricEmitter.sol";
+import { MetricEmitter } from "../../src/harness/MetricEmitter.sol";
 import { MockToken } from "../mocks/Tokens.sol";
 
 contract DetectionWatchTest is OmniTest {

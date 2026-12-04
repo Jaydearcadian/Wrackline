@@ -20,7 +20,9 @@ export interface ClientOptions {
 export function createClients(opts: ClientOptions = {}): Clients {
   const make = (key: ChainKey): PublicClient => {
     const info = CHAINS[key];
-    const url = opts.rpc?.[key] ?? process.env[info.envVar] ?? info.defaultRpc;
+    // `process` does not exist in a browser. The SDK runs in both, so read the environment only where there is one.
+    const env = typeof process !== "undefined" && process.env ? process.env[info.envVar] : undefined;
+    const url = opts.rpc?.[key] ?? env ?? info.defaultRpc;
     return createPublicClient({
       chain: info.chain,
       transport: http(url, { timeout: opts.timeoutMs ?? 20_000, retryCount: opts.retryCount ?? 2 }),

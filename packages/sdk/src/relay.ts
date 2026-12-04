@@ -2,7 +2,10 @@ import {
   decodeErrorResult, decodeFunctionData, erc20Abi, getAbiItem, keccak256, parseTransaction, recoverTransactionAddress, toFunctionSelector,
   type Abi, type Address, type Hex,
 } from "viem";
-import { clearaSettlementAdapterAbi, talosSagaVaultAbi, wracklineGateAbi, wracklineWatchAbi } from "./abis.js";
+import {
+  breakerReceiverAbi, breakerWatchAbi, clearaSettlementAdapterAbi, clearingEngineAbi, detectionWatchAbi, freezableVaultAbi,
+  guardianControllerAbi, obligationLedgerAbi, settlementVaultAbi, talosSagaVaultAbi, wracklineGateAbi, wracklineWatchAbi,
+} from "./abis.js";
 import { CHAINS, CHAIN_BY_ID, type ChainKey } from "./chains.js";
 import type { Clients } from "./clients.js";
 import { DEPLOYMENTS } from "./deployments.js";
@@ -49,6 +52,18 @@ export function defaultRelayRules(): RelayRule[] {
     { label: "Talos vault", chain: "baseSepolia", address: D.live.baseSepolia.talosSagaVault, abi: talosSagaVaultAbi, functions: ["initiateSagaWithCovenant", "dispatchSaga", "executeForwardEffect", "triggerRollbackByCommittedRoute"] },
     { label: "Cleara settlement adapter", chain: "sepolia", address: D.live.sepolia.clearaSettlementAdapter, abi: clearaSettlementAdapterAbi, functions: ["authorizeSettlement", "executeSettlement"] },
     { label: "Cleara mock token (approve only)", chain: "sepolia", address: D.live.sepolia.clearaMockToken, abi: erc20Abi, functions: ["approve"] },
+    // Circuit breaker. Note what is absent: no cross-chain unfreeze exists, and `trip` on a receiver is callback-proxy only.
+    { label: "Breaker GuardianController", chain: "sepolia", address: D.breaker.sepolia.controller, abi: guardianControllerAbi, functions: ["trip"] },
+    { label: "Breaker receiver (decision)", chain: "baseSepolia", address: D.breaker.baseSepolia.receiver, abi: breakerReceiverAbi, functions: ["requestUnfreeze", "executeUnfreeze", "cancelUnfreeze", "coverDebt"] },
+    { label: "Breaker receiver (detection)", chain: "baseSepolia", address: D.detection.baseSepolia.receiver, abi: breakerReceiverAbi, functions: ["requestUnfreeze", "executeUnfreeze", "cancelUnfreeze", "coverDebt"] },
+    { label: "Guarded vault (decision)", chain: "baseSepolia", address: D.breaker.baseSepolia.vault, abi: freezableVaultAbi, functions: ["deposit", "withdraw"] },
+    { label: "Guarded vault (detection)", chain: "baseSepolia", address: D.detection.baseSepolia.vault, abi: freezableVaultAbi, functions: ["deposit", "withdraw"] },
+    { label: "Detection watch", chain: "lasna", address: D.detection.lasna.watch, abi: detectionWatchAbi, functions: ["rearm", "coverDebt"] },
+    { label: "Breaker watch", chain: "lasna", address: D.breaker.lasna.watch, abi: breakerWatchAbi, functions: ["coverDebt"] },
+    // Clearing.
+    { label: "Obligation ledger", chain: "baseSepolia", address: D.clearing.baseSepolia.ledger, abi: obligationLedgerAbi, functions: ["register", "requestClearing"] },
+    { label: "Settlement vault", chain: "baseSepolia", address: D.clearing.baseSepolia.vault, abi: settlementVaultAbi, functions: ["deposit", "withdraw", "coverShortfall", "coverDebt"] },
+    { label: "Clearing engine", chain: "lasna", address: D.clearing.lasna.engine, abi: clearingEngineAbi, functions: ["coverDebt"] },
   ];
 }
 
@@ -211,7 +226,7 @@ export async function sendSignedTransaction(
 // Simulation: see whether a prepared transaction would succeed BEFORE anyone signs it.
 // ---------------------------------------------------------------------------------------------------------------
 
-const errorAbi = [wracklineGateAbi, wracklineWatchAbi, talosSagaVaultAbi, clearaSettlementAdapterAbi].flatMap((a) => (a as readonly { type: string }[]).filter((x) => x.type === "error")) as unknown as Abi;
+const errorAbi = [wracklineGateAbi, wracklineWatchAbi, talosSagaVaultAbi, clearaSettlementAdapterAbi, guardianControllerAbi, breakerReceiverAbi, freezableVaultAbi, detectionWatchAbi, obligationLedgerAbi, settlementVaultAbi].flatMap((a) => (a as readonly { type: string }[]).filter((x) => x.type === "error")) as unknown as Abi;
 
 export interface Revert { raw: Hex; name?: string; args?: unknown[]; message: string }
 

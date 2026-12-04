@@ -170,7 +170,9 @@ d("verifyRun reproduces evidence.sh's verdicts", () => {
 
 d("findWracklined walks windows instead of guessing", () => {
   it("finds the failure-demo gate's receipts, and the eventId recomputes", async () => {
-    const f = await findWracklined(clients, DEPLOYMENTS.failureDemo.baseSepolia.gate, { lookbackSeconds: 3 * 3600, limit: 10 });
+    // Pinned to the blocks the receipts are in (docs/EVIDENCE.md Run E): 67048127 and 67051126. A "last N hours" window
+    // stopped covering them as they aged, which is exactly the failure the explicit range avoids.
+    const f = await findWracklined(clients, DEPLOYMENTS.failureDemo.baseSepolia.gate, { fromBlock: 67_048_000n, toBlock: 67_052_000n, limit: 10 });
     expect(f.receipts.length).toBe(2);
     expect(f.windows).toBeGreaterThan(1);
     const first = f.receipts.find((r) => r.amount === 1_200_000n)!;
