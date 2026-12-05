@@ -9,7 +9,7 @@ Describes the code as built. Where a statement is enforced by a test, the test i
 |---|---|---|---|
 | `WracklineWatch` | Reactive Lasna (5318007) | `AbstractReactive` | Subscribes, counts, filters, requests callbacks |
 | `WracklineGate` | Base Sepolia (84532) | `AbstractCallback` | Escrows commitments, records proofs from authenticated callbacks, releases against a proof, emits the receipt |
-| `WracklineEmitter` | any (default Sepolia) | none | **Mock origin.** Emits a Cleara-shaped event. Owner-only. Test harness only, never in the same watch as real origins |
+| `WracklineEmitter` | any (default Sepolia) | none | **Mock origin.** Emits a `SettlementDesk`-shaped event. Owner-only. Test harness only, never in the same watch as real origins |
 
 A contract cannot be both reactive and a callback receiver (`AbstractPayer` holds one immutable service provider), so
 the split is structural, not a style choice.
@@ -63,9 +63,12 @@ Order of operations, fixed:
 
 | `kind` | Event | `opCode` | `key` (callback arg) | Amount |
 |---|---|---|---|---|
-| 1 Cleara settlement | `SettlementExecuted` V2 | 4 | `topic1` = `obligationId` | data word 5 (byte offset 128) |
-| 2 Talos recovered | `SagaRecovered` | 3 | `topic1` = `sagaId` | data word 0 |
-| 3 Talos rolled back | `SagaRolledBack` | 3 | `topic1` = `sagaId` | data word 0 |
+| 1 settlement | `SettlementDesk.SettlementExecuted` | 4 | `topic1` = `obligationId` | data word 1 (byte offset 32) |
+| 2 saga recovered | `SagaDesk.SagaRecovered` | 3 | `topic1` = `sagaId` | data word 0 |
+| 3 saga rolled back | `SagaDesk.SagaRolledBack` | 3 | `topic1` = `sagaId` | data word 0 |
+
+The origins are Wrackline's own contracts ([ORIGINS.md](ORIGINS.md)). Their ids are derived from the debtor or agent,
+so only that account can produce an event for a given key.
 
 ### 3.4 Callback payload
 
@@ -76,7 +79,7 @@ abi.encodeCall(IWracklineGate.route,
 
 Slot 0 is the reserved placeholder. Reactive Network overwrites the first 160 bits of the payload with the requesting
 reactive contract's address. `originTopic0` is the log's event signature, so a commitment can require one outcome (audit
-C-13). Test: `test_clearaEventRequestsCallbackWithDecodedFields`.
+C-13). Test: `test_settlementEventRequestsCallbackWithDecodedFields`.
 
 ### 3.5 Owner controls
 
@@ -117,7 +120,7 @@ mapping(address beneficiary => mapping(address token => uint256)) escrowed;
 ### 4.2 `commit(CommitParams)` (anyone, becomes the sponsor)
 
 `CommitParams` is `(originChainId, originContract, key, beneficiary, token, amount, minOriginAmount, reclaimAfter,
-requiredTopic0)`. `requiredTopic0 = 0` accepts any watched event for the key (for Talos: `SagaRecovered` or
+requiredTopic0)`. `requiredTopic0 = 0` accepts any watched event for the key (for a saga: `SagaRecovered` or
 `SagaRolledBack`); a non-zero value accepts only that event signature. Pulls exactly `amount` of `token` and records the
 terms. Reverts on: zero chain, contract, key, beneficiary or amount; a token without code; `reclaimAfter < now +
 MIN_RECLAIM_DELAY`; an existing commitment with the same id (same sponsor, key and `requiredTopic0`); any transfer that does
