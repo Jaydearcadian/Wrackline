@@ -5,8 +5,9 @@ Reactive Omni Buildathon. Cutoff **2026-12-05 21:00 WAT (20:00 UTC)**.
 ## Checklist
 
 - [ ] Track chosen on the DoraHacks form (recommendation below)
-- [ ] `main` contains the code, the site and this file (the `submission` pull request is merged)
-- [ ] Site deployed on Vercel (steps below) and the URL pasted into the README and the form
+- [x] `main` contains the code, the site and this file (PR #3 merged)
+- [x] Site deployed on Vercel: https://wrackline-rosy.vercel.app (landing `/landing/`, app `/app/`, docs `/docs/`)
+- [ ] Site URL pasted into the DoraHacks form
 - [ ] Video recorded, under three minutes, uploaded, link pasted into the form
 - [ ] Repository public: https://github.com/Jaydearcadian/Wrackline
 - [x] Contract addresses and full-loop transaction hashes: below, and in `docs/EVIDENCE.md`
@@ -109,7 +110,7 @@ Limits: testnet only and unaudited. The origin contracts are Wrackline's own dem
 everything. The gate trusts Reactive's log delivery; it does not verify the origin event itself. The release is a
 separate transaction after the callback.
 
-**Links:** repository https://github.com/Jaydearcadian/Wrackline · site `<Vercel URL>` · video `<video URL>` · evidence
+**Links:** repository https://github.com/Jaydearcadian/Wrackline · site https://wrackline-rosy.vercel.app · video `<video URL>` · evidence
 https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md
 
 ## Video script (under 3 minutes)

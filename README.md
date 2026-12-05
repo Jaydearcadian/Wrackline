@@ -4,6 +4,8 @@ Wrackline is an application layer on Reactive Network. It does three things with
 a pre-funded payout on another chain, it **freezes** contracts on other chains, and it **nets** obligations so only the
 difference moves. It was built for the Reactive Omni Buildathon and runs on testnets only.
 
+**Try it:** [site](https://wrackline-rosy.vercel.app/landing/) · [app](https://wrackline-rosy.vercel.app/app/) · [docs](https://wrackline-rosy.vercel.app/docs/). Test tokens only.
+
 ```
  ORIGIN CHAIN                       REACTIVE LASNA (5318007)             DESTINATION: BASE SEPOLIA (84532)
  ------------                       ------------------------             ---------------------------------
