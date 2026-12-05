@@ -70,8 +70,10 @@ its TSDoc in the <a href="../reference/sdk.html">SDK API reference</a>.</p>
 <h2 id="install">Install<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Install it from npm, with viem:</p>
 <div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npm install @wrackline/sdk viem</code></pre></div>
-<p>The same 0.1.0 file is on the <a href="https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0" class="ext">GitHub release</a>, with
-checksums in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/releases/v0.1.0/SHA256SUMS" class="ext"><code>releases/v0.1.0/SHA256SUMS</code></a>. To build it yourself instead, see the
+<p>Version 0.2.0 targets the auto gate: a payout is paid by the same callback that records its proof. Version 0.1.0 targets
+the earlier gate, where a separate release paid it. The 0.1.0 files are on the
+<a href="https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0" class="ext">GitHub release</a>, with checksums in
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/releases/v0.1.0/SHA256SUMS" class="ext"><code>releases/v0.1.0/SHA256SUMS</code></a>. To build it yourself instead, see the
 <a href="../get-started/quickstart.html#build">Quickstart</a>. viem <code>^2.21.0</code> is a peer dependency: the SDK&#39;s types are viem&#39;s
 types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 <code>sideEffects: false</code> lets a bundler drop what you don&#39;t import.</p>
@@ -236,7 +238,7 @@ high-s (malleable) signature;</li>
 <p>A refused transaction throws <code>RelayRejected</code> (code <code>RELAY_REJECTED</code>) and never reaches the node.
 <code>inspectSignedTransaction</code> checks without sending. Don&#39;t re-sign on <code>unknown</code>: the transaction may be in the pool, and a
 second one with a new nonce would run the action twice. The full allowlist is in
-<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/DEVELOPERS.md" class="ext"><code>docs/DEVELOPERS.md</code></a>.</p>
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/DEVELOPERS.md" class="ext"><code>docs/DEVELOPERS.md</code></a>.</p>
 <h2 id="verify">Verify a run<a class="anchor" href="#verify" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><code>verifyRun</code> checks a whole release from its transaction hashes and trusts nothing you pass. The
 <a href="../get-started/quickstart.html#verify">Quickstart</a> runs it on the native run settle-n1. <code>findWracklined</code> finds receipts without guessing
@@ -275,7 +277,7 @@ results never contain the RPC URL or the request body; <code>describeError(e)</c
 Every code: <a href="../reference/errors.html">Errors</a>.</p>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/build/sdk.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/DEVELOPERS.md">docs/DEVELOPERS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/README.md">packages/sdk/README.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts">packages/sdk/src/index.ts</a> · <a href="sdk.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/build/sdk.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/DEVELOPERS.md">docs/DEVELOPERS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/README.md">packages/sdk/README.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/index.ts">packages/sdk/src/index.ts</a> · <a href="sdk.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="../learn/security.html"><span class="micro muted">Previous</span><b>Security</b></a><a class="card lift pn-next" href="mcp.html"><span class="micro muted">Next</span><b>MCP server</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#install">Install</a></li><li class="d2"><a href="#clients">Clients</a></li><li class="d2"><a href="#read">Read and diagnose</a></li><li class="d2"><a href="#prepare">Prepare unsigned transactions</a></li><li class="d2"><a href="#origins">Drive the origins</a></li><li class="d2"><a href="#write">The write path: simulate, sign, send</a></li><li class="d2"><a href="#verify">Verify a run</a></li><li class="d2"><a href="#own-deployment">Bring your own deployment</a></li><li class="d2"><a href="#errors">Errors</a></li></ul></nav></aside>
@@ -305,7 +307,7 @@ Every code: <a href="../reference/errors.html">Errors</a>.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

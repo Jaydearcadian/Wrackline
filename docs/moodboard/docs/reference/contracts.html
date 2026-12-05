@@ -65,7 +65,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">Reference</span>Contracts</h1><p class="lead">Every contract in the stack, where it runs, how its ids are derived, and its functions, events and errors from the generated ABIs.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#ids">Ids</a></li><li class="d2"><a href="#callbacks">Callback entry points</a></li><li class="d2"><a href="#invariants">Invariants</a></li><li class="d2"><a href="#cost">Deploy cost</a></li></ul></nav></details>
       <p>Solidity 0.8.30, EVM <code>cancun</code>, <code>reactive-lib-omni</code> v0.1.0. The function, event and error tables on the pages below are
-generated from the SDK&#39;s ABIs (<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a>, 15 contracts),
+generated from the SDK&#39;s ABIs (<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a>, 15 contracts),
 which are generated from the compiled contracts, so they can&#39;t drift. Addresses are on
 <a href="deployments.html">Deployments</a>.</p>
 <div class="table-wrap"><table>
@@ -150,7 +150,7 @@ Reactive injects in the first payload slot is its own reactive contract).</p>
 </div>
 <p>The relay refuses all three: they are callback-proxy only.</p>
 <h2 id="invariants">Invariants<a class="anchor" href="#invariants" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>From <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/SPEC.md" class="ext">SPEC 5</a>, each enforced by a named test:</p>
+<p>From <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/SPEC.md" class="ext">SPEC 5</a>, each enforced by a named test:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -209,9 +209,9 @@ Reactive injects in the first payload slot is its own reactive contract).</p>
 </tbody></table>
 </div>
 <p>The clearing invariants (conservation, full clearing, no inflation, exactly once, order independence, no payer short,
-vault solvency, nothing locked forever) are in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/CLEARING_DESIGN.md" class="ext"><code>docs/CLEARING_DESIGN.md</code></a>.</p>
+vault solvency, nothing locked forever) are in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/CLEARING_DESIGN.md" class="ext"><code>docs/CLEARING_DESIGN.md</code></a>.</p>
 <h2 id="cost">Deploy cost<a class="anchor" href="#cost" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>Measured by <code>test/DeployGas.t.sol</code> (<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md" class="ext">CONTRACT_CHANGES</a>). At 112 gwei, 1,000,000 gas
+<p>Measured by <code>test/DeployGas.t.sol</code> (<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/CONTRACT_CHANGES.md" class="ext">CONTRACT_CHANGES</a>). At 112 gwei, 1,000,000 gas
 is 0.112 REACT on Lasna. Lasna&#39;s own <code>subscribe</code> cost and any funding are extra.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -286,7 +286,7 @@ is 0.112 REACT on Lasna. Lasna&#39;s own <code>subscribe</code> cost and any fun
 </div>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/SPEC.md">docs/SPEC.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md">docs/audit/CONTRACT_CHANGES.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts">packages/sdk/src/abis.ts</a> · <a href="contracts.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/SPEC.md">docs/SPEC.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/CONTRACT_CHANGES.md">docs/audit/CONTRACT_CHANGES.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts">packages/sdk/src/abis.ts</a> · <a href="contracts.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="../build/monitoring.html"><span class="micro muted">Previous</span><b>Monitoring</b></a><a class="card lift pn-next" href="contracts/release.html"><span class="micro muted">Next</span><b>Release stack</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#ids">Ids</a></li><li class="d2"><a href="#callbacks">Callback entry points</a></li><li class="d2"><a href="#invariants">Invariants</a></li><li class="d2"><a href="#cost">Deploy cost</a></li></ul></nav></aside>
@@ -316,7 +316,7 @@ is 0.112 REACT on Lasna. Lasna&#39;s own <code>subscribe</code> cost and any fun
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

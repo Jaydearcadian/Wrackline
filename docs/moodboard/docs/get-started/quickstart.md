@@ -105,7 +105,7 @@ Install it from npm, with viem (a peer dependency, `^2.21.0`):
 npm install @wrackline/sdk viem
 ```
 
-Or pack your own build: `npm pack -w @wrackline/sdk` in the repository writes `wrackline-sdk-0.1.0.tgz`.
+Or pack your own build: `npm pack -w @wrackline/sdk` in the repository writes `wrackline-sdk-0.2.0.tgz`.
 
 ESM and CommonJS are both shipped, each with its own types. Smaller imports: `@wrackline/sdk/breaker`, `/clearing`,
 `/settlement`, `/saga`, `/errors`, `/abis`.

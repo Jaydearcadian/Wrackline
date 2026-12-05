@@ -5,30 +5,38 @@
 How the two fit together is on [How release works](../../learn/release.md). Addresses:
 [Deployments](../deployments.md#live).
 
-## WracklineGate
+## WracklineGateAuto
 
-Base Sepolia. Escrows commitments, records proofs from authenticated callbacks, releases against a proof, and emits the
-receipt. No owner, no pause, no rescue: the external surface is exactly 22 functions, pinned by
-`test_externalSurfaceIsExactlyTheReviewedList`.
+Base Sepolia. Escrows commitments, records proofs from authenticated callbacks, **pays the commitments a proof releases in
+the same callback**, and emits the receipt. No owner, no pause, no rescue: the external surface is exactly 26 functions,
+pinned by the SDK's ABI test. They are the 22 of the earlier gate plus `commitmentsOfKey` and three limits.
+
+Limits per callback: `MAX_AUTO_RELEASES` = 4 payouts, `MAX_SCAN` = 16 commitments looked at (newest first), and the loop
+stops when less than `GAS_PER_AUTO_RELEASE` = 160,000 gas remains. A commitment it did not reach stays Funded, and `release`
+pays it.
 
 - `commit(CommitParams)`: anyone; the sender becomes the sponsor. Pulls exactly `amount`; refuses fee-on-transfer and
   rebasing tokens, a token without code, and `reclaimAfter` earlier than now plus `MIN_RECLAIM_DELAY`.
 - `route(…)`: the callback entry, `nonReentrant`, `onlyServiceProvider`, `onlyCallbackSender`. Records a proof (`Proven`)
-  or a `Duplicate`. Never reverts on a business miss and touches no token.
-- `release(id, eventId)`: anyone; pays only the beneficiary, or escrows on a failed transfer. Emits `Wracklined`.
+  or a `Duplicate`, then pays the matching funded commitments (`Wracklined` for each) and emits `AutoRelease(eventId, keyId,
+  released, scanned, more)`. `more` is true when matching commitments may remain. Never reverts on a business miss; the
+  payout transfer is gas-capped and falls back to escrow.
+- `release(id, eventId)`: anyone; the fallback for what the automatic payout did not reach. Pays only the beneficiary, or
+  escrows on a failed transfer. Emits `Wracklined`.
 - `reclaim(id)`: the sponsor, from `reclaimAfter`, while no recorded proof would release it (`ReleasableByProof`).
 - `claim(token)`: the beneficiary withdraws an escrowed payout.
-- Views: `commitmentOf`, `proofOf`, `routed`, `proofsOfKey(keyId)` (oldest first), `releasingProofOf(id)`, the id
-  helpers `commitmentIdOf`, `keyIdOf`, `eventIdOf`, and `MIN_RECLAIM_DELAY_FLOOR` (600).
+- Views: `commitmentOf`, `proofOf`, `routed`, `proofsOfKey(keyId)` (oldest first), `commitmentsOfKey(keyId)` (oldest first),
+  `releasingProofOf(id)`, the id helpers `commitmentIdOf`, `keyIdOf`, `eventIdOf`, and `MIN_RECLAIM_DELAY_FLOOR` (600).
 
-Gas: `route` about 166,000 for a fresh proof and about 33,000 for a duplicate; `release` up to about 202,000 with a token
-that burns its whole 100,000 allowance. The watch requests 400,000 for the callback.
+Gas, measured in `test/AutoGas.t.sol`: `route` with one payout about 258,000; with four honest payouts about 394,000; and
+with four tokens that each burn their whole 100,000 allowance about 787,000, the worst case. The watch requests 1,000,000 for
+the callback. The live callback `auto-n1` used 273,522.
 
-Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
+Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb).
 
 **Constructor:** `constructor(address callbackProxy_, address callbackSender_, uint64 minReclaimDelay_)` payable. Accepts plain ETH (`receive`).
 
-**Functions (22)**
+**Functions (26)**
 
 | Function | Mutability | Returns |
 |---|---|---|
@@ -38,10 +46,14 @@ Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github
 | `commit(CommitParams p_)` | nonpayable | `bytes32 id` |
 | `commitmentIdOf(uint256 originChainId_, address originContract_, bytes32 key_, address sponsor_, uint256 requiredTopic0_)` | pure | `bytes32` |
 | `commitmentOf(bytes32 id_)` | view | `Commitment` |
+| `commitmentsOfKey(bytes32 keyId_)` | view | `bytes32[]` |
 | `coverDebt()` | nonpayable |   |
 | `escrowed(address beneficiary, address token)` | view | `uint256` |
 | `eventIdOf(uint256 originChainId_, address originContract_, uint256 txHash_, uint256 logIndex_)` | pure | `bytes32` |
+| `GAS_PER_AUTO_RELEASE()` | view | `uint256` |
 | `keyIdOf(uint256 originChainId_, address originContract_, bytes32 key_)` | pure | `bytes32` |
+| `MAX_AUTO_RELEASES()` | view | `uint256` |
+| `MAX_SCAN()` | view | `uint256` |
 | `MIN_RECLAIM_DELAY()` | view | `uint64` |
 | `MIN_RECLAIM_DELAY_FLOOR()` | view | `uint64` |
 | `pay(uint256 amount_)` | nonpayable |   |
@@ -55,10 +67,11 @@ Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github
 | `routed(bytes32 eventId_)` | view | `bool` |
 | `TRANSFER_GAS_CAP()` | view | `uint256` |
 
-**Events (6)**
+**Events (7)**
 
 | Event |
 |---|
+| `AutoRelease(bytes32 indexed eventId, bytes32 indexed keyId, uint256 released, uint256 scanned, bool more)` |
 | `Claimed(address indexed beneficiary, address indexed token, uint256 amount)` |
 | `Committed(bytes32 indexed commitmentId, address indexed sponsor, address indexed beneficiary, uint256 originChainId, address originContract, bytes32 key, address token, uint128 amount, uint128 minOriginAmount, uint64 reclaimAfter, uint256 requiredTopic0)` |
 | `Duplicate(bytes32 indexed eventId)` |
@@ -112,7 +125,7 @@ callback to the gate per accepted event. `react()` never reverts.
 - Callback payload: `route(address(0), chainId, emitter, key, log.topic0, amount, txHash, logIndex)`. Reactive Network
   overwrites the first slot with the watch's address.
 
-Generated from `wracklineWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
+Generated from `wracklineWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb).
 
 **Constructor:** `constructor(Origin[] origins_, uint256 destinationChainId_, uint64 callbackGasLimit_)` payable. Accepts plain ETH (`receive`).
 

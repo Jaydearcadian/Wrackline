@@ -12,15 +12,14 @@ A **wrack line** is the line a tide leaves on the beach: proof the water got the
 - [Reference](reference/contracts.md) Contracts, deployments, every SDK export, all 40 MCP tools, all 42 API routes, every error.
 - [Evidence](evidence/native.md) Every live testnet run, with each transaction linked to its explorer and the raw readback.
 
-## Release in six steps
+## A payout in five steps
 
 The same pattern runs all three uses: watch an event on one chain, act on another through an authenticated callback. Here it is for release, the first use. [How release works](learn/release.md) has the detail.
 
 1. **Commit.** A sponsor locks a payout in `WracklineGate` on Base Sepolia, against the key of an event that has not happened yet.
 2. **The event happens there.** `SettlementExecuted` from `SettlementDesk` on Ethereum Sepolia, or `SagaRecovered` or `SagaRolledBack` from `SagaDesk` on Base Sepolia.
 3. **The watch reacts.** `WracklineWatch.react()` on Reactive Lasna checks the origin and the amount, then asks Reactive Network for a callback.
-4. **Proven.** The callback reaches the gate through Reactive's callback proxy. The gate checks the proxy and the watch, then records a proof (`Proven`). No money moves yet.
-5. **Release.** Anyone sends `release(commitmentId, eventId)`. It can only pay the beneficiary, and it emits `Wracklined`: the receipt.
+4. **Proven and paid.** The callback reaches the gate through Reactive's callback proxy. The gate checks the proxy and the watch, records a proof (`Proven`) and, in the same transaction, pays the matching commitments (`Wracklined`: the receipt). Nobody sends a release.
 6. **Or reclaim.** If no event comes, the sponsor takes the payout back after `reclaimAfter`.
 
 ## Read every component

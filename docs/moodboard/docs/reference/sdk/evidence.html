@@ -65,10 +65,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Evidence and receipts</h1><p class="lead">SDK reference: evidence.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#evidence">evidence.ts</a></li><li class="d3"><a href="#VerifyRunArgs">VerifyRunArgs</a></li><li class="d3"><a href="#RunVerification">RunVerification</a></li><li class="d3"><a href="#knownOriginLabel">knownOriginLabel</a></li><li class="d3"><a href="#CALLBACK_REQUEST_TOPIC">CALLBACK_REQUEST_TOPIC</a></li><li class="d3"><a href="#verifyRun">verifyRun</a></li><li class="d3"><a href="#WracklinedReceipt">WracklinedReceipt</a></li><li class="d3"><a href="#RECEIPT_SCAN_MAX_WINDOWS">RECEIPT_SCAN_MAX_WINDOWS</a></li><li class="d3"><a href="#WracklinedScan">WracklinedScan</a></li><li class="d3"><a href="#findWracklined">findWracklined</a></li></ul></nav></details>
       <p>Exported at the root.</p>
-<p>9 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts" class="ext"><code>packages/sdk/src/evidence.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>9 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts" class="ext"><code>packages/sdk/src/evidence.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="evidence">evidence.ts<a class="anchor" href="#evidence" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="VerifyRunArgs">VerifyRunArgs<a class="anchor" href="#VerifyRunArgs" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L19" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L19" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> VerifyRunArgs <span class="k">extends</span> DeploymentOptions</code></pre></div>
 <p>Arguments of <a href="evidence.html#verifyRun"><code>verifyRun</code></a>: the transactions of one run, and the watch and gate it ran through. A run has four
 transactions: the origin event, the watch&#39;s <code>react()</code> on Lasna, the callback that records the proof (<code>Proven</code>) on Base
@@ -115,7 +115,7 @@ Sepolia, and the <code>release</code> that pays (<code>Wracklined</code>).</p>
 </tbody></table>
 </div>
 <h3 id="RunVerification">RunVerification<a class="anchor" href="#RunVerification" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L41" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L41" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> RunVerification</code></pre></div>
 <p>The result of <a href="evidence.html#verifyRun"><code>verifyRun</code></a>.</p>
 <div class="table-wrap"><table>
@@ -148,16 +148,16 @@ Sepolia, and the <code>release</code> that pays (<code>Wracklined</code>).</p>
 </tbody></table>
 </div>
 <h3 id="knownOriginLabel">knownOriginLabel<a class="anchor" href="#knownOriginLabel" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L57" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L57" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> knownOriginLabel(chain: <span class="s">&quot;sepolia&quot;</span> | <span class="s">&quot;baseSepolia&quot;</span>, emitter: Address, deployments: Deployment = resolveDeployment()): string | <span class="k">undefined</span></code></pre></div>
 <p>The origin contracts recorded in DEPLOYMENTS (SettlementDesk on Sepolia, SagaDesk on Base Sepolia).</p>
 <h3 id="CALLBACK_REQUEST_TOPIC">CALLBACK_REQUEST_TOPIC<a class="anchor" href="#CALLBACK_REQUEST_TOPIC" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L70" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L70" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> CALLBACK_REQUEST_TOPIC = <span class="s">&quot;0xef94dbc611c4b95bf4b8ba34b413972180c2faf26fbb480befacedd83e07b133&quot;</span></code></pre></div>
 <p>topic0 of the Reactive system contract&#39;s callback-request log on Lasna. Observed on every live run (docs/EVIDENCE.md
 Runs 1 and 2). Its other topics are (destination chain id, requesting reactive contract, destination contract).</p>
 <h3 id="verifyRun">verifyRun<a class="anchor" href="#verifyRun" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L97" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L97" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> verifyRun(clients: Clients, a: VerifyRunArgs): Promise&lt;RunVerification&gt;</code></pre></div>
 <p>Read one end-to-end run back from the chains and check every hop. Nothing you pass in is trusted: each row is checked
 against chain state, and anything that cannot be confirmed is UNVERIFIED, never OK.</p>
@@ -168,7 +168,7 @@ released commitment&#39;s id must recompute from the origin key and its recorded
 <p><code>getCallbacks</code> on the system contract is reported as a NOTE and never gates. It returned empty for two live
 deliveries that the callback-proxy row proves happened (docs/EVIDENCE.md).</p>
 <h3 id="WracklinedReceipt">WracklinedReceipt<a class="anchor" href="#WracklinedReceipt" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L328" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L328" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> WracklinedReceipt</code></pre></div>
 <p>One <code>Wracklined</code> receipt (a released payout) found by <a href="evidence.html#findWracklined"><code>findWracklined</code></a>.</p>
 <div class="table-wrap"><table>
@@ -221,11 +221,11 @@ deliveries that the callback-proxy row proves happened (docs/EVIDENCE.md).</p>
 </tbody></table>
 </div>
 <h3 id="RECEIPT_SCAN_MAX_WINDOWS">RECEIPT_SCAN_MAX_WINDOWS<a class="anchor" href="#RECEIPT_SCAN_MAX_WINDOWS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L342" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L342" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> RECEIPT_SCAN_MAX_WINDOWS = 400</code></pre></div>
 <p>Default cap on <code>eth_getLogs</code> calls per findWracklined scan: 400 windows of 200 blocks, about 4.4 hours of Base Sepolia.</p>
 <h3 id="WracklinedScan">WracklinedScan<a class="anchor" href="#WracklinedScan" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L345" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L345" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> WracklinedScan</code></pre></div>
 <p>The result of <a href="evidence.html#findWracklined"><code>findWracklined</code></a>.</p>
 <div class="table-wrap"><table>
@@ -266,7 +266,7 @@ deliveries that the callback-proxy row proves happened (docs/EVIDENCE.md).</p>
 </tbody></table>
 </div>
 <h3 id="findWracklined">findWracklined<a class="anchor" href="#findWracklined" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L369" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L369" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> findWracklined(
   clients: Clients,
   gate: Address,
@@ -279,7 +279,7 @@ Guessing a window is how a receipt gets missed. This walks back <code>lookbackSe
 is true only if the requested floor was reached, and <code>truncated</code> says why not.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts">packages/sdk/src/evidence.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="evidence.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts">packages/sdk/src/evidence.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="evidence.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="release.html"><span class="micro muted">Previous</span><b>Release</b></a><a class="card lift pn-next" href="relay.html"><span class="micro muted">Next</span><b>Simulate and send</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#evidence">evidence.ts</a></li><li class="d3"><a href="#VerifyRunArgs">VerifyRunArgs</a></li><li class="d3"><a href="#RunVerification">RunVerification</a></li><li class="d3"><a href="#knownOriginLabel">knownOriginLabel</a></li><li class="d3"><a href="#CALLBACK_REQUEST_TOPIC">CALLBACK_REQUEST_TOPIC</a></li><li class="d3"><a href="#verifyRun">verifyRun</a></li><li class="d3"><a href="#WracklinedReceipt">WracklinedReceipt</a></li><li class="d3"><a href="#RECEIPT_SCAN_MAX_WINDOWS">RECEIPT_SCAN_MAX_WINDOWS</a></li><li class="d3"><a href="#WracklinedScan">WracklinedScan</a></li><li class="d3"><a href="#findWracklined">findWracklined</a></li></ul></nav></aside>
@@ -309,7 +309,7 @@ is true only if the requested floor was reached, and <code>truncated</code> says
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

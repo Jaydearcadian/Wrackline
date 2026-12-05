@@ -14,8 +14,10 @@ Install it from npm, with viem:
 npm install @wrackline/sdk viem
 ```
 
-The same 0.1.0 file is on the [GitHub release](https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0), with
-checksums in [`releases/v0.1.0/SHA256SUMS`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/releases/v0.1.0/SHA256SUMS). To build it yourself instead, see the
+Version 0.2.0 targets the auto gate: a payout is paid by the same callback that records its proof. Version 0.1.0 targets
+the earlier gate, where a separate release paid it. The 0.1.0 files are on the
+[GitHub release](https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0), with checksums in
+[`releases/v0.1.0/SHA256SUMS`](https://github.com/Jaydearcadian/Wrackline/blob/main/releases/v0.1.0/SHA256SUMS). To build it yourself instead, see the
 [Quickstart](../get-started/quickstart.md#build). viem `^2.21.0` is a peer dependency: the SDK's types are viem's
 types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 `sideEffects: false` lets a bundler drop what you don't import.
@@ -195,7 +197,7 @@ r.status.status; // "success" | "reverted" | "pending" | "not-found" | "unknown"
 A refused transaction throws `RelayRejected` (code `RELAY_REJECTED`) and never reaches the node.
 `inspectSignedTransaction` checks without sending. Don't re-sign on `unknown`: the transaction may be in the pool, and a
 second one with a new nonce would run the action twice. The full allowlist is in
-[`docs/DEVELOPERS.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/DEVELOPERS.md).
+[`docs/DEVELOPERS.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/DEVELOPERS.md).
 
 ## Verify a run
 

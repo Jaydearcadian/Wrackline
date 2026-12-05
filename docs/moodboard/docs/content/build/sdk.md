@@ -17,8 +17,10 @@ Install it from npm, with viem:
 npm install @wrackline/sdk viem
 ```
 
-The same 0.1.0 file is on the [GitHub release](https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0), with
-checksums in [`releases/v0.1.0/SHA256SUMS`](src:releases/v0.1.0/SHA256SUMS). To build it yourself instead, see the
+Version 0.2.0 targets the auto gate: a payout is paid by the same callback that records its proof. Version 0.1.0 targets
+the earlier gate, where a separate release paid it. The 0.1.0 files are on the
+[GitHub release](https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0), with checksums in
+[`releases/v0.1.0/SHA256SUMS`](src:releases/v0.1.0/SHA256SUMS). To build it yourself instead, see the
 [Quickstart](page:get-started/quickstart#build). viem `^2.21.0` is a peer dependency: the SDK's types are viem's
 types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 `sideEffects: false` lets a bundler drop what you don't import.

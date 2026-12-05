@@ -1,6 +1,6 @@
 {
   "name": "@wrackline/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TypeScript SDK for Wrackline on Reactive Network: cross-chain release, circuit breaker and clearing, plus the settlement and saga origin contracts it watches. Reads, diagnoses and builds unsigned transactions; never holds a key. Testnet only, unaudited.",
   "keywords": [
     "wrackline",

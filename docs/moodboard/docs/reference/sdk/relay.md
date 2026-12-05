@@ -4,13 +4,13 @@
 
 Exported at the root.
 
-22 documented exports. Generated from [`packages/sdk/src/relay.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+22 documented exports. Generated from [`packages/sdk/src/relay.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## relay.ts
 
 ### RelayRule
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L29)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L29)
 
 ```ts
 interface RelayRule
@@ -36,7 +36,7 @@ as an open broadcast proxy for arbitrary transactions.
 
 ### AllowedFunction
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L46)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L46)
 
 ```ts
 interface AllowedFunction
@@ -52,7 +52,7 @@ One allowed function of a [`CompiledRule`](relay.md#CompiledRule).
 
 ### CompiledRule
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L54)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L54)
 
 ```ts
 interface CompiledRule extends RelayRule
@@ -66,7 +66,7 @@ A [`RelayRule`](relay.md#RelayRule) with its selectors resolved. Build with [`co
 
 ### defaultRelayRules
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L62)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L62)
 
 ```ts
 function defaultRelayRules(deployments: Deployment = resolveDeployment()): RelayRule[]
@@ -77,7 +77,7 @@ deployment lacks are skipped. Operators may extend the list. It is the whole of 
 
 ### compileRules
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L126)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L126)
 
 ```ts
 function compileRules(rules: RelayRule[] = defaultRelayRules()): CompiledRule[]
@@ -89,7 +89,7 @@ contract, extend that rule's `functions` (and, if needed, its `abi`) rather than
 
 ### RelayInspection
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L149)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L149)
 
 ```ts
 interface RelayInspection
@@ -113,7 +113,7 @@ What [`inspectSignedTransaction`](relay.md#inspectSignedTransaction) found.
 
 ### ALLOWED_TX_TYPES
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L170)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L170)
 
 ```ts
 const ALLOWED_TX_TYPES = ["legacy", "eip2930", "eip1559"]
@@ -123,7 +123,7 @@ Transaction types the relay broadcasts. Blob (EIP-4844) and set-code (EIP-7702) 
 
 ### checkCall
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L177)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L177)
 
 ```ts
 function checkCall(rule: CompiledRule, data: Hex, value: bigint): { reasons: string[]; functionName?: string; selector?: Hex }
@@ -135,7 +135,7 @@ Returns the reasons it fails; empty means allowed.
 
 ### inspectSignedTransaction
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L198)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L198)
 
 ```ts
 async function inspectSignedTransaction(raw: Hex, rules: CompiledRule[] = compileRules()): Promise<RelayInspection>
@@ -145,7 +145,7 @@ Decide, without sending anything, whether a signed transaction is one this relay
 
 ### RelayRejected
 
-`class` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L256)
+`class` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L256)
 
 ```ts
 class RelayRejected extends WracklineError
@@ -161,7 +161,7 @@ Thrown by [`sendSignedTransaction`](relay.md#sendSignedTransaction) when the pol
 
 ### TxStatus
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L271)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L271)
 
 ```ts
 type TxStatus = { status: "success" | "reverted" | "pending" | "not-found"; blockNumber?: bigint; gasUsed?: bigint }
@@ -172,7 +172,7 @@ A transaction's status. `not-found` means the node answered and does not know th
 
 ### TxStatusResult
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L274)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L274)
 
 ```ts
 type TxStatusResult = TxStatus & { chain: ChainKey; hash: Hex }
@@ -182,7 +182,7 @@ type TxStatusResult = TxStatus & { chain: ChainKey; hash: Hex }
 
 ### getTransactionStatus
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L285)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L285)
 
 ```ts
 async function getTransactionStatus(clients: Clients, chain: ChainKey, hash: Hex): Promise<TxStatusResult>
@@ -196,7 +196,7 @@ treat that as "not found": the transaction may well exist, and re-sending a new 
 
 ### SendStatus
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L314)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L314)
 
 ```ts
 type SendStatus = TxStatusResult | { status: "unknown"; chain: ChainKey; hash: Hex; error: DescribedError }
@@ -206,7 +206,7 @@ The status in a [`SendResult`](relay.md#SendResult): as `getTransactionStatus`, 
 
 ### SendResult
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L317)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L317)
 
 ```ts
 interface SendResult
@@ -223,7 +223,7 @@ What [`sendSignedTransaction`](relay.md#sendSignedTransaction) returns.
 
 ### SendOptions
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L327)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L327)
 
 ```ts
 interface SendOptions
@@ -239,7 +239,7 @@ Options for [`sendSignedTransaction`](relay.md#sendSignedTransaction).
 
 ### sendSignedTransaction
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L345)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L345)
 
 ```ts
 async function sendSignedTransaction(clients: Clients, raw: Hex, opts: SendOptions = {}): Promise<SendResult>
@@ -256,7 +256,7 @@ a failure.
 
 ### Revert
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L431)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L431)
 
 ```ts
 interface Revert
@@ -273,7 +273,7 @@ A decoded revert. `message` and string `args` are contract-written: show them as
 
 ### decodeRevert
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L456)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L456)
 
 ```ts
 function decodeRevert(raw: Hex): Revert
@@ -284,7 +284,7 @@ SafeERC20 and ReentrancyGuard errors) can raise, plus `Error(string)` and `Panic
 
 ### Simulation
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L467)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L467)
 
 ```ts
 interface Simulation
@@ -303,7 +303,7 @@ What [`simulateTransaction`](relay.md#simulateTransaction) found.
 
 ### simulateTransaction
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L485)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L485)
 
 ```ts
 async function simulateTransaction(
@@ -318,7 +318,7 @@ simulating is not a way around the allowlist. A revert comes back decoded (for e
 
 ### rulesFor
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L516)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/relay.ts#L516)
 
 ```ts
 function rulesFor(opts?: DeploymentOptions): CompiledRule[]

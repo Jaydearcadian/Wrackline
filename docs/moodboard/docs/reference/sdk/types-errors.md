@@ -4,13 +4,13 @@
 
 Exported at the root. The errors are also the subpath `@wrackline/sdk/errors`.
 
-26 documented exports. Generated from [`packages/sdk/src/types.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts), [`packages/sdk/src/prepared.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts), [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+26 documented exports. Generated from [`packages/sdk/src/types.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts), [`packages/sdk/src/prepared.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/prepared.ts), [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts), [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## types.ts
 
 ### PreparedTx
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L12)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L12)
 
 ```ts
 interface PreparedTx
@@ -34,7 +34,7 @@ Use [`toTransactionRequest`](types-errors.md#toTransactionRequest) to get exactl
 
 ### Severity
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L33)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L33)
 
 ```ts
 type Severity = "ok" | "info" | "warning" | "critical"
@@ -44,7 +44,7 @@ How bad a finding is. `warning` and `critical` make a diagnosis unhealthy.
 
 ### SEVERITY_RANK
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L36)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L36)
 
 ```ts
 const SEVERITY_RANK: Readonly<Record<Severity, number>>
@@ -54,7 +54,7 @@ Order of severities, lowest first.
 
 ### worstSeverity
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L39)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L39)
 
 ```ts
 function worstSeverity(findings: readonly { severity: Severity }[]): Severity
@@ -64,7 +64,7 @@ The worst severity among `findings` (`ok` for none).
 
 ### isHealthy
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L44)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L44)
 
 ```ts
 function isHealthy(severity: Severity): boolean
@@ -74,7 +74,7 @@ True if nothing is at `warning` or above.
 
 ### Finding
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L49)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L49)
 
 ```ts
 interface Finding
@@ -91,7 +91,7 @@ One observation from a diagnosis.
 
 ### DiagnosisBase
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L60)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L60)
 
 ```ts
 interface DiagnosisBase
@@ -108,7 +108,7 @@ What every diagnosis (`diagnoseWatch`, `breaker.diagnoseBreaker`, `clearing.diag
 
 ### CheckStatus
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L74)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L74)
 
 ```ts
 type CheckStatus = "OK" | "FAIL" | "UNVERIFIED" | "NOTE"
@@ -118,7 +118,7 @@ Status of one row of a run verification. NOTE rows never gate.
 
 ### CheckRow
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L77)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L77)
 
 ```ts
 interface CheckRow
@@ -136,7 +136,7 @@ One checked hop of a run verification (`verifyRun`).
 
 ### TransactionRequestFields
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts#L5)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/prepared.ts#L5)
 
 ```ts
 interface TransactionRequestFields
@@ -153,7 +153,7 @@ The fields of a PreparedTx that a wallet needs, and nothing else.
 
 ### toTransactionRequest
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts#L17)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/prepared.ts#L17)
 
 ```ts
 function toTransactionRequest(tx: PreparedTx): TransactionRequestFields
@@ -175,7 +175,7 @@ Two problems this solves:
 
 ### WracklineErrorCode
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L31)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L31)
 
 ```ts
 type WracklineErrorCode =
@@ -208,7 +208,7 @@ Stable codes of [`WracklineError`](types-errors.md#WracklineError). Match on the
 
 ### WracklineErrorJSON
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L44)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L44)
 
 ```ts
 interface WracklineErrorJSON
@@ -225,7 +225,7 @@ The JSON form of a [`WracklineError`](types-errors.md#WracklineError). `cause` i
 
 ### WracklineError
 
-`class` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L62)
+`class` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L62)
 
 ```ts
 class WracklineError extends Error
@@ -248,7 +248,7 @@ Use [`isWracklineError`](types-errors.md#isWracklineError) rather than `instance
 
 ### isWracklineError
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L98)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L98)
 
 ```ts
 function isWracklineError(e: unknown, ...codes: WracklineErrorCode[]): e is WracklineError
@@ -265,7 +265,7 @@ catch (e) { if (isWracklineError(e, "READ_FAILED")) retryLater(); else throw e }
 
 ### jsonReplacer
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L107)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L107)
 
 ```ts
 function jsonReplacer(_key: string, value: unknown): unknown
@@ -276,7 +276,7 @@ an array, and an `Error` its safe description (a [`WracklineError`](types-errors
 
 ### toJSONSafe
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L122)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L122)
 
 ```ts
 function toJSONSafe<T = unknown>(value: unknown): T
@@ -287,7 +287,7 @@ number would silently lose precision on wei amounts, so amounts come back as str
 
 ### ErrorCode
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L128)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L128)
 
 ```ts
 type ErrorCode =
@@ -307,7 +307,7 @@ Stable, machine-readable classes produced by [`describeError`](types-errors.md#d
 
 ### DescribedError
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L141)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L141)
 
 ```ts
 interface DescribedError
@@ -324,7 +324,7 @@ The safe description of any error, from [`describeError`](types-errors.md#descri
 
 ### scrubErrorText
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L164)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L164)
 
 ```ts
 function scrubErrorText(text: string, max = 200): string
@@ -335,7 +335,7 @@ Use it on any error text before it leaves the process.
 
 ### cleanUntrustedText
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L173)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L173)
 
 ```ts
 function cleanUntrustedText(text: string, max = 160): string
@@ -346,7 +346,7 @@ characters, replace URLs, collapse whitespace, cap the length. The result is sti
 
 ### describeError
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L207)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L207)
 
 ```ts
 function describeError(input: unknown): DescribedError
@@ -362,7 +362,7 @@ carry these. They live here so no surface can drop them quietly. Each is observe
 
 ### LIMITS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L5)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L5)
 
 ```ts
 const LIMITS = [ … ]
@@ -373,7 +373,7 @@ carry these. They live here so no surface can drop them quietly. Each is observe
 
 ### LimitId
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L45)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L45)
 
 ```ts
 type LimitId = (typeof LIMITS)[number]["id"]
@@ -383,7 +383,7 @@ The id of one of the [`LIMITS`](types-errors.md#LIMITS).
 
 ### limitTexts
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L48)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L48)
 
 ```ts
 function limitTexts(): string[]
@@ -393,7 +393,7 @@ The limits as plain strings, for surfaces that want a flat list.
 
 ### OBSERVED_REACT_COST_PER_EVENT_WEI
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L57)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L57)
 
 ```ts
 const OBSERVED_REACT_COST_PER_EVENT_WEI = 20_000_000_000_000_000n

@@ -23,7 +23,7 @@ Only the third step, the proof, is automatic: Reactive Network records it and no
 1. **Create the payout.** Payouts, then Create a payout. Choose **When a payment is made**, leave the payer empty (that is you), keep the demo payee, check **Who is who**, and sign: allow the gate to take the tUSD, then lock it.
 2. **Make the payment, as the payer.** The page now shows the payout's timeline, with a badge on each step saying who acts, and a **Make it happen** panel. Make the payment there: your wallet switches to Ethereum Sepolia and signs approve, then pay.
 3. **Watch the proof land.** The timeline's third step turns green, usually seconds after the payment's block. Reactive Network carried the event; nobody ran a bot and you sign nothing.
-4. **Release it.** Press Release under the timeline. Any account may send it, and it can only pay the recipient. The receipt is in that transaction.
+4. **Check the money arrived.** The timeline's last step turns green on its own, and My payouts shows **Paid automatically**. The same callback that recorded the proof paid the recipient, so you sign nothing. Only if more than four payouts waited on the same event is a release click needed.
 
 If the payment is never made, you can take the payout back after the time you chose, from My payouts.
 
@@ -34,7 +34,7 @@ About 5 minutes. The same, with a job instead of a payment. A job is a task an a
 1. **Create the payout.** Choose **When a job ends a certain way** and **is recovered**. Review and lock.
 2. **Start the job.** In Make it happen, start it: 1 tUSD goes into escrow on Base Sepolia for up to an hour.
 3. **End it as recovered.** Before you sign, the page says whether the ending releases the payout. "Completed" never does.
-4. **Release it**, as for a payment.
+4. **Check the money arrived**, as for a payment: it is paid in the same step as the proof.
 
 ## 3. Freeze a vault on another chain
 

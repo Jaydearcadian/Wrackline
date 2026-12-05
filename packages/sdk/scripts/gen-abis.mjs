@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const out = resolve(root, "packages/sdk/src/abis.ts");
 
 const sources = [
-  ["wracklineGateAbi", "out/WracklineGate.sol/WracklineGate.json"],
+  ["wracklineGateAbi", "out/WracklineGateAuto.sol/WracklineGateAuto.json"],
   ["wracklineWatchAbi", "out/WracklineWatch.sol/WracklineWatch.json"],
   ["settlementDeskAbi", "out/SettlementDesk.sol/SettlementDesk.json"],
   ["sagaDeskAbi", "out/SagaDesk.sol/SagaDesk.json"],

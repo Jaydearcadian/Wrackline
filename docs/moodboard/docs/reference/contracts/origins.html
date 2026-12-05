@@ -64,7 +64,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Contracts</span>Origin contracts</h1><p class="lead">SettlementDesk on Ethereum Sepolia, SagaDesk on Base Sepolia and the TestUSD token. Wrackline&#39;s own demo origins, deployed and driven by one operator.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#ids">Ids</a></li><li class="d2"><a href="#settlement-desk">SettlementDesk</a></li><li class="d2"><a href="#saga-desk">SagaDesk</a></li><li class="d2"><a href="#test-usd">TestUSD</a></li><li class="d2"><a href="#first-origins">The first origins</a></li></ul></nav></details>
-      <aside class="callout warning" aria-label="Not independent"><span class="st st-warning"><svg class="sdot sdot-warning" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><defs><radialGradient id="g102"><stop offset=".35" stop-color="#FFB020" stop-opacity=".5"/><stop offset="1" stop-color="#FFB020" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="5" cy="5" r="10" fill="url(#g102)"/><path d="M5 0 L10 10 L0 10 Z" fill="#FFB020"/></svg><span>Not independent</span></span><div class="callout-body"><p>Wrackline wrote these contracts (<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/src/origins/SettlementDesk.sol" class="ext"><code>src/origins/</code></a>) to produce real events for its
+      <aside class="callout warning" aria-label="Not independent"><span class="st st-warning"><svg class="sdot sdot-warning" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><defs><radialGradient id="g102"><stop offset=".35" stop-color="#FFB020" stop-opacity=".5"/><stop offset="1" stop-color="#FFB020" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="5" cy="5" r="10" fill="url(#g102)"/><path d="M5 0 L10 10 L0 10 Z" fill="#FFB020"/></svg><span>Not independent</span></span><div class="callout-body"><p>Wrackline wrote these contracts (<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/src/origins/SettlementDesk.sol" class="ext"><code>src/origins/</code></a>) to produce real events for its
 live runs. One operator deployed them and drives them, the same one who runs Wrackline. Runs against them show the
 pieces working together on real networks. They do not show an unrelated party&#39;s event releasing a payout.</p>
 </div></aside><p>Addresses: <a href="../deployments.html#live">Deployments</a>. All were deployed on 2026-12-05. The watch subscribes to
@@ -128,7 +128,7 @@ its <code>requiredTopic0</code>. With 0, either outcome releases it.</p>
 reverts <code>InvalidSettlement</code>. Fee-on-transfer tokens revert <code>TransferFailed</code>.</li>
 <li>Views: <code>obligationIdOf(debtor, creditor, token, label)</code>, <code>settledAt(obligationId)</code>, <code>settlements</code>.</li>
 </ul>
-<p>Generated from <code>settlementDeskAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p>Generated from <code>settlementDeskAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a>.</p>
 <p><strong>Functions (4)</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -226,7 +226,7 @@ reverts <code>InvalidSettlement</code>. Fee-on-transfer tokens revert <code>Tran
 escrow cannot be stuck. A reason longer than 256 bytes reverts <code>ReasonTooLong</code>. Views: <code>sagaIdOf(agent, label)</code> and
 <code>sagaOf(sagaId)</code>, which returns the agent, token, amount, deadline and status (None, Open, Completed, Recovered,
 RolledBack).</p>
-<p>Generated from <code>sagaDeskAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p>Generated from <code>sagaDeskAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a>.</p>
 <p><strong>Functions (7)</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -340,7 +340,7 @@ RolledBack).</p>
 mint, up to 10,000 tUSD per call (<code>MintTooLarge</code> above that). It has no owner and no value. The Ethereum Sepolia copy is
 what settlements pay in. The Base Sepolia copy pays every Wrackline payout, holds the breaker and detection vault
 deposits, and settles clearing epochs.</p>
-<p>Generated from <code>testUsdAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p>Generated from <code>testUsdAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a>.</p>
 <p><strong>Functions (11)</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -480,7 +480,7 @@ period do not work with the current SDK.</p>
 <p>Their runs: <a href="../../evidence/post-audit.html">Post-audit runs</a> and <a href="../../evidence/pre-audit.html">Pre-audit runs</a>.</p>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts/origins.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/ORIGINS.md">docs/ORIGINS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/src/origins/SettlementDesk.sol">src/origins/SettlementDesk.sol</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/src/origins/SagaDesk.sol">src/origins/SagaDesk.sol</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/src/origins/TestUSD.sol">src/origins/TestUSD.sol</a> · <a href="origins.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts/origins.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/ORIGINS.md">docs/ORIGINS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/src/origins/SettlementDesk.sol">src/origins/SettlementDesk.sol</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/src/origins/SagaDesk.sol">src/origins/SagaDesk.sol</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/src/origins/TestUSD.sol">src/origins/TestUSD.sol</a> · <a href="origins.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="clearing.html"><span class="micro muted">Previous</span><b>Clearing</b></a><a class="card lift pn-next" href="../deployments.html"><span class="micro muted">Next</span><b>Deployments</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#ids">Ids</a></li><li class="d2"><a href="#settlement-desk">SettlementDesk</a></li><li class="d2"><a href="#saga-desk">SagaDesk</a></li><li class="d2"><a href="#test-usd">TestUSD</a></li><li class="d2"><a href="#first-origins">The first origins</a></li></ul></nav></aside>
@@ -510,7 +510,7 @@ period do not work with the current SDK.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

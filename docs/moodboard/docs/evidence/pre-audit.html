@@ -71,7 +71,7 @@ a proof and a separate release pays. The origins were the first settlement origi
 origin on Base Sepolia, earlier contracts that Wrackline did not write
 (<a href="../reference/contracts/origins.html#first-origins">the first origins</a>). This SDK&#39;s ABIs don&#39;t fit any of these contracts:
 use them only to check this record on an explorer. Transcribed from the History section of
-<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md" class="ext"><code>docs/EVIDENCE.md</code></a>. The current evidence is <a href="native.html">Native runs</a>.</p>
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md" class="ext"><code>docs/EVIDENCE.md</code></a>. The current evidence is <a href="native.html">Native runs</a>.</p>
 <aside class="callout note" aria-label="Same operator"><span class="st st-info"><svg class="sdot sdot-info" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><defs><radialGradient id="g144"><stop offset=".35" stop-color="#0052FF" stop-opacity=".5"/><stop offset="1" stop-color="#0052FF" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="5" cy="5" r="10" fill="url(#g144)"/><rect x="1.5" y="1.5" width="7" height="7" fill="#0052FF" transform="rotate(45 5 5)"/></svg><span>Same operator</span></span><div class="callout-body"><p>Not independent: one operator deployed and drove Wrackline and both first origins. Testnet, test tokens.</p>
 </div></aside><div class="table-wrap"><table>
 <thead>
@@ -192,7 +192,7 @@ went from 0 to 1,500,000. Origin to payout: under 15 seconds (the first poll).</
 <p>The origin reported 114,000,000 (the amount the saga origin returned); the payout was 2,000,000. The beneficiary&#39;s
 balance went from 1,500,000 to 3,500,000.</p>
 <p>Raw <code>evidence.sh</code> output of the time for both runs:
-<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-1-settlement.txt" class="ext"><code>run-1-settlement.txt</code></a> and <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-2-saga.txt" class="ext"><code>run-2-saga.txt</code></a>.</p>
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/run-1-settlement.txt" class="ext"><code>run-1-settlement.txt</code></a> and <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/run-2-saga.txt" class="ext"><code>run-2-saga.txt</code></a>.</p>
 <h2 id="run-d">Run D: reclaim, the only recovery when no event comes<a class="anchor" href="#run-d" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>A commitment keyed to an obligation that was never created, funded with the gate&#39;s one-hour minimum delay.</p>
 <div class="table-wrap"><table>
@@ -336,7 +336,7 @@ across event 3).</li>
 failure); the gate-side failures (a gate in debt, a callback under 100,000 gas, a reverting recipient), which are covered
 by the test harness only; and whether Reactive ever delivers missed events later. Nothing arrived in about 3 minutes
 after funding, so assume not. Raw output for the two deliveries:
-<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-1.txt" class="ext"><code>failure-event-1.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-3.txt" class="ext"><code>failure-event-3.txt</code></a>.
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/failure-event-1.txt" class="ext"><code>failure-event-1.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/failure-event-3.txt" class="ext"><code>failure-event-3.txt</code></a>.
 Event 2 has none, because no destination transaction happened.</p>
 <h2 id="run-f">Run F: the write path, through the shipped API binary<a class="anchor" href="#run-f" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="table-wrap"><table>
@@ -511,7 +511,7 @@ transaction. That pre-audit detector was left latched and its vault frozen.</p>
 </div>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/evidence/pre-audit.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md">docs/EVIDENCE.md</a> · <a href="pre-audit.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/evidence/pre-audit.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md">docs/EVIDENCE.md</a> · <a href="pre-audit.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="post-audit.html"><span class="micro muted">Previous</span><b>Post-audit runs</b></a><a class="card lift pn-next" href="raw-outputs.html"><span class="micro muted">Next</span><b>Raw outputs</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#run-1">Run 1: a settlement releases a payout</a></li><li class="d2"><a href="#run-2">Run 2: a saga recovery releases a payout</a></li><li class="d2"><a href="#run-d">Run D: reclaim, the only recovery when no event comes</a></li><li class="d2"><a href="#run-e">Run E: the silent failure, live</a></li><li class="d2"><a href="#run-f">Run F: the write path, through the shipped API binary</a></li><li class="d2"><a href="#run-g">Run G: cross-chain circuit breaker</a></li><li class="d2"><a href="#run-h">Run H: automatic detection</a></li><li class="d2"><a href="#run-i">Run I: reactive multilateral clearing</a></li><li class="d2"><a href="#established">What the pre-audit runs established</a></li></ul></nav></aside>
@@ -541,7 +541,7 @@ transaction. That pre-audit detector was left latched and its vault frozen.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

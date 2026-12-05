@@ -67,8 +67,8 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <aside class="callout warning" aria-label="Internal review, not an independent audit"><span class="st st-warning"><svg class="sdot sdot-warning" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><defs><radialGradient id="g27"><stop offset=".35" stop-color="#FFB020" stop-opacity=".5"/><stop offset="1" stop-color="#FFB020" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="5" cy="5" r="10" fill="url(#g27)"/><path d="M5 0 L10 10 L0 10 Z" fill="#FFB020"/></svg><span>Internal review, not an independent audit</span></span><div class="callout-body"><p>The review was run by the same AI agent that wrote the code: five review passes, fix passes, and a second, adversarial
 review of the contract fixes. Treat it as a pre-audit. Wrackline is testnet only, holds no keys and signs nothing on a
 server. One operator controls every contract.</p>
-</div></aside><p>The full record is <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md" class="ext"><code>docs/AUDIT.md</code></a>, with the per-area reports in
-<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/" class="ext"><code>docs/audit/</code></a>. The reports describe the code <strong>before</strong> the fixes; AUDIT.md has the current status.</p>
+</div></aside><p>The full record is <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/AUDIT.md" class="ext"><code>docs/AUDIT.md</code></a>, with the per-area reports in
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/" class="ext"><code>docs/audit/</code></a>. The reports describe the code <strong>before</strong> the fixes; AUDIT.md has the current status.</p>
 <h2 id="scope">What was reviewed<a class="anchor" href="#scope" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -256,8 +256,8 @@ attacks were sent as real transactions, and each was mined and reverted with the
 </tr>
 </tbody></table>
 </div>
-<p>The Low and Info findings (C-06 to C-16, R-03, R-05) are in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md" class="ext"><code>docs/AUDIT.md</code></a>. What each change
-means for callers is in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md" class="ext"><code>docs/audit/CONTRACT_CHANGES.md</code></a>.</p>
+<p>The Low and Info findings (C-06 to C-16, R-03, R-05) are in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/AUDIT.md" class="ext"><code>docs/AUDIT.md</code></a>. What each change
+means for callers is in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/CONTRACT_CHANGES.md" class="ext"><code>docs/audit/CONTRACT_CHANGES.md</code></a>.</p>
 <h2 id="redeploy">The redeploy<a class="anchor" href="#redeploy" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Every Wrackline contract changed and was redeployed on 2026-12-04, from commit <code>d11f556</code>, and the live runs were
 repeated on the new contracts (<a href="../evidence/post-audit.html">Post-audit runs</a>). Those runs still used the first settlement
@@ -282,7 +282,7 @@ label, so a debtor could settle in its own worthless token, paid to itself, and 
 it. The id now binds the creditor and the token too, deployed as release stack v2, and run
 <a href="../evidence/native.html#v2">fake-settlement-f1</a> showed the fake refused on-chain (<code>WrongKey</code>). The other findings are
 by design: a saga&#39;s agent alone picks its outcome (O-02), TestUSD mints freely (O-03), and anyone may roll a saga
-back after its deadline (O-04). Tests: <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/test/review/OriginsReview.t.sol" class="ext"><code>test/review/OriginsReview.t.sol</code></a>.</li>
+back after its deadline (O-04). Tests: <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/test/review/OriginsReview.t.sol" class="ext"><code>test/review/OriginsReview.t.sol</code></a>.</li>
 </ol>
 <h2 id="properties">Design properties that hold<a class="anchor" href="#properties" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
@@ -294,7 +294,7 @@ the one broadcast path (off by default) accepts only signed, allowlisted calls. 
 </ul>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/learn/security.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md">docs/AUDIT.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md">docs/audit/CONTRACT_CHANGES.md</a> · <a href="security.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/learn/security.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/AUDIT.md">docs/AUDIT.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/CONTRACT_CHANGES.md">docs/audit/CONTRACT_CHANGES.md</a> · <a href="security.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="limits.html"><span class="micro muted">Previous</span><b>Limits</b></a><a class="card lift pn-next" href="../build/sdk.html"><span class="micro muted">Next</span><b>SDK</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#scope">What was reviewed</a></li><li class="d2"><a href="#method">How it was checked</a></li><li class="d2"><a href="#findings">The serious findings</a></li><li class="d2"><a href="#redeploy">The redeploy</a></li><li class="d2"><a href="#open">What is still open</a></li><li class="d2"><a href="#properties">Design properties that hold</a></li></ul></nav></aside>
@@ -324,7 +324,7 @@ the one broadcast path (off by default) accepts only signed, allowlisted calls. 
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

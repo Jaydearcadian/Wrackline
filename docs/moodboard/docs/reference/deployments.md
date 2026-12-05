@@ -2,13 +2,13 @@
 
 > Every address the SDK records, with explorer links, and the retired contracts.
 
-Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/deployments.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 `DEPLOYMENTS.recordedAt` is `2026-12-05` and `network` is `testnet`. Every address below is a testnet contract. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.
 
 ## Release stack
 
-The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so `DEPLOYMENTS.live.independent` is `false`. `gateDeployedAtBlock` is `67730074` (no gate log can be older).
+The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so `DEPLOYMENTS.live.independent` is `false`. `gateDeployedAtBlock` is `67901126` (no gate log can be older).
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
@@ -16,8 +16,8 @@ The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia an
 | SettlementDesk (origin) | Ethereum Sepolia | [`0x2e8Df9faa9Ba703fa63fCF055c53E36105718376`](https://sepolia.etherscan.io/address/0x2e8Df9faa9Ba703fa63fCF055c53E36105718376) | `DEPLOYMENTS.live.sepolia.settlementDesk` |
 | TestUSD (tUSD, 6 decimals) (TestUSD, 6 decimals: payouts, vaults, clearing) | Base Sepolia | [`0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38`](https://sepolia.basescan.org/address/0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38) | `DEPLOYMENTS.live.baseSepolia.testUsd` |
 | SagaDesk (origin) | Base Sepolia | [`0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF`](https://sepolia.basescan.org/address/0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF) | `DEPLOYMENTS.live.baseSepolia.sagaDesk` |
-| WracklineGate | Base Sepolia | [`0x019456E316cEb84FC733570fA567c34fb2E4d183`](https://sepolia.basescan.org/address/0x019456E316cEb84FC733570fA567c34fb2E4d183) | `DEPLOYMENTS.live.baseSepolia.gate` |
-| WracklineWatch | Reactive Lasna | [`0x1D784B10677e87E3E934a3aa688E86fB536c382d`](https://lasna.reactscan.net/address/0x1D784B10677e87E3E934a3aa688E86fB536c382d) | `DEPLOYMENTS.live.lasna.watch` |
+| WracklineGate | Base Sepolia | [`0x4336d78a59D69e6C2E0A261c6442409A8422C78d`](https://sepolia.basescan.org/address/0x4336d78a59D69e6C2E0A261c6442409A8422C78d) | `DEPLOYMENTS.live.baseSepolia.gate` |
+| WracklineWatch | Reactive Lasna | [`0xfD20D96F36D6c7E3b1D2cf0d39F446aaB1bFFc50`](https://lasna.reactscan.net/address/0xfD20D96F36D6c7E3b1D2cf0d39F446aaB1bFFc50) | `DEPLOYMENTS.live.lasna.watch` |
 
 ## Breaker: guardian decision
 

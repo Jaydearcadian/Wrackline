@@ -62,12 +62,12 @@ export function timelineOf(rec: PayoutRecord, l: Live | undefined): TStep[] {
     },
     {
       id: "proof", title: "Proof on Base", by: "Automatic: nobody signs", auto: true,
-      text: proven ? "Reactive Network saw the event and recorded the proof on the gate. Anyone can release the payout now." : triggered ? "Reactive Network is carrying the event to Base Sepolia. It usually lands 1 to 2 seconds after the event's block; this page checks every few seconds." : "Reactive Network records a proof on Base Sepolia once the event happens. Nobody runs a bot for it.",
+      text: proven ? "Reactive Network saw the event and recorded the proof on the gate." : triggered ? "Reactive Network is carrying the event to Base Sepolia. It usually lands 1 to 2 seconds after the event's block; this page checks every few seconds." : "Reactive Network records a proof on Base Sepolia once the event happens, and pays the recipient in the same step. Nobody runs a bot and nobody clicks.",
       state: proven ? "done" : triggered ? "current" : "todo",
     },
     {
-      id: "paid", title: reclaimed ? "Taken back" : "Paid", by: released || reclaimed ? undefined : proven ? "One click, from any account" : "One click once the proof is there",
-      text: released ? `${amount} was paid to the recipient.` : reclaimed ? `${amount} went back to the sponsor: no trigger came before the deadline.` : proven ? "Release it below: one transaction, from any account. It can only pay the recipient." : `If nothing happens, the sponsor can take it back after ${c ? fmtTime(c.reclaimAfter) : "the deadline"}.`,
+      id: "paid", title: reclaimed ? "Taken back" : "Paid", by: released || reclaimed ? (released ? "Automatic, in the same step as the proof" : undefined) : proven ? "One click, from any account (fallback)" : "Automatic, in the same step as the proof",
+      text: released ? `${amount} was paid to the recipient by the same callback that recorded the proof. Nobody sent a release.` : reclaimed ? `${amount} went back to the sponsor: no trigger came before the deadline.` : proven ? "The proof is recorded, but this payout was not reached by the automatic payout: more than four payouts were waiting on the same event, or the callback ran low on gas. Release it below: one transaction, from any account. It can only pay the recipient." : `If nothing happens, the sponsor can take it back after ${c ? fmtTime(c.reclaimAfter) : "the deadline"}.`,
       state: released || reclaimed ? "done" : proven ? "current" : "todo",
     },
   ];
@@ -100,7 +100,7 @@ export function PayoutLive({ rec, compact }: { rec: PayoutRecord; compact?: bool
   useEffect(() => { if (status === "Released" || status === "Reclaimed") setFinal(true); }, [status]);
   const steps = timelineOf(rec, l);
   const triggerDone = steps[1]!.state === "done" || steps[1]!.state === "off";
-  const pill = status === "Released" ? <StatusPill status="ok">Paid</StatusPill> : status === "Reclaimed" ? <StatusPill status="info">Taken back</StatusPill>
+  const pill = status === "Released" ? <StatusPill status="ok">Paid automatically</StatusPill> : status === "Reclaimed" ? <StatusPill status="info">Taken back</StatusPill>
     : steps[2]!.state === "done" ? <StatusPill status="info">Ready to release</StatusPill> : <StatusPill status="pending">Waiting for the trigger</StatusPill>;
 
   return (

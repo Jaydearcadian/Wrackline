@@ -523,3 +523,14 @@ body:has([data-rk] [role="dialog"]) { overflow: hidden; }
 .roles dt { color: var(--text2); }
 .roles dd { margin: 0; }
 @media (max-width: 560px) { .roles dl div { grid-template-columns: 1fr; gap: 0; } }
+
+/* Freeze: the stopwatch and the two-minute guide (v2) */
+.stopwatch { display: flex; gap: 22px; align-items: center; margin: 14px 0 6px; padding: 16px 20px; border: 1px solid var(--hair); border-radius: 16px; }
+.sw-n { font-size: 56px; font-weight: 700; letter-spacing: -.03em; line-height: 1; min-width: 96px; color: var(--green); }
+.sw-n small { font-size: 24px; color: var(--text2); font-weight: 500; }
+.sw-t { font-size: 14px; line-height: 1.5; color: var(--text2); }
+.sw-t b { color: var(--text); font-weight: 600; }
+.steps2 { margin: 10px 0 4px 22px; padding: 0; display: grid; gap: 4px; font-size: 14px; color: var(--text2); }
+.steps2 b { color: var(--text); font-weight: 600; }
+.operator { margin-top: 28px; border-top: 1px solid var(--hair); padding-top: 14px; }
+.operator > summary { cursor: pointer; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }

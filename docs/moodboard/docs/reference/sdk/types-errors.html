@@ -65,10 +65,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Types, errors and limits</h1><p class="lead">SDK reference: types.ts, prepared.ts, errors.ts, limits.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#types">types.ts</a></li><li class="d3"><a href="#PreparedTx">PreparedTx</a></li><li class="d3"><a href="#Severity">Severity</a></li><li class="d3"><a href="#SEVERITY_RANK">SEVERITY_RANK</a></li><li class="d3"><a href="#worstSeverity">worstSeverity</a></li><li class="d3"><a href="#isHealthy">isHealthy</a></li><li class="d3"><a href="#Finding">Finding</a></li><li class="d3"><a href="#DiagnosisBase">DiagnosisBase</a></li><li class="d3"><a href="#CheckStatus">CheckStatus</a></li><li class="d3"><a href="#CheckRow">CheckRow</a></li><li class="d2"><a href="#prepared">prepared.ts</a></li><li class="d3"><a href="#TransactionRequestFields">TransactionRequestFields</a></li><li class="d3"><a href="#toTransactionRequest">toTransactionRequest</a></li><li class="d2"><a href="#errors">errors.ts</a></li><li class="d3"><a href="#WracklineErrorCode">WracklineErrorCode</a></li><li class="d3"><a href="#WracklineErrorJSON">WracklineErrorJSON</a></li><li class="d3"><a href="#WracklineError">WracklineError</a></li><li class="d3"><a href="#isWracklineError">isWracklineError</a></li><li class="d3"><a href="#jsonReplacer">jsonReplacer</a></li><li class="d3"><a href="#toJSONSafe">toJSONSafe</a></li><li class="d3"><a href="#ErrorCode">ErrorCode</a></li><li class="d3"><a href="#DescribedError">DescribedError</a></li><li class="d3"><a href="#scrubErrorText">scrubErrorText</a></li><li class="d3"><a href="#cleanUntrustedText">cleanUntrustedText</a></li><li class="d3"><a href="#describeError">describeError</a></li><li class="d2"><a href="#limits">limits.ts</a></li><li class="d3"><a href="#LIMITS">LIMITS</a></li><li class="d3"><a href="#LimitId">LimitId</a></li><li class="d3"><a href="#limitTexts">limitTexts</a></li><li class="d3"><a href="#OBSERVED_REACT_COST_PER_EVENT_WEI">OBSERVED_REACT_COST_PER_EVENT_WEI</a></li></ul></nav></details>
       <p>Exported at the root. The errors are also the subpath <code>@wrackline/sdk/errors</code>.</p>
-<p>26 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts" class="ext"><code>packages/sdk/src/types.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts" class="ext"><code>packages/sdk/src/prepared.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts" class="ext"><code>packages/sdk/src/errors.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts" class="ext"><code>packages/sdk/src/limits.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>26 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts" class="ext"><code>packages/sdk/src/types.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/prepared.ts" class="ext"><code>packages/sdk/src/prepared.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts" class="ext"><code>packages/sdk/src/errors.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts" class="ext"><code>packages/sdk/src/limits.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="types">types.ts<a class="anchor" href="#types" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="PreparedTx">PreparedTx<a class="anchor" href="#PreparedTx" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L12" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L12" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> PreparedTx</code></pre></div>
 <p>An UNSIGNED transaction. The SDK, the MCP server and the API never sign and never hold a key. They return one of
 these and the caller&#39;s own wallet signs and sends it.</p>
@@ -112,23 +112,23 @@ Use <a href="types-errors.html#toTransactionRequest"><code>toTransactionRequest<
 </tbody></table>
 </div>
 <h3 id="Severity">Severity<a class="anchor" href="#Severity" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L33" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L33" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> Severity = <span class="s">&quot;ok&quot;</span> | <span class="s">&quot;info&quot;</span> | <span class="s">&quot;warning&quot;</span> | <span class="s">&quot;critical&quot;</span></code></pre></div>
 <p>How bad a finding is. <code>warning</code> and <code>critical</code> make a diagnosis unhealthy.</p>
 <h3 id="SEVERITY_RANK">SEVERITY_RANK<a class="anchor" href="#SEVERITY_RANK" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L36" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L36" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> SEVERITY_RANK: Readonly&lt;Record&lt;Severity, number&gt;&gt;</code></pre></div>
 <p>Order of severities, lowest first.</p>
 <h3 id="worstSeverity">worstSeverity<a class="anchor" href="#worstSeverity" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L39" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L39" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> worstSeverity(findings: <span class="k">readonly</span> { severity: Severity }[]): Severity</code></pre></div>
 <p>The worst severity among <code>findings</code> (<code>ok</code> for none).</p>
 <h3 id="isHealthy">isHealthy<a class="anchor" href="#isHealthy" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L44" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L44" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> isHealthy(severity: Severity): boolean</code></pre></div>
 <p>True if nothing is at <code>warning</code> or above.</p>
 <h3 id="Finding">Finding<a class="anchor" href="#Finding" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L49" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L49" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Finding</code></pre></div>
 <p>One observation from a diagnosis.</p>
 <div class="table-wrap"><table>
@@ -157,7 +157,7 @@ Use <a href="types-errors.html#toTransactionRequest"><code>toTransactionRequest<
 </tbody></table>
 </div>
 <h3 id="DiagnosisBase">DiagnosisBase<a class="anchor" href="#DiagnosisBase" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L60" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L60" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> DiagnosisBase</code></pre></div>
 <p>What every diagnosis (<code>diagnoseWatch</code>, <code>breaker.diagnoseBreaker</code>, <code>clearing.diagnoseClearing</code>) has in common.</p>
 <div class="table-wrap"><table>
@@ -186,11 +186,11 @@ Use <a href="types-errors.html#toTransactionRequest"><code>toTransactionRequest<
 </tbody></table>
 </div>
 <h3 id="CheckStatus">CheckStatus<a class="anchor" href="#CheckStatus" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L74" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L74" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> CheckStatus = <span class="s">&quot;OK&quot;</span> | <span class="s">&quot;FAIL&quot;</span> | <span class="s">&quot;UNVERIFIED&quot;</span> | <span class="s">&quot;NOTE&quot;</span></code></pre></div>
 <p>Status of one row of a run verification. NOTE rows never gate.</p>
 <h3 id="CheckRow">CheckRow<a class="anchor" href="#CheckRow" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts#L77" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts#L77" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> CheckRow</code></pre></div>
 <p>One checked hop of a run verification (<code>verifyRun</code>).</p>
 <div class="table-wrap"><table>
@@ -216,7 +216,7 @@ Use <a href="types-errors.html#toTransactionRequest"><code>toTransactionRequest<
 </div>
 <h2 id="prepared">prepared.ts<a class="anchor" href="#prepared" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="TransactionRequestFields">TransactionRequestFields<a class="anchor" href="#TransactionRequestFields" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts#L5" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/prepared.ts#L5" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> TransactionRequestFields</code></pre></div>
 <p>The fields of a PreparedTx that a wallet needs, and nothing else.</p>
 <div class="table-wrap"><table>
@@ -245,7 +245,7 @@ Use <a href="types-errors.html#toTransactionRequest"><code>toTransactionRequest<
 </tbody></table>
 </div>
 <h3 id="toTransactionRequest">toTransactionRequest<a class="anchor" href="#toTransactionRequest" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts#L17" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/prepared.ts#L17" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> toTransactionRequest(tx: PreparedTx): TransactionRequestFields</code></pre></div>
 <p>Strip a PreparedTx down to <code>{ to, data, value, chainId }</code> for viem&#39;s <code>signTransaction</code> / <code>sendTransaction</code> (or any
 wallet). Do not spread a PreparedTx into a wallet call: its <code>chain</code> field is a chain KEY (&quot;baseSepolia&quot;), while viem
@@ -260,7 +260,7 @@ RPC URL must never reach a response, a dashboard tile or an agent.</li>
 crafted to read like instructions. They are kept apart from SDK-authored text, cleaned and bounded.</li>
 </ul>
 <h3 id="WracklineErrorCode">WracklineErrorCode<a class="anchor" href="#WracklineErrorCode" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L31" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L31" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> WracklineErrorCode =
   | <span class="s">&quot;INVALID_ARGUMENT&quot;</span>
   | <span class="s">&quot;UNSUPPORTED_CHAIN&quot;</span>
@@ -288,7 +288,7 @@ transaction probably used the nonce.</li>
 <li><code>CONFIG_ERROR</code>: a configuration object (relay rules, deployments) is inconsistent.</li>
 </ul>
 <h3 id="WracklineErrorJSON">WracklineErrorJSON<a class="anchor" href="#WracklineErrorJSON" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L44" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L44" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> WracklineErrorJSON</code></pre></div>
 <p>The JSON form of a <a href="types-errors.html#WracklineError"><code>WracklineError</code></a>. <code>cause</code> is deliberately left out: it can carry an RPC URL.</p>
 <div class="table-wrap"><table>
@@ -317,7 +317,7 @@ transaction probably used the nonce.</li>
 </tbody></table>
 </div>
 <h3 id="WracklineError">WracklineError<a class="anchor" href="#WracklineError" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>class</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L62" class="ext">Source</a></p>
+<p><code>class</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L62" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">class</span> WracklineError <span class="k">extends</span> Error</code></pre></div>
 <p>The one error class the SDK throws on purpose. <code>code</code> is stable; <code>message</code> is SDK-written, never contains an RPC URL
 or on-chain text, and may change between versions. <code>details</code> holds structured, bigint-safe context. <code>cause</code> is the
@@ -351,24 +351,24 @@ underlying error (often a viem error, which CAN contain the RPC URL: do not forw
 </tbody></table>
 </div>
 <h3 id="isWracklineError">isWracklineError<a class="anchor" href="#isWracklineError" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L98" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L98" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> isWracklineError(e: unknown, ...codes: WracklineErrorCode[]): e is WracklineError</code></pre></div>
 <p>True if <code>e</code> is a <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> (from any copy of this package), optionally with one of the given codes.</p>
 <p><strong>Example</strong></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">try</span> { <span class="k">await</span> getTransactionStatus(clients, <span class="s">&quot;baseSepolia&quot;</span>, hash) }
 <span class="k">catch</span> (e) { <span class="k">if</span> (isWracklineError(e, <span class="s">&quot;READ_FAILED&quot;</span>)) retryLater(); <span class="k">else</span> <span class="k">throw</span> e }</code></pre></div>
 <h3 id="jsonReplacer">jsonReplacer<a class="anchor" href="#jsonReplacer" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L107" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L107" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> jsonReplacer(_key: string, value: unknown): unknown</code></pre></div>
 <p>A <code>JSON.stringify</code> replacer for SDK results: bigint becomes a decimal string, a <code>Map</code> becomes a plain object, a <code>Set</code>
 an array, and an <code>Error</code> its safe description (a <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> uses its own <code>toJSON</code>).</p>
 <h3 id="toJSONSafe">toJSONSafe<a class="anchor" href="#toJSONSafe" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L122" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L122" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> toJSONSafe&lt;T = unknown&gt;(value: unknown): T</code></pre></div>
 <p>Turn any SDK result into plain JSON data (bigint as decimal strings, Maps as objects). JSON has no bigint, and a JS
 number would silently lose precision on wei amounts, so amounts come back as strings.</p>
 <h3 id="ErrorCode">ErrorCode<a class="anchor" href="#ErrorCode" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L128" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L128" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> ErrorCode =
   | <span class="s">&quot;upstream_http&quot;</span>
   | <span class="s">&quot;upstream_timeout&quot;</span>
@@ -382,7 +382,7 @@ number would silently lose precision on wei amounts, so amounts come back as str
   | <span class="s">&quot;error&quot;</span></code></pre></div>
 <p>Stable, machine-readable classes produced by <a href="types-errors.html#describeError"><code>describeError</code></a>.</p>
 <h3 id="DescribedError">DescribedError<a class="anchor" href="#DescribedError" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L141" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L141" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> DescribedError</code></pre></div>
 <p>The safe description of any error, from <a href="types-errors.html#describeError"><code>describeError</code></a>.</p>
 <div class="table-wrap"><table>
@@ -411,17 +411,17 @@ number would silently lose precision on wei amounts, so amounts come back as str
 </tbody></table>
 </div>
 <h3 id="scrubErrorText">scrubErrorText<a class="anchor" href="#scrubErrorText" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L164" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L164" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> scrubErrorText(text: string, max = 200): string</code></pre></div>
 <p>Remove URLs (any scheme), viem&#39;s detail lines and control characters from a message, collapse whitespace and cap it.
 Use it on any error text before it leaves the process.</p>
 <h3 id="cleanUntrustedText">cleanUntrustedText<a class="anchor" href="#cleanUntrustedText" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L173" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L173" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> cleanUntrustedText(text: string, max = 160): string</code></pre></div>
 <p>Clean text that a chain or a contract produced (revert reasons, decoded strings): strip control, zero-width and bidi
 characters, replace URLs, collapse whitespace, cap the length. The result is still untrusted: show it as data only.</p>
 <h3 id="describeError">describeError<a class="anchor" href="#describeError" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts#L207" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts#L207" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> describeError(input: unknown): DescribedError</code></pre></div>
 <p>Classify an error and produce a message that is safe to return. Never includes the transport URL, the request body,
 or any on-chain text in <code>message</code>. A revert reason, if there is one, is returned separately in <code>untrusted</code>.</p>
@@ -429,27 +429,27 @@ or any on-chain text in <code>message</code>. A revert reason, if there is one, 
 <p>What Wrackline does NOT guarantee. Every surface (SDK docs, MCP tool results, API responses, the agent skill) must
 carry these. They live here so no surface can drop them quietly. Each is observed or enforced, not hypothetical.</p>
 <h3 id="LIMITS">LIMITS<a class="anchor" href="#LIMITS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L5" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L5" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> LIMITS = [ … ]</code></pre></div>
 <p>What Wrackline does NOT guarantee. Every surface (SDK docs, MCP tool results, API responses, the agent skill) must
 carry these. They live here so no surface can drop them quietly. Each is observed or enforced, not hypothetical.</p>
 <h3 id="LimitId">LimitId<a class="anchor" href="#LimitId" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L45" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L45" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> LimitId = (<span class="k">typeof</span> LIMITS)[number][<span class="s">&quot;id&quot;</span>]</code></pre></div>
 <p>The id of one of the <a href="types-errors.html#LIMITS"><code>LIMITS</code></a>.</p>
 <h3 id="limitTexts">limitTexts<a class="anchor" href="#limitTexts" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L48" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L48" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> limitTexts(): string[]</code></pre></div>
 <p>The limits as plain strings, for surfaces that want a flat list.</p>
 <h3 id="OBSERVED_REACT_COST_PER_EVENT_WEI">OBSERVED_REACT_COST_PER_EVENT_WEI<a class="anchor" href="#OBSERVED_REACT_COST_PER_EVENT_WEI" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts#L57" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts#L57" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> OBSERVED_REACT_COST_PER_EVENT_WEI = 20_000_000_000_000_000n</code></pre></div>
 <p>Observed cost of one <code>react()</code> on Reactive Lasna, in REACT wei. Four live measurements:
 0.0172 and 0.0154 (funded watches), 0.0188 (the first run of an unfunded watch), 0.0154 (event 3 of the same).
 Used only for the &quot;events remaining&quot; estimate. It is an estimate, not a quote.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts">packages/sdk/src/types.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts">packages/sdk/src/prepared.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts">packages/sdk/src/errors.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts">packages/sdk/src/limits.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="types-errors.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/types.ts">packages/sdk/src/types.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/prepared.ts">packages/sdk/src/prepared.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/errors.ts">packages/sdk/src/errors.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/limits.ts">packages/sdk/src/limits.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="types-errors.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="events-ids.html"><span class="micro muted">Previous</span><b>Events and ids</b></a><a class="card lift pn-next" href="../mcp-tools.html"><span class="micro muted">Next</span><b>MCP tools</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#types">types.ts</a></li><li class="d3"><a href="#PreparedTx">PreparedTx</a></li><li class="d3"><a href="#Severity">Severity</a></li><li class="d3"><a href="#SEVERITY_RANK">SEVERITY_RANK</a></li><li class="d3"><a href="#worstSeverity">worstSeverity</a></li><li class="d3"><a href="#isHealthy">isHealthy</a></li><li class="d3"><a href="#Finding">Finding</a></li><li class="d3"><a href="#DiagnosisBase">DiagnosisBase</a></li><li class="d3"><a href="#CheckStatus">CheckStatus</a></li><li class="d3"><a href="#CheckRow">CheckRow</a></li><li class="d2"><a href="#prepared">prepared.ts</a></li><li class="d3"><a href="#TransactionRequestFields">TransactionRequestFields</a></li><li class="d3"><a href="#toTransactionRequest">toTransactionRequest</a></li><li class="d2"><a href="#errors">errors.ts</a></li><li class="d3"><a href="#WracklineErrorCode">WracklineErrorCode</a></li><li class="d3"><a href="#WracklineErrorJSON">WracklineErrorJSON</a></li><li class="d3"><a href="#WracklineError">WracklineError</a></li><li class="d3"><a href="#isWracklineError">isWracklineError</a></li><li class="d3"><a href="#jsonReplacer">jsonReplacer</a></li><li class="d3"><a href="#toJSONSafe">toJSONSafe</a></li><li class="d3"><a href="#ErrorCode">ErrorCode</a></li><li class="d3"><a href="#DescribedError">DescribedError</a></li><li class="d3"><a href="#scrubErrorText">scrubErrorText</a></li><li class="d3"><a href="#cleanUntrustedText">cleanUntrustedText</a></li><li class="d3"><a href="#describeError">describeError</a></li><li class="d2"><a href="#limits">limits.ts</a></li><li class="d3"><a href="#LIMITS">LIMITS</a></li><li class="d3"><a href="#LimitId">LimitId</a></li><li class="d3"><a href="#limitTexts">limitTexts</a></li><li class="d3"><a href="#OBSERVED_REACT_COST_PER_EVENT_WEI">OBSERVED_REACT_COST_PER_EVENT_WEI</a></li></ul></nav></aside>
@@ -479,7 +479,7 @@ Used only for the &quot;events remaining&quot; estimate. It is an estimate, not 
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

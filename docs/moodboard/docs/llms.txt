@@ -2,7 +2,7 @@
 
 > Wrackline is one reactive stack on Reactive Network used three ways: an event proven on one chain releases a pre-funded payout on another, a decision or a detector freezes guarded contracts cross-chain, and obligations are netted on Lasna so only the difference moves. Testnet only (Ethereum Sepolia, Base Sepolia, Reactive Lasna), not independently audited, and one operator controls every contract.
 
-These docs are built from the `devtools-webapp` branch at 76cd8e2. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
+These docs are built from the `main` branch at 19ac5a0. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
 
 ## Get started
 
@@ -14,7 +14,7 @@ These docs are built from the `devtools-webapp` branch at 76cd8e2. Every page ha
 
 ## Learn
 
-- [How release works](learn/release.md): A sponsor locks a payout on Base Sepolia. When the matching event is proven on another chain, anyone can release it to the beneficiary. If no event comes, the sponsor reclaims.
+- [How release works](learn/release.md): A sponsor locks a payout on Base Sepolia. When the matching event happens on another chain, the callback records the proof and pays the beneficiary in the same transaction. If no event comes, the sponsor reclaims.
 - [How freeze works](learn/freeze.md): A guardian's decision, or a detector's rule breach, on one chain freezes guarded contracts on another. Freezing is fast and cross-chain; unfreezing is slow and local.
 - [How net works](learn/net.md): Debtors deposit, then register what they owe, which locks the amount. The engine on Lasna nets the epoch, and the vault moves only the difference out of the locks.
 - [Reactive Network basics](learn/reactive-network.md): The parts of Reactive Network this stack depends on (Lasna, subscriptions, the callback proxy, REACT funding) and the failure that comes with them, silent debt.

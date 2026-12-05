@@ -2,7 +2,7 @@
 
 > Deploy your own stack on the three testnets and drive a live end-to-end run. The runbook has every command; this page is the map.
 
-The full procedure is [`docs/RUNBOOK.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/RUNBOOK.md). Every step there has a check, and you don't move on until
+The full procedure is [`docs/RUNBOOK.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/RUNBOOK.md). Every step there has a check, and you don't move on until
 it passes. These are the steps behind the 2026-12-05 [native runs](../evidence/native.md). This page says what each part is for and which tool
 deploys it.
 

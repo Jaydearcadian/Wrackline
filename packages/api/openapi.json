@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Wrackline API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "HTTP API over the Wrackline SDK. **Testnet only. Not audited.** It never signs, never holds a key, and never accepts an RPC URL from a caller. Reads and `prepare` routes (UNSIGNED transactions for your own wallet) are always on. The one write route, `POST /v1/transactions/send`, is **off unless the operator enables it**, and when on it broadcasts only a transaction you already signed, only to allowlisted functions of allowlisted contracts. The intended flow is prepare, simulate, sign in your own wallet, send, then read the transaction.\n\nEvery 200 response carries `limits`. Repeat them: ROUTED is not SETTLED; absent events cannot be detected; callback delivery has no acknowledgement; commit BEFORE the event; a watch or gate that owes money goes silent and missed events are not replayed. The live origins (SettlementDesk, SagaDesk) are Wrackline's own demo contracts, deployed and driven by the same operator, so they are not independent.\n\nOperational limits: each client has a read budget (default 120 units, refilled at 2 per second; heavy routes such as `/v1/receipts`, `/v1/clearing/epoch` and `/v1/monitor` cost more, see each operation). A spent budget is 429 with `Retry-After`. Every request has a deadline (15 s by default; 30 to 90 s for the routes that walk block windows; 504 `deadline_exceeded`). The Host header must be one the operator allows (default loopback only; 403 `host_not_allowed`), and a cross-origin POST must come from a listed origin (403 `origin_not_allowed`).",
     "license": {
       "name": "MIT"

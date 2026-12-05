@@ -101,7 +101,7 @@ will be delivered.
 | `reactive-funded` | ok | `fundingFindings` (inside the breaker and clearing diagnoses) |
 | `watch-funded` | ok | `diagnoseWatch` |
 
-Read from the SDK source at 76cd8e2. The codes that matter most:
+Read from the SDK source at 19ac5a0. The codes that matter most:
 
 - **`watch-in-debt`, `reactive-in-debt`:** owes REACT and receives no further events, with no error. Missed events are
   not replayed. Fix: `depositTo(address)` on the system contract (`prepareDepositToWatch` works for any reactive contract).

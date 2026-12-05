@@ -43,7 +43,7 @@ export function createWracklineServer(opts: ServerOptions = {}): McpServer {
   const base = makeToolContext(opts);
   const log = opts.logger ?? silentLogger;
   const timeout = opts.toolTimeoutMs ?? 120_000;
-  const server = new McpServer({ name: "wrackline", version: "0.1.0" }, { instructions: SERVER_INSTRUCTIONS });
+  const server = new McpServer({ name: "wrackline", version: "0.2.0" }, { instructions: SERVER_INSTRUCTIONS });
   for (const t of TOOLS) {
     if (t.kind === "write" && !write) continue; // not even listed when writes are off
     server.registerTool(

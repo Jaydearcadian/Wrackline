@@ -1,6 +1,6 @@
 # How release works
 
-> A sponsor locks a payout on Base Sepolia. When the matching event is proven on another chain, anyone can release it to the beneficiary. If no event comes, the sponsor reclaims.
+> A sponsor locks a payout on Base Sepolia. When the matching event happens on another chain, the callback records the proof and pays the beneficiary in the same transaction. If no event comes, the sponsor reclaims.
 
 Two contracts do the work. `WracklineWatch` is a reactive contract on Reactive Lasna (chain 5318007). `WracklineGate`
 is a callback contract on Base Sepolia (84532) that holds the payouts. A contract can't be both reactive and a callback
@@ -11,17 +11,18 @@ receiver, so the split is structural.
 1. **Commit.** A sponsor calls `commit` on the gate with the origin chain, origin contract and `key` (the origin event's `topic1`: a `SettlementDesk` obligation id or a `SagaDesk` saga id), a beneficiary, a token, an amount, a minimum origin amount, `reclaimAfter` and, optionally, `requiredTopic0`. The gate pulls exactly `amount` of the token. The sponsor is whoever sends `commit`.
 2. **The origin event.** `SettlementExecuted` from `SettlementDesk` on Ethereum Sepolia, or `SagaRecovered` or `SagaRolledBack` from `SagaDesk` on Base Sepolia. The desk derives the key from the sender, so only the debtor or agent can emit an event with that key.
 3. **The watch reacts.** Reactive Network calls `react()` on the watch. It counts the log (`Seen`), checks it, and requests one callback to the gate (`Requested`).
-4. **Proven.** The callback reaches `route` on the gate through Reactive's callback proxy. The gate checks the caller is the proxy and that the injected sender is its watch, then records a **proof** of the origin log and emits `Proven`. It touches no token.
-5. **Release.** Anyone sends `release(commitmentId, eventId)`. The gate checks the proof against the commitment, pays the beneficiary and emits `Wracklined`, the receipt.
+4. **Proven.** The callback reaches `route` on the gate through Reactive's callback proxy. The gate checks the caller is the proxy and that the injected sender is its watch, then records a **proof** of the origin log and emits `Proven`.
+5. **Paid, in the same transaction.** `route` then pays the funded commitments the proof releases (newest first, at most four per callback, looking at no more than sixteen) and emits `Wracklined`, the receipt, and `AutoRelease`, a summary. Nobody sends a release. The transfer is gas-capped and falls back to escrow (`claim`), so a hostile token can't fail the callback.
 6. **Or reclaim.** If no matching proof is recorded, the sponsor calls `reclaim(commitmentId)` at or after `reclaimAfter`.
 
-The callback only records a proof. Someone must send `release`: the beneficiary, the sponsor, or any keeper. The SDK's
-`findProof` and `prepareRelease`, the MCP tool `wrackline_prepare_release` and `POST /v1/prepare/release` find the proof
-for you.
+`release(commitmentId, eventId)` is still there as the fallback, and anyone can send it. It pays a commitment the automatic
+payout did not reach: more than four were waiting on the same event, or the callback ran low on gas (the gate stops
+before it would run out). `AutoRelease` says so with `more = true`. The SDK's `findProof` and `prepareRelease`, the MCP
+tool `wrackline_prepare_release` and `POST /v1/prepare/release` find the proof for you.
 
 ## The watch: what `react()` does
 
-The order is fixed ([SPEC 3.2](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/SPEC.md)):
+The order is fixed ([SPEC 3.2](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/SPEC.md)):
 
 1. Only the system contract may call it.
 2. `seen += 1` and `Seen` is emitted **before any filtering**, so "no logs arrived" is different from "logs arrived and were skipped".

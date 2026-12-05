@@ -4,13 +4,13 @@
 
 Exported at the root.
 
-12 documented exports. Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts), [`packages/sdk/src/config.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts), [`packages/sdk/src/targets.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+12 documented exports. Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/deployments.ts), [`packages/sdk/src/config.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/config.ts), [`packages/sdk/src/targets.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/targets.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## deployments.ts
 
 ### DEPLOYMENTS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L11)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/deployments.ts#L11)
 
 ```ts
 const DEPLOYMENTS = { … }
@@ -22,7 +22,7 @@ has had an independent audit. Earlier deployments are in [`RETIRED_DEPLOYMENTS`]
 
 ### Deployments
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L101)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/deployments.ts#L104)
 
 ```ts
 type Deployments = typeof DEPLOYMENTS
@@ -32,7 +32,7 @@ The exact type of the recorded deployment. For your own deployment use the wider
 
 ### DELIVER_CALLBACK_SELECTOR
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L104)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/deployments.ts#L107)
 
 ```ts
 const DELIVER_CALLBACK_SELECTOR = "0x8d1f0fa1"
@@ -42,7 +42,7 @@ Selector of the callback proxy's delivery entry point, `deliverCallback(uint8,by
 
 ### RETIRED_DEPLOYMENTS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L112)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/deployments.ts#L115)
 
 ```ts
 const RETIRED_DEPLOYMENTS = …
@@ -57,7 +57,7 @@ SettlementDesk whose ids did not bind the creditor and token (`nativeV1`, audit 
 
 ### Deployment
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L20)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/config.ts#L20)
 
 ```ts
 interface Deployment
@@ -89,7 +89,7 @@ Sepolia and your reactive contracts on Lasna.
 
 ### DeploymentOptions
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L57)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/config.ts#L57)
 
 ```ts
 interface DeploymentOptions
@@ -103,7 +103,7 @@ The option every deployment-aware SDK function accepts. Omit it to use [`DEPLOYM
 
 ### resolveDeployment
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L63)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/config.ts#L63)
 
 ```ts
 function resolveDeployment(opts?: DeploymentOptions): Deployment
@@ -113,7 +113,7 @@ The deployment to use: the caller's, or the recorded default.
 
 ### defineDeployment
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L96)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/config.ts#L96)
 
 ```ts
 function defineDeployment<T extends Deployment>(d: T): Readonly<T>
@@ -140,7 +140,7 @@ const report = await monitorAll(clients, { deployments: mine });
 
 ### KnownTarget
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts#L8)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/targets.ts#L8)
 
 ```ts
 interface KnownTarget
@@ -156,7 +156,7 @@ A contract an operator vouches for in addition to the deployment (for example th
 
 ### TargetCheckOptions
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts#L16)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/targets.ts#L16)
 
 ```ts
 interface TargetCheckOptions extends DeploymentOptions
@@ -171,7 +171,7 @@ Options for [`checkPreparedTarget`](deployments-config.md#checkPreparedTarget).
 
 ### TargetCheck
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts#L24)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/targets.ts#L24)
 
 ```ts
 interface TargetCheck
@@ -190,7 +190,7 @@ What [`checkPreparedTarget`](deployments-config.md#checkPreparedTarget) found ab
 
 ### checkPreparedTarget
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts#L49)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/targets.ts#L49)
 
 ```ts
 function checkPreparedTarget(tx: Pick<PreparedTx, "chain" | "to" | "data" | "value">, opts: TargetCheckOptions = {}): TargetCheck

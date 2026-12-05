@@ -82,7 +82,7 @@ Only the third step, the proof, is automatic: Reactive Network records it and no
 <li><strong>Create the payout.</strong> Payouts, then Create a payout. Choose <strong>When a payment is made</strong>, leave the payer empty (that is you), keep the demo payee, check <strong>Who is who</strong>, and sign: allow the gate to take the tUSD, then lock it.</li>
 <li><strong>Make the payment, as the payer.</strong> The page now shows the payout&#39;s timeline, with a badge on each step saying who acts, and a <strong>Make it happen</strong> panel. Make the payment there: your wallet switches to Ethereum Sepolia and signs approve, then pay.</li>
 <li><strong>Watch the proof land.</strong> The timeline&#39;s third step turns green, usually seconds after the payment&#39;s block. Reactive Network carried the event; nobody ran a bot and you sign nothing.</li>
-<li><strong>Release it.</strong> Press Release under the timeline. Any account may send it, and it can only pay the recipient. The receipt is in that transaction.</li>
+<li><strong>Check the money arrived.</strong> The timeline&#39;s last step turns green on its own, and My payouts shows <strong>Paid automatically</strong>. The same callback that recorded the proof paid the recipient, so you sign nothing. Only if more than four payouts waited on the same event is a release click needed.</li>
 </ol>
 </div><p>If the payment is never made, you can take the payout back after the time you chose, from My payouts.</p>
 <h2 id="job">2. A payout that waits for a job to end<a class="anchor" href="#job" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -91,7 +91,7 @@ Only the third step, the proof, is automatic: Reactive Network records it and no
 <li><strong>Create the payout.</strong> Choose <strong>When a job ends a certain way</strong> and <strong>is recovered</strong>. Review and lock.</li>
 <li><strong>Start the job.</strong> In Make it happen, start it: 1 tUSD goes into escrow on Base Sepolia for up to an hour.</li>
 <li><strong>End it as recovered.</strong> Before you sign, the page says whether the ending releases the payout. &quot;Completed&quot; never does.</li>
-<li><strong>Release it</strong>, as for a payment.</li>
+<li><strong>Check the money arrived</strong>, as for a payment: it is paid in the same step as the proof.</li>
 </ol>
 </div><h2 id="freeze">3. Freeze a vault on another chain<a class="anchor" href="#freeze" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>About 12 minutes, 10 of them waiting. The playground breaker is public.</p>
@@ -112,7 +112,7 @@ Only the third step, the proof, is automatic: Reactive Network records it and no
 what Wrackline does not guarantee. The same flows from code: <a href="try-it.html">Try the live stack</a>.</p>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/get-started/app-guide.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/apps/web/src/pages/Guide.tsx">apps/web/src/pages/Guide.tsx</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/apps/web/src/pages/payouts/NewPayout.tsx">apps/web/src/pages/payouts/NewPayout.tsx</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/apps/web/src/pages/Playground.tsx">apps/web/src/pages/Playground.tsx</a> · <a href="app-guide.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/get-started/app-guide.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/apps/web/src/pages/Guide.tsx">apps/web/src/pages/Guide.tsx</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/apps/web/src/pages/payouts/NewPayout.tsx">apps/web/src/pages/payouts/NewPayout.tsx</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/apps/web/src/pages/Playground.tsx">apps/web/src/pages/Playground.tsx</a> · <a href="app-guide.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="what-is-wrackline.html"><span class="micro muted">Previous</span><b>What Wrackline is</b></a><a class="card lift pn-next" href="quickstart.html"><span class="micro muted">Next</span><b>Quickstart</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#setup">0. Get set up</a></li><li class="d2"><a href="#bill">1. A payout that waits for a payment</a></li><li class="d2"><a href="#job">2. A payout that waits for a job to end</a></li><li class="d2"><a href="#freeze">3. Freeze a vault on another chain</a></li><li class="d2"><a href="#net">4. Net debts</a></li><li class="d2"><a href="#check">5. Check it yourself</a></li></ul></nav></aside>
@@ -142,7 +142,7 @@ what Wrackline does not guarantee. The same flows from code: <a href="try-it.htm
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

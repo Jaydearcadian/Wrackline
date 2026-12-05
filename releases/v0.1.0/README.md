@@ -1,5 +1,9 @@
 # Wrackline v0.1.0 (testnet)
 
+**This is the first release.** The latest npm version is 0.2.0, which targets the auto gate (the callback pays the
+recipient). The files here are 0.1.0, for the earlier gate, where a separate `release` paid. To install exactly this
+release: `npm i @wrackline/sdk@0.1.0 viem`.
+
 The SDK, MCP server and HTTP API are on npm:
 
 ```bash

@@ -1,5 +1,12 @@
 # Submission
 
+> **Updated after the submission (2026-12-05, evening).** What was submitted is tagged
+> [`submitted-2026-12-05`](https://github.com/Jaydearcadian/Wrackline/tree/submitted-2026-12-05). `main` now also has v2:
+> a gate that pays the matching commitments inside the callback (`WracklineGateAuto`, 16 more tests, first live run
+> `auto-n1`), a freeze page with an on-chain stopwatch, and a landing page that leads with the freeze. The earlier gate,
+> watch and every run below still exist and are unchanged: they are `releaseV2` in the SDK. The addresses and loops in
+> this file are the ones submitted.
+
 Reactive Omni Buildathon. Cutoff **2026-12-05 21:00 WAT (20:00 UTC)**.
 
 ## Checklist

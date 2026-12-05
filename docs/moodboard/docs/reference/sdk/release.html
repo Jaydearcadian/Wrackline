@@ -65,30 +65,30 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Release</h1><p class="lead">SDK reference: wrackline.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#wrackline">wrackline.ts</a></li><li class="d3"><a href="#systemContractAbi">systemContractAbi</a></li><li class="d3"><a href="#callbackProxyAbi">callbackProxyAbi</a></li><li class="d3"><a href="#COMMITMENT_STATUS">COMMITMENT_STATUS</a></li><li class="d3"><a href="#CommitmentStatus">CommitmentStatus</a></li><li class="d3"><a href="#ANY_OUTCOME">ANY_OUTCOME</a></li><li class="d3"><a href="#Commitment">Commitment</a></li><li class="d3"><a href="#getCommitment">getCommitment</a></li><li class="d3"><a href="#getCommitmentById">getCommitmentById</a></li><li class="d3"><a href="#GateState">GateState</a></li><li class="d3"><a href="#MAX_ENUMERATED">MAX_ENUMERATED</a></li><li class="d3"><a href="#ProxyFunding">ProxyFunding</a></li><li class="d3"><a href="#getProxyFunding">getProxyFunding</a></li><li class="d3"><a href="#proxyFundingFindings">proxyFundingFindings</a></li><li class="d3"><a href="#getGateState">getGateState</a></li><li class="d3"><a href="#WatchOriginInfo">WatchOriginInfo</a></li><li class="d3"><a href="#WatchState">WatchState</a></li><li class="d3"><a href="#getWatchState">getWatchState</a></li><li class="d3"><a href="#Diagnosis">Diagnosis</a></li><li class="d3"><a href="#diagnoseWatch">diagnoseWatch</a></li><li class="d3"><a href="#CommitParams">CommitParams</a></li><li class="d3"><a href="#outcomeLabel">outcomeLabel</a></li><li class="d3"><a href="#commitmentIdForParams">commitmentIdForParams</a></li><li class="d3"><a href="#prepareCommit">prepareCommit</a></li><li class="d3"><a href="#Proof">Proof</a></li><li class="d3"><a href="#getProof">getProof</a></li><li class="d3"><a href="#ReleaseBlocker">ReleaseBlocker</a></li><li class="d3"><a href="#ReleaseCheck">ReleaseCheck</a></li><li class="d3"><a href="#checkRelease">checkRelease</a></li><li class="d3"><a href="#ProofCandidate">ProofCandidate</a></li><li class="d3"><a href="#ProofSearch">ProofSearch</a></li><li class="d3"><a href="#PROOF_SCAN_MAX_WINDOWS">PROOF_SCAN_MAX_WINDOWS</a></li><li class="d3"><a href="#getReleasingProof">getReleasingProof</a></li><li class="d3"><a href="#findProof">findProof</a></li><li class="d3"><a href="#prepareRelease">prepareRelease</a></li><li class="d3"><a href="#prepareReclaim">prepareReclaim</a></li><li class="d3"><a href="#prepareClaim">prepareClaim</a></li><li class="d3"><a href="#prepareDepositToWatch">prepareDepositToWatch</a></li><li class="d3"><a href="#prepareDepositToGate">prepareDepositToGate</a></li><li class="d3"><a href="#prepareCoverDebt">prepareCoverDebt</a></li></ul></nav></details>
       <p>Exported at the root (<code>import { prepareCommit } from &quot;@wrackline/sdk&quot;</code>) and as the <code>wrackline</code> namespace.</p>
-<p>39 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts" class="ext"><code>packages/sdk/src/wrackline.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>39 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts" class="ext"><code>packages/sdk/src/wrackline.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="wrackline">wrackline.ts<a class="anchor" href="#wrackline" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="systemContractAbi">systemContractAbi<a class="anchor" href="#systemContractAbi" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L14" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L14" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> systemContractAbi = [ … ]</code></pre></div>
 <p>Minimal ABI for the Reactive system contract. <code>debt</code> and <code>reserves</code> are the failure detector&#39;s two reads.</p>
 <h3 id="callbackProxyAbi">callbackProxyAbi<a class="anchor" href="#callbackProxyAbi" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L21" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L21" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> callbackProxyAbi = [ … ]</code></pre></div>
 <p>Minimal ABI for the callback proxy on the destination chain.</p>
 <h3 id="COMMITMENT_STATUS">COMMITMENT_STATUS<a class="anchor" href="#COMMITMENT_STATUS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L28" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L28" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> COMMITMENT_STATUS = [<span class="s">&quot;None&quot;</span>, <span class="s">&quot;Funded&quot;</span>, <span class="s">&quot;Released&quot;</span>, <span class="s">&quot;Reclaimed&quot;</span>]</code></pre></div>
 <p>The gate&#39;s commitment statuses, indexed by the on-chain enum value.</p>
 <h3 id="CommitmentStatus">CommitmentStatus<a class="anchor" href="#CommitmentStatus" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L30" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L30" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> CommitmentStatus = (<span class="k">typeof</span> COMMITMENT_STATUS)[number]</code></pre></div>
 <p>One of <a href="release.html#COMMITMENT_STATUS"><code>COMMITMENT_STATUS</code></a>.</p>
 <h3 id="ANY_OUTCOME">ANY_OUTCOME<a class="anchor" href="#ANY_OUTCOME" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L33" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L33" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> ANY_OUTCOME: Hex</code></pre></div>
 <p><code>requiredTopic0</code> meaning &quot;any watched event for the key releases this commitment&quot;.</p>
 <h3 id="Commitment">Commitment<a class="anchor" href="#Commitment" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L36" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L36" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Commitment</code></pre></div>
 <p>One commitment on a gate, as <code>getCommitment</code> reads it. Amounts are in the payout token&#39;s base units.</p>
 <div class="table-wrap"><table>
@@ -157,7 +157,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tbody></table>
 </div>
 <h3 id="getCommitment">getCommitment<a class="anchor" href="#getCommitment" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L68" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L68" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getCommitment(
   clients: Clients,
   args: { gate: Address; originChainId: number | bigint; originContract: Address; key: Hex; sponsor: Address; requiredTopic0?: bigint | Hex },
@@ -166,11 +166,11 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 obligation id or a SagaDesk saga id. <code>sponsor</code> is the account that sent <code>commit</code>; <code>requiredTopic0</code> is what it committed
 with (default 0, any outcome).</p>
 <h3 id="getCommitmentById">getCommitmentById<a class="anchor" href="#getCommitmentById" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L77" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L77" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getCommitmentById(clients: Clients, gate: Address, commitmentId: Hex): Promise&lt;Commitment&gt;</code></pre></div>
 <p>Read one commitment by its id (see <code>commitmentIdOf</code>). A commitment that was never made reads as <code>status: &quot;None&quot;</code>.</p>
 <h3 id="GateState">GateState<a class="anchor" href="#GateState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L104" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L104" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> GateState</code></pre></div>
 <p>A gate&#39;s configuration and callback funding, as <code>getGateState</code> reads it.</p>
 <div class="table-wrap"><table>
@@ -219,11 +219,11 @@ with (default 0, any outcome).</p>
 </tbody></table>
 </div>
 <h3 id="MAX_ENUMERATED">MAX_ENUMERATED<a class="anchor" href="#MAX_ENUMERATED" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L119" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L119" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> MAX_ENUMERATED = 32</code></pre></div>
 <p>How many entries of an on-chain list (origins, destinations) are read at most. The count comes from a contract the caller names.</p>
 <h3 id="ProxyFunding">ProxyFunding<a class="anchor" href="#ProxyFunding" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L126" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L126" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ProxyFunding</code></pre></div>
 <p>Callback funding of any destination-side reactive callback contract (a gate, a breaker receiver, a settlement vault).
 They all extend AbstractCallback and pay the Base Sepolia callback proxy for every callback. One that owes the proxy
@@ -250,22 +250,22 @@ receives no callbacks, with no error anywhere.</p>
 </tbody></table>
 </div>
 <h3 id="getProxyFunding">getProxyFunding<a class="anchor" href="#getProxyFunding" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L136" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L136" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getProxyFunding(clients: Clients, contract: Address, opts?: DeploymentOptions): Promise&lt;ProxyFunding&gt;</code></pre></div>
 <p>Read a contract&#39;s ETH balance and its debt and reserves at the Base Sepolia callback proxy. A failed proxy read is <code>null</code>.</p>
 <h3 id="proxyFundingFindings">proxyFundingFindings<a class="anchor" href="#proxyFundingFindings" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L155" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L155" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> proxyFundingFindings(role: string, label: string, p: ProxyFunding, silentMeaning: string): Finding[]</code></pre></div>
 <p>Findings for a callback contract&#39;s funding at the proxy. Codes are <code>&lt;role&gt;-in-debt</code> (critical), <code>&lt;role&gt;-unfunded</code>
 (warning: no ETH and no reserves) and <code>&lt;role&gt;-proxy-unverified</code> (warning: the debt or reserves could not be read, so
 the contract is not known to be able to receive callbacks).</p>
 <h3 id="getGateState">getGateState<a class="anchor" href="#getGateState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L188" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L188" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getGateState(clients: Clients, gate: Address, opts?: DeploymentOptions): Promise&lt;GateState&gt;</code></pre></div>
 <p>Read a gate on Base Sepolia: its trusted callback sender, service provider, minimum reclaim delay, released count, ETH
 balance and its debt and reserves at the callback proxy. A contract with no code reads as <code>hasCode: false</code>.</p>
 <h3 id="WatchOriginInfo">WatchOriginInfo<a class="anchor" href="#WatchOriginInfo" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L206" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L206" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> WatchOriginInfo</code></pre></div>
 <p>One configured origin of a watch: which (chain, emitter, topic0) it reacts to.</p>
 <div class="table-wrap"><table>
@@ -298,7 +298,7 @@ balance and its debt and reserves at the callback proxy. A contract with no code
 </tbody></table>
 </div>
 <h3 id="WatchState">WatchState<a class="anchor" href="#WatchState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L215" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L215" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> WatchState</code></pre></div>
 <p>A watch&#39;s configuration, counters and REACT funding, as <code>getWatchState</code> reads it.</p>
 <div class="table-wrap"><table>
@@ -355,12 +355,12 @@ balance and its debt and reserves at the callback proxy. A contract with no code
 </tbody></table>
 </div>
 <h3 id="getWatchState">getWatchState<a class="anchor" href="#getWatchState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L248" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L248" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getWatchState(clients: Clients, watch: Address, opts?: DeploymentOptions): Promise&lt;WatchState&gt;</code></pre></div>
 <p>Read a watch on Lasna: active flag, bound gate, configured origins (at most <a href="release.html#MAX_ENUMERATED"><code>MAX_ENUMERATED</code></a>), counters, and its
 REACT balance, reserves and debt at the system contract.</p>
 <h3 id="Diagnosis">Diagnosis<a class="anchor" href="#Diagnosis" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L280" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L280" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Diagnosis <span class="k">extends</span> DiagnosisBase</code></pre></div>
 <p>The result of <a href="release.html#diagnoseWatch"><code>diagnoseWatch</code></a>.</p>
 <div class="table-wrap"><table>
@@ -389,7 +389,7 @@ REACT balance, reserves and debt at the system contract.</p>
 </tbody></table>
 </div>
 <h3 id="diagnoseWatch">diagnoseWatch<a class="anchor" href="#diagnoseWatch" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L299" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L299" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> diagnoseWatch(clients: Clients, watch: Address, gate?: Address, opts?: DeploymentOptions): Promise&lt;Diagnosis&gt;</code></pre></div>
 <p>Diagnose a watch, and optionally the gate it should be bound to. This is the detector for the failure the primitive
 hides: a contract that owes money silently stops receiving events, with no error anywhere.</p>
@@ -397,7 +397,7 @@ hides: a contract that owes money silently stops receiving events, with no error
 0.0188 REACT. Every later event was lost without any error. A watch &quot;funded just enough for one event&quot; therefore
 looks healthy until the second. This function flags both the debt and the empty-funds precursor.</p>
 <h3 id="CommitParams">CommitParams<a class="anchor" href="#CommitParams" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L385" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L385" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> CommitParams</code></pre></div>
 <p>Parameters of <a href="release.html#prepareCommit"><code>prepareCommit</code></a>.</p>
 <div class="table-wrap"><table>
@@ -450,22 +450,22 @@ looks healthy until the second. This function flags both the debt and the empty-
 </tbody></table>
 </div>
 <h3 id="outcomeLabel">outcomeLabel<a class="anchor" href="#outcomeLabel" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L414" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L414" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> outcomeLabel(topic0: Hex | bigint): string</code></pre></div>
 <p>A human name for a topic0, when it is one of the origin events this stack knows.</p>
 <h3 id="commitmentIdForParams">commitmentIdForParams<a class="anchor" href="#commitmentIdForParams" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L424" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L424" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> commitmentIdForParams(p: Pick&lt;CommitParams, <span class="s">&quot;originChainId&quot;</span> | <span class="s">&quot;originContract&quot;</span> | <span class="s">&quot;key&quot;</span> | <span class="s">&quot;sponsor&quot;</span> | <span class="s">&quot;requiredTopic0&quot;</span>&gt;): Hex</code></pre></div>
 <p>The id <code>commit</code> will assign for these parameters: bound to <code>p.sponsor</code> and <code>p.requiredTopic0</code>.</p>
 <h3 id="prepareCommit">prepareCommit<a class="anchor" href="#prepareCommit" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L435" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L435" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareCommit(gate: Address, p: CommitParams): PreparedTx[]</code></pre></div>
 <p>Two transactions: approve the token for the gate, then commit. COMMIT BEFORE THE ORIGIN EVENT. Both must be sent by
 <code>p.sponsor</code>: the commitment id (in the commit&#39;s description; also <a href="release.html#commitmentIdForParams"><code>commitmentIdForParams</code></a>) is bound to it.</p>
 <p><strong>Throws:</strong> <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> <code>INVALID_ARGUMENT</code> for an amount outside uint128, a negative minimum, a <code>reclaimAfter</code>
 outside uint64, a missing sponsor or a malformed <code>requiredTopic0</code>.</p>
 <h3 id="Proof">Proof<a class="anchor" href="#Proof" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L476" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L476" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Proof</code></pre></div>
 <p>A proof the gate recorded for one delivered origin log, as <a href="release.html#getProof"><code>getProof</code></a> reads it (<code>proofOf(eventId)</code>).</p>
 <div class="table-wrap"><table>
@@ -506,15 +506,15 @@ outside uint64, a missing sponsor or a malformed <code>requiredTopic0</code>.</p
 </tbody></table>
 </div>
 <h3 id="getProof">getProof<a class="anchor" href="#getProof" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L492" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L492" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getProof(clients: Clients, gate: Address, eventId: Hex): Promise&lt;Proof&gt;</code></pre></div>
 <p>Read the proof the gate holds for an origin log (<code>proofOf</code>). One that was never delivered reads <code>exists: false</code>.</p>
 <h3 id="ReleaseBlocker">ReleaseBlocker<a class="anchor" href="#ReleaseBlocker" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L499" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L499" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> ReleaseBlocker = <span class="s">&quot;NotFunded&quot;</span> | <span class="s">&quot;NotProven&quot;</span> | <span class="s">&quot;WrongKey&quot;</span> | <span class="s">&quot;WrongOutcome&quot;</span> | <span class="s">&quot;ProvenBeforeCommit&quot;</span> | <span class="s">&quot;BelowMinimum&quot;</span></code></pre></div>
 <p>Why <code>release(commitment, proof)</code> would revert, by the gate&#39;s error name. Same order as the contract checks them.</p>
 <h3 id="ReleaseCheck">ReleaseCheck<a class="anchor" href="#ReleaseCheck" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L502" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L502" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ReleaseCheck</code></pre></div>
 <p>The result of <a href="release.html#checkRelease"><code>checkRelease</code></a>.</p>
 <div class="table-wrap"><table>
@@ -535,12 +535,12 @@ outside uint64, a missing sponsor or a malformed <code>requiredTopic0</code>.</p
 </tbody></table>
 </div>
 <h3 id="checkRelease">checkRelease<a class="anchor" href="#checkRelease" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L512" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L512" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> checkRelease(c: Pick&lt;Commitment, <span class="s">&quot;status&quot;</span> | <span class="s">&quot;keyId&quot;</span> | <span class="s">&quot;requiredTopic0&quot;</span> | <span class="s">&quot;createdSeq&quot;</span> | <span class="s">&quot;minOriginAmount&quot;</span>&gt;, p: Pick&lt;Proof, <span class="s">&quot;exists&quot;</span> | <span class="s">&quot;keyId&quot;</span> | <span class="s">&quot;topic0&quot;</span> | <span class="s">&quot;seq&quot;</span> | <span class="s">&quot;originAmount&quot;</span>&gt;): ReleaseCheck</code></pre></div>
 <p>Would <code>release(commitment.commitmentId, proof.eventId)</code> succeed? Offline: the same checks, in the same order, as
 <code>WracklineGate.release</code>. Reads nothing. A passing check is not a promise: a reclaim can still land first.</p>
 <h3 id="ProofCandidate">ProofCandidate<a class="anchor" href="#ProofCandidate" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L526" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L526" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ProofCandidate</code></pre></div>
 <p>One <code>Proven</code> log found by <a href="release.html#findProof"><code>findProof</code></a>, with the stored proof it refers to.</p>
 <div class="table-wrap"><table>
@@ -569,7 +569,7 @@ outside uint64, a missing sponsor or a malformed <code>requiredTopic0</code>.</p
 </tbody></table>
 </div>
 <h3 id="ProofSearch">ProofSearch<a class="anchor" href="#ProofSearch" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L537" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L537" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ProofSearch</code></pre></div>
 <p>The result of <a href="release.html#findProof"><code>findProof</code></a>.</p>
 <div class="table-wrap"><table>
@@ -618,16 +618,16 @@ outside uint64, a missing sponsor or a malformed <code>requiredTopic0</code>.</p
 </tbody></table>
 </div>
 <h3 id="PROOF_SCAN_MAX_WINDOWS">PROOF_SCAN_MAX_WINDOWS<a class="anchor" href="#PROOF_SCAN_MAX_WINDOWS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L557" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L557" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> PROOF_SCAN_MAX_WINDOWS = 400</code></pre></div>
 <p>Default cap on <code>eth_getLogs</code> calls per findProof scan (400 windows of 200 blocks, about 4.4 hours of Base Sepolia).</p>
 <h3 id="getReleasingProof">getReleasingProof<a class="anchor" href="#getReleasingProof" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L563" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L563" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getReleasingProof(clients: Clients, gate: Address, commitmentId: Hex): Promise&lt;Hex | <span class="k">null</span>&gt;</code></pre></div>
 <p>The newest proof already on the gate that would release <code>commitmentId</code> now, read with one <code>releasingProofOf</code> call
 (audit R-01: the gate keeps a per-key proof list). <code>null</code> if none, or if the commitment is not Funded.</p>
 <h3 id="findProof">findProof<a class="anchor" href="#findProof" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L580" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L580" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> findProof(
   clients: Clients,
   gate: Address,
@@ -643,36 +643,36 @@ the commit (seq only grows, so nothing further back can match), at the floor (<c
 default 6 h), after <code>limit</code> candidates (default 20) or after <code>maxWindows</code> windows (default 400).</p>
 <p><strong>Throws:</strong> <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> <code>INVALID_ARGUMENT</code> if the commitment does not exist or an option is malformed.</p>
 <h3 id="prepareRelease">prepareRelease<a class="anchor" href="#prepareRelease" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L654" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L654" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareRelease(gate: Address, commitmentId: Hex, eventId: Hex): PreparedTx</code></pre></div>
 <p>An unsigned <code>release(commitmentId, eventId)</code>: pay a funded commitment&#39;s beneficiary against a recorded proof. Anyone
 may send it; it can only pay the commitment&#39;s beneficiary. Find <code>eventId</code> with <a href="release.html#findProof"><code>findProof</code></a>.</p>
 <h3 id="prepareReclaim">prepareReclaim<a class="anchor" href="#prepareReclaim" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L671" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L671" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareReclaim(gate: Address, commitmentId: Hex): PreparedTx</code></pre></div>
 <p>An unsigned <code>reclaim(commitmentId)</code>: return an unreleased commitment to its sponsor after <code>reclaimAfter</code>.</p>
 <h3 id="prepareClaim">prepareClaim<a class="anchor" href="#prepareClaim" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L681" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L681" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareClaim(gate: Address, token: Address): PreparedTx</code></pre></div>
 <p>An unsigned <code>claim(token)</code>: withdraw a payout that was credited to escrow because the direct transfer failed.</p>
 <h3 id="prepareDepositToWatch">prepareDepositToWatch<a class="anchor" href="#prepareDepositToWatch" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L695" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L695" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareDepositToWatch(watch: Address, valueWei: bigint, opts?: DeploymentOptions): PreparedTx</code></pre></div>
 <p>Fund a watch on Reactive Lasna through the system contract&#39;s <code>depositTo</code>. It repays debt first and credits the rest to
 reserves, which is what pays for later events. Verified live: depositing 1 REACT on a watch owing 0.0188 REACT left
 debt 0 and reserves 0.9812 REACT, exactly.</p>
 <h3 id="prepareDepositToGate">prepareDepositToGate<a class="anchor" href="#prepareDepositToGate" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L707" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L707" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareDepositToGate(gate: Address, valueWei: bigint, opts?: DeploymentOptions): PreparedTx</code></pre></div>
 <p>Fund a gate at the Base Sepolia callback proxy. It pays for every callback in ETH.</p>
 <h3 id="prepareCoverDebt">prepareCoverDebt<a class="anchor" href="#prepareCoverDebt" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L722" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L722" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareCoverDebt(chain: <span class="s">&quot;lasna&quot;</span> | <span class="s">&quot;baseSepolia&quot;</span>, contract: Address): PreparedTx</code></pre></div>
 <p>An unsigned <code>coverDebt()</code> on a reactive contract (Lasna) or a callback contract (Base Sepolia): settle its debt from its
 own balance. Note the argument order: chain first, unlike the other <code>prepare*</code> functions.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts">packages/sdk/src/wrackline.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="release.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts">packages/sdk/src/wrackline.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="release.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="../sdk.html"><span class="micro muted">Previous</span><b>SDK API</b></a><a class="card lift pn-next" href="evidence.html"><span class="micro muted">Next</span><b>Evidence and receipts</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#wrackline">wrackline.ts</a></li><li class="d3"><a href="#systemContractAbi">systemContractAbi</a></li><li class="d3"><a href="#callbackProxyAbi">callbackProxyAbi</a></li><li class="d3"><a href="#COMMITMENT_STATUS">COMMITMENT_STATUS</a></li><li class="d3"><a href="#CommitmentStatus">CommitmentStatus</a></li><li class="d3"><a href="#ANY_OUTCOME">ANY_OUTCOME</a></li><li class="d3"><a href="#Commitment">Commitment</a></li><li class="d3"><a href="#getCommitment">getCommitment</a></li><li class="d3"><a href="#getCommitmentById">getCommitmentById</a></li><li class="d3"><a href="#GateState">GateState</a></li><li class="d3"><a href="#MAX_ENUMERATED">MAX_ENUMERATED</a></li><li class="d3"><a href="#ProxyFunding">ProxyFunding</a></li><li class="d3"><a href="#getProxyFunding">getProxyFunding</a></li><li class="d3"><a href="#proxyFundingFindings">proxyFundingFindings</a></li><li class="d3"><a href="#getGateState">getGateState</a></li><li class="d3"><a href="#WatchOriginInfo">WatchOriginInfo</a></li><li class="d3"><a href="#WatchState">WatchState</a></li><li class="d3"><a href="#getWatchState">getWatchState</a></li><li class="d3"><a href="#Diagnosis">Diagnosis</a></li><li class="d3"><a href="#diagnoseWatch">diagnoseWatch</a></li><li class="d3"><a href="#CommitParams">CommitParams</a></li><li class="d3"><a href="#outcomeLabel">outcomeLabel</a></li><li class="d3"><a href="#commitmentIdForParams">commitmentIdForParams</a></li><li class="d3"><a href="#prepareCommit">prepareCommit</a></li><li class="d3"><a href="#Proof">Proof</a></li><li class="d3"><a href="#getProof">getProof</a></li><li class="d3"><a href="#ReleaseBlocker">ReleaseBlocker</a></li><li class="d3"><a href="#ReleaseCheck">ReleaseCheck</a></li><li class="d3"><a href="#checkRelease">checkRelease</a></li><li class="d3"><a href="#ProofCandidate">ProofCandidate</a></li><li class="d3"><a href="#ProofSearch">ProofSearch</a></li><li class="d3"><a href="#PROOF_SCAN_MAX_WINDOWS">PROOF_SCAN_MAX_WINDOWS</a></li><li class="d3"><a href="#getReleasingProof">getReleasingProof</a></li><li class="d3"><a href="#findProof">findProof</a></li><li class="d3"><a href="#prepareRelease">prepareRelease</a></li><li class="d3"><a href="#prepareReclaim">prepareReclaim</a></li><li class="d3"><a href="#prepareClaim">prepareClaim</a></li><li class="d3"><a href="#prepareDepositToWatch">prepareDepositToWatch</a></li><li class="d3"><a href="#prepareDepositToGate">prepareDepositToGate</a></li><li class="d3"><a href="#prepareCoverDebt">prepareCoverDebt</a></li></ul></nav></aside>
@@ -702,7 +702,7 @@ own balance. Note the argument order: chain first, unlike the other <code>prepar
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

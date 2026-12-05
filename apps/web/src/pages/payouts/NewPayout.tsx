@@ -33,8 +33,7 @@ function HowItWorks() {
   const steps: [string, string, string][] = [
     ["You lock the money", "From your wallet, on Base Sepolia. It sits in the Wrackline gate and can only go to the recipient you name.", "You sign"],
     ["The trigger happens", "A payment is made on Ethereum Sepolia, or a job ends on Base Sepolia. This is someone else's action, not yours.", "The payer or the agent signs"],
-    ["The proof is recorded", "Reactive Network sees the event and records the proof on Base Sepolia, usually 1 to 2 seconds after the event's block. No bot, no server, no signature.", "Automatic"],
-    ["The recipient is paid", "One transaction releases the money to the recipient. Any account can send it.", "One click, from any account"],
+    ["The proof is recorded and the money is sent", "Reactive Network sees the event and, in the same step on Base Sepolia, records the proof and pays the recipient. This usually lands 1 to 2 seconds after the event's block. No bot, no server, no signature, no release click.", "Automatic"],
   ];
   return (
     <Card title="How a payout works" className="wide">
@@ -43,7 +42,7 @@ function HowItWorks() {
           <li key={t}><b>{i + 1}. {t}</b> <span className={`tl-by${i === 2 ? " auto" : ""}`}>{by}</span><p>{text}</p></li>
         ))}
       </ol>
-      <p className="small muted">On testnet one wallet can play every role, so you can try it all alone, and you then sign steps 1, 2 and 4 yourself. In real use different people do those, and step 3 is the only part nobody touches.</p>
+      <p className="small muted">On testnet one wallet can play every role, so you can try it all alone, and you then sign steps 1 and 2 yourself. In real use different people do those, and step 3 is the part nobody touches. If more than four payouts wait on the same event, the rest need one release click, from any account.</p>
     </Card>
   );
 }

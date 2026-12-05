@@ -3,7 +3,7 @@
 > Every contract in the stack, where it runs, how its ids are derived, and its functions, events and errors from the generated ABIs.
 
 Solidity 0.8.30, EVM `cancun`, `reactive-lib-omni` v0.1.0. The function, event and error tables on the pages below are
-generated from the SDK's ABIs ([`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts), 15 contracts),
+generated from the SDK's ABIs ([`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts), 15 contracts),
 which are generated from the compiled contracts, so they can't drift. Addresses are on
 [Deployments](deployments.md).
 
@@ -58,7 +58,7 @@ The relay refuses all three: they are callback-proxy only.
 
 ## Invariants
 
-From [SPEC 5](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/SPEC.md), each enforced by a named test:
+From [SPEC 5](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/SPEC.md), each enforced by a named test:
 
 | # | Invariant |
 |---|---|
@@ -76,11 +76,11 @@ From [SPEC 5](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/do
 | I12 | A sponsor can't reclaim a commitment a recorded proof would release |
 
 The clearing invariants (conservation, full clearing, no inflation, exactly once, order independence, no payer short,
-vault solvency, nothing locked forever) are in [`docs/CLEARING_DESIGN.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/CLEARING_DESIGN.md).
+vault solvency, nothing locked forever) are in [`docs/CLEARING_DESIGN.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/CLEARING_DESIGN.md).
 
 ## Deploy cost
 
-Measured by `test/DeployGas.t.sol` ([CONTRACT_CHANGES](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md)). At 112 gwei, 1,000,000 gas
+Measured by `test/DeployGas.t.sol` ([CONTRACT_CHANGES](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/CONTRACT_CHANGES.md)). At 112 gwei, 1,000,000 gas
 is 0.112 REACT on Lasna. Lasna's own `subscribe` cost and any funding are extra.
 
 | Contract | Chain | Est. deploy gas | On Lasna |

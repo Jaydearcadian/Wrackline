@@ -65,8 +65,10 @@ export function FreezePage() {
   return (
     <div>
       <PageHead kicker="Freeze" title="Stop vaults on other chains, in seconds"
-        lede="A circuit breaker for contracts on other chains. A guardian's decision on Ethereum Sepolia, or a detector seeing a number go over its limit, makes Reactive Network freeze the guarded vault on Base Sepolia by itself, within seconds. Nobody has to be online for the freeze. Lifting it is a separate step on Base Sepolia that waits out a delay, so a stolen key can't undo it from far away." />
+        lede="A circuit breaker for contracts on other chains. Something trips on Ethereum Sepolia, and Reactive Network freezes the guarded vault on Base Sepolia by itself, within seconds. Nobody has to be online for the freeze. Lifting it waits out a delay, so a stolen key can't undo it from far away." />
       <Playground />
+      <details className="operator">
+      <summary><h2 className="inline-h">Operator tools: the live breakers</h2> <span className="muted small">the guardian's breaker and the detector, with roles, handover and funding</span></summary>
       <div className="section-head">
         <h2 className="h2">The live breakers</h2>
         <div className="page-tools">
@@ -187,6 +189,7 @@ export function FreezePage() {
       ) : (
         <p className="muted">{r.error ? "Couldn't read the breaker. We won't call it healthy." : "Reading…"}</p>
       )}
+      </details>
     </div>
   );
 }

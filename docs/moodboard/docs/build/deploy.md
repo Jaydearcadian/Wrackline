@@ -10,7 +10,7 @@ script/deploy.sh clearing     # ObligationLedger + SettlementVault (Base Sepolia
 ```
 
 All three paths were run against the live testnets on 2026-12-04 into a scratch directory. Those test stacks are not
-the recorded deployments. Every option is at the top of [`script/deploy.sh`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/script/deploy.sh) and in `.env.example`.
+the recorded deployments. Every option is at the top of [`script/deploy.sh`](https://github.com/Jaydearcadian/Wrackline/blob/main/script/deploy.sh) and in `.env.example`.
 
 ## Signing
 

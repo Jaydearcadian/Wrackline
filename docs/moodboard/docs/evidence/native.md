@@ -6,8 +6,8 @@ On 2026-12-05 every Wrackline stack was redeployed on Wrackline's own origin con
 Ethereum Sepolia, `SagaDesk` on Base Sepolia, and the `TestUSD` token (tUSD, 6 decimals) on both
 ([Origin contracts](../reference/contracts/origins.md)). The runs on this page started at 08:13 UTC that day. The
 campaign script appended every step to `deployments/campaign.jsonl` as soon as its hash was known, and
-`script/campaign-report.py` generates [`docs/evidence/native/SUMMARY.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/SUMMARY.md) from
-that ledger. Transcribed from [`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md) and the ledger.
+`script/campaign-report.py` generates [`docs/evidence/native/SUMMARY.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/SUMMARY.md) from
+that ledger. Transcribed from [`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md) and the ledger.
 
 > **What these runs are, and are not.** **One operator controls everything.** The same person deployed and drove Wrackline, both desks, TestUSD, the breaker
 > guardian, the metric emitter and all three clearing participants. The runs show the pieces working together on real

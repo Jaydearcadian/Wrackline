@@ -19,6 +19,7 @@ import { Config } from "./Config.sol";
 ///   SETTLEMENT_DUST        floor in the origin's units (default: 1000, 0.001 tUSD)
 ///   SAGA_DUST              floor in the origin's units (default: 1000, 0.001 tUSD)
 ///   WATCH_FUNDING          wei of REACT to fund with   (default: 5 ether)
+///   CALLBACK_GAS           gas to request per callback (default: 400000; use 1000000 for the auto gate, which pays in the callback)
 ///
 ///   forge script script/DeployWatch.s.sol --rpc-url https://lasna-rpc.rnk.dev/ --account <keystore-name> --broadcast
 ///
@@ -39,6 +40,10 @@ contract DeployWatch is Script {
         // forge-lint: disable-next-line(unsafe-typecast)
         uint128 sagaDust = uint128(sagaDustRaw);
         uint256 funding = vm.envOr("WATCH_FUNDING", uint256(5 ether));
+        uint256 cbGasRaw = vm.envOr("CALLBACK_GAS", uint256(Config.CALLBACK_GAS_LIMIT));
+        require(cbGasRaw >= 100_000 && cbGasRaw <= 5_000_000, "DeployWatch: CALLBACK_GAS out of range");
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 cbGas = uint64(cbGasRaw);
 
         WracklineWatch.Origin[] memory origins;
         bytes32 m = keccak256(bytes(mode));
@@ -63,7 +68,7 @@ contract DeployWatch is Script {
         }
 
         vm.startBroadcast();
-        watch = address(new WracklineWatch{ value: funding }(origins, Config.BASE_SEPOLIA, Config.CALLBACK_GAS_LIMIT));
+        watch = address(new WracklineWatch{ value: funding }(origins, Config.BASE_SEPOLIA, cbGas));
         vm.stopBroadcast();
 
         console.log("WracklineWatch:", watch);

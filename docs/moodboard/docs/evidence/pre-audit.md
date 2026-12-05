@@ -9,7 +9,7 @@ a proof and a separate release pays. The origins were the first settlement origi
 origin on Base Sepolia, earlier contracts that Wrackline did not write
 ([the first origins](../reference/contracts/origins.md#first-origins)). This SDK's ABIs don't fit any of these contracts:
 use them only to check this record on an explorer. Transcribed from the History section of
-[`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md). The current evidence is [Native runs](native.md).
+[`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md). The current evidence is [Native runs](native.md).
 
 > **Same operator.** Not independent: one operator deployed and drove Wrackline and both first origins. Testnet, test tokens.
 
@@ -54,7 +54,7 @@ The origin reported 114,000,000 (the amount the saga origin returned); the payou
 balance went from 1,500,000 to 3,500,000.
 
 Raw `evidence.sh` output of the time for both runs:
-[`run-1-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-1-settlement.txt) and [`run-2-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-2-saga.txt).
+[`run-1-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/run-1-settlement.txt) and [`run-2-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/run-2-saga.txt).
 
 ## Run D: reclaim, the only recovery when no event comes
 
@@ -108,7 +108,7 @@ What it does not show: that `script/preflight.sh health` would have flagged it (
 failure); the gate-side failures (a gate in debt, a callback under 100,000 gas, a reverting recipient), which are covered
 by the test harness only; and whether Reactive ever delivers missed events later. Nothing arrived in about 3 minutes
 after funding, so assume not. Raw output for the two deliveries:
-[`failure-event-1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-1.txt), [`failure-event-3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-3.txt).
+[`failure-event-1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/failure-event-1.txt), [`failure-event-3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/failure-event-3.txt).
 Event 2 has none, because no destination transaction happened.
 
 ## Run F: the write path, through the shipped API binary

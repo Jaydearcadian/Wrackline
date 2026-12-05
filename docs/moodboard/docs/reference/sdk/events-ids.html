@@ -65,42 +65,42 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Events and ids</h1><p class="lead">SDK reference: events.ts, ids.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#events">events.ts</a></li><li class="d3"><a href="#EVENT_SIGNATURES">EVENT_SIGNATURES</a></li><li class="d3"><a href="#TOPICS">TOPICS</a></li><li class="d3"><a href="#WATCHED_ORIGIN_TOPICS">WATCHED_ORIGIN_TOPICS</a></li><li class="d3"><a href="#WRACKLINED_EVENT">WRACKLINED_EVENT</a></li><li class="d3"><a href="#PROVEN_EVENT">PROVEN_EVENT</a></li><li class="d3"><a href="#COMMITTED_EVENT">COMMITTED_EVENT</a></li><li class="d2"><a href="#ids">ids.ts</a></li><li class="d3"><a href="#keyIdOf">keyIdOf</a></li><li class="d3"><a href="#commitmentIdOf">commitmentIdOf</a></li><li class="d3"><a href="#eventIdOf">eventIdOf</a></li></ul></nav></details>
       <p>Exported at the root.</p>
-<p>9 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts" class="ext"><code>packages/sdk/src/events.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts" class="ext"><code>packages/sdk/src/ids.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>9 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts" class="ext"><code>packages/sdk/src/events.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts" class="ext"><code>packages/sdk/src/ids.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="events">events.ts<a class="anchor" href="#events" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="EVENT_SIGNATURES">EVENT_SIGNATURES<a class="anchor" href="#EVENT_SIGNATURES" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L4" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L4" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> EVENT_SIGNATURES = { … }</code></pre></div>
 <p>Event identities Wrackline subscribes to or emits, derived from their signatures (never pasted).</p>
 <h3 id="TOPICS">TOPICS<a class="anchor" href="#TOPICS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L17" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L17" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> TOPICS: Readonly&lt;Record&lt;<span class="k">keyof</span> <span class="k">typeof</span> EVENT_SIGNATURES, Hex&gt;&gt;</code></pre></div>
 <p>topic0 of each event in <a href="events-ids.html#EVENT_SIGNATURES"><code>EVENT_SIGNATURES</code></a>, computed from the signature.</p>
 <h3 id="WATCHED_ORIGIN_TOPICS">WATCHED_ORIGIN_TOPICS<a class="anchor" href="#WATCHED_ORIGIN_TOPICS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L27" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L27" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> WATCHED_ORIGIN_TOPICS: <span class="k">readonly</span> Hex[]</code></pre></div>
 <p>The three origin events the watch acts on.</p>
 <h3 id="WRACKLINED_EVENT">WRACKLINED_EVENT<a class="anchor" href="#WRACKLINED_EVENT" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L30" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L30" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> WRACKLINED_EVENT = { … }</code></pre></div>
 <p>ABI item of the gate&#39;s <code>Wracklined</code> receipt event (release transaction), for <code>decodeEventLog</code> and <code>getLogs</code>.</p>
 <h3 id="PROVEN_EVENT">PROVEN_EVENT<a class="anchor" href="#PROVEN_EVENT" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L48" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L48" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> PROVEN_EVENT = { … }</code></pre></div>
 <p>ABI item of the gate&#39;s <code>Proven</code> event (callback transaction), for <code>decodeEventLog</code> and <code>getLogs</code>. <code>originAmount</code> here is
 the full uint256 the origin reported; the stored proof (<code>getProof</code>) saturates it at 2^128-1.</p>
 <h3 id="COMMITTED_EVENT">COMMITTED_EVENT<a class="anchor" href="#COMMITTED_EVENT" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L60" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L60" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> COMMITTED_EVENT = { … }</code></pre></div>
 <p>ABI item of the gate&#39;s <code>Committed</code> event, including the trailing <code>requiredTopic0</code>.</p>
 <h2 id="ids">ids.ts<a class="anchor" href="#ids" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="keyIdOf">keyIdOf<a class="anchor" href="#keyIdOf" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts#L10" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts#L10" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> keyIdOf(originChainId: bigint | number, originContract: Address, key: Hex): Hex</code></pre></div>
 <p><code>keccak256(abi.encode(uint256 originChainId, address originContract, bytes32 key))</code>, identical to
 <code>WracklineGate.keyIdOf</code>. Every commitment and every proof for the same origin key share this id: it is what <code>release</code>
 matches, and what the gate&#39;s <code>Proven</code> event indexes as <code>keyId</code>.</p>
 <h3 id="commitmentIdOf">commitmentIdOf<a class="anchor" href="#commitmentIdOf" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts#L30" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts#L30" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> commitmentIdOf(originChainId: bigint | number, originContract: Address, key: Hex, sponsor: Address, requiredTopic0: bigint | Hex = 0n): Hex</code></pre></div>
 <p><code>keccak256(abi.encode(uint256 originChainId, address originContract, bytes32 key, address sponsor, uint256 requiredTopic0))</code>,
 identical to <code>WracklineGate.commitmentIdOf</code>. <code>sponsor</code> is the account that sends <code>commit</code> (its <code>msg.sender</code>), so two
@@ -110,13 +110,13 @@ the one origin event signature that may release it (for example <code>TOPICS.sag
 commitments on those older gates do not match this function.</p>
 <p><strong>Throws:</strong> <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> <code>INVALID_ARGUMENT</code> if <code>sponsor</code> is missing or not an address, or <code>requiredTopic0</code> is malformed.</p>
 <h3 id="eventIdOf">eventIdOf<a class="anchor" href="#eventIdOf" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts#L46" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts#L46" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> eventIdOf(originChainId: bigint | number, originContract: Address, txHash: Hex, logIndex: bigint | number): Hex</code></pre></div>
 <p><code>keccak256(abi.encode(originChainId, originContract, txHash, logIndex))</code>, identical to <code>WracklineGate.eventIdOf</code>.
 The tx hash is taken as a uint256, as Reactive delivers it.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts">packages/sdk/src/events.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts">packages/sdk/src/ids.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="events-ids.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts">packages/sdk/src/events.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts">packages/sdk/src/ids.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="events-ids.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="deployments-config.html"><span class="micro muted">Previous</span><b>Deployments and configuration</b></a><a class="card lift pn-next" href="types-errors.html"><span class="micro muted">Next</span><b>Types, errors and limits</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#events">events.ts</a></li><li class="d3"><a href="#EVENT_SIGNATURES">EVENT_SIGNATURES</a></li><li class="d3"><a href="#TOPICS">TOPICS</a></li><li class="d3"><a href="#WATCHED_ORIGIN_TOPICS">WATCHED_ORIGIN_TOPICS</a></li><li class="d3"><a href="#WRACKLINED_EVENT">WRACKLINED_EVENT</a></li><li class="d3"><a href="#PROVEN_EVENT">PROVEN_EVENT</a></li><li class="d3"><a href="#COMMITTED_EVENT">COMMITTED_EVENT</a></li><li class="d2"><a href="#ids">ids.ts</a></li><li class="d3"><a href="#keyIdOf">keyIdOf</a></li><li class="d3"><a href="#commitmentIdOf">commitmentIdOf</a></li><li class="d3"><a href="#eventIdOf">eventIdOf</a></li></ul></nav></aside>
@@ -146,7 +146,7 @@ The tx hash is taken as a uint256, as Reactive delivers it.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

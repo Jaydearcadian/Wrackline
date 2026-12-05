@@ -63,29 +63,35 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Docs</a></li><li>Reference</li><li><span aria-current="page">Release stack</span></li></ol></nav>
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Contracts</span>Release stack</h1><p class="lead">WracklineWatch on Reactive Lasna and WracklineGate on Base Sepolia. Functions, events, errors and structs from the generated ABIs.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#gate">WracklineGate</a></li><li class="d2"><a href="#watch">WracklineWatch</a></li></ul></nav></details>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#gate">WracklineGateAuto</a></li><li class="d2"><a href="#watch">WracklineWatch</a></li></ul></nav></details>
       <p>How the two fit together is on <a href="../../learn/release.html">How release works</a>. Addresses:
 <a href="../deployments.html#live">Deployments</a>.</p>
-<h2 id="gate">WracklineGate<a class="anchor" href="#gate" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>Base Sepolia. Escrows commitments, records proofs from authenticated callbacks, releases against a proof, and emits the
-receipt. No owner, no pause, no rescue: the external surface is exactly 22 functions, pinned by
-<code>test_externalSurfaceIsExactlyTheReviewedList</code>.</p>
+<h2 id="gate">WracklineGateAuto<a class="anchor" href="#gate" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Base Sepolia. Escrows commitments, records proofs from authenticated callbacks, <strong>pays the commitments a proof releases in
+the same callback</strong>, and emits the receipt. No owner, no pause, no rescue: the external surface is exactly 26 functions,
+pinned by the SDK&#39;s ABI test. They are the 22 of the earlier gate plus <code>commitmentsOfKey</code> and three limits.</p>
+<p>Limits per callback: <code>MAX_AUTO_RELEASES</code> = 4 payouts, <code>MAX_SCAN</code> = 16 commitments looked at (newest first), and the loop
+stops when less than <code>GAS_PER_AUTO_RELEASE</code> = 160,000 gas remains. A commitment it did not reach stays Funded, and <code>release</code>
+pays it.</p>
 <ul>
 <li><code>commit(CommitParams)</code>: anyone; the sender becomes the sponsor. Pulls exactly <code>amount</code>; refuses fee-on-transfer and
 rebasing tokens, a token without code, and <code>reclaimAfter</code> earlier than now plus <code>MIN_RECLAIM_DELAY</code>.</li>
 <li><code>route(…)</code>: the callback entry, <code>nonReentrant</code>, <code>onlyServiceProvider</code>, <code>onlyCallbackSender</code>. Records a proof (<code>Proven</code>)
-or a <code>Duplicate</code>. Never reverts on a business miss and touches no token.</li>
-<li><code>release(id, eventId)</code>: anyone; pays only the beneficiary, or escrows on a failed transfer. Emits <code>Wracklined</code>.</li>
+or a <code>Duplicate</code>, then pays the matching funded commitments (<code>Wracklined</code> for each) and emits <code>AutoRelease(eventId, keyId, released, scanned, more)</code>. <code>more</code> is true when matching commitments may remain. Never reverts on a business miss; the
+payout transfer is gas-capped and falls back to escrow.</li>
+<li><code>release(id, eventId)</code>: anyone; the fallback for what the automatic payout did not reach. Pays only the beneficiary, or
+escrows on a failed transfer. Emits <code>Wracklined</code>.</li>
 <li><code>reclaim(id)</code>: the sponsor, from <code>reclaimAfter</code>, while no recorded proof would release it (<code>ReleasableByProof</code>).</li>
 <li><code>claim(token)</code>: the beneficiary withdraws an escrowed payout.</li>
-<li>Views: <code>commitmentOf</code>, <code>proofOf</code>, <code>routed</code>, <code>proofsOfKey(keyId)</code> (oldest first), <code>releasingProofOf(id)</code>, the id
-helpers <code>commitmentIdOf</code>, <code>keyIdOf</code>, <code>eventIdOf</code>, and <code>MIN_RECLAIM_DELAY_FLOOR</code> (600).</li>
+<li>Views: <code>commitmentOf</code>, <code>proofOf</code>, <code>routed</code>, <code>proofsOfKey(keyId)</code> (oldest first), <code>commitmentsOfKey(keyId)</code> (oldest first),
+<code>releasingProofOf(id)</code>, the id helpers <code>commitmentIdOf</code>, <code>keyIdOf</code>, <code>eventIdOf</code>, and <code>MIN_RECLAIM_DELAY_FLOOR</code> (600).</li>
 </ul>
-<p>Gas: <code>route</code> about 166,000 for a fresh proof and about 33,000 for a duplicate; <code>release</code> up to about 202,000 with a token
-that burns its whole 100,000 allowance. The watch requests 400,000 for the callback.</p>
-<p>Generated from <code>wracklineGateAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p>Gas, measured in <code>test/AutoGas.t.sol</code>: <code>route</code> with one payout about 258,000; with four honest payouts about 394,000; and
+with four tokens that each burn their whole 100,000 allowance about 787,000, the worst case. The watch requests 1,000,000 for
+the callback. The live callback <code>auto-n1</code> used 273,522.</p>
+<p>Generated from <code>wracklineGateAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(address callbackProxy_, address callbackSender_, uint64 minReclaimDelay_)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
-<p><strong>Functions (22)</strong></p>
+<p><strong>Functions (26)</strong></p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -125,6 +131,11 @@ that burns its whole 100,000 allowance. The watch requests 400,000 for the callb
 <td><code>Commitment</code></td>
 </tr>
 <tr>
+<td><code>commitmentsOfKey(bytes32 keyId_)</code></td>
+<td>view</td>
+<td><code>bytes32[]</code></td>
+</tr>
+<tr>
 <td><code>coverDebt()</code></td>
 <td>nonpayable</td>
 <td></td>
@@ -140,9 +151,24 @@ that burns its whole 100,000 allowance. The watch requests 400,000 for the callb
 <td><code>bytes32</code></td>
 </tr>
 <tr>
+<td><code>GAS_PER_AUTO_RELEASE()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
 <td><code>keyIdOf(uint256 originChainId_, address originContract_, bytes32 key_)</code></td>
 <td>pure</td>
 <td><code>bytes32</code></td>
+</tr>
+<tr>
+<td><code>MAX_AUTO_RELEASES()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MAX_SCAN()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
 </tr>
 <tr>
 <td><code>MIN_RECLAIM_DELAY()</code></td>
@@ -206,7 +232,7 @@ that burns its whole 100,000 allowance. The watch requests 400,000 for the callb
 </tr>
 </tbody></table>
 </div>
-<p><strong>Events (6)</strong></p>
+<p><strong>Events (7)</strong></p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -214,6 +240,9 @@ that burns its whole 100,000 allowance. The watch requests 400,000 for the callb
 </tr>
 </thead>
 <tbody><tr>
+<td><code>AutoRelease(bytes32 indexed eventId, bytes32 indexed keyId, uint256 released, uint256 scanned, bool more)</code></td>
+</tr>
+<tr>
 <td><code>Claimed(address indexed beneficiary, address indexed token, uint256 amount)</code></td>
 </tr>
 <tr>
@@ -334,7 +363,7 @@ resubscribes). The owner can&#39;t move funds, change origins or change the dest
 <li>Callback payload: <code>route(address(0), chainId, emitter, key, log.topic0, amount, txHash, logIndex)</code>. Reactive Network
 overwrites the first slot with the watch&#39;s address.</li>
 </ul>
-<p>Generated from <code>wracklineWatchAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p>Generated from <code>wracklineWatchAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(Origin[] origins_, uint256 destinationChainId_, uint64 callbackGasLimit_)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
 <p><strong>Functions (23)</strong></p>
 <div class="table-wrap"><table>
@@ -542,10 +571,10 @@ overwrites the first slot with the watch&#39;s address.</li>
 </div>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts/release.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/SPEC.md">docs/SPEC.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md">docs/audit/CONTRACT_CHANGES.md</a> · <a href="release.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts/release.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/SPEC.md">docs/SPEC.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/CONTRACT_CHANGES.md">docs/audit/CONTRACT_CHANGES.md</a> · <a href="release.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="../contracts.html"><span class="micro muted">Previous</span><b>Contracts</b></a><a class="card lift pn-next" href="breaker.html"><span class="micro muted">Next</span><b>Breaker</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#gate">WracklineGate</a></li><li class="d2"><a href="#watch">WracklineWatch</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#gate">WracklineGateAuto</a></li><li class="d2"><a href="#watch">WracklineWatch</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">
@@ -572,7 +601,7 @@ overwrites the first slot with the watch&#39;s address.</li>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>
