@@ -4,13 +4,13 @@
 
 The `breaker` namespace (`import { breaker } from "@wrackline/sdk"`, then `breaker.diagnoseBreaker`), or the subpath `@wrackline/sdk/breaker`.
 
-34 documented exports. Generated from [`packages/sdk/src/breaker.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+34 documented exports. Generated from [`packages/sdk/src/breaker.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## breaker.ts
 
 ### GLOBAL_SCOPE
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L23)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L23)
 
 ```ts
 const GLOBAL_SCOPE: Hex
@@ -20,7 +20,7 @@ The scope that, when frozen, freezes every guarded contract regardless of its ow
 
 ### scopeOf
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L26)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L26)
 
 ```ts
 function scopeOf(label: string): Hex
@@ -30,7 +30,7 @@ Derive a scope from a human label, the convention the live deployments use (`kec
 
 ### ScopeState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L31)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L31)
 
 ```ts
 interface ScopeState
@@ -54,7 +54,7 @@ A scope on a breaker receiver, as `getScopeState` reads it.
 
 ### getScopeState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L51)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L51)
 
 ```ts
 async function getScopeState(clients: Clients, receiver: Address, scope: Hex): Promise<ScopeState>
@@ -64,7 +64,7 @@ Read a scope on a Base Sepolia receiver: frozen or not, who froze it, and any pe
 
 ### ReceiverState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L69)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L69)
 
 ```ts
 interface ReceiverState extends ProxyFunding
@@ -86,7 +86,7 @@ A breaker receiver's configuration and callback funding, as `getReceiverState` r
 
 ### getReceiverState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L83)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L83)
 
 ```ts
 async function getReceiverState(clients: Clients, receiver: Address, opts?: DeploymentOptions): Promise<ReceiverState>
@@ -96,7 +96,7 @@ Read a breaker receiver on Base Sepolia, including its debt and reserves at the 
 
 ### BreakerWatchState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L99)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L99)
 
 ```ts
 interface BreakerWatchState
@@ -125,7 +125,7 @@ A breaker or detection watch on Lasna, as `getBreakerWatchState` reads it.
 
 ### getBreakerWatchState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L125)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L125)
 
 ```ts
 async function getBreakerWatchState(clients: Clients, watch: Address, kind: "decision" | "detection", opts?: DeploymentOptions): Promise<BreakerWatchState>
@@ -135,7 +135,7 @@ Read a breaker watch (`decision`) or detector (`detection`) on Lasna: destinatio
 
 ### GuardedVaultState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L156)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L156)
 
 ```ts
 interface GuardedVaultState
@@ -154,7 +154,7 @@ A guarded (freezable) vault, as `getGuardedVault` reads it.
 
 ### getGuardedVault
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L167)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L167)
 
 ```ts
 async function getGuardedVault(clients: Clients, vault: Address, account?: Address): Promise<GuardedVaultState>
@@ -164,7 +164,7 @@ Read a guarded vault on Base Sepolia, and optionally one account's credited bala
 
 ### ControllerState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L177)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L177)
 
 ```ts
 interface ControllerState
@@ -180,7 +180,7 @@ A Sepolia guardian controller's ownership, as `getControllerState` reads it.
 
 ### getControllerState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L185)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L185)
 
 ```ts
 async function getControllerState(clients: Clients, controller: Address): Promise<ControllerState>
@@ -190,7 +190,7 @@ Read a guardian controller's owner and pending owner on Sepolia.
 
 ### emitterOwnerAbi
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L195)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L195)
 
 ```ts
 const emitterOwnerAbi = [ … ]
@@ -200,7 +200,7 @@ Minimal ABI of the demo metric source (`MetricEmitter`) and the mock origin (`Wr
 
 ### getEmitterOwner
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L204)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L204)
 
 ```ts
 async function getEmitterOwner(clients: Clients, chain: "sepolia" | "baseSepolia", emitter: Address): Promise<Address>
@@ -211,7 +211,7 @@ deployer (`OWNER()`, audit C-06/C-09). Any other sender reverts `NotOwner(caller
 
 ### isGuardian
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L209)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L209)
 
 ```ts
 async function isGuardian(clients: Clients, controller: Address, account: Address): Promise<boolean>
@@ -221,7 +221,7 @@ True if `account` is a guardian on the Sepolia guardian controller (may call `tr
 
 ### BreakerDiagnosis
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L218)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L218)
 
 ```ts
 interface BreakerDiagnosis extends DiagnosisBase
@@ -236,7 +236,7 @@ The result of [`diagnoseBreaker`](breaker.md#diagnoseBreaker).
 
 ### diagnoseBreaker
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L228)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L228)
 
 ```ts
 async function diagnoseBreaker(clients: Clients, watch: Address, kind: "decision" | "detection", opts?: DeploymentOptions): Promise<BreakerDiagnosis>
@@ -247,7 +247,7 @@ trip that never freezes and nobody knowing, so an unfunded or indebted watch and
 
 ### prepareTrip
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L275)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L275)
 
 ```ts
 function prepareTrip(controller: Address, scope: Hex, reason: string): PreparedTx
@@ -257,7 +257,7 @@ The decision. Freezes `scope` on every destination of the watch subscribed to th
 
 ### prepareRequestUnfreeze
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L282)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L282)
 
 ```ts
 function prepareRequestUnfreeze(receiver: Address, scope: Hex): PreparedTx
@@ -267,7 +267,7 @@ An unsigned `requestUnfreeze(scope)`: start the local unfreeze timelock on this 
 
 ### prepareExecuteUnfreeze
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L288)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L288)
 
 ```ts
 function prepareExecuteUnfreeze(receiver: Address, scope: Hex): PreparedTx
@@ -277,7 +277,7 @@ An unsigned `executeUnfreeze(scope)`: lift the freeze once the timelock has pass
 
 ### prepareCancelUnfreeze
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L294)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L294)
 
 ```ts
 function prepareCancelUnfreeze(receiver: Address, scope: Hex): PreparedTx
@@ -287,7 +287,7 @@ An unsigned `cancelUnfreeze(scope)`: abandon a pending unfreeze. Local guardian 
 
 ### prepareRearmDetector
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L300)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L300)
 
 ```ts
 function prepareRearmDetector(watch: Address): PreparedTx
@@ -297,7 +297,7 @@ An unsigned `rearm()` for a latched detector on Lasna. Owner only.
 
 ### prepareTransferOwnership
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L310)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L310)
 
 ```ts
 function prepareTransferOwnership(controller: Address, next: Address): PreparedTx
@@ -309,7 +309,7 @@ Not in the relay's default allowlist: send it from the owner's wallet directly.
 
 ### prepareAcceptOwnership
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L320)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L320)
 
 ```ts
 function prepareAcceptOwnership(controller: Address): PreparedTx
@@ -320,7 +320,7 @@ guardian role and grants the sender the guardian role.
 
 ### prepareProposeGuardian
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L331)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L331)
 
 ```ts
 function prepareProposeGuardian(receiver: Address, next: Address): PreparedTx
@@ -332,7 +332,7 @@ default allowlist: send it from the guardian's wallet directly.
 
 ### prepareAcceptGuardian
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L338)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L338)
 
 ```ts
 function prepareAcceptGuardian(receiver: Address): PreparedTx
@@ -342,7 +342,7 @@ Step 2 of 2: `acceptGuardian()` from the pending guardian. The sender becomes th
 
 ### preparePauseWatch
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L348)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L348)
 
 ```ts
 function preparePauseWatch(watch: Address, kind: "decision" | "detection"): PreparedTx
@@ -353,7 +353,7 @@ NOTHING: a trip or a breach while paused never freezes anything, and is not repl
 
 ### prepareResumeWatch
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L355)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L355)
 
 ```ts
 function prepareResumeWatch(watch: Address, kind: "decision" | "detection"): PreparedTx
@@ -363,7 +363,7 @@ An unsigned `resume()` (owner only): cover any debt and resubscribe. Events miss
 
 ### prepareGuardedDeposit
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L362)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L362)
 
 ```ts
 function prepareGuardedDeposit(vault: Address, token: Address, amount: bigint): PreparedTx[]
@@ -373,7 +373,7 @@ Guarded vault deposits are always open, even while frozen. Two transactions: app
 
 ### prepareGuardedWithdraw
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L370)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L370)
 
 ```ts
 function prepareGuardedWithdraw(vault: Address, amount: bigint): PreparedTx
@@ -383,7 +383,7 @@ An unsigned `withdraw(amount)` from a guarded vault. Reverts while the vault's s
 
 ### PlaygroundState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L383)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L383)
 
 ```ts
 interface PlaygroundState
@@ -414,7 +414,7 @@ never with the browser's clock.
 
 ### getPlaygroundState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L408)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L408)
 
 ```ts
 async function getPlaygroundState(clients: Clients, opts: DeploymentOptions & { account?: Address } = {}): Promise<PlaygroundState>
@@ -424,7 +424,7 @@ Read the playground breaker (default: `DEPLOYMENTS.playground`).
 
 ### preparePlaygroundTrip
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L441)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L441)
 
 ```ts
 function preparePlaygroundTrip(tripper: Address, reason: string): PreparedTx
@@ -434,7 +434,7 @@ An unsigned `PlaygroundTripper.trip(reason)` on Sepolia: anyone may send it, onc
 
 ### preparePlaygroundUnfreeze
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L449)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/breaker.ts#L449)
 
 ```ts
 function preparePlaygroundUnfreeze(guardian: Address, step: "request" | "execute"): PreparedTx

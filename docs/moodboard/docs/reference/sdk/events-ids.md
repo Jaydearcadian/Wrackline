@@ -4,13 +4,13 @@
 
 Exported at the root.
 
-9 documented exports. Generated from [`packages/sdk/src/events.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts), [`packages/sdk/src/ids.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+9 documented exports. Generated from [`packages/sdk/src/events.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts), [`packages/sdk/src/ids.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## events.ts
 
 ### EVENT_SIGNATURES
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L4)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L4)
 
 ```ts
 const EVENT_SIGNATURES = { … }
@@ -20,7 +20,7 @@ Event identities Wrackline subscribes to or emits, derived from their signatures
 
 ### TOPICS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L17)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L17)
 
 ```ts
 const TOPICS: Readonly<Record<keyof typeof EVENT_SIGNATURES, Hex>>
@@ -30,7 +30,7 @@ topic0 of each event in [`EVENT_SIGNATURES`](events-ids.md#EVENT_SIGNATURES), co
 
 ### WATCHED_ORIGIN_TOPICS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L27)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L27)
 
 ```ts
 const WATCHED_ORIGIN_TOPICS: readonly Hex[]
@@ -40,7 +40,7 @@ The three origin events the watch acts on.
 
 ### WRACKLINED_EVENT
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L30)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L30)
 
 ```ts
 const WRACKLINED_EVENT = { … }
@@ -50,7 +50,7 @@ ABI item of the gate's `Wracklined` receipt event (release transaction), for `de
 
 ### PROVEN_EVENT
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L48)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L48)
 
 ```ts
 const PROVEN_EVENT = { … }
@@ -61,7 +61,7 @@ the full uint256 the origin reported; the stored proof (`getProof`) saturates it
 
 ### COMMITTED_EVENT
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts#L60)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/events.ts#L60)
 
 ```ts
 const COMMITTED_EVENT = { … }
@@ -73,7 +73,7 @@ ABI item of the gate's `Committed` event, including the trailing `requiredTopic0
 
 ### keyIdOf
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts#L10)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts#L10)
 
 ```ts
 function keyIdOf(originChainId: bigint | number, originContract: Address, key: Hex): Hex
@@ -85,7 +85,7 @@ matches, and what the gate's `Proven` event indexes as `keyId`.
 
 ### commitmentIdOf
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts#L30)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts#L30)
 
 ```ts
 function commitmentIdOf(originChainId: bigint | number, originContract: Address, key: Hex, sponsor: Address, requiredTopic0: bigint | Hex = 0n): Hex
@@ -103,7 +103,7 @@ commitments on those older gates do not match this function.
 
 ### eventIdOf
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts#L46)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/ids.ts#L46)
 
 ```ts
 function eventIdOf(originChainId: bigint | number, originContract: Address, txHash: Hex, logIndex: bigint | number): Hex

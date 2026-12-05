@@ -2,7 +2,7 @@
 
 > skills/wrackline/SKILL.md tells an agent when to use each Wrackline tool, what it must say every time, and how to answer the common questions.
 
-The skill is one Markdown file, [`skills/wrackline/SKILL.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/skills/wrackline/SKILL.md), with a `name` and a
+The skill is one Markdown file, [`skills/wrackline/SKILL.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/skills/wrackline/SKILL.md), with a `name` and a
 `description` in its front matter, so an agent that loads skills can decide when it applies. It works through the
 [`wrackline` MCP server](mcp.md), or the HTTP API, which has the same operations.
 
@@ -41,5 +41,5 @@ The skill is one Markdown file, [`skills/wrackline/SKILL.md`](https://github.com
 
 ## Kept honest by a test
 
-[`packages/mcp/test/skill.test.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/test/skill.test.ts) checks that every tool the skill names exists,
+[`packages/mcp/test/skill.test.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/mcp/test/skill.test.ts) checks that every tool the skill names exists,
 that every tool is mentioned, and that every limit the SDK defines appears in it. DEVELOPERS.md counts 8 mechanical checks.

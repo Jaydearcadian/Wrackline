@@ -4,13 +4,13 @@
 
 Exported at the root.
 
-9 documented exports. Generated from [`packages/sdk/src/evidence.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+9 documented exports. Generated from [`packages/sdk/src/evidence.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## evidence.ts
 
 ### VerifyRunArgs
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L19)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L19)
 
 ```ts
 interface VerifyRunArgs extends DeploymentOptions
@@ -33,7 +33,7 @@ Sepolia, and the `release` that pays (`Wracklined`).
 
 ### RunVerification
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L41)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L41)
 
 ```ts
 interface RunVerification
@@ -51,7 +51,7 @@ The result of [`verifyRun`](evidence.md#verifyRun).
 
 ### knownOriginLabel
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L57)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L57)
 
 ```ts
 function knownOriginLabel(chain: "sepolia" | "baseSepolia", emitter: Address, deployments: Deployment = resolveDeployment()): string | undefined
@@ -61,7 +61,7 @@ The origin contracts recorded in DEPLOYMENTS (SettlementDesk on Sepolia, SagaDes
 
 ### CALLBACK_REQUEST_TOPIC
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L70)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L70)
 
 ```ts
 const CALLBACK_REQUEST_TOPIC = "0xef94dbc611c4b95bf4b8ba34b413972180c2faf26fbb480befacedd83e07b133"
@@ -72,7 +72,7 @@ Runs 1 and 2). Its other topics are (destination chain id, requesting reactive c
 
 ### verifyRun
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L97)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L97)
 
 ```ts
 async function verifyRun(clients: Clients, a: VerifyRunArgs): Promise<RunVerification>
@@ -91,7 +91,7 @@ deliveries that the callback-proxy row proves happened (docs/EVIDENCE.md).
 
 ### WracklinedReceipt
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L328)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L328)
 
 ```ts
 interface WracklinedReceipt
@@ -114,7 +114,7 @@ One `Wracklined` receipt (a released payout) found by [`findWracklined`](evidenc
 
 ### RECEIPT_SCAN_MAX_WINDOWS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L342)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L342)
 
 ```ts
 const RECEIPT_SCAN_MAX_WINDOWS = 400
@@ -124,7 +124,7 @@ Default cap on `eth_getLogs` calls per findWracklined scan: 400 windows of 200 b
 
 ### WracklinedScan
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L345)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L345)
 
 ```ts
 interface WracklinedScan
@@ -144,7 +144,7 @@ The result of [`findWracklined`](evidence.md#findWracklined).
 
 ### findWracklined
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts#L369)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/evidence.ts#L369)
 
 ```ts
 async function findWracklined(

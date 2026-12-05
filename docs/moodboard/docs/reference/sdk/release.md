@@ -4,13 +4,13 @@
 
 Exported at the root (`import { prepareCommit } from "@wrackline/sdk"`) and as the `wrackline` namespace.
 
-39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## wrackline.ts
 
 ### systemContractAbi
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L14)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L14)
 
 ```ts
 const systemContractAbi = [ … ]
@@ -20,7 +20,7 @@ Minimal ABI for the Reactive system contract. `debt` and `reserves` are the fail
 
 ### callbackProxyAbi
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L21)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L21)
 
 ```ts
 const callbackProxyAbi = [ … ]
@@ -30,7 +30,7 @@ Minimal ABI for the callback proxy on the destination chain.
 
 ### COMMITMENT_STATUS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L28)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L28)
 
 ```ts
 const COMMITMENT_STATUS = ["None", "Funded", "Released", "Reclaimed"]
@@ -40,7 +40,7 @@ The gate's commitment statuses, indexed by the on-chain enum value.
 
 ### CommitmentStatus
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L30)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L30)
 
 ```ts
 type CommitmentStatus = (typeof COMMITMENT_STATUS)[number]
@@ -50,7 +50,7 @@ One of [`COMMITMENT_STATUS`](release.md#COMMITMENT_STATUS).
 
 ### ANY_OUTCOME
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L33)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L33)
 
 ```ts
 const ANY_OUTCOME: Hex
@@ -60,7 +60,7 @@ const ANY_OUTCOME: Hex
 
 ### Commitment
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L36)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L36)
 
 ```ts
 interface Commitment
@@ -87,7 +87,7 @@ One commitment on a gate, as `getCommitment` reads it. Amounts are in the payout
 
 ### getCommitment
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L68)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L68)
 
 ```ts
 async function getCommitment(
@@ -102,7 +102,7 @@ with (default 0, any outcome).
 
 ### getCommitmentById
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L77)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L77)
 
 ```ts
 async function getCommitmentById(clients: Clients, gate: Address, commitmentId: Hex): Promise<Commitment>
@@ -112,7 +112,7 @@ Read one commitment by its id (see `commitmentIdOf`). A commitment that was neve
 
 ### GateState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L104)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L104)
 
 ```ts
 interface GateState
@@ -134,7 +134,7 @@ A gate's configuration and callback funding, as `getGateState` reads it.
 
 ### MAX_ENUMERATED
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L119)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L119)
 
 ```ts
 const MAX_ENUMERATED = 32
@@ -144,7 +144,7 @@ How many entries of an on-chain list (origins, destinations) are read at most. T
 
 ### ProxyFunding
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L126)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L126)
 
 ```ts
 interface ProxyFunding
@@ -162,7 +162,7 @@ receives no callbacks, with no error anywhere.
 
 ### getProxyFunding
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L136)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L136)
 
 ```ts
 async function getProxyFunding(clients: Clients, contract: Address, opts?: DeploymentOptions): Promise<ProxyFunding>
@@ -172,7 +172,7 @@ Read a contract's ETH balance and its debt and reserves at the Base Sepolia call
 
 ### proxyFundingFindings
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L155)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L155)
 
 ```ts
 function proxyFundingFindings(role: string, label: string, p: ProxyFunding, silentMeaning: string): Finding[]
@@ -184,7 +184,7 @@ the contract is not known to be able to receive callbacks).
 
 ### getGateState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L188)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L188)
 
 ```ts
 async function getGateState(clients: Clients, gate: Address, opts?: DeploymentOptions): Promise<GateState>
@@ -195,7 +195,7 @@ balance and its debt and reserves at the callback proxy. A contract with no code
 
 ### WatchOriginInfo
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L206)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L206)
 
 ```ts
 interface WatchOriginInfo
@@ -213,7 +213,7 @@ One configured origin of a watch: which (chain, emitter, topic0) it reacts to.
 
 ### WatchState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L215)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L215)
 
 ```ts
 interface WatchState
@@ -237,7 +237,7 @@ A watch's configuration, counters and REACT funding, as `getWatchState` reads it
 
 ### getWatchState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L248)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L248)
 
 ```ts
 async function getWatchState(clients: Clients, watch: Address, opts?: DeploymentOptions): Promise<WatchState>
@@ -248,7 +248,7 @@ REACT balance, reserves and debt at the system contract.
 
 ### Diagnosis
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L280)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L280)
 
 ```ts
 interface Diagnosis extends DiagnosisBase
@@ -265,7 +265,7 @@ The result of [`diagnoseWatch`](release.md#diagnoseWatch).
 
 ### diagnoseWatch
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L299)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L299)
 
 ```ts
 async function diagnoseWatch(clients: Clients, watch: Address, gate?: Address, opts?: DeploymentOptions): Promise<Diagnosis>
@@ -280,7 +280,7 @@ looks healthy until the second. This function flags both the debt and the empty-
 
 ### CommitParams
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L385)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L385)
 
 ```ts
 interface CommitParams
@@ -303,7 +303,7 @@ Parameters of [`prepareCommit`](release.md#prepareCommit).
 
 ### outcomeLabel
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L414)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L414)
 
 ```ts
 function outcomeLabel(topic0: Hex | bigint): string
@@ -313,7 +313,7 @@ A human name for a topic0, when it is one of the origin events this stack knows.
 
 ### commitmentIdForParams
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L424)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L424)
 
 ```ts
 function commitmentIdForParams(p: Pick<CommitParams, "originChainId" | "originContract" | "key" | "sponsor" | "requiredTopic0">): Hex
@@ -323,7 +323,7 @@ The id `commit` will assign for these parameters: bound to `p.sponsor` and `p.re
 
 ### prepareCommit
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L435)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L435)
 
 ```ts
 function prepareCommit(gate: Address, p: CommitParams): PreparedTx[]
@@ -337,7 +337,7 @@ outside uint64, a missing sponsor or a malformed `requiredTopic0`.
 
 ### Proof
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L476)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L476)
 
 ```ts
 interface Proof
@@ -357,7 +357,7 @@ A proof the gate recorded for one delivered origin log, as [`getProof`](release.
 
 ### getProof
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L492)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L492)
 
 ```ts
 async function getProof(clients: Clients, gate: Address, eventId: Hex): Promise<Proof>
@@ -367,7 +367,7 @@ Read the proof the gate holds for an origin log (`proofOf`). One that was never 
 
 ### ReleaseBlocker
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L499)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L499)
 
 ```ts
 type ReleaseBlocker = "NotFunded" | "NotProven" | "WrongKey" | "WrongOutcome" | "ProvenBeforeCommit" | "BelowMinimum"
@@ -377,7 +377,7 @@ Why `release(commitment, proof)` would revert, by the gate's error name. Same or
 
 ### ReleaseCheck
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L502)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L502)
 
 ```ts
 interface ReleaseCheck
@@ -392,7 +392,7 @@ The result of [`checkRelease`](release.md#checkRelease).
 
 ### checkRelease
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L512)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L512)
 
 ```ts
 function checkRelease(c: Pick<Commitment, "status" | "keyId" | "requiredTopic0" | "createdSeq" | "minOriginAmount">, p: Pick<Proof, "exists" | "keyId" | "topic0" | "seq" | "originAmount">): ReleaseCheck
@@ -403,7 +403,7 @@ Would `release(commitment.commitmentId, proof.eventId)` succeed? Offline: the sa
 
 ### ProofCandidate
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L526)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L526)
 
 ```ts
 interface ProofCandidate
@@ -420,7 +420,7 @@ One `Proven` log found by [`findProof`](release.md#findProof), with the stored p
 
 ### ProofSearch
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L537)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L537)
 
 ```ts
 interface ProofSearch
@@ -442,7 +442,7 @@ The result of [`findProof`](release.md#findProof).
 
 ### PROOF_SCAN_MAX_WINDOWS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L557)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L557)
 
 ```ts
 const PROOF_SCAN_MAX_WINDOWS = 400
@@ -452,7 +452,7 @@ Default cap on `eth_getLogs` calls per findProof scan (400 windows of 200 blocks
 
 ### getReleasingProof
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L563)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L563)
 
 ```ts
 async function getReleasingProof(clients: Clients, gate: Address, commitmentId: Hex): Promise<Hex | null>
@@ -463,7 +463,7 @@ The newest proof already on the gate that would release `commitmentId` now, read
 
 ### findProof
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L580)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L580)
 
 ```ts
 async function findProof(
@@ -486,7 +486,7 @@ default 6 h), after `limit` candidates (default 20) or after `maxWindows` window
 
 ### prepareRelease
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L654)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L654)
 
 ```ts
 function prepareRelease(gate: Address, commitmentId: Hex, eventId: Hex): PreparedTx
@@ -497,7 +497,7 @@ may send it; it can only pay the commitment's beneficiary. Find `eventId` with [
 
 ### prepareReclaim
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L671)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L671)
 
 ```ts
 function prepareReclaim(gate: Address, commitmentId: Hex): PreparedTx
@@ -507,7 +507,7 @@ An unsigned `reclaim(commitmentId)`: return an unreleased commitment to its spon
 
 ### prepareClaim
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L681)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L681)
 
 ```ts
 function prepareClaim(gate: Address, token: Address): PreparedTx
@@ -517,7 +517,7 @@ An unsigned `claim(token)`: withdraw a payout that was credited to escrow becaus
 
 ### prepareDepositToWatch
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L695)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L695)
 
 ```ts
 function prepareDepositToWatch(watch: Address, valueWei: bigint, opts?: DeploymentOptions): PreparedTx
@@ -529,7 +529,7 @@ debt 0 and reserves 0.9812 REACT, exactly.
 
 ### prepareDepositToGate
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L707)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L707)
 
 ```ts
 function prepareDepositToGate(gate: Address, valueWei: bigint, opts?: DeploymentOptions): PreparedTx
@@ -539,7 +539,7 @@ Fund a gate at the Base Sepolia callback proxy. It pays for every callback in ET
 
 ### prepareCoverDebt
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts#L722)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/wrackline.ts#L722)
 
 ```ts
 function prepareCoverDebt(chain: "lasna" | "baseSepolia", contract: Address): PreparedTx

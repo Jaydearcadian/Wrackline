@@ -4,13 +4,13 @@
 
 Exported at the root.
 
-12 documented exports. Generated from [`packages/sdk/src/clients.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts), [`packages/sdk/src/chains.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+12 documented exports. Generated from [`packages/sdk/src/clients.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts), [`packages/sdk/src/chains.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## clients.ts
 
 ### Clients
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L6)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L6)
 
 ```ts
 type Clients = Record<ChainKey, PublicClient>
@@ -20,7 +20,7 @@ One viem public client per supported chain. Every reader takes this.
 
 ### RpcRequestInfo
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L9)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L9)
 
 ```ts
 interface RpcRequestInfo
@@ -35,7 +35,7 @@ What [`ClientOptions.onRequest`](clients-chains.md#ClientOptions) is told about 
 
 ### ClientOptions
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L15)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L15)
 
 ```ts
 interface ClientOptions
@@ -55,7 +55,7 @@ Options for [`createClients`](clients-chains.md#createClients).
 
 ### createClients
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L84)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L84)
 
 ```ts
 function createClients(opts: ClientOptions = {}): Clients
@@ -79,7 +79,7 @@ const scoped = createClients({ signal: ctl.signal }); // ctl.abort() stops every
 
 ### lasna
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L6)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L6)
 
 ```ts
 const lasna: Chain
@@ -89,7 +89,7 @@ Reactive Lasna testnet (chain id 5318007). Not in viem's chain list.
 
 ### ChainKey
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L20)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L20)
 
 ```ts
 type ChainKey = "sepolia" | "baseSepolia" | "lasna"
@@ -100,7 +100,7 @@ receivers, ledgers and vaults are read on Base Sepolia, reactive contracts on La
 
 ### ChainInfo
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L23)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L23)
 
 ```ts
 interface ChainInfo
@@ -119,7 +119,7 @@ Static facts about one supported chain.
 
 ### CHAINS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L41)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L41)
 
 ```ts
 const CHAINS: Readonly<Record<ChainKey, Readonly<ChainInfo>>>
@@ -130,7 +130,7 @@ runtime. (The viem `Chain` objects inside are viem's own and are not frozen.)
 
 ### CHAIN_BY_ID
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L71)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L71)
 
 ```ts
 const CHAIN_BY_ID: Readonly<Record<number, Readonly<ChainInfo>>>
@@ -140,7 +140,7 @@ Every supported chain by numeric chain id. Frozen, like [`CHAINS`](clients-chain
 
 ### isChainKey
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L76)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L76)
 
 ```ts
 function isChainKey(key: unknown): key is ChainKey
@@ -150,7 +150,7 @@ True if `key` is one of the supported chain keys.
 
 ### chainKeyForId
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L85)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L85)
 
 ```ts
 function chainKeyForId(id: number | bigint): ChainKey
@@ -162,7 +162,7 @@ The chain key for a numeric chain id.
 
 ### assertChainKey
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L96)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L96)
 
 ```ts
 function assertChainKey(key: unknown): asserts key is ChainKey

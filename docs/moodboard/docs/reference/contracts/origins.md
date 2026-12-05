@@ -2,7 +2,7 @@
 
 > SettlementDesk on Ethereum Sepolia, SagaDesk on Base Sepolia and the TestUSD token. Wrackline's own demo origins, deployed and driven by one operator.
 
-> **Not independent.** Wrackline wrote these contracts ([`src/origins/`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/src/origins/SettlementDesk.sol)) to produce real events for its
+> **Not independent.** Wrackline wrote these contracts ([`src/origins/`](https://github.com/Jaydearcadian/Wrackline/blob/main/src/origins/SettlementDesk.sol)) to produce real events for its
 > live runs. One operator deployed them and drives them, the same one who runs Wrackline. Runs against them show the
 > pieces working together on real networks. They do not show an unrelated party's event releasing a payout.
 
@@ -50,7 +50,7 @@ Ethereum Sepolia. A debtor settles an obligation by paying its creditor through 
   reverts `InvalidSettlement`. Fee-on-transfer tokens revert `TransferFailed`.
 - Views: `obligationIdOf(debtor, creditor, token, label)`, `settledAt(obligationId)`, `settlements`.
 
-Generated from `settlementDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
+Generated from `settlementDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb).
 
 **Functions (4)**
 
@@ -91,7 +91,7 @@ escrow cannot be stuck. A reason longer than 256 bytes reverts `ReasonTooLong`. 
 `sagaOf(sagaId)`, which returns the agent, token, amount, deadline and status (None, Open, Completed, Recovered,
 RolledBack).
 
-Generated from `sagaDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
+Generated from `sagaDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb).
 
 **Functions (7)**
 
@@ -138,7 +138,7 @@ mint, up to 10,000 tUSD per call (`MintTooLarge` above that). It has no owner an
 what settlements pay in. The Base Sepolia copy pays every Wrackline payout, holds the breaker and detection vault
 deposits, and settles clearing epochs.
 
-Generated from `testUsdAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
+Generated from `testUsdAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/abis.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb).
 
 **Functions (11)**
 

@@ -65,10 +65,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Clearing</h1><p class="lead">SDK reference: clearing.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#clearing">clearing.ts</a></li><li class="d3"><a href="#Obligation">Obligation</a></li><li class="d3"><a href="#Payment">Payment</a></li><li class="d3"><a href="#netPositions">netPositions</a></li><li class="d3"><a href="#ENGINE_MAX_OBLIGATIONS">ENGINE_MAX_OBLIGATIONS</a></li><li class="d3"><a href="#MAX_OBLIGATION_AMOUNT">MAX_OBLIGATION_AMOUNT</a></li><li class="d3"><a href="#ClearingRefusal">ClearingRefusal</a></li><li class="d3"><a href="#ClearingPreview">ClearingPreview</a></li><li class="d3"><a href="#ClearingLimits">ClearingLimits</a></li><li class="d3"><a href="#previewClearing">previewClearing</a></li><li class="d3"><a href="#LedgerState">LedgerState</a></li><li class="d3"><a href="#getLedgerState">getLedgerState</a></li><li class="d3"><a href="#EPOCH_SCAN_MAX_WINDOWS">EPOCH_SCAN_MAX_WINDOWS</a></li><li class="d3"><a href="#EpochObligations">EpochObligations</a></li><li class="d3"><a href="#getEpochObligations">getEpochObligations</a></li><li class="d3"><a href="#EngineEpochState">EngineEpochState</a></li><li class="d3"><a href="#getEngineEpoch">getEngineEpoch</a></li><li class="d3"><a href="#EngineState">EngineState</a></li><li class="d3"><a href="#getEngineState">getEngineState</a></li><li class="d3"><a href="#MAX_LOCKERS_READ">MAX_LOCKERS_READ</a></li><li class="d3"><a href="#SettlementView">SettlementView</a></li><li class="d3"><a href="#getSettlement">getSettlement</a></li><li class="d3"><a href="#CollateralLock">CollateralLock</a></li><li class="d3"><a href="#Collateral">Collateral</a></li><li class="d3"><a href="#getCollateral">getCollateral</a></li><li class="d3"><a href="#VaultCallbackState">VaultCallbackState</a></li><li class="d3"><a href="#RecentEpoch">RecentEpoch</a></li><li class="d3"><a href="#ClearingDiagnosis">ClearingDiagnosis</a></li><li class="d3"><a href="#DIAGNOSE_RECENT_EPOCHS">DIAGNOSE_RECENT_EPOCHS</a></li><li class="d3"><a href="#diagnoseClearing">diagnoseClearing</a></li><li class="d3"><a href="#prepareRegisterObligation">prepareRegisterObligation</a></li><li class="d3"><a href="#RegisterPlan">RegisterPlan</a></li><li class="d3"><a href="#prepareRegister">prepareRegister</a></li><li class="d3"><a href="#prepareRequestClearing">prepareRequestClearing</a></li><li class="d3"><a href="#prepareSettlementDeposit">prepareSettlementDeposit</a></li><li class="d3"><a href="#prepareSettlementWithdraw">prepareSettlementWithdraw</a></li><li class="d3"><a href="#prepareUnwind">prepareUnwind</a></li></ul></nav></details>
       <p>The <code>clearing</code> namespace, or the subpath <code>@wrackline/sdk/clearing</code>.</p>
-<p>36 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts" class="ext"><code>packages/sdk/src/clearing.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>36 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts" class="ext"><code>packages/sdk/src/clearing.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="clearing">clearing.ts<a class="anchor" href="#clearing" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="Obligation">Obligation<a class="anchor" href="#Obligation" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L31" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L31" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Obligation</code></pre></div>
 <p>One registered obligation: the debtor owes the creditor <code>amount</code> (token base units) in <code>epoch</code>.</p>
 <div class="table-wrap"><table>
@@ -101,7 +101,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tbody></table>
 </div>
 <h3 id="Payment">Payment<a class="anchor" href="#Payment" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L40" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L40" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Payment</code></pre></div>
 <p>One payment of a netting result.</p>
 <div class="table-wrap"><table>
@@ -126,28 +126,28 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tbody></table>
 </div>
 <h3 id="netPositions">netPositions<a class="anchor" href="#netPositions" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L51" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L51" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> netPositions(obligations: Pick&lt;Obligation, <span class="s">&quot;debtor&quot;</span> | <span class="s">&quot;creditor&quot;</span> | <span class="s">&quot;amount&quot;</span>&gt;[]): Map&lt;Address, bigint&gt;</code></pre></div>
 <p>The same multilateral netting the engine runs on-chain (<code>ClearingMath.clear</code>), in TypeScript, so a UI or an agent can
 show the expected result BEFORE an epoch is closed. Greedy largest-payer to largest-receiver; at most n-1 payments.
 A test checks it gives the same answer as the contract for the live epoch.</p>
 <h3 id="ENGINE_MAX_OBLIGATIONS">ENGINE_MAX_OBLIGATIONS<a class="anchor" href="#ENGINE_MAX_OBLIGATIONS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L69" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L69" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> ENGINE_MAX_OBLIGATIONS = 32</code></pre></div>
 <p>The engine&#39;s hard cap on obligations in one epoch (<code>ClearingEngine.MAX_OBLIGATIONS</code>, and the ledger&#39;s <code>MAX_OBLIGATIONS_LIMIT</code>).</p>
 <h3 id="MAX_OBLIGATION_AMOUNT">MAX_OBLIGATION_AMOUNT<a class="anchor" href="#MAX_OBLIGATION_AMOUNT" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L71" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L71" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> MAX_OBLIGATION_AMOUNT = 2n ** 128n - 1n</code></pre></div>
 <p>Largest obligation amount the ledger accepts and the engine clears: 2^128-1 (<code>MAX_AMOUNT</code>).</p>
 <h3 id="ClearingRefusal">ClearingRefusal<a class="anchor" href="#ClearingRefusal" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L78" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L78" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> ClearingRefusal =
   | <span class="s">&quot;NoObligations&quot;</span> | <span class="s">&quot;TooManyObligations&quot;</span> | <span class="s">&quot;TooManyParticipants&quot;</span> | <span class="s">&quot;AmountOutOfRange&quot;</span> | <span class="s">&quot;InvalidParty&quot;</span> | <span class="s">&quot;AmountTooSmall&quot;</span></code></pre></div>
 <p>Why an epoch would not clear normally. The ledger&#39;s reasons (<code>refusedBy: &quot;ledger&quot;</code>) are reverts at registration; the
 engine&#39;s (<code>refusedBy: &quot;engine&quot;</code>) make it mark the epoch FAILED and request an empty settlement, so every lock is
 returned and nothing moves.</p>
 <h3 id="ClearingPreview">ClearingPreview<a class="anchor" href="#ClearingPreview" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L82" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L82" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ClearingPreview</code></pre></div>
 <p>The result of <a href="clearing.html#previewClearing"><code>previewClearing</code></a>.</p>
 <div class="table-wrap"><table>
@@ -192,7 +192,7 @@ returned and nothing moves.</p>
 </tbody></table>
 </div>
 <h3 id="ClearingLimits">ClearingLimits<a class="anchor" href="#ClearingLimits" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L102" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L102" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ClearingLimits</code></pre></div>
 <p>Limits <a href="clearing.html#previewClearing"><code>previewClearing</code></a> checks. Pass what <code>getLedgerState</code> and <code>getEngineState</code> read for the real stack.</p>
 <div class="table-wrap"><table>
@@ -217,14 +217,14 @@ returned and nothing moves.</p>
 </tbody></table>
 </div>
 <h3 id="previewClearing">previewClearing<a class="anchor" href="#previewClearing" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L119" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L119" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> previewClearing(obligations: Pick&lt;Obligation, <span class="s">&quot;debtor&quot;</span> | <span class="s">&quot;creditor&quot;</span> | <span class="s">&quot;amount&quot;</span>&gt;[], opts: ClearingLimits = {}): ClearingPreview</code></pre></div>
 <p>Preview the engine&#39;s multilateral netting for a set of obligations, offline. Addresses are normalised, so differently
 cased spellings of one address are one party. With the stack&#39;s limits (see <a href="clearing.html#ClearingLimits"><code>ClearingLimits</code></a>) it also says
 whether the ledger would refuse the obligations (too small, too many) or the engine would fail the epoch (more than
 the participant cap, more than 32 obligations, an amount outside 1..2^128-1, a zero or self party).</p>
 <h3 id="LedgerState">LedgerState<a class="anchor" href="#LedgerState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L155" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L155" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> LedgerState</code></pre></div>
 <p>An obligation ledger, as <code>getLedgerState</code> reads it.</p>
 <div class="table-wrap"><table>
@@ -285,15 +285,15 @@ the participant cap, more than 32 obligations, an amount outside 1..2^128-1, a z
 </tbody></table>
 </div>
 <h3 id="getLedgerState">getLedgerState<a class="anchor" href="#getLedgerState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L178" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L178" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getLedgerState(clients: Clients, ledger: Address): Promise&lt;LedgerState&gt;</code></pre></div>
 <p>Read a ledger on Base Sepolia: token, clearer, bound vault, caps, minimum, and the open epoch&#39;s counts.</p>
 <h3 id="EPOCH_SCAN_MAX_WINDOWS">EPOCH_SCAN_MAX_WINDOWS<a class="anchor" href="#EPOCH_SCAN_MAX_WINDOWS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L196" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L196" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> EPOCH_SCAN_MAX_WINDOWS = { withFromBlock: 2000, withoutFromBlock: 600 }</code></pre></div>
 <p>Window caps for getEpochObligations: with a <code>fromBlock</code> floor (the ledger&#39;s deployment block) and without one.</p>
 <h3 id="EpochObligations">EpochObligations<a class="anchor" href="#EpochObligations" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L199" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L199" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> EpochObligations</code></pre></div>
 <p>The result of <a href="clearing.html#getEpochObligations"><code>getEpochObligations</code></a>.</p>
 <div class="table-wrap"><table>
@@ -338,14 +338,14 @@ the participant cap, more than 32 obligations, an amount outside 1..2^128-1, a z
 </tbody></table>
 </div>
 <h3 id="getEpochObligations">getEpochObligations<a class="anchor" href="#getEpochObligations" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L222" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L222" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getEpochObligations(clients: Clients, ledger: Address, epoch: bigint, opts: { lookbackSeconds?: number; fromBlock?: bigint; toBlock?: bigint; maxWindows?: number; signal?: AbortSignal } = {}): Promise&lt;EpochObligations&gt;</code></pre></div>
 <p>Read an epoch&#39;s obligations from the ledger&#39;s logs, walking back in windows the RPC accepts (Base Sepolia&#39;s public RPC
 allows 200 blocks per query, about 40 seconds). <code>lookbackSeconds</code> bounds how far back to look. The walk is capped at
 <code>maxWindows</code> RPC calls (default 2,000 with <code>fromBlock</code>, 600 without, which covers the 6 h default look-back). If the cap
 stops it, <code>truncated</code> is &quot;window-cap&quot; and <code>scannedFromBlock</code> says how far back it got.</p>
 <h3 id="EngineEpochState">EngineEpochState<a class="anchor" href="#EngineEpochState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L263" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L263" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> EngineEpochState</code></pre></div>
 <p>The engine&#39;s progress on one epoch, as <code>getEngineEpoch</code> reads it.</p>
 <div class="table-wrap"><table>
@@ -390,11 +390,11 @@ stops it, <code>truncated</code> is &quot;window-cap&quot; and <code>scannedFrom
 </tbody></table>
 </div>
 <h3 id="getEngineEpoch">getEngineEpoch<a class="anchor" href="#getEngineEpoch" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L279" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L279" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getEngineEpoch(clients: Clients, engine: Address, epoch: bigint): Promise&lt;EngineEpochState&gt;</code></pre></div>
 <p>Read the engine&#39;s progress on one epoch: obligations seen, close seen, announced count, cleared, failed.</p>
 <h3 id="EngineState">EngineState<a class="anchor" href="#EngineState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L292" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L292" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> EngineState</code></pre></div>
 <p>A clearing engine on Lasna, as <code>getEngineState</code> reads it.</p>
 <div class="table-wrap"><table>
@@ -447,15 +447,15 @@ stops it, <code>truncated</code> is &quot;window-cap&quot; and <code>scannedFrom
 </tbody></table>
 </div>
 <h3 id="getEngineState">getEngineState<a class="anchor" href="#getEngineState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L309" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L309" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getEngineState(clients: Clients, engine: Address, opts?: DeploymentOptions): Promise&lt;EngineState&gt;</code></pre></div>
 <p>Read a clearing engine on Lasna: its bindings, counters (cleared and failed), participant cap and REACT funding.</p>
 <h3 id="MAX_LOCKERS_READ">MAX_LOCKERS_READ<a class="anchor" href="#MAX_LOCKERS_READ" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L323" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L323" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> MAX_LOCKERS_READ = 32</code></pre></div>
 <p>How many entries of a vault&#39;s <code>lockersOf(epoch)</code> are returned at most. The ledger allows at most 8 participants.</p>
 <h3 id="SettlementView">SettlementView<a class="anchor" href="#SettlementView" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L326" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L326" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> SettlementView</code></pre></div>
 <p>A settlement vault&#39;s view of one epoch, as <code>getSettlement</code> reads it.</p>
 <div class="table-wrap"><table>
@@ -516,13 +516,13 @@ stops it, <code>truncated</code> is &quot;window-cap&quot; and <code>scannedFrom
 </tbody></table>
 </div>
 <h3 id="getSettlement">getSettlement<a class="anchor" href="#getSettlement" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L355" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L355" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getSettlement(clients: Clients, vault: Address, epoch: bigint, accounts: Address[] = []): Promise&lt;SettlementView&gt;</code></pre></div>
 <p>Read a vault&#39;s view of one epoch: settled, unwound, closed/unwindable times by the chain&#39;s clock, the lockers, and for
 each given account its free balance and its lock in this epoch. An account&#39;s total held is its free balance plus its
 locks across every unsettled epoch (see <a href="clearing.html#getCollateral"><code>getCollateral</code></a>).</p>
 <h3 id="CollateralLock">CollateralLock<a class="anchor" href="#CollateralLock" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L385" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L385" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> CollateralLock</code></pre></div>
 <p>One epoch in which an account has collateral locked, as <a href="clearing.html#getCollateral"><code>getCollateral</code></a> reads it.</p>
 <div class="table-wrap"><table>
@@ -555,7 +555,7 @@ locks across every unsettled epoch (see <a href="clearing.html#getCollateral"><c
 </tbody></table>
 </div>
 <h3 id="Collateral">Collateral<a class="anchor" href="#Collateral" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L397" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L397" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Collateral</code></pre></div>
 <p>An account&#39;s collateral in a settlement vault, as <a href="clearing.html#getCollateral"><code>getCollateral</code></a> reads it.</p>
 <div class="table-wrap"><table>
@@ -604,13 +604,13 @@ locks across every unsettled epoch (see <a href="clearing.html#getCollateral"><c
 </tbody></table>
 </div>
 <h3 id="getCollateral">getCollateral<a class="anchor" href="#getCollateral" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L419" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L419" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getCollateral(clients: Clients, vault: Address, account: Address, currentEpoch: bigint, opts: { epochs?: number } = {}): Promise&lt;Collateral&gt;</code></pre></div>
 <p>Read an account&#39;s FREE balance in a settlement vault and its LOCKED collateral in the most recent epochs. The vault has
 no per-account total-locked getter (it would cost gas inside the settlement callback), so this reads <code>lockedOf</code> for
 <code>epochs</code> epochs ending at <code>currentEpoch</code> (default 8, at most 64). Pass the ledger&#39;s <code>currentEpoch</code> from <code>getLedgerState</code>.</p>
 <h3 id="VaultCallbackState">VaultCallbackState<a class="anchor" href="#VaultCallbackState" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L452" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L452" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> VaultCallbackState <span class="k">extends</span> ProxyFunding</code></pre></div>
 <p>The settlement vault as diagnoseClearing reads it: its bindings and its callback funding at the proxy.</p>
 <div class="table-wrap"><table>
@@ -643,7 +643,7 @@ no per-account total-locked getter (it would cost gas inside the settlement call
 </tbody></table>
 </div>
 <h3 id="RecentEpoch">RecentEpoch<a class="anchor" href="#RecentEpoch" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L463" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L463" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> RecentEpoch</code></pre></div>
 <p>One recent epoch&#39;s state, as <code>diagnoseClearing</code> checks it.</p>
 <div class="table-wrap"><table>
@@ -680,7 +680,7 @@ no per-account total-locked getter (it would cost gas inside the settlement call
 </tbody></table>
 </div>
 <h3 id="ClearingDiagnosis">ClearingDiagnosis<a class="anchor" href="#ClearingDiagnosis" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L473" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L473" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ClearingDiagnosis <span class="k">extends</span> DiagnosisBase</code></pre></div>
 <p>The result of <a href="clearing.html#diagnoseClearing"><code>diagnoseClearing</code></a>.</p>
 <div class="table-wrap"><table>
@@ -709,24 +709,24 @@ no per-account total-locked getter (it would cost gas inside the settlement call
 </tbody></table>
 </div>
 <h3 id="DIAGNOSE_RECENT_EPOCHS">DIAGNOSE_RECENT_EPOCHS<a class="anchor" href="#DIAGNOSE_RECENT_EPOCHS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L484" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L484" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> DIAGNOSE_RECENT_EPOCHS = 4</code></pre></div>
 <p>How many of the most recent closed epochs <code>diagnoseClearing</code> checks for failure and missed settlement.</p>
 <h3 id="diagnoseClearing">diagnoseClearing<a class="anchor" href="#diagnoseClearing" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L492" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L492" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> diagnoseClearing(clients: Clients, engine: Address, expected?: { ledger?: Address; vault?: Address }, opts?: DeploymentOptions): Promise&lt;ClearingDiagnosis&gt;</code></pre></div>
 <p>Check a clearing engine: its REACT funding on Lasna, that the engine, ledger and vault are bound to each other (including
 the one-shot <code>ledger.bindVault</code>), the vault&#39;s callback funding at the Base Sepolia proxy (a vault in debt there never
 receives the settlement callback), and the most recent closed epochs: a FAILED epoch and an epoch whose settlement
 deadline has passed (anyone can <code>unwind</code> it) are warnings.</p>
 <h3 id="prepareRegisterObligation">prepareRegisterObligation<a class="anchor" href="#prepareRegisterObligation" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L560" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L560" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareRegisterObligation(ledger: Address, creditor: Address, amount: bigint): PreparedTx</code></pre></div>
 <p>An unsigned <code>register(creditor, amount)</code>. The sender is always the debtor: nobody can register a debt in someone else&#39;s
 name. Registering LOCKS <code>amount</code> from the sender&#39;s FREE balance in the ledger&#39;s vault, so the sender must deposit first.
 Use <a href="clearing.html#prepareRegister"><code>prepareRegister</code></a> to check the balance and get the deposit steps too.</p>
 <h3 id="RegisterPlan">RegisterPlan<a class="anchor" href="#RegisterPlan" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L573" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L573" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> RegisterPlan</code></pre></div>
 <p>The result of <a href="clearing.html#prepareRegister"><code>prepareRegister</code></a>.</p>
 <div class="table-wrap"><table>
@@ -763,33 +763,33 @@ Use <a href="clearing.html#prepareRegister"><code>prepareRegister</code></a> to 
 </tbody></table>
 </div>
 <h3 id="prepareRegister">prepareRegister<a class="anchor" href="#prepareRegister" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L593" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L593" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> prepareRegister(clients: Clients, args: { ledger: Address; debtor: Address; creditor: Address; amount: bigint }): Promise&lt;RegisterPlan&gt;</code></pre></div>
 <p>Plan an obligation registration with every check the ledger makes, read from the chain: vault bound, amount within
 [MIN_AMOUNT, 2^128-1], epoch not full, participants within MAX_PARTICIPANTS, and the debtor&#39;s FREE vault balance. If
 the free balance is short, the plan deposits the difference first (approve + deposit of <code>depositNeeded</code>), then
 registers. <code>debtor</code> must be the account that will sign.</p>
 <h3 id="prepareRequestClearing">prepareRequestClearing<a class="anchor" href="#prepareRequestClearing" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L629" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L629" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareRequestClearing(ledger: Address): PreparedTx</code></pre></div>
 <p>An unsigned <code>requestClearing()</code>: close the current epoch for netting.</p>
 <h3 id="prepareSettlementDeposit">prepareSettlementDeposit<a class="anchor" href="#prepareSettlementDeposit" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L636" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L636" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareSettlementDeposit(vault: Address, token: Address, amount: bigint): PreparedTx[]</code></pre></div>
 <p>Two unsigned transactions: approve the settlement vault for <code>amount</code> of <code>token</code>, then deposit it as free clearing collateral.</p>
 <h3 id="prepareSettlementWithdraw">prepareSettlementWithdraw<a class="anchor" href="#prepareSettlementWithdraw" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L644" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L644" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareSettlementWithdraw(vault: Address, amount: bigint): PreparedTx</code></pre></div>
 <p>An unsigned <code>withdraw(amount)</code> of FREE balance from the settlement vault. Locked collateral is not withdrawable.</p>
 <h3 id="prepareUnwind">prepareUnwind<a class="anchor" href="#prepareUnwind" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L653" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L653" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareUnwind(vault: Address, epoch: bigint): PreparedTx</code></pre></div>
 <p>An unsigned <code>unwind(epoch)</code>: return every lock of a closed epoch whose settlement did not land by its deadline. Anyone
 may call it once the chain&#39;s clock reaches <code>unwindableAt(epoch)</code> (see <code>getSettlement</code>). Nothing is paid; a settlement
 callback that arrives later is ignored.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts">packages/sdk/src/clearing.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="clearing.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts">packages/sdk/src/clearing.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="clearing.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="breaker.html"><span class="micro muted">Previous</span><b>Breaker</b></a><a class="card lift pn-next" href="origins.html"><span class="micro muted">Next</span><b>Origins and TestUSD</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#clearing">clearing.ts</a></li><li class="d3"><a href="#Obligation">Obligation</a></li><li class="d3"><a href="#Payment">Payment</a></li><li class="d3"><a href="#netPositions">netPositions</a></li><li class="d3"><a href="#ENGINE_MAX_OBLIGATIONS">ENGINE_MAX_OBLIGATIONS</a></li><li class="d3"><a href="#MAX_OBLIGATION_AMOUNT">MAX_OBLIGATION_AMOUNT</a></li><li class="d3"><a href="#ClearingRefusal">ClearingRefusal</a></li><li class="d3"><a href="#ClearingPreview">ClearingPreview</a></li><li class="d3"><a href="#ClearingLimits">ClearingLimits</a></li><li class="d3"><a href="#previewClearing">previewClearing</a></li><li class="d3"><a href="#LedgerState">LedgerState</a></li><li class="d3"><a href="#getLedgerState">getLedgerState</a></li><li class="d3"><a href="#EPOCH_SCAN_MAX_WINDOWS">EPOCH_SCAN_MAX_WINDOWS</a></li><li class="d3"><a href="#EpochObligations">EpochObligations</a></li><li class="d3"><a href="#getEpochObligations">getEpochObligations</a></li><li class="d3"><a href="#EngineEpochState">EngineEpochState</a></li><li class="d3"><a href="#getEngineEpoch">getEngineEpoch</a></li><li class="d3"><a href="#EngineState">EngineState</a></li><li class="d3"><a href="#getEngineState">getEngineState</a></li><li class="d3"><a href="#MAX_LOCKERS_READ">MAX_LOCKERS_READ</a></li><li class="d3"><a href="#SettlementView">SettlementView</a></li><li class="d3"><a href="#getSettlement">getSettlement</a></li><li class="d3"><a href="#CollateralLock">CollateralLock</a></li><li class="d3"><a href="#Collateral">Collateral</a></li><li class="d3"><a href="#getCollateral">getCollateral</a></li><li class="d3"><a href="#VaultCallbackState">VaultCallbackState</a></li><li class="d3"><a href="#RecentEpoch">RecentEpoch</a></li><li class="d3"><a href="#ClearingDiagnosis">ClearingDiagnosis</a></li><li class="d3"><a href="#DIAGNOSE_RECENT_EPOCHS">DIAGNOSE_RECENT_EPOCHS</a></li><li class="d3"><a href="#diagnoseClearing">diagnoseClearing</a></li><li class="d3"><a href="#prepareRegisterObligation">prepareRegisterObligation</a></li><li class="d3"><a href="#RegisterPlan">RegisterPlan</a></li><li class="d3"><a href="#prepareRegister">prepareRegister</a></li><li class="d3"><a href="#prepareRequestClearing">prepareRequestClearing</a></li><li class="d3"><a href="#prepareSettlementDeposit">prepareSettlementDeposit</a></li><li class="d3"><a href="#prepareSettlementWithdraw">prepareSettlementWithdraw</a></li><li class="d3"><a href="#prepareUnwind">prepareUnwind</a></li></ul></nav></aside>
@@ -819,7 +819,7 @@ callback that arrives later is ignored.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

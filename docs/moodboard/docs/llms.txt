@@ -2,7 +2,7 @@
 
 > Wrackline is one reactive stack on Reactive Network used three ways: an event proven on one chain releases a pre-funded payout on another, a decision or a detector freezes guarded contracts cross-chain, and obligations are netted on Lasna so only the difference moves. Testnet only (Ethereum Sepolia, Base Sepolia, Reactive Lasna), not independently audited, and one operator controls every contract.
 
-These docs are built from the `devtools-webapp` branch at 76cd8e2. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
+These docs are built from the `main` branch at 19ac5a0. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
 
 ## Get started
 

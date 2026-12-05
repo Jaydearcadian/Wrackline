@@ -4,13 +4,13 @@
 
 The `clearing` namespace, or the subpath `@wrackline/sdk/clearing`.
 
-36 documented exports. Generated from [`packages/sdk/src/clearing.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+36 documented exports. Generated from [`packages/sdk/src/clearing.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## clearing.ts
 
 ### Obligation
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L31)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L31)
 
 ```ts
 interface Obligation
@@ -28,7 +28,7 @@ One registered obligation: the debtor owes the creditor `amount` (token base uni
 
 ### Payment
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L40)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L40)
 
 ```ts
 interface Payment
@@ -44,7 +44,7 @@ One payment of a netting result.
 
 ### netPositions
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L51)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L51)
 
 ```ts
 function netPositions(obligations: Pick<Obligation, "debtor" | "creditor" | "amount">[]): Map<Address, bigint>
@@ -56,7 +56,7 @@ A test checks it gives the same answer as the contract for the live epoch.
 
 ### ENGINE_MAX_OBLIGATIONS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L69)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L69)
 
 ```ts
 const ENGINE_MAX_OBLIGATIONS = 32
@@ -66,7 +66,7 @@ The engine's hard cap on obligations in one epoch (`ClearingEngine.MAX_OBLIGATIO
 
 ### MAX_OBLIGATION_AMOUNT
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L71)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L71)
 
 ```ts
 const MAX_OBLIGATION_AMOUNT = 2n ** 128n - 1n
@@ -76,7 +76,7 @@ Largest obligation amount the ledger accepts and the engine clears: 2^128-1 (`MA
 
 ### ClearingRefusal
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L78)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L78)
 
 ```ts
 type ClearingRefusal =
@@ -89,7 +89,7 @@ returned and nothing moves.
 
 ### ClearingPreview
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L82)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L82)
 
 ```ts
 interface ClearingPreview
@@ -110,7 +110,7 @@ The result of [`previewClearing`](clearing.md#previewClearing).
 
 ### ClearingLimits
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L102)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L102)
 
 ```ts
 interface ClearingLimits
@@ -126,7 +126,7 @@ Limits [`previewClearing`](clearing.md#previewClearing) checks. Pass what `getLe
 
 ### previewClearing
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L119)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L119)
 
 ```ts
 function previewClearing(obligations: Pick<Obligation, "debtor" | "creditor" | "amount">[], opts: ClearingLimits = {}): ClearingPreview
@@ -139,7 +139,7 @@ the participant cap, more than 32 obligations, an amount outside 1..2^128-1, a z
 
 ### LedgerState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L155)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L155)
 
 ```ts
 interface LedgerState
@@ -164,7 +164,7 @@ An obligation ledger, as `getLedgerState` reads it.
 
 ### getLedgerState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L178)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L178)
 
 ```ts
 async function getLedgerState(clients: Clients, ledger: Address): Promise<LedgerState>
@@ -174,7 +174,7 @@ Read a ledger on Base Sepolia: token, clearer, bound vault, caps, minimum, and t
 
 ### EPOCH_SCAN_MAX_WINDOWS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L196)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L196)
 
 ```ts
 const EPOCH_SCAN_MAX_WINDOWS = { withFromBlock: 2000, withoutFromBlock: 600 }
@@ -184,7 +184,7 @@ Window caps for getEpochObligations: with a `fromBlock` floor (the ledger's depl
 
 ### EpochObligations
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L199)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L199)
 
 ```ts
 interface EpochObligations
@@ -205,7 +205,7 @@ The result of [`getEpochObligations`](clearing.md#getEpochObligations).
 
 ### getEpochObligations
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L222)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L222)
 
 ```ts
 async function getEpochObligations(clients: Clients, ledger: Address, epoch: bigint, opts: { lookbackSeconds?: number; fromBlock?: bigint; toBlock?: bigint; maxWindows?: number; signal?: AbortSignal } = {}): Promise<EpochObligations>
@@ -218,7 +218,7 @@ stops it, `truncated` is "window-cap" and `scannedFromBlock` says how far back i
 
 ### EngineEpochState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L263)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L263)
 
 ```ts
 interface EngineEpochState
@@ -239,7 +239,7 @@ The engine's progress on one epoch, as `getEngineEpoch` reads it.
 
 ### getEngineEpoch
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L279)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L279)
 
 ```ts
 async function getEngineEpoch(clients: Clients, engine: Address, epoch: bigint): Promise<EngineEpochState>
@@ -249,7 +249,7 @@ Read the engine's progress on one epoch: obligations seen, close seen, announced
 
 ### EngineState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L292)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L292)
 
 ```ts
 interface EngineState
@@ -272,7 +272,7 @@ A clearing engine on Lasna, as `getEngineState` reads it.
 
 ### getEngineState
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L309)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L309)
 
 ```ts
 async function getEngineState(clients: Clients, engine: Address, opts?: DeploymentOptions): Promise<EngineState>
@@ -282,7 +282,7 @@ Read a clearing engine on Lasna: its bindings, counters (cleared and failed), pa
 
 ### MAX_LOCKERS_READ
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L323)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L323)
 
 ```ts
 const MAX_LOCKERS_READ = 32
@@ -292,7 +292,7 @@ How many entries of a vault's `lockersOf(epoch)` are returned at most. The ledge
 
 ### SettlementView
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L326)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L326)
 
 ```ts
 interface SettlementView
@@ -317,7 +317,7 @@ A settlement vault's view of one epoch, as `getSettlement` reads it.
 
 ### getSettlement
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L355)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L355)
 
 ```ts
 async function getSettlement(clients: Clients, vault: Address, epoch: bigint, accounts: Address[] = []): Promise<SettlementView>
@@ -329,7 +329,7 @@ locks across every unsettled epoch (see [`getCollateral`](clearing.md#getCollate
 
 ### CollateralLock
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L385)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L385)
 
 ```ts
 interface CollateralLock
@@ -347,7 +347,7 @@ One epoch in which an account has collateral locked, as [`getCollateral`](cleari
 
 ### Collateral
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L397)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L397)
 
 ```ts
 interface Collateral
@@ -369,7 +369,7 @@ An account's collateral in a settlement vault, as [`getCollateral`](clearing.md#
 
 ### getCollateral
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L419)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L419)
 
 ```ts
 async function getCollateral(clients: Clients, vault: Address, account: Address, currentEpoch: bigint, opts: { epochs?: number } = {}): Promise<Collateral>
@@ -381,7 +381,7 @@ no per-account total-locked getter (it would cost gas inside the settlement call
 
 ### VaultCallbackState
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L452)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L452)
 
 ```ts
 interface VaultCallbackState extends ProxyFunding
@@ -399,7 +399,7 @@ The settlement vault as diagnoseClearing reads it: its bindings and its callback
 
 ### RecentEpoch
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L463)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L463)
 
 ```ts
 interface RecentEpoch
@@ -418,7 +418,7 @@ One recent epoch's state, as `diagnoseClearing` checks it.
 
 ### ClearingDiagnosis
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L473)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L473)
 
 ```ts
 interface ClearingDiagnosis extends DiagnosisBase
@@ -435,7 +435,7 @@ The result of [`diagnoseClearing`](clearing.md#diagnoseClearing).
 
 ### DIAGNOSE_RECENT_EPOCHS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L484)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L484)
 
 ```ts
 const DIAGNOSE_RECENT_EPOCHS = 4
@@ -445,7 +445,7 @@ How many of the most recent closed epochs `diagnoseClearing` checks for failure 
 
 ### diagnoseClearing
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L492)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L492)
 
 ```ts
 async function diagnoseClearing(clients: Clients, engine: Address, expected?: { ledger?: Address; vault?: Address }, opts?: DeploymentOptions): Promise<ClearingDiagnosis>
@@ -458,7 +458,7 @@ deadline has passed (anyone can `unwind` it) are warnings.
 
 ### prepareRegisterObligation
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L560)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L560)
 
 ```ts
 function prepareRegisterObligation(ledger: Address, creditor: Address, amount: bigint): PreparedTx
@@ -470,7 +470,7 @@ Use [`prepareRegister`](clearing.md#prepareRegister) to check the balance and ge
 
 ### RegisterPlan
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L573)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L573)
 
 ```ts
 interface RegisterPlan
@@ -489,7 +489,7 @@ The result of [`prepareRegister`](clearing.md#prepareRegister).
 
 ### prepareRegister
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L593)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L593)
 
 ```ts
 async function prepareRegister(clients: Clients, args: { ledger: Address; debtor: Address; creditor: Address; amount: bigint }): Promise<RegisterPlan>
@@ -502,7 +502,7 @@ registers. `debtor` must be the account that will sign.
 
 ### prepareRequestClearing
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L629)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L629)
 
 ```ts
 function prepareRequestClearing(ledger: Address): PreparedTx
@@ -512,7 +512,7 @@ An unsigned `requestClearing()`: close the current epoch for netting.
 
 ### prepareSettlementDeposit
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L636)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L636)
 
 ```ts
 function prepareSettlementDeposit(vault: Address, token: Address, amount: bigint): PreparedTx[]
@@ -522,7 +522,7 @@ Two unsigned transactions: approve the settlement vault for `amount` of `token`,
 
 ### prepareSettlementWithdraw
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L644)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L644)
 
 ```ts
 function prepareSettlementWithdraw(vault: Address, amount: bigint): PreparedTx
@@ -532,7 +532,7 @@ An unsigned `withdraw(amount)` of FREE balance from the settlement vault. Locked
 
 ### prepareUnwind
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts#L653)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clearing.ts#L653)
 
 ```ts
 function prepareUnwind(vault: Address, epoch: bigint): PreparedTx

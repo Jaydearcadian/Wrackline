@@ -2,7 +2,7 @@
 
 > The unedited readback of every settlement, saga and reclaim run, native and earlier.
 
-Generated from [`docs/evidence/native/fake-settlement-f1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/fake-settlement-f1.txt), [`docs/evidence/native/reclaim-after-proof-r3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/reclaim-after-proof-r3.txt), [`docs/evidence/native/saga-s1-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s1-recovered.txt), [`docs/evidence/native/saga-s2-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s2-rolledback.txt), [`docs/evidence/native/saga-s3-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s3-recovered.txt), [`docs/evidence/native/saga-s4-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s4-rolledback.txt), [`docs/evidence/native/saga-s5-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s5-recovered.txt), [`docs/evidence/native/saga-s6-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s6-recovered.txt), [`docs/evidence/native/settle-n1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n1.txt), [`docs/evidence/native/settle-n3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n3.txt), [`docs/evidence/native/settle-n4.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n4.txt), [`docs/evidence/native/settle-n5.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n5.txt), [`docs/evidence/native/settle-n6.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n6.txt), [`docs/evidence/native/settle-n7.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n7.txt), [`docs/evidence/post-audit/run-1b-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-settlement.txt), [`docs/evidence/post-audit/run-2b-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-saga.txt) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+Generated from [`docs/evidence/native/fake-settlement-f1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/fake-settlement-f1.txt), [`docs/evidence/native/reclaim-after-proof-r3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/reclaim-after-proof-r3.txt), [`docs/evidence/native/saga-s1-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s1-recovered.txt), [`docs/evidence/native/saga-s2-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s2-rolledback.txt), [`docs/evidence/native/saga-s3-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s3-recovered.txt), [`docs/evidence/native/saga-s4-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s4-rolledback.txt), [`docs/evidence/native/saga-s5-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s5-recovered.txt), [`docs/evidence/native/saga-s6-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s6-recovered.txt), [`docs/evidence/native/settle-n1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n1.txt), [`docs/evidence/native/settle-n3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n3.txt), [`docs/evidence/native/settle-n4.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n4.txt), [`docs/evidence/native/settle-n5.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n5.txt), [`docs/evidence/native/settle-n6.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n6.txt), [`docs/evidence/native/settle-n7.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n7.txt), [`docs/evidence/post-audit/run-1b-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/post-audit/run-1b-settlement.txt), [`docs/evidence/post-audit/run-2b-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/post-audit/run-2b-saga.txt) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 The unedited output of `script/evidence.sh`. The script reads every hop back from the chains and exits 0 only if every gating row verifies. `NOTE` rows never gate.
 
@@ -12,7 +12,7 @@ The runs on Wrackline's own origins, 2026-12-05. Listed in [Native runs](native.
 
 ## fake-settlement-f1.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/fake-settlement-f1.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/fake-settlement-f1.txt)
 
 ```text
 # Wrackline evidence readback
@@ -62,7 +62,7 @@ RESULT: every hop verified from chain state.
 
 ## reclaim-after-proof-r3.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/reclaim-after-proof-r3.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/reclaim-after-proof-r3.txt)
 
 ```text
 # Wrackline evidence readback
@@ -112,7 +112,7 @@ RESULT: every hop verified from chain state.
 
 ## saga-s1-recovered.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s1-recovered.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s1-recovered.txt)
 
 ```text
 # Wrackline evidence readback
@@ -161,7 +161,7 @@ RESULT: every hop verified from chain state.
 
 ## saga-s2-rolledback.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s2-rolledback.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s2-rolledback.txt)
 
 ```text
 # Wrackline evidence readback
@@ -210,7 +210,7 @@ RESULT: every hop verified from chain state.
 
 ## saga-s3-recovered.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s3-recovered.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s3-recovered.txt)
 
 ```text
 # Wrackline evidence readback
@@ -259,7 +259,7 @@ RESULT: every hop verified from chain state.
 
 ## saga-s4-rolledback.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s4-rolledback.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s4-rolledback.txt)
 
 ```text
 # Wrackline evidence readback
@@ -308,7 +308,7 @@ RESULT: every hop verified from chain state.
 
 ## saga-s5-recovered.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s5-recovered.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s5-recovered.txt)
 
 ```text
 # Wrackline evidence readback
@@ -357,7 +357,7 @@ RESULT: every hop verified from chain state.
 
 ## saga-s6-recovered.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s6-recovered.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/saga-s6-recovered.txt)
 
 ```text
 # Wrackline evidence readback
@@ -406,7 +406,7 @@ RESULT: every hop verified from chain state.
 
 ## settle-n1.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n1.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n1.txt)
 
 ```text
 # Wrackline evidence readback
@@ -456,7 +456,7 @@ RESULT: every hop verified from chain state.
 
 ## settle-n3.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n3.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n3.txt)
 
 ```text
 # Wrackline evidence readback
@@ -506,7 +506,7 @@ RESULT: every hop verified from chain state.
 
 ## settle-n4.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n4.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n4.txt)
 
 ```text
 # Wrackline evidence readback
@@ -556,7 +556,7 @@ RESULT: every hop verified from chain state.
 
 ## settle-n5.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n5.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n5.txt)
 
 ```text
 # Wrackline evidence readback
@@ -606,7 +606,7 @@ RESULT: every hop verified from chain state.
 
 ## settle-n6.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n6.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n6.txt)
 
 ```text
 # Wrackline evidence readback
@@ -656,7 +656,7 @@ RESULT: every hop verified from chain state.
 
 ## settle-n7.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n7.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/native/settle-n7.txt)
 
 ```text
 # Wrackline evidence readback
@@ -710,7 +710,7 @@ The runs of 2026-12-04 on the first settlement and saga origins. Re-run them wit
 
 ## run-1b-settlement.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-settlement.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/post-audit/run-1b-settlement.txt)
 
 ```text
 # Wrackline evidence readback
@@ -760,7 +760,7 @@ RESULT: every hop verified from chain state.
 
 ## run-2b-saga.txt
 
-[Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-saga.txt)
+[Source](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/post-audit/run-2b-saga.txt)
 
 ```text
 # Wrackline evidence readback
@@ -811,7 +811,7 @@ RESULT: every hop verified from chain state.
 
 The same tool's output for the pre-audit runs, on GitHub:
 
-- [`docs/evidence/failure-event-1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-1.txt)
-- [`docs/evidence/failure-event-3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-3.txt)
-- [`docs/evidence/run-1-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-1-settlement.txt)
-- [`docs/evidence/run-2-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-2-saga.txt)
+- [`docs/evidence/failure-event-1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/failure-event-1.txt)
+- [`docs/evidence/failure-event-3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/failure-event-3.txt)
+- [`docs/evidence/run-1-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/run-1-settlement.txt)
+- [`docs/evidence/run-2-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/evidence/run-2-saga.txt)

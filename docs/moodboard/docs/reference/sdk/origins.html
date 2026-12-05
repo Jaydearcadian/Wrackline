@@ -65,42 +65,42 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Origins and TestUSD</h1><p class="lead">SDK reference: settlement.ts, saga.ts, testusd.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#settlement">settlement.ts</a></li><li class="d3"><a href="#labelBytes">labelBytes</a></li><li class="d3"><a href="#obligationIdOf">obligationIdOf</a></li><li class="d3"><a href="#getObligation">getObligation</a></li><li class="d3"><a href="#prepareApproveSettlement">prepareApproveSettlement</a></li><li class="d3"><a href="#prepareSettle">prepareSettle</a></li><li class="d2"><a href="#saga">saga.ts</a></li><li class="d3"><a href="#SAGA_STATUS">SAGA_STATUS</a></li><li class="d3"><a href="#SagaStatusName">SagaStatusName</a></li><li class="d3"><a href="#Saga">Saga</a></li><li class="d3"><a href="#sagaIdOf">sagaIdOf</a></li><li class="d3"><a href="#getSaga">getSaga</a></li><li class="d3"><a href="#prepareApproveSaga">prepareApproveSaga</a></li><li class="d3"><a href="#prepareOpenSaga">prepareOpenSaga</a></li><li class="d3"><a href="#prepareCompleteSaga">prepareCompleteSaga</a></li><li class="d3"><a href="#prepareRecoverSaga">prepareRecoverSaga</a></li><li class="d3"><a href="#prepareRollBackSaga">prepareRollBackSaga</a></li><li class="d2"><a href="#testusd">testusd.ts</a></li><li class="d3"><a href="#TestUsdChain">TestUsdChain</a></li><li class="d3"><a href="#TEST_USD_DECIMALS">TEST_USD_DECIMALS</a></li><li class="d3"><a href="#TEST_USD_MAX_MINT">TEST_USD_MAX_MINT</a></li><li class="d3"><a href="#prepareMintTestUsd">prepareMintTestUsd</a></li><li class="d3"><a href="#getTestUsdBalance">getTestUsdBalance</a></li><li class="d3"><a href="#formatTestUsd">formatTestUsd</a></li></ul></nav></details>
       <p>The <code>settlement</code> and <code>saga</code> namespaces, or the subpaths <code>@wrackline/sdk/settlement</code> and <code>@wrackline/sdk/saga</code>. The TestUSD faucet and balance helpers are exported at the root.</p>
-<p>21 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts" class="ext"><code>packages/sdk/src/settlement.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts" class="ext"><code>packages/sdk/src/saga.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts" class="ext"><code>packages/sdk/src/testusd.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>21 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/settlement.ts" class="ext"><code>packages/sdk/src/settlement.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts" class="ext"><code>packages/sdk/src/saga.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts" class="ext"><code>packages/sdk/src/testusd.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="settlement">settlement.ts<a class="anchor" href="#settlement" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="labelBytes">labelBytes<a class="anchor" href="#labelBytes" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L16" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/settlement.ts#L16" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> labelBytes(label: string): Hex</code></pre></div>
 <p>A label as the contracts take it: UTF-8, at most 31 bytes, right-padded to bytes32 (like <code>cast format-bytes32-string</code>).</p>
 <h3 id="obligationIdOf">obligationIdOf<a class="anchor" href="#obligationIdOf" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L27" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/settlement.ts#L27" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> obligationIdOf(p: { desk: Address; debtor: Address; creditor: Address; token: Address; label: string; chainId?: number }): Hex</code></pre></div>
 <p><code>SettlementDesk.obligationIdOf(debtor, creditor, token, label)</code>:
 keccak256(abi.encode(chainId, desk, debtor, creditor, token, label)). The id a payout is keyed on names who pays whom,
 in which token; a settlement to another creditor or in another token carries another id and releases nothing.</p>
 <h3 id="getObligation">getObligation<a class="anchor" href="#getObligation" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L38" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/settlement.ts#L38" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getObligation(clients: Clients, desk: Address, obligationId: Hex): Promise&lt;{ obligationId: Hex; settled: boolean; settledAt: bigint }&gt;</code></pre></div>
 <p>Whether an obligation is settled, read from the desk. <code>settledAt</code> is unix seconds, 0 when not settled.</p>
 <h3 id="prepareApproveSettlement">prepareApproveSettlement<a class="anchor" href="#prepareApproveSettlement" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L53" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/settlement.ts#L53" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareApproveSettlement(token: Address, desk: Address, amount: bigint): PreparedTx</code></pre></div>
 <p>An unsigned <code>TestUSD.approve(desk, amount)</code> on Ethereum Sepolia: the debtor lets the desk pull the settlement.</p>
 <h3 id="prepareSettle">prepareSettle<a class="anchor" href="#prepareSettle" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L62" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/settlement.ts#L62" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareSettle(desk: Address, p: { label: string; creditor: Address; token: Address; amount: bigint }): PreparedTx</code></pre></div>
 <p>An unsigned <code>settle(label, creditor, token, amount)</code>: pay the creditor and emit <code>SettlementExecuted</code> under the
 sender&#39;s obligation id <code>obligationIdOf({ debtor: sender, creditor, token, label })</code>. Each obligation settles once.</p>
 <h2 id="saga">saga.ts<a class="anchor" href="#saga" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="SAGA_STATUS">SAGA_STATUS<a class="anchor" href="#SAGA_STATUS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L19" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L19" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> SAGA_STATUS = [<span class="s">&quot;NONE&quot;</span>, <span class="s">&quot;OPEN&quot;</span>, <span class="s">&quot;COMPLETED&quot;</span>, <span class="s">&quot;RECOVERED&quot;</span>, <span class="s">&quot;ROLLED_BACK&quot;</span>]</code></pre></div>
 <p>Saga statuses, indexed by the on-chain enum value.</p>
 <h3 id="SagaStatusName">SagaStatusName<a class="anchor" href="#SagaStatusName" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L21" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L21" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> SagaStatusName = (<span class="k">typeof</span> SAGA_STATUS)[number]</code></pre></div>
 <p>One of <a href="origins.html#SAGA_STATUS"><code>SAGA_STATUS</code></a>.</p>
 <h3 id="Saga">Saga<a class="anchor" href="#Saga" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L24" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L24" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Saga</code></pre></div>
 <p>A saga as <code>getSaga</code> reads it.</p>
 <div class="table-wrap"><table>
@@ -145,63 +145,63 @@ sender&#39;s obligation id <code>obligationIdOf({ debtor: sender, creditor, toke
 </tbody></table>
 </div>
 <h3 id="sagaIdOf">sagaIdOf<a class="anchor" href="#sagaIdOf" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L39" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L39" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> sagaIdOf(p: { desk: Address; agent: Address; label: string; chainId?: number }): Hex</code></pre></div>
 <p><code>SagaDesk.sagaIdOf(agent, label)</code>: keccak256(abi.encode(chainId, desk, agent, label)).</p>
 <h3 id="getSaga">getSaga<a class="anchor" href="#getSaga" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L49" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L49" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getSaga(clients: Clients, desk: Address, sagaId: Hex): Promise&lt;Saga&gt;</code></pre></div>
 <p>Read a saga on the SagaDesk (Base Sepolia).</p>
 <h3 id="prepareApproveSaga">prepareApproveSaga<a class="anchor" href="#prepareApproveSaga" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L69" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L69" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareApproveSaga(token: Address, desk: Address, amount: bigint): PreparedTx</code></pre></div>
 <p>An unsigned <code>TestUSD.approve(desk, amount)</code> on Base Sepolia, before <code>open</code>.</p>
 <h3 id="prepareOpenSaga">prepareOpenSaga<a class="anchor" href="#prepareOpenSaga" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L75" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L75" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareOpenSaga(desk: Address, p: { label: string; token: Address; amount: bigint; timeoutSeconds: bigint }): PreparedTx</code></pre></div>
 <p>An unsigned <code>open(label, token, amount, timeout)</code>: escrow the job&#39;s funds. The sender becomes the agent.</p>
 <h3 id="prepareCompleteSaga">prepareCompleteSaga<a class="anchor" href="#prepareCompleteSaga" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L85" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L85" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareCompleteSaga(desk: Address, sagaId: Hex, recipient: Address): PreparedTx</code></pre></div>
 <p>An unsigned <code>complete(sagaId, recipient)</code>: the job finished, so the escrow goes to <code>recipient</code> and <code>SagaCompleted</code> is
 emitted. Agent only. The release watch does NOT hear <code>SagaCompleted</code>: a completed saga releases no Wrackline payout.</p>
 <h3 id="prepareRecoverSaga">prepareRecoverSaga<a class="anchor" href="#prepareRecoverSaga" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L92" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L92" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareRecoverSaga(desk: Address, sagaId: Hex, reason: string): PreparedTx</code></pre></div>
 <p>An unsigned <code>recover(sagaId, reason)</code>: return the escrow to the agent and emit <code>SagaRecovered</code>. Agent only.</p>
 <h3 id="prepareRollBackSaga">prepareRollBackSaga<a class="anchor" href="#prepareRollBackSaga" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L99" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts#L99" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareRollBackSaga(desk: Address, sagaId: Hex, reason: string): PreparedTx</code></pre></div>
 <p>An unsigned <code>rollBack(sagaId, reason)</code>: return the escrow to the agent and emit <code>SagaRolledBack</code>.</p>
 <h2 id="testusd">testusd.ts<a class="anchor" href="#testusd" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="TestUsdChain">TestUsdChain<a class="anchor" href="#TestUsdChain" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L15" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts#L15" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> TestUsdChain = <span class="s">&quot;sepolia&quot;</span> | <span class="s">&quot;baseSepolia&quot;</span></code></pre></div>
 <p>The chains TestUSD is deployed on.</p>
 <h3 id="TEST_USD_DECIMALS">TEST_USD_DECIMALS<a class="anchor" href="#TEST_USD_DECIMALS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L18" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts#L18" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> TEST_USD_DECIMALS = 6</code></pre></div>
 <p>TestUSD&#39;s decimals: 1 tUSD is 1,000,000 base units.</p>
 <h3 id="TEST_USD_MAX_MINT">TEST_USD_MAX_MINT<a class="anchor" href="#TEST_USD_MAX_MINT" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L21" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts#L21" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> TEST_USD_MAX_MINT = 10_000_000_000n</code></pre></div>
 <p>Largest amount one <code>mint</code> call can create: 10,000 tUSD (10,000,000,000 base units). Larger calls revert <code>MintTooLarge</code>.</p>
 <h3 id="prepareMintTestUsd">prepareMintTestUsd<a class="anchor" href="#prepareMintTestUsd" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L27" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts#L27" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareMintTestUsd(p: { chain: TestUsdChain; token: Address; to: Address; amount: bigint }): PreparedTx</code></pre></div>
 <p>An unsigned <code>TestUSD.mint(to, amount)</code>: the faucet. Anyone may send it; it only creates test tokens. <code>amount</code> is in
 base units (6 decimals) and must be 1 to <a href="origins.html#TEST_USD_MAX_MINT"><code>TEST_USD_MAX_MINT</code></a>.</p>
 <h3 id="getTestUsdBalance">getTestUsdBalance<a class="anchor" href="#getTestUsdBalance" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L44" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts#L44" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getTestUsdBalance(clients: Clients, chain: TestUsdChain, token: Address, account: Address): Promise&lt;bigint&gt;</code></pre></div>
 <p>The tUSD balance of <code>account</code>, in base units.</p>
 <h3 id="formatTestUsd">formatTestUsd<a class="anchor" href="#formatTestUsd" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L53" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts#L53" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> formatTestUsd(amount: bigint): string</code></pre></div>
 <p>Base units to a decimal string with 2 to 6 places: 1500000n is &quot;1.50&quot;, 1234567n is &quot;1.234567&quot;.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts">packages/sdk/src/settlement.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts">packages/sdk/src/saga.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts">packages/sdk/src/testusd.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="origins.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/settlement.ts">packages/sdk/src/settlement.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/saga.ts">packages/sdk/src/saga.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/testusd.ts">packages/sdk/src/testusd.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="origins.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="clearing.html"><span class="micro muted">Previous</span><b>Clearing</b></a><a class="card lift pn-next" href="clients-chains.html"><span class="micro muted">Next</span><b>Clients and chains</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#settlement">settlement.ts</a></li><li class="d3"><a href="#labelBytes">labelBytes</a></li><li class="d3"><a href="#obligationIdOf">obligationIdOf</a></li><li class="d3"><a href="#getObligation">getObligation</a></li><li class="d3"><a href="#prepareApproveSettlement">prepareApproveSettlement</a></li><li class="d3"><a href="#prepareSettle">prepareSettle</a></li><li class="d2"><a href="#saga">saga.ts</a></li><li class="d3"><a href="#SAGA_STATUS">SAGA_STATUS</a></li><li class="d3"><a href="#SagaStatusName">SagaStatusName</a></li><li class="d3"><a href="#Saga">Saga</a></li><li class="d3"><a href="#sagaIdOf">sagaIdOf</a></li><li class="d3"><a href="#getSaga">getSaga</a></li><li class="d3"><a href="#prepareApproveSaga">prepareApproveSaga</a></li><li class="d3"><a href="#prepareOpenSaga">prepareOpenSaga</a></li><li class="d3"><a href="#prepareCompleteSaga">prepareCompleteSaga</a></li><li class="d3"><a href="#prepareRecoverSaga">prepareRecoverSaga</a></li><li class="d3"><a href="#prepareRollBackSaga">prepareRollBackSaga</a></li><li class="d2"><a href="#testusd">testusd.ts</a></li><li class="d3"><a href="#TestUsdChain">TestUsdChain</a></li><li class="d3"><a href="#TEST_USD_DECIMALS">TEST_USD_DECIMALS</a></li><li class="d3"><a href="#TEST_USD_MAX_MINT">TEST_USD_MAX_MINT</a></li><li class="d3"><a href="#prepareMintTestUsd">prepareMintTestUsd</a></li><li class="d3"><a href="#getTestUsdBalance">getTestUsdBalance</a></li><li class="d3"><a href="#formatTestUsd">formatTestUsd</a></li></ul></nav></aside>
@@ -231,7 +231,7 @@ base units (6 decimals) and must be 1 to <a href="origins.html#TEST_USD_MAX_MINT
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

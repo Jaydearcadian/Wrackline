@@ -65,14 +65,14 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Monitoring and funding</h1><p class="lead">SDK reference: monitor.ts, reactive.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#monitor">monitor.ts</a></li><li class="d3"><a href="#ComponentStatus">ComponentStatus</a></li><li class="d3"><a href="#ComponentReport">ComponentReport</a></li><li class="d3"><a href="#MonitorReport">MonitorReport</a></li><li class="d3"><a href="#monitorAll">monitorAll</a></li><li class="d2"><a href="#reactive">reactive.ts</a></li><li class="d3"><a href="#ReactiveHealth">ReactiveHealth</a></li><li class="d3"><a href="#getReactiveHealth">getReactiveHealth</a></li><li class="d3"><a href="#fundingFindings">fundingFindings</a></li></ul></nav></details>
       <p>Exported at the root.</p>
-<p>7 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts" class="ext"><code>packages/sdk/src/monitor.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts" class="ext"><code>packages/sdk/src/reactive.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>7 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts" class="ext"><code>packages/sdk/src/monitor.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts" class="ext"><code>packages/sdk/src/reactive.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="monitor">monitor.ts<a class="anchor" href="#monitor" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="ComponentStatus">ComponentStatus<a class="anchor" href="#ComponentStatus" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L19" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L19" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> ComponentStatus = Severity | <span class="s">&quot;unknown&quot;</span></code></pre></div>
 <p>A component&#39;s status on the board: a severity, or <code>unknown</code> when its reads failed. <code>unknown</code> is never healthy.</p>
 <h3 id="ComponentReport">ComponentReport<a class="anchor" href="#ComponentReport" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L22" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L22" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ComponentReport</code></pre></div>
 <p>One tile of the monitoring board.</p>
 <div class="table-wrap"><table>
@@ -125,7 +125,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tbody></table>
 </div>
 <h3 id="MonitorReport">MonitorReport<a class="anchor" href="#MonitorReport" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L40" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L40" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> MonitorReport</code></pre></div>
 <p>The result of <a href="monitor.html#monitorAll"><code>monitorAll</code></a>.</p>
 <div class="table-wrap"><table>
@@ -158,14 +158,14 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tbody></table>
 </div>
 <h3 id="monitorAll">monitorAll<a class="anchor" href="#monitorAll" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L72" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L72" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> monitorAll(clients: Clients, opts: DeploymentOptions = {}): Promise&lt;MonitorReport&gt;</code></pre></div>
 <p>Check every component of a deployment at once (default: the recorded testnet stack). Each component is read
 independently; one whose reads fail is <code>unknown</code>, never healthy. A section your deployment lacks is skipped.
 About 100 RPC calls for the full recorded stack.</p>
 <h2 id="reactive">reactive.ts<a class="anchor" href="#reactive" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="ReactiveHealth">ReactiveHealth<a class="anchor" href="#ReactiveHealth" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts#L16" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts#L16" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ReactiveHealth</code></pre></div>
 <p>Funding health for ANY reactive contract on Lasna: a Wrackline watch, a breaker watch, a detector, or a clearing engine.</p>
 <p>They all share one failure mode, observed live (docs/EVIDENCE.md Run E): a reactive contract that owes the system
@@ -206,17 +206,17 @@ catches all of them.</p>
 </tbody></table>
 </div>
 <h3 id="getReactiveHealth">getReactiveHealth<a class="anchor" href="#getReactiveHealth" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts#L30" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts#L30" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getReactiveHealth(clients: Clients, address: Address, opts?: DeploymentOptions): Promise&lt;ReactiveHealth&gt;</code></pre></div>
 <p>Read any reactive contract&#39;s REACT balance, reserves and debt at the Lasna system contract.</p>
 <h3 id="fundingFindings">fundingFindings<a class="anchor" href="#fundingFindings" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts#L49" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts#L49" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> fundingFindings(h: ReactiveHealth, role: string, silentMeaning: string): Finding[]</code></pre></div>
 <p>Turn funding health into findings. <code>role</code> names what goes silent, so the message says what the failure means for
 this particular contract (&quot;a trip that never freezes&quot;, &quot;an epoch that never clears&quot;).</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts">packages/sdk/src/monitor.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts">packages/sdk/src/reactive.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="monitor.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts">packages/sdk/src/monitor.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts">packages/sdk/src/reactive.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="monitor.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="relay.html"><span class="micro muted">Previous</span><b>Simulate and send</b></a><a class="card lift pn-next" href="breaker.html"><span class="micro muted">Next</span><b>Breaker</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#monitor">monitor.ts</a></li><li class="d3"><a href="#ComponentStatus">ComponentStatus</a></li><li class="d3"><a href="#ComponentReport">ComponentReport</a></li><li class="d3"><a href="#MonitorReport">MonitorReport</a></li><li class="d3"><a href="#monitorAll">monitorAll</a></li><li class="d2"><a href="#reactive">reactive.ts</a></li><li class="d3"><a href="#ReactiveHealth">ReactiveHealth</a></li><li class="d3"><a href="#getReactiveHealth">getReactiveHealth</a></li><li class="d3"><a href="#fundingFindings">fundingFindings</a></li></ul></nav></aside>
@@ -246,7 +246,7 @@ this particular contract (&quot;a trip that never freezes&quot;, &quot;an epoch 
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

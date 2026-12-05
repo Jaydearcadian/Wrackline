@@ -65,14 +65,14 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Clients and chains</h1><p class="lead">SDK reference: clients.ts, chains.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#clients">clients.ts</a></li><li class="d3"><a href="#Clients">Clients</a></li><li class="d3"><a href="#RpcRequestInfo">RpcRequestInfo</a></li><li class="d3"><a href="#ClientOptions">ClientOptions</a></li><li class="d3"><a href="#createClients">createClients</a></li><li class="d2"><a href="#chains">chains.ts</a></li><li class="d3"><a href="#lasna">lasna</a></li><li class="d3"><a href="#ChainKey">ChainKey</a></li><li class="d3"><a href="#ChainInfo">ChainInfo</a></li><li class="d3"><a href="#CHAINS">CHAINS</a></li><li class="d3"><a href="#CHAIN_BY_ID">CHAIN_BY_ID</a></li><li class="d3"><a href="#isChainKey">isChainKey</a></li><li class="d3"><a href="#chainKeyForId">chainKeyForId</a></li><li class="d3"><a href="#assertChainKey">assertChainKey</a></li></ul></nav></details>
       <p>Exported at the root.</p>
-<p>12 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts" class="ext"><code>packages/sdk/src/clients.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts" class="ext"><code>packages/sdk/src/chains.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>12 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts" class="ext"><code>packages/sdk/src/clients.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts" class="ext"><code>packages/sdk/src/chains.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb" class="ext"><code>19ac5a0</code></a> (main, 2026-12-05).</p>
 <h2 id="clients">clients.ts<a class="anchor" href="#clients" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="Clients">Clients<a class="anchor" href="#Clients" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L6" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L6" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> Clients = Record&lt;ChainKey, PublicClient&gt;</code></pre></div>
 <p>One viem public client per supported chain. Every reader takes this.</p>
 <h3 id="RpcRequestInfo">RpcRequestInfo<a class="anchor" href="#RpcRequestInfo" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L9" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L9" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> RpcRequestInfo</code></pre></div>
 <p>What <a href="clients-chains.html#ClientOptions"><code>ClientOptions.onRequest</code></a> is told about each JSON-RPC request. Never the URL, never the parameters.</p>
 <div class="table-wrap"><table>
@@ -93,7 +93,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tbody></table>
 </div>
 <h3 id="ClientOptions">ClientOptions<a class="anchor" href="#ClientOptions" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L15" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L15" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ClientOptions</code></pre></div>
 <p>Options for <a href="clients-chains.html#createClients"><code>createClients</code></a>.</p>
 <div class="table-wrap"><table>
@@ -134,7 +134,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tbody></table>
 </div>
 <h3 id="createClients">createClients<a class="anchor" href="#createClients" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts#L84" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts#L84" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> createClients(opts: ClientOptions = {}): Clients</code></pre></div>
 <p>Read clients for the three chains. The SDK never creates a wallet client and never reads a private key. The one write
 path is <code>sendSignedTransaction</code> (relay.ts), which broadcasts bytes the caller already signed.
@@ -146,16 +146,16 @@ Anything that must be signed is returned as an unsigned <code>PreparedTx</code> 
 <span class="k">const</span> scoped = createClients({ signal: ctl.signal }); <span class="c">// ctl.abort() stops every pending and later read</span></code></pre></div>
 <h2 id="chains">chains.ts<a class="anchor" href="#chains" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="lasna">lasna<a class="anchor" href="#lasna" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L6" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L6" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> lasna: Chain</code></pre></div>
 <p>Reactive Lasna testnet (chain id 5318007). Not in viem&#39;s chain list.</p>
 <h3 id="ChainKey">ChainKey<a class="anchor" href="#ChainKey" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L20" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L20" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> ChainKey = <span class="s">&quot;sepolia&quot;</span> | <span class="s">&quot;baseSepolia&quot;</span> | <span class="s">&quot;lasna&quot;</span></code></pre></div>
 <p>The chains the SDK reads and writes: Ethereum Sepolia, Base Sepolia and Reactive Lasna. A closed set in 0.x: gates,
 receivers, ledgers and vaults are read on Base Sepolia, reactive contracts on Lasna.</p>
 <h3 id="ChainInfo">ChainInfo<a class="anchor" href="#ChainInfo" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L23" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L23" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ChainInfo</code></pre></div>
 <p>Static facts about one supported chain.</p>
 <div class="table-wrap"><table>
@@ -192,31 +192,31 @@ receivers, ledgers and vaults are read on Base Sepolia, reactive contracts on La
 </tbody></table>
 </div>
 <h3 id="CHAINS">CHAINS<a class="anchor" href="#CHAINS" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L41" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L41" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> CHAINS: Readonly&lt;Record&lt;ChainKey, Readonly&lt;ChainInfo&gt;&gt;&gt;</code></pre></div>
 <p>Every supported chain by key. Frozen: the relay policy reads it, so code in the same process cannot change it at
 runtime. (The viem <code>Chain</code> objects inside are viem&#39;s own and are not frozen.)</p>
 <h3 id="CHAIN_BY_ID">CHAIN_BY_ID<a class="anchor" href="#CHAIN_BY_ID" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L71" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L71" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> CHAIN_BY_ID: Readonly&lt;Record&lt;number, Readonly&lt;ChainInfo&gt;&gt;&gt;</code></pre></div>
 <p>Every supported chain by numeric chain id. Frozen, like <a href="clients-chains.html#CHAINS"><code>CHAINS</code></a>.</p>
 <h3 id="isChainKey">isChainKey<a class="anchor" href="#isChainKey" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L76" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L76" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> isChainKey(key: unknown): key is ChainKey</code></pre></div>
 <p>True if <code>key</code> is one of the supported chain keys.</p>
 <h3 id="chainKeyForId">chainKeyForId<a class="anchor" href="#chainKeyForId" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L85" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L85" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> chainKeyForId(id: number | bigint): ChainKey</code></pre></div>
 <p>The chain key for a numeric chain id.</p>
 <p><strong>Throws:</strong> <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> <code>UNSUPPORTED_CHAIN</code> for any other id.</p>
 <h3 id="assertChainKey">assertChainKey<a class="anchor" href="#assertChainKey" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts#L96" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts#L96" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> assertChainKey(key: unknown): asserts key is ChainKey</code></pre></div>
 <p>Throw unless <code>key</code> is a supported chain key.</p>
 <p><strong>Throws:</strong> <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> <code>UNSUPPORTED_CHAIN</code>.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts">packages/sdk/src/clients.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts">packages/sdk/src/chains.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="clients-chains.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/clients.ts">packages/sdk/src/clients.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/chains.ts">packages/sdk/src/chains.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">19ac5a0</a>. · <a href="clients-chains.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="origins.html"><span class="micro muted">Previous</span><b>Origins and TestUSD</b></a><a class="card lift pn-next" href="deployments-config.html"><span class="micro muted">Next</span><b>Deployments and configuration</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#clients">clients.ts</a></li><li class="d3"><a href="#Clients">Clients</a></li><li class="d3"><a href="#RpcRequestInfo">RpcRequestInfo</a></li><li class="d3"><a href="#ClientOptions">ClientOptions</a></li><li class="d3"><a href="#createClients">createClients</a></li><li class="d2"><a href="#chains">chains.ts</a></li><li class="d3"><a href="#lasna">lasna</a></li><li class="d3"><a href="#ChainKey">ChainKey</a></li><li class="d3"><a href="#ChainInfo">ChainInfo</a></li><li class="d3"><a href="#CHAINS">CHAINS</a></li><li class="d3"><a href="#CHAIN_BY_ID">CHAIN_BY_ID</a></li><li class="d3"><a href="#isChainKey">isChainKey</a></li><li class="d3"><a href="#chainKeyForId">chainKeyForId</a></li><li class="d3"><a href="#assertChainKey">assertChainKey</a></li></ul></nav></aside>
@@ -246,7 +246,7 @@ runtime. (The viem <code>Chain</code> objects inside are viem&#39;s own and are 
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

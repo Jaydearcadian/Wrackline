@@ -69,7 +69,7 @@ script/deploy.sh breaker      <span class="c"># GuardianController (Sepolia), Br
 script/deploy.sh detection    <span class="c"># MetricEmitter (Sepolia, demo), DetectionWatch (Lasna), BreakerReceiver + FreezableVault (Base Sepolia)</span>
 script/deploy.sh clearing     <span class="c"># ObligationLedger + SettlementVault (Base Sepolia), ClearingEngine (Lasna), then ledger.bindVault(vault)</span></code></pre></div>
 <p>All three paths were run against the live testnets on 2026-12-04 into a scratch directory. Those test stacks are not
-the recorded deployments. Every option is at the top of <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/script/deploy.sh" class="ext"><code>script/deploy.sh</code></a> and in <code>.env.example</code>.</p>
+the recorded deployments. Every option is at the top of <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/script/deploy.sh" class="ext"><code>script/deploy.sh</code></a> and in <code>.env.example</code>.</p>
 <h2 id="signing">Signing<a class="anchor" href="#signing" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
 <li><code>ACCOUNT=&lt;keystore&gt; PASSWORD_FILE=&lt;file&gt;</code>: a Foundry keystore (<code>cast wallet import …</code>). Recommended.
@@ -210,7 +210,7 @@ LEDGER=&lt;ledger&gt; VAULT=&lt;vault&gt; ENGINE=&lt;engine&gt; script/preflight
 (<a href="sdk.html#own-deployment">Bring your own deployment</a>). Then watch it: <a href="monitoring.html">Monitoring</a>.</p>
 
     </article>
-    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/build/deploy.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/script/deploy.sh">script/deploy.sh</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/DEVELOPERS.md">docs/DEVELOPERS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/RUNBOOK.md">docs/RUNBOOK.md</a> · <a href="deploy.md">View as Markdown</a></p>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/build/deploy.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/script/deploy.sh">script/deploy.sh</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/DEVELOPERS.md">docs/DEVELOPERS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/RUNBOOK.md">docs/RUNBOOK.md</a> · <a href="deploy.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="agent-skill.html"><span class="micro muted">Previous</span><b>Agent skill</b></a><a class="card lift pn-next" href="monitoring.html"><span class="micro muted">Next</span><b>Monitoring</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#signing">Signing</a></li><li class="d2"><a href="#checks">What it checks</a></li><li class="d2"><a href="#cycles">The deploy cycles it resolves</a></li><li class="d2"><a href="#record">The record, and resuming</a></li><li class="d2"><a href="#release-stack">The release stack</a></li><li class="d2"><a href="#after">After deploying</a></li></ul></nav></aside>
@@ -240,7 +240,7 @@ LEDGER=&lt;ledger&gt; VAULT=&lt;vault&gt; ENGINE=&lt;engine&gt; script/preflight
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb">main 19ac5a0</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

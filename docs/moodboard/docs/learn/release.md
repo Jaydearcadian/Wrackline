@@ -22,7 +22,7 @@ tool `wrackline_prepare_release` and `POST /v1/prepare/release` find the proof f
 
 ## The watch: what `react()` does
 
-The order is fixed ([SPEC 3.2](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/SPEC.md)):
+The order is fixed ([SPEC 3.2](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/SPEC.md)):
 
 1. Only the system contract may call it.
 2. `seen += 1` and `Seen` is emitted **before any filtering**, so "no logs arrived" is different from "logs arrived and were skipped".

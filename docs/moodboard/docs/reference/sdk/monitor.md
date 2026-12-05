@@ -4,13 +4,13 @@
 
 Exported at the root.
 
-7 documented exports. Generated from [`packages/sdk/src/monitor.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts), [`packages/sdk/src/reactive.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
+7 documented exports. Generated from [`packages/sdk/src/monitor.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts), [`packages/sdk/src/reactive.ts`](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts) at [`19ac5a0`](https://github.com/Jaydearcadian/Wrackline/tree/19ac5a0e590633e05c01ede3a654b24613b292eb) (main, 2026-12-05).
 
 ## monitor.ts
 
 ### ComponentStatus
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L19)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L19)
 
 ```ts
 type ComponentStatus = Severity | "unknown"
@@ -20,7 +20,7 @@ A component's status on the board: a severity, or `unknown` when its reads faile
 
 ### ComponentReport
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L22)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L22)
 
 ```ts
 interface ComponentReport
@@ -43,7 +43,7 @@ One tile of the monitoring board.
 
 ### MonitorReport
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L40)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L40)
 
 ```ts
 interface MonitorReport
@@ -61,7 +61,7 @@ The result of [`monitorAll`](monitor.md#monitorAll).
 
 ### monitorAll
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts#L72)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/monitor.ts#L72)
 
 ```ts
 async function monitorAll(clients: Clients, opts: DeploymentOptions = {}): Promise<MonitorReport>
@@ -75,7 +75,7 @@ About 100 RPC calls for the full recorded stack.
 
 ### ReactiveHealth
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts#L16)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts#L16)
 
 ```ts
 interface ReactiveHealth
@@ -99,7 +99,7 @@ catches all of them.
 
 ### getReactiveHealth
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts#L30)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts#L30)
 
 ```ts
 async function getReactiveHealth(clients: Clients, address: Address, opts?: DeploymentOptions): Promise<ReactiveHealth>
@@ -109,7 +109,7 @@ Read any reactive contract's REACT balance, reserves and debt at the Lasna syste
 
 ### fundingFindings
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts#L49)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/main/packages/sdk/src/reactive.ts#L49)
 
 ```ts
 function fundingFindings(h: ReactiveHealth, role: string, silentMeaning: string): Finding[]

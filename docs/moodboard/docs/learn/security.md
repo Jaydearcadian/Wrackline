@@ -6,8 +6,8 @@
 > review of the contract fixes. Treat it as a pre-audit. Wrackline is testnet only, holds no keys and signs nothing on a
 > server. One operator controls every contract.
 
-The full record is [`docs/AUDIT.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md), with the per-area reports in
-[`docs/audit/`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/). The reports describe the code **before** the fixes; AUDIT.md has the current status.
+The full record is [`docs/AUDIT.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/AUDIT.md), with the per-area reports in
+[`docs/audit/`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/). The reports describe the code **before** the fixes; AUDIT.md has the current status.
 
 ## What was reviewed
 
@@ -67,8 +67,8 @@ Re-run on 2026-12-05, after the native-origin redeploy (offline suites only):
 | C-05 | Medium | Commitment keys could be squatted, blocking the real sponsor | The commitment id includes the sponsor; the callback records a proof and anyone sends `release` |
 | R-01 | Medium | With proof and payout in separate transactions, a sponsor could reclaim a commitment whose event had been proven, if nobody had released it yet | The gate keeps every proof per key and `reclaim` reverts `ReleasableByProof` while one would release the commitment. Sent on-chain in reclaim-after-proof-r3: it reverted `ReleasableByProof` |
 
-The Low and Info findings (C-06 to C-16, R-03, R-05) are in [`docs/AUDIT.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md). What each change
-means for callers is in [`docs/audit/CONTRACT_CHANGES.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md).
+The Low and Info findings (C-06 to C-16, R-03, R-05) are in [`docs/AUDIT.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/AUDIT.md). What each change
+means for callers is in [`docs/audit/CONTRACT_CHANGES.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/audit/CONTRACT_CHANGES.md).
 
 ## The redeploy
 
@@ -98,7 +98,7 @@ From AUDIT.md, before mainnet or any public deployment:
    it. The id now binds the creditor and the token too, deployed as release stack v2, and run
    [fake-settlement-f1](../evidence/native.md#v2) showed the fake refused on-chain (`WrongKey`). The other findings are
    by design: a saga's agent alone picks its outcome (O-02), TestUSD mints freely (O-03), and anyone may roll a saga
-   back after its deadline (O-04). Tests: [`test/review/OriginsReview.t.sol`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/test/review/OriginsReview.t.sol).
+   back after its deadline (O-04). Tests: [`test/review/OriginsReview.t.sol`](https://github.com/Jaydearcadian/Wrackline/blob/main/test/review/OriginsReview.t.sol).
 
 ## Design properties that hold
 

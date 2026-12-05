@@ -6,7 +6,7 @@ After the internal audit every Wrackline contract was fixed and **redeployed** f
 R-01 gate fix. The origins were kept: these runs used the first settlement origin on Ethereum Sepolia and the first saga
 origin on Base Sepolia, earlier contracts that Wrackline did not write
 ([the first origins](../reference/contracts/origins.md#first-origins)). The runs were made between 17:29 and 17:50 UTC
-on 2026-12-04. Transcribed from the History section of [`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md).
+on 2026-12-04. Transcribed from the History section of [`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md).
 
 > **Retired, and not independent.** On 2026-12-05 every stack was redeployed again on Wrackline's own `SettlementDesk`, `SagaDesk` and `TestUSD`. The
 > current evidence is [Native runs](native.md). The contracts on this page are kept in the SDK as
