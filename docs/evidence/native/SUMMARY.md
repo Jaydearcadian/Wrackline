@@ -26,7 +26,7 @@ Each was mined on-chain and reverted. The reason is decoded from the revert data
 | reclaim-after-proof-r3 | reclaim-after-proof | yes | `ReleasableByProof(bytes32,bytes32)` | [0x7d33c834c0…](https://sepolia.basescan.org/tx/0x7d33c834c0a820761c8d0069a4bd3bc10c40c445e4d09e57f7ba27859369086f) |
 | breaker-b1 | trip-by-non-guardian | yes | `NotGuardian(address)` | [0x70a14986fe…](https://sepolia.etherscan.io/tx/0x70a14986fe7ffa0f275e63df38bf5eeb09316a47375fa80d1ac232fd043b6676) |
 | breaker-b1 | withdraw-while-frozen | yes | `Frozen(bytes32)` | [0x5181423488…](https://sepolia.basescan.org/tx/0x5181423488a1d71535c847098cbb529f3792e38940bcb2028af0461ad36f1742) |
-| detection-d1 | metric-by-non-owner | yes | `NotOwner(address)` | [0x23ba7e3109…](https://sepolia.etherscan.io/tx/0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3) |
+| detection-d1 | metric-by-non-owner | yes | `no revert data` | [0x23ba7e3109…](https://sepolia.etherscan.io/tx/0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3) |
 | clearing-e0 | register-without-deposit | yes | `InsufficientBalance()` | [0xd0d9e4950d…](https://sepolia.basescan.org/tx/0xd0d9e4950d3ec3df120e72c1c9da298fda0418e1fc747a85bf3a347955dbe967) |
 | clearing-e0 | register-oversized | yes | `AmountTooLarge(uint256)` | [0x76b45f990f…](https://sepolia.basescan.org/tx/0x76b45f990fc15adefc65e97bba6af45063070531efc97b89776b25ffc76df9d0) |
 | clearing-e1 | register-oversized | yes | `AmountTooLarge(uint256)` | [0xb6edba782a…](https://sepolia.basescan.org/tx/0xb6edba782a426b588fe33d3273d2b89f2a4fe277bd6f654af12827ca824b0515) |
@@ -51,6 +51,8 @@ A metric under the detector's cap must not freeze anything. An unfreeze is reque
 | detection-d2 | request-unfreeze-before-run | unfreeze requested | [0xd6a9a9a53a…](https://sepolia.basescan.org/tx/0xd6a9a9a53aa585964f1a3d2abb000456b833ae3df96ed870ddd57b41a65ecb08) |
 | detection-d2 | execute-unfreeze | executed, frozen after = false; 832 s after the request | [0x4052fcb16e…](https://sepolia.basescan.org/tx/0x4052fcb16e471f4980d6d46d53603553712528eaa915ffd918efb0c73aa4da65) |
 | detection-d2 | under-cap-control | amount 500000 under cap 1000000; after 75 s latched=false, frozen=false | [0x3eacfa0c6a…](https://sepolia.etherscan.io/tx/0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647) |
+| detection-d2 | request-unfreeze | unfreeze requested | [0xea34a54716…](https://sepolia.basescan.org/tx/0xea34a54716ef55f31f5806f4a9bdceda740f960cc3d371699761fbc95971028b) |
+| detection-d2 | execute-unfreeze | executed, frozen after = false; 1708 s after the request | [0x41e9150292…](https://sepolia.basescan.org/tx/0x41e91502921c7da0788da697651b2e58329d2b08eecd0f48fb5b980ee80b249b) |
 | breaker-b2 | request-unfreeze | unfreeze requested | [0x29e6b394e7…](https://sepolia.basescan.org/tx/0x29e6b394e78251763696a9fd0f9eacd8f82dfb60b544707460e397076bfd5842) |
 | breaker-b2 | execute-unfreeze | executed, frozen after = false; 1035 s after the request | [0x0ba057d09f…](https://sepolia.basescan.org/tx/0x0ba057d09f2a3d821fe4057454436a59c86e71aaf9203d655d9ad9815f47fc24) |
 

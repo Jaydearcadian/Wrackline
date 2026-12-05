@@ -1108,6 +1108,22 @@
      "callbackTx": "0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb",
      "callbackTime": 1796463818,
      "latencySeconds": 2
+    },
+    {
+     "step": "request-unfreeze",
+     "tx": "0xea34a54716ef55f31f5806f4a9bdceda740f960cc3d371699761fbc95971028b",
+     "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x41e91502921c7da0788da697651b2e58329d2b08eecd0f48fb5b980ee80b249b",
+     "ok": true,
+     "frozenAfter": "false"
+    },
+    {
+     "step": "rearm-after-run",
+     "tx": "0x60de746d0de23f8d903c0bbfe3924a848c41e365e5e8a47eae1954a42e75b711",
+     "ok": true
     }
    ]
   },
@@ -1236,7 +1252,7 @@
    "tx": "0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3",
    "chain": "sepolia",
    "minedAndReverted": true,
-   "reason": "NotOwner(address)"
+   "reason": "no revert data"
   },
   {
    "run": "clearing-e0",
