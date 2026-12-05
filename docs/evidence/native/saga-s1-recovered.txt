@@ -1,0 +1,42 @@
+# Wrackline evidence readback
+# generated: 2026-12-05T08:17:09Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67683765
+OK           origin event emitted                       by 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, key 0x36eda387e0b6.., log index 15
+OK           emitter is one of the watch's origins      0xbbf2367212a3f9ad0e402343ef2394fca5a468ef on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x36eda387e0b6.., chain 84532, origin tx, log index 15)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means 'not recorded yet'. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67683770
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x8a271ec46926.. key 0x8bf5d397893b.. topic0 0x0f94649b9b.., origin amount 3000000
+OK           proof names the origin tx we cited         matches
+OK           proof's event id is this origin log        eventIdOf(84532, emitter, origin tx, log 15)
+OK           proof's key id is this origin's key        keyIdOf(84532, emitter, key)
+OK           proof's outcome (topic0) is the origin event's 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67683793
+OK           release came after the proof               block 67683793 >= callback block 67683770
+OK           Wracklined receipt from the gate           commitment 0x1c7c6cd753a0.. event 0x8a271ec46926..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     3000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 15)
+OK           commitment and proof share the key         keyId 0x8bf5d397893b..
+OK           commitment id is this origin's key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (2000000 -> 3000000)  equals the receipt's payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.

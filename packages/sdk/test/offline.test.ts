@@ -7,6 +7,8 @@ import {
 } from "../src/index.js";
 
 const ADAPTER = DEPLOYMENTS.live.sepolia.settlementDesk;
+/** The origin address the earlier gate's id vectors were computed with (2026-12-03). */
+const VECTOR_ORIGIN = "0x52Ee91dF05783B31d5a12a8636C350499FAb4316" as const;
 const SPONSOR = getAddress("0x1d771Ec828755949f4D3701647667F1F17051239");
 const wracklineGateAbi = abis.wracklineGateAbi;
 
@@ -15,15 +17,15 @@ describe("ids: must equal the contracts' own functions", () => {
   // computed (read with `cast call commitmentIdOf(...)` on 2026-12-03). Sponsor-bound vectors: ids-vectors.test.ts.
   it("keyIdOf equals the old gate's id for run 1 (same encoding)", () => {
     const key = "0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248" as const;
-    expect(keyIdOf(11155111, ADAPTER, key)).toBe("0x5995e5bb3c6a2139da74bf11637deaa5720e6434d0c177b8f57c03812bd0133f");
+    expect(keyIdOf(11155111, VECTOR_ORIGIN, key)).toBe("0x5995e5bb3c6a2139da74bf11637deaa5720e6434d0c177b8f57c03812bd0133f");
   });
   it("keyIdOf for run 2 (saga origin)", () => {
     const key = "0xf8e33a0873b80bde955b25966ee24d19e8ab1fc08b19077fc114e80003773e59" as const;
     expect(keyIdOf(84532, "0x3E371D82d91c9919A41d3e371eDF711acF207EFe", key)).toBe("0xc13a707c276d0159dd3e8687efe7aac68b32e2da8465872a89ab1d76902cfe11");
   });
   it("keyIdOf for the failure-demo keys", () => {
-    expect(keyIdOf(11155111, ADAPTER, "0xbc9f73ab051ee665cbb12f8ca2808d6bbe1ad8cba277d9cdf1add2ccadb3909d")).toBe("0xd15ac1bcb72de42bfcc9da97bb8510ea2a55620199ab4964ea8e2f9862de0adc");
-    expect(keyIdOf(11155111, ADAPTER, "0x51aff33c1d13d673fca300fe3ee713ff1bd4a5ca194e133b6a9546a97197542c")).toBe("0x98b2d1c5a5c7ce551c1df83546379e5d103fa00010058353987a3ba0dd81e713");
+    expect(keyIdOf(11155111, VECTOR_ORIGIN, "0xbc9f73ab051ee665cbb12f8ca2808d6bbe1ad8cba277d9cdf1add2ccadb3909d")).toBe("0xd15ac1bcb72de42bfcc9da97bb8510ea2a55620199ab4964ea8e2f9862de0adc");
+    expect(keyIdOf(11155111, VECTOR_ORIGIN, "0x51aff33c1d13d673fca300fe3ee713ff1bd4a5ca194e133b6a9546a97197542c")).toBe("0x98b2d1c5a5c7ce551c1df83546379e5d103fa00010058353987a3ba0dd81e713");
   });
   it("different chain, contract, key, sponsor or outcome gives a different commitment id", () => {
     const k = keccak256(toHex("key-x"));

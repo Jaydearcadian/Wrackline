@@ -68,13 +68,20 @@ setup_deployer() {
 # send <rpc> <to> <sig> [args...] -> prints the tx hash; fails unless the receipt status is success.
 send() {
   local rpc="$1"; shift
-  local out rc=0 h st
-  out="$(wl_timeout "$SEND_TIMEOUT" "$CAST_BIN" send --async --rpc-url "$rpc" "${auth[@]}" "$@")" || rc=$?
+  local out rc=0 h st try
+  # Public RPCs are load-balanced: right after a receipt, the node that answers the next nonce query can lag and hand
+  # out the nonce just used ("nonce too low"), or estimate gas against state from before the last receipt. Nothing
+  # was broadcast in either case, so waiting and retrying is safe.
+  for try in 1 2 3 4; do
+    rc=0; out="$(wl_timeout "$SEND_TIMEOUT" "$CAST_BIN" send --async --rpc-url "$rpc" "${auth[@]}" "$@" 2>&1)" || rc=$?
+    [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -qiE 'nonce too low|replacement transaction underpriced|failed to estimate gas' && { sleep 4; continue; }
+    break
+  done
   if [ "$rc" -ne 0 ]; then
     if wl_timed_out "$rc"; then echo "cast send timed out after ${SEND_TIMEOUT}s: $2. It may have been broadcast; check before re-running." >&2; exit 3; fi
     echo "cast send failed: $2" >&2; exit 1
   fi
-  h="$(printf '%s' "$out" | tr -d '[:space:]')"
+  h="$(printf '%s\n' "$out" | tail -n 1 | tr -d '[:space:]')"
   wl_is_hash "$h" || { echo "cast send returned no transaction hash" >&2; exit 1; }
   log "sent $h ($2)"
   rc=0; st="$(wl_timeout "$RECEIPT_TIMEOUT" "$CAST_BIN" receipt "$h" status --rpc-url "$rpc")" || rc=$?

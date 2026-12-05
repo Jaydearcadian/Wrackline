@@ -56,21 +56,21 @@ const watchDiag = () => ({
 });
 
 describe("Lock a payout", () => {
-  it("shows the sponsor-bound commitment id before committing, and the Talos outcome choice only for Talos", async () => {
+  it("shows the sponsor-bound commitment id before committing, and the saga outcome choice only for sagas", async () => {
     m.diagnoseWatch.mockResolvedValue(watchDiag() as never);
     await mount(<LockPage />);
     const label = await screen.findByLabelText("Label");
     expect(screen.queryByRole("combobox", { name: /Only if/ })).toBeNull();
     fireEvent.change(label, { target: { value: "run-42" } });
-    const id = sdk.commitmentIdOf(11155111n, D.live.sepolia.settlementDesk, sdk.clearaObligationKey("run-42"), ME, 0n);
+    const id = sdk.commitmentIdOf(11155111n, D.live.sepolia.settlementDesk, sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, label: "run-42" }), ME, 0n);
     await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(id));
 
-    fireEvent.click(screen.getByRole("radio", { name: /A Talos saga/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /A saga/ }));
     const outcome = screen.getByRole("combobox", { name: /Only if/ });
     expect([...(outcome as HTMLSelectElement).options].map((o) => o.text)).toEqual(["Any watched event for the key", "Only if it recovers (SagaRecovered)", "Only if it rolls back (SagaRolledBack)"]);
     fireEvent.change(outcome, { target: { value: "recovered" } });
-    const talosId = sdk.commitmentIdOf(84532n, D.live.baseSepolia.sagaDesk, sdk.talosSagaKey("run-42"), ME, sdk.TOPICS.sagaRecovered);
-    await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(talosId));
+    const sagaCommitId = sdk.commitmentIdOf(84532n, D.live.baseSepolia.sagaDesk, sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: "run-42" }), ME, sdk.TOPICS.sagaRecovered);
+    await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(sagaCommitId));
   });
 
   it("reviews approve + commit, with the reclaim time at least the gate's minimum plus the margin", async () => {
@@ -86,9 +86,9 @@ describe("Lock a payout", () => {
     const steps = await screen.findByRole("list", { name: /Steps to lock the payout/ });
     expect(within(steps).getAllByRole("listitem").filter((li) => li.classList.contains("step"))).toHaveLength(2);
     // Plain sentences for people; the SDK's developer description is in Developer details.
-    expect(within(steps).getByText(/Allow the Wrackline gate to take 1\.00 test USDC from your wallet/)).toBeTruthy();
+    expect(within(steps).getByText(/Allow the Wrackline gate to take 1\.00 tUSD from your wallet/)).toBeTruthy();
     // The sponsor's own address is a short, copyable chip inside the sentence ("for 0x1d77…1239 (you)").
-    const lock = within(steps).getByText(/^Lock 1\.00 test USDC for \(you\)\. Pays out when Cleara settles obligation 'run-42' on Ethereum Sepolia\. You can take it back after .+ if nothing happens\.$/);
+    const lock = within(steps).getByText(/^Lock 1\.00 tUSD for \(you\)\. Pays out when obligation 'run-42' is settled on Ethereum Sepolia\. You can take it back after .+ if nothing happens\.$/);
     expect(within(lock).getByRole("button", { name: `Copy address ${ME}` })).toBeTruthy();
     expect(within(steps).queryByText(/COMMIT BEFORE THE EVENT|base units|Approve the gate/)).toBeNull();
     expect(screen.getByText(/COMMIT BEFORE THE EVENT/).closest("details")).toBeTruthy();

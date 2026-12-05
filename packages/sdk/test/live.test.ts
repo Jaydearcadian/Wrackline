@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getAddress, type Hex } from "viem";
+import { getAddress, keccak256, toHex, type Address, type Hex } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import {
-  createClients, DEPLOYMENTS, RETIRED_DEPLOYMENTS, clearaObligationKey, talosSagaKey, getCommitment, getGateState, getWatchState, getProof,
-  diagnoseWatch, verifyRun, findWracklined, findProof, talos, cleara, TOPICS, eventIdOf, keyIdOf, checkRelease,
+  createClients, DEPLOYMENTS, RETIRED_DEPLOYMENTS, obligationIdOf, sagaIdOf, labelBytes, getCommitment, getGateState, getWatchState, getProof,
+  diagnoseWatch, verifyRun, findWracklined, findProof, saga, settlement, TOPICS, eventIdOf, keyIdOf, checkRelease,
 } from "../src/index.js";
 import { LIVE_RUNS, type LiveReleaseRun } from "./live-runs.js";
 
@@ -16,8 +16,11 @@ const withRun = <K extends keyof typeof LIVE_RUNS>(k: K) => (LIVE && LIVE_RUNS[k
 
 const L = DEPLOYMENTS.live;
 const clients = createClients();
-const ORIGIN = { sepolia: { chainId: 11155111, contract: L.sepolia.settlementDesk, key: clearaObligationKey }, baseSepolia: { chainId: 84532, contract: L.baseSepolia.sagaDesk, key: talosSagaKey } } as const;
-const runs: [string, "cleara" | "talos"][] = [["Cleara (Sepolia)", "cleara"], ["Talos (Base Sepolia)", "talos"]];
+const ORIGIN = {
+  sepolia: { chainId: 11155111, contract: L.sepolia.settlementDesk, key: (label: string, party: Address) => obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: party, label }) },
+  baseSepolia: { chainId: 84532, contract: L.baseSepolia.sagaDesk, key: (label: string, party: Address) => sagaIdOf({ desk: L.baseSepolia.sagaDesk, agent: party, label }) },
+} as const;
+const runs: [string, "settlement" | "saga"][] = [["Settlement (Sepolia)", "settlement"], ["Saga (Base Sepolia)", "saga"]];
 
 d("gate and watch state (any healthy deployment)", () => {
   it("the live gate trusts exactly the live watch and the Base Sepolia proxy, with a reclaim delay of at least 600 s", async () => {
@@ -67,12 +70,12 @@ d("commitments and proofs of the recorded runs", () => {
     withRun(k)(`${name}: the commitment is Released, sponsor-bound, and its proof was recorded after the commit`, async () => {
       const r = LIVE_RUNS[k] as LiveReleaseRun;
       const o = ORIGIN[r.originChain];
-      const c = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: o.chainId, originContract: o.contract, key: o.key(r.label), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 });
+      const c = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: o.chainId, originContract: o.contract, key: o.key(r.label, r.sponsor), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 });
       expect(c.status).toBe("Released");
       expect(c.sponsor).toBe(r.sponsor);
       expect(c.beneficiary).toBe(r.beneficiary);
       expect(c.amount).toBe(r.amount);
-      expect(c.keyId).toBe(keyIdOf(o.chainId, o.contract, o.key(r.label)));
+      expect(c.keyId).toBe(keyIdOf(o.chainId, o.contract, o.key(r.label, r.sponsor)));
       // The proof the release used: from the release receipt, then read back and checked as release would.
       const f = await findWracklined(clients, L.baseSepolia.gate, { fromBlock: r.fromBlock, toBlock: r.toBlock, commitmentId: c.commitmentId });
       expect(f.receipts).toHaveLength(1);
@@ -86,8 +89,8 @@ d("commitments and proofs of the recorded runs", () => {
   withRun("reclaimed")("the reclaimed commitment reads Reclaimed, and an unknown one does not exist", async () => {
     const r = LIVE_RUNS.reclaimed!;
     const base = { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.settlementDesk };
-    expect((await getCommitment(clients, { ...base, key: clearaObligationKey(r.label), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 })).status).toBe("Reclaimed");
-    const none = await getCommitment(clients, { ...base, key: clearaObligationKey("never-created"), sponsor: r.sponsor });
+    expect((await getCommitment(clients, { ...base, key: obligationIdOf({ desk: DEPLOYMENTS.live.sepolia.settlementDesk, debtor: r.sponsor, label: r.label }), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 })).status).toBe("Reclaimed");
+    const none = await getCommitment(clients, { ...base, key: keccak256(toHex("key-" + "never-created")), sponsor: r.sponsor });
     expect(none.exists).toBe(false);
     expect(none.status).toBe("None");
   });
@@ -119,12 +122,12 @@ d("verifyRun: Proven in the callback tx, Wracklined in the release tx", () => {
     withRun(k)(`${name}: findProof finds the proof the release used`, async () => {
       const r = LIVE_RUNS[k] as LiveReleaseRun;
       const o = ORIGIN[r.originChain];
-      const c = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: o.chainId, originContract: o.contract, key: o.key(r.label), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 });
+      const c = await getCommitment(clients, { gate: L.baseSepolia.gate, originChainId: o.chainId, originContract: o.contract, key: o.key(r.label, r.sponsor), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 });
       // findProof refuses only non-existent commitments; for a released one every candidate is blocked by NotFunded.
       const s = await findProof(clients, L.baseSepolia.gate, { ...c, status: "Funded" }, { fromBlock: r.fromBlock, toBlock: r.toBlock });
       expect(s.match).toBeDefined();
       const origin = await clients[r.originChain].getTransactionReceipt({ hash: r.originTx });
-      const log = origin.logs.find((l) => l.topics[1]?.toLowerCase() === o.key(r.label).toLowerCase())!;
+      const log = origin.logs.find((l) => l.topics[1]?.toLowerCase() === o.key(r.label, r.sponsor).toLowerCase())!;
       expect(s.match!.proof.eventId).toBe(eventIdOf(o.chainId, o.contract, r.originTx, log.logIndex));
     }, 180_000);
   }
@@ -137,39 +140,29 @@ d("verifyRun: Proven in the callback tx, Wracklined in the release tx", () => {
   });
 });
 
-// The origins are the owner's Cleara and Talos code; the audit did not change them and they were not redeployed.
-d("talos and cleara reads match the chain (origins unchanged by the audit)", () => {
-  it("the live Talos saga from run 2 is RECOVERED with the documented accounting", async () => {
-    const s = await talos.getSaga(clients, L.baseSepolia.sagaDesk, talosSagaKey("live-2"));
-    expect(s.state).toBe("RECOVERED");
-    expect(s.emits).toBe("SagaRecovered");
-    expect(s.reservedAmount).toBe(300_000_000n);
-    expect(s.forwardEffect).toBe(180_000_000n);
-    expect(s.validFees).toBe(6_000_000n);
-    expect(s.remainingAmount).toBe(0n);
+// The origins are Wrackline's own SettlementDesk and SagaDesk.
+d("origin reads match the chain", () => {
+  it("the recorded saga run is RECOVERED, with its agent and escrow", async () => {
+    const r = LIVE_RUNS.saga!;
+    const s = await saga.getSaga(clients, L.baseSepolia.sagaDesk, sagaIdOf({ desk: L.baseSepolia.sagaDesk, agent: r.sponsor, label: r.label }));
+    expect(s.status).toBe("RECOVERED");
+    expect(s.emitted).toBe("SagaRecovered");
+    expect(s.agent).toBe(r.sponsor);
+    expect(s.amount).toBe(3_000_000n);
   });
   it("an unknown saga does not exist", async () => {
-    expect((await talos.getSaga(clients, L.baseSepolia.sagaDesk, talosSagaKey("nope"))).exists).toBe(false);
+    expect((await saga.getSaga(clients, L.baseSepolia.sagaDesk, keccak256(toHex("saga-nope")))).exists).toBe(false);
   });
-  it("the Cleara authorization from run 1 is CONSUMED, and an unknown one is NONE", async () => {
-    const a = await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("live-1"));
-    expect(a.status).toBe("CONSUMED");
-    expect(a.amount).toBe(340_000n * 10n ** 18n);
-    expect(a.canExecute).toBe(false);
-    expect((await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("nope"))).status).toBe("NONE");
+  it("the recorded settlement is settled, and an unknown obligation is not", async () => {
+    const r = LIVE_RUNS.settlement!;
+    const o = await settlement.getObligation(clients, L.sepolia.settlementDesk, obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: r.sponsor, label: r.label }));
+    expect(o.settled).toBe(true);
+    expect((await settlement.getObligation(clients, L.sepolia.settlementDesk, keccak256(toHex("key-nope")))).settled).toBe(false);
   });
-  it("the locally computed EIP-712 digest equals the digest the real adapter computes", async () => {
-    const a = await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("live-1"));
-    const onChain = await clients.sepolia.readContract({
-      address: L.sepolia.settlementDesk, abi: (await import("../src/abis.js")).settlementDeskAbi, functionName: "authorizationDigest",
-      args: [a.obligationId, a.settlementId, a.residualId, a.debtor, a.creditor, a.assetClassId, a.token, a.amount, a.expiresAt],
-    });
-    expect(cleara.authorizationDigest(L.sepolia.settlementDesk, a)).toBe(onChain);
-  });
-  it("a signature made locally is accepted by the real adapter's digest (recovers to the chosen signer)", async () => {
-    const signer = privateKeyToAccount(generatePrivateKey());
-    const a = await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("live-1"));
-    const sig = await cleara.signAuthorization(signer, L.sepolia.settlementDesk, a);
-    expect(await cleara.recoverAuthorizationSigner(L.sepolia.settlementDesk, a, sig)).toBe(signer.address);
+  it("the SDK's obligation id equals the desk's own obligationIdOf", async () => {
+    const r = LIVE_RUNS.settlement!;
+    const onChain = await clients.sepolia.readContract({ address: L.sepolia.settlementDesk, abi: (await import("../src/abis.js")).settlementDeskAbi, functionName: "obligationIdOf", args: [r.sponsor, labelBytes(r.label)] });
+    expect(obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: r.sponsor, label: r.label })).toBe(onChain);
   });
 });
+

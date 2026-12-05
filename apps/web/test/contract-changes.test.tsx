@@ -26,15 +26,15 @@ async function mount(ui: React.ReactNode, account: Address = ME) {
 }
 
 describe("Release: only this outcome", () => {
-  const cleara: WatchOriginInfo = { chainId: 11155111n, emitter: DEPLOYMENTS.live.sepolia.settlementDesk, topic0: TOPICS.settlementExecuted, kind: 1, minOriginAmount: 0n };
-  const talos: WatchOriginInfo = { chainId: 84532n, emitter: DEPLOYMENTS.live.baseSepolia.sagaDesk, topic0: TOPICS.sagaRecovered, kind: 2, minOriginAmount: 0n };
-  it("the options are any, Talos SagaRecovered and Talos SagaRolledBack, by topic0", () => {
+  const settle: WatchOriginInfo = { chainId: 11155111n, emitter: DEPLOYMENTS.live.sepolia.settlementDesk, topic0: TOPICS.settlementExecuted, kind: 1, minOriginAmount: 0n };
+  const sagaOrigin: WatchOriginInfo = { chainId: 84532n, emitter: DEPLOYMENTS.live.baseSepolia.sagaDesk, topic0: TOPICS.sagaRecovered, kind: 2, minOriginAmount: 0n };
+  it("the options are any, SagaRecovered and SagaRolledBack, by topic0", () => {
     expect(Object.values(OUTCOMES).map((o) => o.topic0)).toEqual(["0x" + "00".repeat(32), TOPICS.sagaRecovered, TOPICS.sagaRolledBack]);
-    expect(outcomeFor(talos, "recovered")).toBe(TOPICS.sagaRecovered);
-    expect(outcomeFor(cleara, "any")).toBe(OUTCOMES.any.topic0);
+    expect(outcomeFor(sagaOrigin, "recovered")).toBe(TOPICS.sagaRecovered);
+    expect(outcomeFor(settle, "any")).toBe(OUTCOMES.any.topic0);
   });
-  it("a Talos outcome on a Cleara origin is refused: it could never release", () => {
-    expect(() => outcomeFor(cleara, "rolledBack")).toThrow(InputError);
+  it("a saga outcome on a settlement origin is refused: it could never release", () => {
+    expect(() => outcomeFor(settle, "rolledBack")).toThrow(InputError);
   });
 });
 

@@ -169,7 +169,7 @@ export function FreezePage() {
 
           <details className="card advanced-card">
             <summary><h2 className="inline-h">Try the guarded vault</h2> {d.vault.frozen ? <StatusPill status="critical">Withdrawals blocked</StatusPill> : <StatusPill status="ok">Open</StatusPill>}</summary>
-            <p className="small muted">A demo contract that obeys the breaker. Anyone may deposit test USDC; withdrawals are refused while the scope is frozen.</p>
+            <p className="small muted">A demo contract that obeys the breaker. Anyone may deposit tUSD; withdrawals are refused while the scope is frozen.</p>
             <VaultForm vault={s.vault} token={d.vault.token} decimals={dec} symbol={d.token.symbol} balance={d.vault.balance} walletBalance={d.token.balance} onDone={r.refresh} />
           </details>
           <details className="card advanced-card">

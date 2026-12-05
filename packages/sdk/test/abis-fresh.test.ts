@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 
 // Fails if the committed abis.ts no longer matches the compiled contracts. Skipped when artifacts are not built.
 const root = resolve(__dirname, "../../..");
-const built = existsSync(resolve(root, "out/WracklineGate.sol/WracklineGate.json")) && existsSync(resolve(root, "origins/out-talos/TalosSagaVault.sol/TalosSagaVault.json"));
+const built = existsSync(resolve(root, "out/WracklineGate.sol/WracklineGate.json")) && existsSync(resolve(root, "out/SagaDesk.sol/SagaDesk.json"));
 
 describe("abis.ts freshness", () => {
   it.skipIf(!built)("matches the compiled contracts", () => {

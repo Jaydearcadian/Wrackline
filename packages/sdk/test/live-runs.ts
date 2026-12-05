@@ -13,7 +13,7 @@ import type { Address, Hex } from "viem";
 export interface LiveReleaseRun {
   /** Origin chain of the event. */
   originChain: "sepolia" | "baseSepolia";
-  /** The origin key's label as origins/origins.sh derives it (clearaObligationKey / talosSagaKey). */
+  /** The label the origin key was derived from, with the sponsor as debtor or agent (obligationIdOf / sagaIdOf). */
   label: string;
   originTx: Hex;
   /** The watch's react() on Lasna. */
@@ -46,10 +46,10 @@ export interface LiveClearingEpoch {
 
 /** Fill after the redeploy. See the file comment. */
 export const LIVE_RUNS: {
-  /** A run with the real Cleara origin (Sepolia). */
-  cleara?: LiveReleaseRun;
-  /** A run with the real Talos origin (Base Sepolia). */
-  talos?: LiveReleaseRun;
+  /** A run with the SettlementDesk origin (Sepolia). */
+  settlement?: LiveReleaseRun;
+  /** A run with the SagaDesk origin (Base Sepolia). */
+  saga?: LiveReleaseRun;
   /** A reclaimed commitment on the live gate: label, sponsor and requiredTopic0. */
   reclaimed?: { label: string; sponsor: Address; requiredTopic0: bigint };
   /** A cleared epoch on the clearing ledger. */
@@ -57,32 +57,27 @@ export const LIVE_RUNS: {
   /** The detection demo's freeze: the metric tx that tripped it, if the detector has tripped since the redeploy. */
   detectionTripTx?: Hex;
 } = {
-  // Recorded 2026-12-04 on the post-audit deployments (docs/EVIDENCE.md, "Post-audit redeployment and runs").
-  cleara: {
-    originChain: "sepolia", label: "audit-1",
-    originTx: "0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998",
-    reactiveTx: "0x0b30e69db0651fb1300209a3b486de157e688d07957cdb285f552b41e530cb0f",
-    callbackTx: "0xd487359920b4f0602f68f921ba2f1090037cece15a99faa3cd13c61f645813fb",
-    releaseTx: "0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9",
+  // Recorded 2026-12-05 on the native deployments (docs/EVIDENCE.md; deployments/campaign.jsonl has every run).
+  settlement: {
+    originChain: "sepolia", label: "n1",
+    originTx: "0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d",
+    reactiveTx: "0xcf67a3b43a51fc1a4727b5043d8a28cc196fe58f02100f54820e974ac61a0ffc",
+    callbackTx: "0x7d1e09da0b69332fbd826a1753ebc90dbfd13ae84c9b61bd051185e8fdf209c6",
+    releaseTx: "0x99fa93176eba204254cc86449c95738c7f433614ab47cb873d28a93f920ccfa0",
     sponsor: "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e", requiredTopic0: 0n,
-    beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: 1_500_000n,
-    fromBlock: 67_418_000n, toBlock: 67_422_340n,
-  },
-  talos: {
-    originChain: "baseSepolia", label: "audit-2",
-    originTx: "0xb6fee351b80e0cf660eae1298f0316e881977a6e0097551d7460220a6fec2853",
-    reactiveTx: "0xf890958f283e033a3de64e6bd932623510a3bf567a280e3988f94e2855ac3be3",
-    callbackTx: "0xffda8ee055aaeb2496b61ad12c8c98e9cbdd3a2694c838f57d923d5b6eee36b8",
-    releaseTx: "0xc9515bf02c046dd86e9c924b58c15664dc1ed6c7c4c03b47af2c6d7699d574be",
-    sponsor: "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e",
-    // keccak256("SagaRecovered(bytes32,address,uint256,string)"): this commitment pays only on recovery.
-    requiredTopic0: 0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0n,
     beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: 1_000_000n,
-    fromBlock: 67_418_160n, toBlock: 67_418_520n,
+    fromBlock: 67682997n, toBlock: 67683189n,
   },
-  reclaimed: { label: "audit-reclaim", sponsor: "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e", requiredTopic0: 0n },
-  clearingEpoch: { epoch: 0n, amounts: [100_000_000n, 80_000_000n, 60_000_000n], moved: 40_000_000n, fromBlock: 67_411_278n, toBlock: 67_418_760n },
-  detectionTripTx: "0xbfcf17a824e73c5da21dfc41f6be122d2b280e90f983a3db21cf61cb7e252d4f",
+  saga: {
+    originChain: "baseSepolia", label: "s1",
+    originTx: "0xe1e1e36ab85ee2b0618339c9892e24925507880e09409a1f80ab49c9ee9d6614",
+    reactiveTx: "0x1a5743d3aa17fab02c3a2608e6773b25948b169ee23c9161cb23ddfc487fb135",
+    callbackTx: "0x16d797e173fac772491ffabf335b16c571ff48d0fcf66cd0d4cf4e52f4647fcc",
+    releaseTx: "0x2ad2a301fbe1b186f7ddd7b3c85e86cbd659ffc513bd8281d9f74b87cec8d8de",
+    sponsor: "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e", requiredTopic0: 0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0n,
+    beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: 1_000_000n,
+    fromBlock: 67683720n, toBlock: 67683843n,
+  },
 };
 
 /** The live-test message for a missing run. */

@@ -77,13 +77,14 @@ export function LockPage() {
     if (!f.key.trim()) return { error: "Enter a label or a key to see the id." };
     if (!account) return { error: "Connect a wallet to see your commitment id: it includes your address." };
     try {
-      const key = keyFor(origin, f.key);
+      const party = f.keyMode === "label" ? (f.party.trim() ? parseAddress(f.party, "who settles it") : account) : undefined;
+      const key = keyFor(origin, f.key, party);
       const topic0 = outcomeFor(origin, f.source === "settlement" ? "any" : f.outcome);
       return { key, topic0, id: commitmentIdOf(origin.chainId, origin.emitter, key, account, topic0) };
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
     }
-  }, [origin, f.key, f.source, f.outcome, account]);
+  }, [origin, f.key, f.keyMode, f.party, f.source, f.outcome, account]);
 
   const minMinutes = minReclaimMinutes(minDelay);
   const balance = token.data?.balance;
@@ -92,7 +93,7 @@ export function LockPage() {
   return (
     <div>
       <PageHead kicker="Release" title="Lock a payout"
-        lede="Lock test USDC on Base Sepolia against an event on another chain. When the event happens, Reactive Network proves it on the gate and anyone can release the payout. If it never happens, you take it back after the reclaim time." />
+        lede="Lock tUSD (TestUSD) on Base Sepolia against an event on another chain. When the event happens, Reactive Network proves it on the gate and anyone can release the payout. If it never happens, you take it back after the reclaim time." />
       <Stepper stage="lock" />
 
       <div className="grid-two">
@@ -137,7 +138,7 @@ export function LockPage() {
             hint={balance === undefined ? (account ? "Reading your balance…" : "Test USDC, 6 decimals. Worthless testnet tokens.") : `You have ${fmtAmount(balance, dec)} ${sym}.${short_ > 0n ? ` Mint at least ${fmtAmount(short_, dec)} more first.` : ""}`} />
           <Field label="Reclaim after (minutes from now)" value={f.minutes} onChange={(v) => set("minutes", v)} placeholder={String(minMinutes)} inputMode="numeric"
             hint={`At least ${fmtDuration(minDelay)} (the gate's minimum) plus ${RECLAIM_MARGIN_MINUTES} minutes' margin. Leave time for delivery: once a proof lands, you can no longer reclaim.`} />
-          <Advanced title="Mint test USDC">
+          <Advanced title="Mint tUSD">
             <p className="small muted">The test token lets anyone mint. The app mints only to your own address, at most 1,000,000 per mint.</p>
             <Field label={`Mint ${sym} to yourself`} value={mint} onChange={setMint} inputMode="decimal" />
             <TxRunner label={`mint ${sym}`} build={() => {

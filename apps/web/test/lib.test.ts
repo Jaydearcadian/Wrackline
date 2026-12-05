@@ -58,7 +58,7 @@ describe("format", () => {
 
 describe("harness rules", () => {
   const rules = WEB_RULES();
-  // Match on chain too: the same deployer nonce put the live watch (Lasna) and the test USDC (Base) at one address.
+  // Match on chain too: the same deployer nonce put the live watch (Lasna) and the tUSD (Base) at one address.
   const find = (chain: string, addr: string) => rules.find((r) => r.chain === chain && r.address.toLowerCase() === addr.toLowerCase())!;
 
   it("adds exactly the two demo writes and the two handover propose steps, and keeps approve on the test token", () => {

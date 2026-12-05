@@ -73,7 +73,7 @@ export function harnessPolicyReasons(tx: Pick<PreparedTx, "chain" | "to" | "data
 }
 
 export function prepareMintTestUsdc(to: Address, amount: bigint): PreparedTx {
-  if (amount > MAX_HARNESS_MINT) throw new InputError("amount: at most 1,000,000 test USDC per mint");
+  if (amount > MAX_HARNESS_MINT) throw new InputError("amount: at most 1,000,000 tUSD per mint");
   return {
     chain: "baseSepolia", chainId: CHAINS.baseSepolia.chain.id, to: DEPLOYMENTS.live.baseSepolia.testUsd, value: 0n,
     data: encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [to, amount] }),

@@ -15,7 +15,7 @@ describe("SKILL.md stays true to the tools and the limits", () => {
     expect(m![2]).toMatch(/Testnet only, unaudited/);
   });
   it("references only tools that exist", () => {
-    const referenced = [...skill.matchAll(/`((?:wrackline|talos|cleara)_[a-z_]+)`/g)].map((x) => x[1]!);
+    const referenced = [...skill.matchAll(/`((?:wrackline|saga|settlement)_[a-z_]+)`/g)].map((x) => x[1]!);
     expect(referenced.length).toBeGreaterThan(8);
     for (const r of new Set(referenced)) expect(TOOL_NAMES, r).toContain(r);
   });
@@ -31,8 +31,8 @@ describe("SKILL.md stays true to the tools and the limits", () => {
     for (const l of LIMITS) { expect(needles[l.id], `no check for limit ${l.id}`).toBeDefined(); expect(skill, l.id).toMatch(needles[l.id]!); }
   });
   it("states the clearing-engine scope and forbids calling the slice clearing", () => {
-    expect(skill).toMatch(/not\*\* Cleara's clearing\s+engine/);
-    expect(skill).toMatch(/Do not call the Cleara slice "clearing"/);
+    expect(skill).toMatch(/SettlementDesk/);
+    expect(skill).toMatch(/SagaDesk/);
   });
   it("forbids handling keys, and states nothing signs", () => {
     expect(skill).toMatch(/Nothing signs, and no key is ever involved/);

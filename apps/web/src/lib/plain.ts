@@ -45,14 +45,14 @@ const D = DEPLOYMENTS;
 
 /** Tokens the app uses. TestUSD (open mint, 6 decimals) is the release payout token. */
 const KNOWN_TOKENS: Record<string, TokenMeta> = {
-  [lc(D.live.baseSepolia.testUsd)]: { name: "test USDC", decimals: 6 },
+  [lc(D.live.baseSepolia.testUsd)]: { name: "tUSD", decimals: 6 },
 };
 
 /** Contracts by address, with a plain name and the ABI to read their calldata. */
 const depositToAbi = parseAbi(["function depositTo(address)"]);
 const CONTRACTS: Record<string, { name: string; abi: Abi }> = Object.fromEntries(([
   [D.live.baseSepolia.gate, "the Wrackline gate", abis.wracklineGateAbi],
-  [D.live.baseSepolia.testUsd, "the test USDC token", abis.testUsdAbi],
+  [D.live.baseSepolia.testUsd, "the TestUSD token", abis.testUsdAbi],
   [D.live.lasna.watch, "the release watch", abis.wracklineWatchAbi],
   [D.infrastructure.system, "Reactive's system contract", depositToAbi],
   [D.infrastructure.callbackProxy.baseSepolia, "the Base Sepolia callback proxy", depositToAbi],

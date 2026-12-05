@@ -1,16 +1,16 @@
 ---
 name: wrackline
-description: Inspect, verify, prepare, simulate and (when enabled) send caller-signed transactions for Wrackline's reactive stack on Reactive Network - releasing pre-funded payouts on proven cross-chain events, a cross-chain circuit breaker (a decision or an automatic detection on one chain freezes contracts on another), and multilateral clearing (net obligations, settle only the net). Use when asked to check whether any watch, breaker or clearing engine is healthy, whether something is frozen, how to trip or unfreeze a breaker, how an epoch netted, why a payout did not arrive, whether a run really worked, how to fund or reclaim a commitment, or how to read a Talos saga or Cleara settlement authorization. Testnet only, unaudited.
+description: Inspect, verify, prepare, simulate and (when enabled) send caller-signed transactions for Wrackline's reactive stack on Reactive Network - releasing pre-funded payouts on proven cross-chain events, a cross-chain circuit breaker (a decision or an automatic detection on one chain freezes contracts on another), and multilateral clearing (net obligations, settle only the net). Use when asked to check whether any watch, breaker or clearing engine is healthy, whether something is frozen, how to trip or unfreeze a breaker, how an epoch netted, why a payout did not arrive, whether a run really worked, how to fund or reclaim a commitment, or how to read a saga on the SagaDesk or an obligation on the SettlementDesk. Testnet only, unaudited.
 ---
 
 # Wrackline
 
 Wrackline locks a payout on one chain and releases it when a named event is proven on another. A sponsor funds a
-**commitment** on a gate (Base Sepolia). A **watch** on Reactive Lasna sees the origin event (a Cleara
-`SettlementExecuted`, or a Talos `SagaRecovered` / `SagaRolledBack`) and asks Reactive Network for a callback. The
+**commitment** on a gate (Base Sepolia). A **watch** on Reactive Lasna sees the origin event (a
+`SettlementExecuted` from the SettlementDesk, or a `SagaRecovered` / `SagaRolledBack` from the SagaDesk) and asks Reactive Network for a callback. The
 callback records a **proof** on the gate (event `Proven`); it moves no money. Anyone then sends a **release**
 (`wrackline_prepare_release`), which pays the beneficiary and emits the `Wracklined` receipt. A commitment id is bound to
-its **sponsor** (the account that sent `commit`) and may name the one outcome that releases it (for example Talos
+its **sponsor** (the account that sent `commit`) and may name the one outcome that releases it (for example
 `SagaRecovered` only). If no event comes, the sponsor reclaims after a delay.
 
 This skill works through the **`wrackline` MCP server** (or the HTTP API, same operations). Everything it can do either
@@ -49,11 +49,11 @@ Do not soften these, and do not omit them to make a result sound better. They ar
 5. **A watch or gate that owes money goes silent, with no error.** Observed live: a watch with no REACT still received its
    first event, then went into debt and lost every later one. Funding afterwards fixes **new** events only. Missed events
    are **not** replayed.
-6. **The payout is not the origin amount.** The origin reports its own units (Cleara's mock token is 18 decimals, Talos'
-   is 6). The payout is the committed amount in the committed token.
+6. **The payout is not the origin amount.** The origin reports its own units (both desks
+   settle in TestUSD, 6 decimals). The payout is the committed amount in the committed token.
 7. **Testnet, unaudited.** Not for real funds.
-8. **The live origins are not independent.** The Cleara and Talos contracts are the owner's unmodified code, freshly
-   deployed by the same operator who runs Wrackline. A run against them shows the pieces working together. Never describe
+8. **The live origins are not independent.** The SettlementDesk and SagaDesk are Wrackline's own demo contracts,
+   deployed and driven by the same operator who runs Wrackline. A run against them shows the pieces working together. Never describe
    it as an unrelated third party's event releasing a payout.
 9. **Leave time for delivery before `reclaimAfter`.** Once a proof that would release a commitment is on the gate, the
    sponsor can no longer reclaim it: `reclaim` reverts `ReleasableByProof(commitmentId, eventId)` and the payout belongs
@@ -62,10 +62,10 @@ Do not soften these, and do not omit them to make a result sound better. They ar
 
 Two scope statements to repeat when relevant:
 
-- The Cleara slice is the **source-chain settlement adapter** on Ethereum Sepolia only. It is **not** Cleara's clearing
-  engine, which nets reciprocal obligations on Creditcoin and is not covered here. Do not call it "clearing".
-- The Talos slice is the recoverability layer: escrow a saga, forward part of it, unwind the rest. `SagaContained` (a
-  partial unwind) is deliberately **not** acted on.
+- The **SettlementDesk** (Ethereum Sepolia) is an origin: a debtor pays a creditor and the desk emits `SettlementExecuted`.
+  It is not the clearing engine; `clearing_` tools are Wrackline's netting stack.
+- The **SagaDesk** (Base Sepolia) is an origin: an agent escrows funds, then the saga is completed (not watched),
+  recovered or rolled back (both watched).
 
 ## Tools
 
@@ -81,8 +81,8 @@ Read (no side effects):
 | `wrackline_verify_run` | check an end-to-end run from its four transaction hashes: origin, reactive, callback (`destTx`, carries `Proven`) and release (`releaseTx`, carries `Wracklined`) |
 | `wrackline_simulate_transaction` | see whether a prepared transaction would succeed **before** anyone signs it. Reverts come back decoded, such as `ReclaimLocked(…)` |
 | `wrackline_get_transaction` | whether a transaction is `success`, `reverted`, `pending` or `not-found` |
-| `talos_get_saga` | read a Talos saga: state, escrowed, forwarded, fees, remaining |
-| `cleara_get_authorization` | read a Cleara settlement authorization: status, parties, amount, expiry |
+| `saga_get` | read a saga on the SagaDesk: status, agent, escrow, deadline, the watched event its end emitted |
+| `settlement_get_obligation` | read whether an obligation on the SettlementDesk is settled, and when |
 
 Breaker (freeze):
 
@@ -166,9 +166,9 @@ release tx (`releaseTx`). Without `releaseTx` the payout row is `UNVERIFIED`: th
   callback transaction went through the callback proxy and carries `Proven`.
 - The `origin` label (`REAL ORIGIN`, `MOCK ORIGIN`, `UNVERIFIED ORIGIN`) is derived from the emitter of the origin event,
   not from what you pass. An emitter that is not a configured origin of the watch is a `FAIL`. Read the `NOTE` rows: one
-  says when the emitter is configured on the watch but is not a recorded Cleara or Talos deployment.
-- If the origin was the mock emitter, pass `mock: true` and state that it proves the loop and the gate, not Cleara or Talos
-  integration. `mock: true` on a run whose emitter is the live Cleara or Talos contract is a `FAIL` row.
+  says when the emitter is configured on the watch but is not a recorded SettlementDesk or SagaDesk.
+- If the origin was the mock emitter, pass `mock: true` and state that it proves the loop and the gate, not a real settlement
+  or saga. `mock: true` on a run whose emitter is the live SettlementDesk or SagaDesk is a `FAIL` row.
 
 ### "Is everything OK?"
 
@@ -227,12 +227,12 @@ guardian role and makes the new owner a guardian.
 
 - Use `wrackline_prepare_commit` with `sponsor` set to the account that will sign. `amount` is in the **token's** units,
   never the origin's. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum
-  reclaim delay (at least 600 s) or the commit reverts. For a Talos saga, ask whether only `SagaRecovered` should pay:
+  reclaim delay (at least 600 s) or the commit reverts. For a saga, ask whether only `SagaRecovered` should pay:
   then pass `requiredTopic0: sagaRecovered`, so a rolled-back saga cannot release it.
 - After the origin event, the payout needs a release: `wrackline_prepare_release`.
-- Keys: a Cleara commitment is keyed on the `obligationId` and a Talos one on the `sagaId`. Both are the origin event's
-  `topic1`. `wrackline_get_commitment` accepts `origin` plus `label` to derive them the way this repo's scripts do, plus the
-  `sponsor`.
+- Keys: a settlement commitment is keyed on the `obligationId` and a saga one on the `sagaId`. Both are the origin event's
+  `topic1`, derived from a label and the party that settles or ends it (the debtor or agent), so only that party can produce
+  the event. `wrackline_get_commitment` accepts `origin`, `label` and `party` to derive them, plus the `sponsor`.
 - Reclaim only works for the **sponsor**, only while `Funded`, only when the **chain's** clock has passed
   `reclaimAfter`, and only while no proof recorded on the gate would release the commitment (otherwise
   `ReleasableByProof`). Judge `reclaimable` from the tool, never from your own clock, and simulate the reclaim: a
@@ -262,8 +262,7 @@ guardian role and makes the new owner a guardian.
 
 - Do not claim a payout "settled" an obligation, or that Wrackline "guarantees" anything.
 - Do not call a run independent, trustless, secure, or production-ready.
-- Do not call the Cleara slice "clearing". The `clearing_` tools are Wrackline's own reactive netting engine, a different
-  thing from the owner's Cleara settlement adapter (`cleara_` tools).
+- Do not confuse the SettlementDesk (an origin, `settlement_` tools) with the clearing stack (`clearing_` tools).
 - Do not prepare a trip without stating that it freezes every destination and cannot be undone remotely.
 - Do not report `UNVERIFIED` or a debt warning as a pass.
 - Do not present a prepared transaction to an unknown target (`target.known: false`) as routine.

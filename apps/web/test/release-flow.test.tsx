@@ -64,13 +64,13 @@ describe("lockParams: what the Lock form commits", () => {
     { chainId: 11155111n, emitter: D.live.sepolia.settlementDesk, kind: 1, topic0: sdk.TOPICS.settlementExecuted, minOriginAmount: 0n },
     { chainId: 84532n, emitter: D.live.baseSepolia.sagaDesk, kind: 2, topic0: sdk.TOPICS.sagaRecovered, minOriginAmount: 0n },
   ];
-  const form = { source: "talos" as const, keyMode: "label" as const, key: "run-7", toMe: true, beneficiary: "", amount: "1.5", outcome: "recovered" as const, minutes: "" };
+  const form = { source: "saga" as const, keyMode: "label" as const, key: "run-7", party: "", toMe: true, beneficiary: "", amount: "1.5", outcome: "recovered" as const, minutes: "" };
   const ctx = { origins, account: ME, minDelay: 600n, decimals: 6, nowSeconds: 1_800_000_000 };
-  it("derives the key the way origins.sh does, binds the sponsor, defaults the beneficiary to me", () => {
+  it("derives the key the way the desk does, binds the sponsor, defaults the beneficiary to me", () => {
     const p = lockParams(form, ctx);
-    expect(p).toMatchObject({ originChainId: 84532n, originContract: D.live.baseSepolia.sagaDesk, key: sdk.talosSagaKey("run-7"), sponsor: ME, beneficiary: ME, token: D.live.baseSepolia.testUsd, amount: 1_500_000n, requiredTopic0: sdk.TOPICS.sagaRecovered });
+    expect(p).toMatchObject({ originChainId: 84532n, originContract: D.live.baseSepolia.sagaDesk, key: sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: "run-7" }), sponsor: ME, beneficiary: ME, token: D.live.baseSepolia.testUsd, amount: 1_500_000n, requiredTopic0: sdk.TOPICS.sagaRecovered });
     expect(p.reclaimAfter).toBe(BigInt(1_800_000_000 + 15 * 60));
-    expect(lockParams({ ...form, source: "cleara" }, ctx)).toMatchObject({ key: sdk.clearaObligationKey("run-7"), requiredTopic0: sdk.ANY_OUTCOME });
+    expect(lockParams({ ...form, source: "settlement" }, ctx)).toMatchObject({ key: sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, label: "run-7" }), requiredTopic0: sdk.ANY_OUTCOME });
   });
   it("refuses what the gate would revert, before review", () => {
     expect(() => lockParams(form, { ...ctx, account: undefined })).toThrow(/bound to the account that commits/);
@@ -82,8 +82,8 @@ describe("lockParams: what the Lock form commits", () => {
   it("the reclaim minimum is the gate's delay plus five minutes, and origins map by kind", () => {
     expect(minReclaimMinutes(600n)).toBe(15);
     expect(minReclaimMinutes(3601n)).toBe(66);
-    expect(originFor(origins, "cleara")?.kind).toBe(1);
-    expect(originFor(origins, "talos")?.kind).toBe(2);
+    expect(originFor(origins, "settlement")?.kind).toBe(1);
+    expect(originFor(origins, "saga")?.kind).toBe(2);
   });
 });
 

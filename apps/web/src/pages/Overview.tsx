@@ -132,7 +132,7 @@ function GetStarted() {
     {
       done: hasCommit,
       title: "Lock a payout",
-      body: hasCommit ? "You have a commitment on the gate." : <>Commit test USDC against an event on another chain. <a href={href("release/lock")}>Lock a payout</a></>,
+      body: hasCommit ? "You have a commitment on the gate." : <>Commit tUSD against an event on another chain. <a href={href("release/lock")}>Lock a payout</a></>,
     },
   ];
   const doneCount = steps.filter((s) => s.done).length;

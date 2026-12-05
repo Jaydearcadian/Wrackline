@@ -13,11 +13,11 @@ const lc = (a: string) => a.toLowerCase();
 export const addr = (n: number) => getAddress(`0x${n.toString(16).padStart(40, "0")}`);
 
 export interface RunFixture {
-  /** Origin logs in the origin tx. Default: one log from the live Cleara adapter at index 4. */
+  /** Origin logs in the origin tx. Default: one log from the live SettlementDesk at index 4. */
   originLogs?: { address: Address; logIndex: number }[];
   /** Which origin log the callback proved. Default 0. */
   matchIndex?: number;
-  /** The emitter the watch is configured with. Default: the live Cleara adapter. */
+  /** The emitter the watch is configured with. Default: the live SettlementDesk. */
   configured?: Address;
   /** Topics of the system contract's log in the reactive tx. Default: a callback request from the watch to the gate. */
   systemTopics?: Hex[];

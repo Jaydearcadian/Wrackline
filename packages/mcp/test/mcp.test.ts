@@ -55,14 +55,16 @@ describe("tool surface", () => {
     expect(Object.keys(w.input).sort()).toEqual(["signedTransaction", "waitSeconds"]);
   });
   it("the server instructions carry the limits an agent must repeat", () => {
-    for (const phrase of ["ROUTED is not SETTLED", "BEFORE the event", "not replayed", "independent", "SETTLEMENT adapter only", "UNVERIFIED", "ALREADY signed", "pending or not-found is not success"]) {
+    for (const phrase of ["ROUTED is not SETTLED", "BEFORE the event", "not replayed", "independent", "own demo contracts", "UNVERIFIED", "ALREADY signed", "pending or not-found is not success"]) {
       expect(SERVER_INSTRUCTIONS).toContain(phrase);
     }
   });
-  it("the Cleara tool states that it is not the clearing engine", async () => {
-    const { tools } = await client.listTools();
-    expect(tools.find((t) => t.name === "cleara_get_authorization")!.description).toMatch(/clearing engine/);
+  it("the origin tools name the native desks", async () => {
+    const tools = (await client.listTools()).tools;
+    expect(tools.find((t) => t.name === "saga_get")!.description).toMatch(/SagaDesk/);
+    expect(tools.find((t) => t.name === "settlement_get_obligation")!.description).toMatch(/SettlementDesk/);
   });
+
   it("the diagnose tool documents the observed silent failure", async () => {
     const { tools } = await client.listTools();
     expect(tools.find((t) => t.name === "wrackline_diagnose_watch")!.description).toMatch(/first event/);
@@ -74,7 +76,7 @@ describe("offline tool behaviour", () => {
     const out = json(await client.callTool({ name: "wrackline_get_deployments", arguments: {} }));
     expect(out.result.live.baseSepolia.gate).toBe(DEPLOYMENTS.live.baseSepolia.gate);
     expect(out.result.live.independent).toBe(false);
-    expect(out.limits.join(" ")).toMatch(/not independent|unmodified code/i);
+    expect(out.limits.join(" ")).toMatch(/not independent|own demo contracts/i);
   });
   it("prepare_commit returns approve then commit, unsigned, with bigint values as strings", async () => {
     const out = json(await client.callTool({
@@ -121,27 +123,28 @@ describe("live tools (public testnet RPC, read-only)", () => {
     expect(out.result.healthy).toBe(true);
     expect(out.limits.length).toBeGreaterThanOrEqual(9);
   });
-  withRun("cleara")("get_commitment by label and sponsor finds the recorded run's released commitment", async () => {
-    const r = LIVE_RUNS.cleara!;
-    const out = json(await client.callTool({ name: "wrackline_get_commitment", arguments: { origin: "cleara", label: r.label, sponsor: r.sponsor } }));
+  withRun("settlement")("get_commitment by label and sponsor finds the recorded run's released commitment", async () => {
+    const r = LIVE_RUNS.settlement!;
+    const out = json(await client.callTool({ name: "wrackline_get_commitment", arguments: { origin: "settlement", label: r.label, party: r.sponsor, sponsor: r.sponsor } }));
     expect(out.result.status).toBe("Released");
     expect(out.result.amount).toBe(r.amount.toString());
   });
-  withRun("cleara")("verify_run verifies the recorded run (callback + release) and fails closed without the release or on a tampered pair", async () => {
-    const r = LIVE_RUNS.cleara!;
+  withRun("settlement")("verify_run verifies the recorded run (callback + release) and fails closed without the release or on a tampered pair", async () => {
+    const r = LIVE_RUNS.settlement!;
     const args = { originTx: r.originTx, originChain: "sepolia", reactiveTx: r.reactiveTx, destTx: r.callbackTx, releaseTx: r.releaseTx };
     expect(json(await client.callTool({ name: "wrackline_verify_run", arguments: args })).result.verified).toBe(true);
     const { releaseTx: _r, ...noRelease } = args;
     expect(json(await client.callTool({ name: "wrackline_verify_run", arguments: noRelease })).result.verified).toBe(false);
     expect(json(await client.callTool({ name: "wrackline_verify_run", arguments: { ...args, originTx: "0x" + "12".repeat(32) } })).result.verified).toBe(false);
   });
-  live("talos_get_saga and cleara_get_authorization read real state (origins are unchanged)", async () => {
-    const s = json(await client.callTool({ name: "talos_get_saga", arguments: { label: "live-2" } }));
-    expect(s.result.state).toBe("RECOVERED");
-    const c = json(await client.callTool({ name: "cleara_get_authorization", arguments: { label: "live-1" } }));
-    expect(c.result.status).toBe("CONSUMED");
-    expect(c.result.amount).toBe((340_000n * 10n ** 18n).toString());
+  withRun("saga")("saga_get and settlement_get_obligation read the recorded runs' state", async () => {
+    const sg = LIVE_RUNS.saga!, st = LIVE_RUNS.settlement!;
+    const s = json(await client.callTool({ name: "saga_get", arguments: { label: sg.label, agent: sg.sponsor } }));
+    expect(s.result.status).toBe("RECOVERED");
+    const o = json(await client.callTool({ name: "settlement_get_obligation", arguments: { label: st.label, debtor: st.sponsor } }));
+    expect(o.result.settled).toBe(true);
   });
+
 });
 
 describe("the shipped stdio binary speaks MCP", () => {
