@@ -469,6 +469,9 @@ body:has([data-rk] [role="dialog"]) { overflow: hidden; }
 .choices.compact { gap: 6px; }
 .choices.compact legend { font-size: 13px; color: var(--text2); margin-bottom: 6px; padding: 0; }
 .choice.big { padding: 16px 18px; row-gap: 4px; }
+.choice input[type=radio] { width: 16px; height: 16px; align-self: start; justify-self: start; }
+.choice.big input { grid-row: span 3; }
+.choice:not(:has(.choice-sub)) input { grid-row: auto; margin-top: 3px; }
 .choice.big .choice-title { font-size: 16px; }
 .grid-two.tight { gap: 4px 16px; }
 .plain-sum { font-size: 15px; line-height: 1.55; margin: 0 0 12px; }
