@@ -101,7 +101,7 @@ function AccountMenu({ address, chain, balance }: { address: Address; chain?: Ch
   return (
     <div className="account-menu">
       <button ref={btnRef} type="button" className="wallet-chip account-chip" aria-haspopup="menu" aria-expanded={menu} aria-controls={menu ? menuId : undefined}
-        aria-label={`Account menu for ${address}${balance ? `, ${balance}` : ""}`} onClick={() => setMenu((m) => !m)}>
+        aria-label={`${balance ? `${balance} ` : ""}${short(address)}, account menu`} title={address} onClick={() => setMenu((m) => !m)}>
         {balance && <span className="chip-text balance" aria-hidden="true">{balance}</span>}
         <Avatar seed={address} size={22} />
         <span className="chip-text mono" aria-hidden="true">{short(address)}</span>
