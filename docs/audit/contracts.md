@@ -27,7 +27,7 @@ Line numbers refer to the files as they are in the worktree now.
 | C-10 | Low | `GuardianController.transferOwnership` leaves the old owner as a guardian. Ownership transfer is single-step | `GuardianController.sol:38,68-72` | Confirmed |
 | C-11 | Informational | A failed settlement callback can never be retried. The engine marks the epoch cleared before requesting. Gas headroom measured | `ClearingEngine.sol:109-130` | Gas measured |
 | C-12 | Informational | Net payers can withdraw before settlement lands. No collateral is locked, so clearing is voluntary | `SettlementVault.sol:64-70` | By inspection |
-| C-13 | Informational | A commitment cannot say which Talos outcome releases it: both `SagaRecovered` and `SagaRolledBack` release the same key | `WracklineGate.sol:311-317`, `script/Config.sol:61-70` | By inspection |
+| C-13 | Informational | A commitment cannot say which saga outcome releases it: both `SagaRecovered` and `SagaRolledBack` release the same key | `WracklineGate.sol:311-317`, `script/Config.sol:61-70` | By inspection |
 | C-14 | Informational | The reclaim-vs-release race at `reclaimAfter` is inherent. `MIN_RECLAIM_DELAY` and `UNFREEZE_DELAY` accept 0 | `WracklineGate.sol:158,227`, `BreakerReceiver.sol:74` | By inspection |
 | C-15 | Informational | Docs claim guarantees the code does not provide | DetectionWatch, CLEARING_DESIGN, WracklineWatch | By inspection |
 | C-16 | Informational | Token-compatibility, configuration and robustness nits | various | By inspection |
@@ -57,7 +57,7 @@ tmpNet[ci] += int256(o.amount);
 
 Any depositor can be drained up to their full vault balance, in one epoch, by anyone.
 
-**Second effect (DoS).** Shown in `test_C01_hugeAmountMakesReactRevertAndEpochUnclearable`. An amount of exactly `2^255` casts to `type(int256).min`, and `0 - min` overflows. Several large amounts whose sum passes `int256.max` overflow the same way. Checked arithmetic reverts inside `react()`. The revert rolls back `cleared[epoch] = true`, but no further log for that epoch ever arrives, so the epoch can never clear. This contradicts invariant 7 ("react() never reverts, for any input") and bills the engine.
+**Second effect (DoS).** Shown in the C-01 PoC in `test/audit_poc/ClearingAuditPoC.t.sol` (`test_C01_hugeAmountMakesReactRevert…`). An amount of exactly `2^255` casts to `type(int256).min`, and `0 - min` overflows. Several large amounts whose sum passes `int256.max` overflow the same way. Checked arithmetic reverts inside `react()`. The revert rolls back `cleared[epoch] = true`, but no further log for that epoch ever arrives, so the epoch can never clear. This contradicts invariant 7 ("react() never reverts, for any input") and bills the engine.
 
 **Fix.**
 - Bound the amount at the source: in `ObligationLedger.register`, add `if (amount > type(uint128).max) revert AmountTooLarge();`. At most `MAX_OBLIGATIONS_PER_EPOCH` uint128 values sum far below `int256.max`.
@@ -132,7 +132,7 @@ Once `announcedCount` is known, also ignore `seq >= announcedCount[epoch]`. Clea
 
 **Location:** `WracklineGate.sol:186-188` (`id = commitmentIdOf(chain, contract, key)`, `if (c.status != Status.None) revert AlreadyCommitted`), and `commitmentIdOf` at `:311-317`. The status never returns to `None`.
 
-**Description.** Each origin key (Cleara `obligationId`, Talos `sagaId`) has exactly one commitment slot, shared by everyone and burned forever once used. Keys are public before settlement, both on the origin chain and in the sponsor's own pending `commit` transaction. Anyone can take the slot first with a 1-unit commitment in a token they deployed (`commit` only requires the token to have code and to deliver exactly `amount`). The real sponsor's `commit` then reverts for good, even after the squatter reclaims. When the real origin event fires, it releases the squatter's dummy commitment and consumes the event id.
+**Description.** Each origin key (the settlement origin's `obligationId`, the saga origin's `sagaId`) has exactly one commitment slot, shared by everyone and burned forever once used. Keys are public before settlement, both on the origin chain and in the sponsor's own pending `commit` transaction. Anyone can take the slot first with a 1-unit commitment in a token they deployed (`commit` only requires the token to have code and to deliver exactly `amount`). The real sponsor's `commit` then reverts for good, even after the squatter reclaims. When the real origin event fires, it releases the squatter's dummy commitment and consumes the event id.
 
 **Exploit.**
 - `test_C05_keySquattingBlocksRealSponsorForever`: the attacker commits 1 unit of a junk token on KEY. The sponsor's `commit` reverts with `AlreadyCommitted`, and still reverts after the attacker reclaims.
@@ -151,9 +151,9 @@ If push-on-callback must stay, bound the number of commitments per key (for exam
 
 ### C-06 — Low — The permissionless mock origin shares the watch and gate with the real origins (funding-drain griefing)
 
-**Location:** `src/harness/WracklineEmitter.sol:35` (`emitSettlement` is open to anyone); `script/Config.sol:83-103` (`realPlusMock`, `ORIGIN_MODE=both`), where it is configured in the same watch as Cleara and Talos and sends to the same gate.
+**Location:** `src/harness/WracklineEmitter.sol:35` (`emitSettlement` is open to anyone); `script/Config.sol:83-103` (`realPlusMock`, `ORIGIN_MODE=both`), where it is configured in the same watch as the real settlement and saga origins and sends to the same gate.
 
-**Description.** Each `emitSettlement(key, amount)` on Sepolia costs the caller one cheap transaction. With `amount >= minOriginAmount` (the attacker picks the amount), it costs the watch one billed `react()` plus a callback request, and costs the gate one billed callback (about 32k to 120k gas on Base Sepolia, per `test/GasBudget.t.sol`). A loop of calls drains both balances. On the Reactive Network any debt stops all delivery ([docs](https://dev.reactive.network/economy)), so real Cleara and Talos releases stop silently until someone refunds. Commitments bound to the mock can also be released by anyone, which is documented. Funds are not at risk, because sponsors can still reclaim after the timelock.
+**Description.** Each `emitSettlement(key, amount)` on Sepolia costs the caller one cheap transaction. With `amount >= minOriginAmount` (the attacker picks the amount), it costs the watch one billed `react()` plus a callback request, and costs the gate one billed callback (about 32k to 120k gas on Base Sepolia, per `test/GasBudget.t.sol`). A loop of calls drains both balances. On the Reactive Network any debt stops all delivery ([docs](https://dev.reactive.network/economy)), so real settlement and saga releases stop silently until someone refunds. Commitments bound to the mock can also be released by anyone, which is documented. Funds are not at risk, because sponsors can still reclaim after the timelock.
 
 **Fix.** Do not combine the mock with real origins in one watch/gate pair: drop `realPlusMock`, or deploy a separate watch and gate for mock runs. Or gate the emitter with `address public immutable OWNER; modifier onlyOwner` on `emitSettlement`, plus a per-block rate limit. Keep `docs/ORIGINS.md` in sync.
 
@@ -179,7 +179,7 @@ If push-on-callback must stay, bound the number of commitments per key (for exam
 
 **PoC.** `test_C08_settlementVaultDepositDoubleCreditWithHookToken`: an honest user deposits 1,000. The attacker deposits 2 x 500 through re-entry, is credited 1,500, withdraws 1,500, and the vault holds 500 against an honest balance of 1,000. `test_C08_freezableVaultDepositDoubleCreditWithHookToken` shows the same on FreezableVault.
 
-**Why Low.** `TOKEN` is immutable and the deployed token is Talos' plain `tUSDC`, so this is not exploitable today. It becomes a theft bug if either vault is deployed with a hook token.
+**Why Low.** `TOKEN` is immutable and the deployed token is the saga origin's plain test USDC, so this is not exploitable today. It becomes a theft bug if either vault is deployed with a hook token.
 
 **Fix.** Add a `nonReentrant` modifier, the same 1/2 lock the gate uses, to `deposit` and `withdraw` in both vaults, or document and enforce a plain-ERC-20-only `TOKEN`.
 
@@ -223,7 +223,7 @@ If push-on-callback must stay, bound the number of commitments per key (for exam
 
 `SettlementVault.withdraw` (`SettlementVault.sol:64-70`) is always open. A net payer who sees `ClearingRequested` can withdraw before `applyNetting` lands, and their payment becomes a `Shortfall`. Combined with C-03, settlement is voluntary. The C-03 lock-at-registration fix also resolves this.
 
-### C-13 — Informational — A commitment cannot choose between Talos outcomes
+### C-13 — Informational — A commitment cannot choose between saga outcomes
 
 `commitmentIdOf` (`WracklineGate.sol:311-317`) does not include `topic0`. `Config.realOrigins` subscribes to both `SagaRecovered` and `SagaRolledBack` on the same vault, so the first of either releases a commitment for that `sagaId`. That matches the README's intent ("either terminal event"), but a sponsor who wants to pay only on recovery cannot express it. To allow this, add an optional `requiredTopic0` (or `kind`) to `CommitParams` and pass `log_.topic0` in the payload.
 
@@ -259,7 +259,7 @@ If push-on-callback must stay, bound the number of commitments per key (for exam
 
 **Release path (WracklineGate / WracklineWatch)**
 - **Callback authentication.** `route` requires `msg.sender == _SERVICE_PROVIDER` (the immutable callback proxy) and `rvmId_ == _CALLBACK_SENDER` (the immutable watch), checked by the library at `AbstractPayer._onlyServiceProvider` and `AbstractCallback._onlyCallbackSender`. A direct call carrying the right rvmId reverts (`test_refuted_directRouteCallWithSpoofedRvmIdReverts`). Another reactive contract cannot drive the gate, because the proxy injects its address and that address fails the check. `BreakerReceiver.trip` and `SettlementVault.applyNetting` use the same two guards (refuted in `test_refuted_unfreezeTimelockCannotBeBypassed`).
-- **Origin chain and contract confusion.** Both `commitmentIdOf` and `eventIdOf` bind `originChainId` and `originContract` through `abi.encode`. The mock emitter, or any other configured origin, cannot release a commitment bound to the real Cleara adapter (`test_refuted_otherOriginContractCannotReleaseKey`). The watch matches on all three of (chainId, emitter, topic0), and the constructor rejects zero, wildcard and `REACTIVE_IGNORE` values.
+- **Origin chain and contract confusion.** Both `commitmentIdOf` and `eventIdOf` bind `originChainId` and `originContract` through `abi.encode`. The mock emitter, or any other configured origin, cannot release a commitment bound to the real settlement origin (`test_refuted_otherOriginContractCannotReleaseKey`). The watch matches on all three of (chainId, emitter, topic0), and the constructor rejects zero, wildcard and `REACTIVE_IGNORE` values.
 - **Id collisions.** The ids use `keccak256(abi.encode(...))` over fixed-width fields, so there is no packed-encoding ambiguity. `(txHash, logIndex)` uniquely identifies a log.
 - **Replay and double release.** `routed[eventId]` blocks redelivery. The status machine is None -> Funded -> {Released | Reclaimed}, terminal, with no path back to Funded. `reclaim` requires Funded, and `route` releases only Funded.
 - **Reentrancy.** `commit`, `reclaim`, `route` and `claim` share one lock, and the PoC hostile tokens in the existing tests are blocked. Effects come before interactions in `reclaim`, `route` and `claim`.
