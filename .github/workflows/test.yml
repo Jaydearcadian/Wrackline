@@ -32,8 +32,6 @@ jobs:
       - name: Run Forge fmt
         run: forge fmt --check
 
-      - name: Build the vendored Cleara and Talos origins (unmodified, with their own compiler settings)
-        run: origins/build.sh
 
       - name: Run Forge build
         run: forge build --sizes

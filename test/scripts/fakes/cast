@@ -141,12 +141,7 @@ case "$sub" in
       ClearingEngine:VAULT) a 4 ;;
       ClearingEngine:CALLBACK_GAS_LIMIT) a 5 ;;
       ClearingEngine:MAX_PARTICIPANTS) a 6 ;;
-      SettlementAdapterV2:authorizationDigest)
-        if [ -n "${FAKE_DIGEST:-}" ]; then echo "$FAKE_DIGEST"; exit 0; fi
-        # The honest answer: the same EIP-712 digest the contract computes (origins.sh's own helper, sourced).
-        PATH="$(dirname "$0"):$PATH" bash -c 'source "$1"; shift; cleara_digest "$@"' _ "$FAKE_REPO/origins/origins.sh" 11155111 "$to" "${pos[@]:2}"
-        ;;
-      WracklineEmitter:NOTICE) echo '"MOCK ORIGIN. Emits a Cleara-shaped event. Settles nothing. Not Cleara."' ;;
+      WracklineEmitter:NOTICE) echo '"MOCK ORIGIN. Emits a SettlementDesk-shaped event. Settles nothing."' ;;
       WracklineWatch:originCount) grep -c '^origin[0-9]=' "$(cfile "$to")" ;;
       WracklineWatch:originAt) cget "$to" "origin${pos[2]}" | tr '|' '\n'; printf '1\n0\n' ;;
       WracklineWatch:gate) cget "$to" gate ;;

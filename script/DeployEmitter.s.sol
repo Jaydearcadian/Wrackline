@@ -5,8 +5,8 @@ import { Script, console } from "forge-std/Script.sol";
 import { WracklineEmitter } from "../src/harness/WracklineEmitter.sol";
 import { Config } from "./Config.sol";
 
-/// @notice Step 0 (optional). Deploy the MOCK Cleara-shaped emitter on the chain you want as the mock origin
-///         (Ethereum Sepolia by default). Skip this step if you can drive the real Cleara adapter. Only the deploying
+/// @notice Step 0 (optional). Deploy the MOCK settlement-shaped emitter on the chain you want as the mock origin
+///         (Ethereum Sepolia by default). Skip this step if you drive the real SettlementDesk. Only the deploying
 ///         account can emit from it. Never subscribe it in the same watch as real origins.
 ///
 /// Environment:

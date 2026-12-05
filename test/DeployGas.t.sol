@@ -41,11 +41,7 @@ contract DeployGasTest is OmniTest {
         WracklineWatch.Origin[] memory o = new WracklineWatch.Origin[](3);
         for (uint256 i; i < 3; ++i) {
             o[i] = WracklineWatch.Origin(
-                SEPOLIA,
-                address(uint160(0xE000 + i)),
-                OriginEvents.CLEARA_SETTLEMENT_EXECUTED,
-                OriginEvents.KIND_CLEARA_SETTLEMENT,
-                1
+                SEPOLIA, address(uint160(0xE000 + i)), OriginEvents.SETTLEMENT_EXECUTED, OriginEvents.KIND_SETTLEMENT, 1
             );
         }
         g = gasleft();

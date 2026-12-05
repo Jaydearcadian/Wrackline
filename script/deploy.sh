@@ -40,7 +40,7 @@
 #
 # Options (all optional; defaults in brackets):
 #   breaker/detection: GUARDIAN [deployer]  UNFREEZE_DELAY [3600, 600..2592000]  SCOPE_LABEL [<stack>.vault.base]
-#                      TOKEN [Talos test USDC]  WATCH_FUNDING [0.5ether]  RECEIVER_FUNDING [0.002ether]
+#                      TOKEN [BASE_TEST_USD from deployments/origins.env]  WATCH_FUNDING [0.5ether]  RECEIVER_FUNDING [0.002ether]
 #   detection:         METRIC_EMITTER [deploy the demo MetricEmitter]  METRIC_EVENT ["Withdrawal(address,uint256)"]
 #                      PER_EVENT_CAP [1000000]  CUMULATIVE_CAP [0]  WINDOW_SECONDS [0, at most 31536000 with a cap]
 #                      The demo MetricEmitter is owner-only (audit C-09): only the deployer (this account) can emit.
@@ -142,7 +142,8 @@ wl_show_rpcs
 
 # The callback proxies Reactive publishes in "Origins & Destinations". Base Sepolia is the destination for every stack here.
 PROXY_BASE_SEPOLIA=0x476F44b11F5C942c58f4c8E3d0300E5710743585
-TALOS_TEST_USDC=0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271
+# The token every stack uses: TestUSD on Base Sepolia, deployed by script/drive.sh deploy-origins.
+TEST_USD="$(grep -E '^BASE_TEST_USD=' "$ROOT/deployments/origins.env" 2>/dev/null | tail -1 | cut -d= -f2- || true)"
 
 ANVIL_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80   # anvil default account 0, public
 if [ "${LOCAL_ANVIL:-0}" = "1" ]; then
@@ -273,7 +274,7 @@ wei_param() { wei_of "$2" >/dev/null || { echo "$1: bad amount '$2'" >&2; exit 2
 
 WATCH_FUNDING="${WATCH_FUNDING:-0.5ether}"; RECEIVER_FUNDING="${RECEIVER_FUNDING:-0.002ether}"
 ENGINE_FUNDING="${ENGINE_FUNDING:-0.5ether}"; VAULT_FUNDING="${VAULT_FUNDING:-0.002ether}"
-TOKEN="${TOKEN:-$TALOS_TEST_USDC}"; addr_param TOKEN "$TOKEN"
+TOKEN="${TOKEN:-$TEST_USD}"; [ -n "$TOKEN" ] || { echo "TOKEN not set and no BASE_TEST_USD in deployments/origins.env: run script/drive.sh deploy-origins first" >&2; exit 2; }; addr_param TOKEN "$TOKEN"
 # range_param <name> <value> <min> <max>: a whole number within [min, max] (see in_range).
 range_param() {
   uint_param "$1" "$2"

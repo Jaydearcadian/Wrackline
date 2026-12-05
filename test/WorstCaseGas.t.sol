@@ -15,7 +15,7 @@ import { ClearingEngine } from "../src/clearing/ClearingEngine.sol";
 import { SettlementVault } from "../src/clearing/SettlementVault.sol";
 import { IERC20Minimal } from "../src/interfaces/IERC20Minimal.sol";
 import { OmniTest } from "./utils/OmniHarness.sol";
-import { ClearaEmitter, LogFactory } from "./utils/Origins.sol";
+import { SettlementEmitter, LogFactory } from "./utils/Origins.sol";
 import { MockToken } from "./mocks/Tokens.sol";
 import { ICollateralVault } from "../src/clearing/ISettlementVault.sol";
 
@@ -94,14 +94,14 @@ contract WorstCaseGasTest is OmniTest {
     }
 
     function test_worstGas_wracklineWatch() public {
-        ClearaEmitter em = new ClearaEmitter();
+        SettlementEmitter em = new SettlementEmitter();
         WracklineWatch.Origin[] memory o = new WracklineWatch.Origin[](8);
         for (uint256 i; i < 8; ++i) {
             o[i] = WracklineWatch.Origin(
                 SEPOLIA,
                 i == 7 ? address(em) : address(uint160(0xE000 + i)),
-                OriginEvents.CLEARA_SETTLEMENT_EXECUTED,
-                OriginEvents.KIND_CLEARA_SETTLEMENT,
+                OriginEvents.SETTLEMENT_EXECUTED,
+                OriginEvents.KIND_SETTLEMENT,
                 1
             );
         }
@@ -113,7 +113,7 @@ contract WorstCaseGasTest is OmniTest {
         IReactive.LogRecord memory r = LogFactory.toRecord(logs[0], SEPOLIA, 0xAB, 1);
         _noop();
         uint256 g = _measureReact(address(w), r);
-        emit log_named_uint("WracklineWatch.react worst (8 origins, last matches, Cleara)", g);
+        emit log_named_uint("WracklineWatch.react worst (8 origins, last matches, settlement)", g);
         assertLt(g, REACT_CAP);
     }
 

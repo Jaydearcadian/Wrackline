@@ -8,51 +8,55 @@ import { WracklineWatch } from "../src/WracklineWatch.sol";
 import { IWracklineGate } from "../src/interfaces/IWracklineGate.sol";
 import { OriginEvents } from "../src/libraries/OriginEvents.sol";
 import { OmniTest, MockSystem } from "./utils/OmniHarness.sol";
-import { ClearaEmitter, TalosEmitter, LogFactory, RealTalosFixture } from "./utils/Origins.sol";
+import { SettlementEmitter, SagaEmitter, LogFactory, RecordedSagaLog } from "./utils/Origins.sol";
 
 contract WracklineWatchTest is OmniTest {
-    address internal constant CLEARA = 0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e;
-    address internal constant TALOS = RealTalosFixture.VAULT;
+    address internal constant SETTLEMENT_ORIGIN = 0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e;
+    address internal constant SAGA_ORIGIN = RecordedSagaLog.VAULT;
     uint256 internal constant REACTIVE_IGNORE = 0xa65f96fc951c35ead38878e0f0b7a3c744a6f5ccc1476b313353ce31712313ad;
     uint64 internal constant GAS = 400_000;
     address internal constant GATE = address(0x6A7E);
 
     WracklineWatch internal watch;
-    ClearaEmitter internal clearaEmitter;
-    TalosEmitter internal talosEmitter;
+    SettlementEmitter internal settlementEmitter;
+    SagaEmitter internal sagaEmitter;
 
     function setUp() public override {
         super.setUp();
         watch = _deploy(1e18, 1_000_000);
         watch.setGate(GATE);
-        clearaEmitter = new ClearaEmitter();
-        talosEmitter = new TalosEmitter();
+        settlementEmitter = new SettlementEmitter();
+        sagaEmitter = new SagaEmitter();
     }
 
-    function _origins(uint128 clearaDust, uint128 talosDust) internal pure returns (WracklineWatch.Origin[] memory o) {
+    function _origins(uint128 settlementDust, uint128 sagaDust)
+        internal
+        pure
+        returns (WracklineWatch.Origin[] memory o)
+    {
         o = new WracklineWatch.Origin[](2);
         o[0] = WracklineWatch.Origin(
-            SEPOLIA, CLEARA, OriginEvents.CLEARA_SETTLEMENT_EXECUTED, OriginEvents.KIND_CLEARA_SETTLEMENT, clearaDust
+            SEPOLIA, SETTLEMENT_ORIGIN, OriginEvents.SETTLEMENT_EXECUTED, OriginEvents.KIND_SETTLEMENT, settlementDust
         );
         o[1] = WracklineWatch.Origin(
-            BASE_SEPOLIA, TALOS, OriginEvents.TALOS_SAGA_RECOVERED, OriginEvents.KIND_TALOS_RECOVERED, talosDust
+            BASE_SEPOLIA, SAGA_ORIGIN, OriginEvents.SAGA_RECOVERED, OriginEvents.KIND_SAGA_RECOVERED, sagaDust
         );
     }
 
-    function _deploy(uint128 clearaDust, uint128 talosDust) internal returns (WracklineWatch) {
-        return new WracklineWatch{ value: 1 ether }(_origins(clearaDust, talosDust), BASE_SEPOLIA, GAS);
+    function _deploy(uint128 settlementDust, uint128 sagaDust) internal returns (WracklineWatch) {
+        return new WracklineWatch{ value: 1 ether }(_origins(settlementDust, sagaDust), BASE_SEPOLIA, GAS);
     }
 
-    /// @dev Produce a Cleara log from the real V2 signature, but attributed to the CLEARA address the watch trusts.
-    function _clearaLog(bytes32 obligationId, uint256 amount, uint256 txHash)
+    /// @dev Produce a settlement log from the SettlementDesk signature, but attributed to the SETTLEMENT_ORIGIN address the watch trusts.
+    function _settlementLog(bytes32 obligationId, uint256 amount, uint256 txHash)
         internal
         returns (IReactive.LogRecord memory r)
     {
         vm.recordLogs();
-        clearaEmitter.emitSettlement(obligationId, amount);
+        settlementEmitter.emitSettlement(obligationId, amount);
         Vm.Log[] memory logs = vm.getRecordedLogs();
         r = LogFactory.toRecord(logs[0], SEPOLIA, txHash, 3);
-        r.contractAddress = CLEARA;
+        r.contractAddress = SETTLEMENT_ORIGIN;
     }
 
     function _lastRequest() internal view returns (MockSystem.Request memory) {
@@ -69,16 +73,16 @@ contract WracklineWatchTest is OmniTest {
         (address sub0, uint256 c0, address e0, uint256 t0a, uint256 t1a, uint256 t2a, uint256 t3a) = system.subs(0);
         assertEq(sub0, address(watch));
         assertEq(c0, SEPOLIA);
-        assertEq(e0, CLEARA, "emitter pinned, never a wildcard");
-        assertEq(t0a, OriginEvents.CLEARA_SETTLEMENT_EXECUTED);
+        assertEq(e0, SETTLEMENT_ORIGIN, "emitter pinned, never a wildcard");
+        assertEq(t0a, OriginEvents.SETTLEMENT_EXECUTED);
         assertEq(t1a, REACTIVE_IGNORE);
         assertEq(t2a, REACTIVE_IGNORE);
         assertEq(t3a, REACTIVE_IGNORE);
 
         (, uint256 c1, address e1, uint256 t0b,,,) = system.subs(1);
         assertEq(c1, BASE_SEPOLIA);
-        assertEq(e1, TALOS);
-        assertEq(t0b, OriginEvents.TALOS_SAGA_RECOVERED);
+        assertEq(e1, SAGA_ORIGIN);
+        assertEq(t0b, OriginEvents.SAGA_RECOVERED);
     }
 
     function test_constructorRejectsBadConfig() public {
@@ -124,7 +128,7 @@ contract WracklineWatchTest is OmniTest {
     //////////////////////////////////////////////////////////////*/
 
     function test_reactOnlyFromSystem() public {
-        IReactive.LogRecord memory r = blank(SEPOLIA, CLEARA, OriginEvents.CLEARA_SETTLEMENT_EXECUTED);
+        IReactive.LogRecord memory r = blank(SEPOLIA, SETTLEMENT_ORIGIN, OriginEvents.SETTLEMENT_EXECUTED);
         vm.expectRevert(abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, address(this), SYSTEM_ADDR));
         watch.react(r);
         assertEq(watch.seen(), 0, "forged log must not be counted");
@@ -160,10 +164,10 @@ contract WracklineWatchTest is OmniTest {
                              CALLBACK PAYLOAD
     //////////////////////////////////////////////////////////////*/
 
-    function test_clearaEventRequestsCallbackWithDecodedFields() public {
+    function test_settlementEventRequestsCallbackWithDecodedFields() public {
         bytes32 obligation = keccak256("obligation-1");
         uint256 amount = 2.5e18;
-        IReactive.LogRecord memory r = _clearaLog(obligation, amount, 0xAAAA);
+        IReactive.LogRecord memory r = _settlementLog(obligation, amount, 0xAAAA);
 
         deliver(address(watch), r);
 
@@ -193,38 +197,38 @@ contract WracklineWatchTest is OmniTest {
         );
         assertEq(slot0, address(0), "slot 0 is the reserved placeholder");
         assertEq(originChain, SEPOLIA);
-        assertEq(emitter, CLEARA);
-        assertEq(topic0, OriginEvents.CLEARA_SETTLEMENT_EXECUTED, "topic0 forwarded so a commitment can pick one");
+        assertEq(emitter, SETTLEMENT_ORIGIN);
+        assertEq(topic0, OriginEvents.SETTLEMENT_EXECUTED, "topic0 forwarded so a commitment can pick one");
         assertEq(key, obligation, "key is topic1 = obligationId");
         assertEq(amt, amount, "amount decoded from data word 5");
         assertEq(txh, 0xAAAA);
         assertEq(idx, 3);
     }
 
-    function test_realTalosLogRequestsCallbackFor119_4M() public {
-        deliver(address(watch), RealTalosFixture.record());
+    function test_recordedSagaLogRequestsCallbackFor119_4M() public {
+        deliver(address(watch), RecordedSagaLog.record());
 
         assertEq(watch.requested(), 1);
         MockSystem.Request memory req = _lastRequest();
         (, uint256 originChain, address emitter, bytes32 key, uint256 topic0, uint256 amt, uint256 txh, uint256 idx) = abi.decode(
             _stripSelector(req.payload), (address, uint256, address, bytes32, uint256, uint256, uint256, uint256)
         );
-        assertEq(topic0, OriginEvents.TALOS_SAGA_RECOVERED);
+        assertEq(topic0, OriginEvents.SAGA_RECOVERED);
         assertEq(originChain, BASE_SEPOLIA);
-        assertEq(emitter, RealTalosFixture.VAULT);
-        assertEq(key, RealTalosFixture.SAGA_ID);
+        assertEq(emitter, RecordedSagaLog.VAULT);
+        assertEq(key, RecordedSagaLog.SAGA_ID);
         assertEq(amt, 119_400_000, "the documented 119.4M returned");
-        assertEq(txh, uint256(RealTalosFixture.TX_HASH));
-        assertEq(idx, RealTalosFixture.LOG_INDEX);
+        assertEq(txh, uint256(RecordedSagaLog.TX_HASH));
+        assertEq(idx, RecordedSagaLog.LOG_INDEX);
     }
 
-    function test_talosRolledBackIsOnlyHandledIfConfigured() public {
+    function test_sagaRolledBackIsOnlyHandledIfConfigured() public {
         // Not configured in setUp, so a SagaRolledBack log from the same vault is unrecognised.
         vm.recordLogs();
-        talosEmitter.emitRolledBack(bytes32(uint256(1)), 500, "x");
+        sagaEmitter.emitRolledBack(bytes32(uint256(1)), 500, "x");
         Vm.Log[] memory logs = vm.getRecordedLogs();
         IReactive.LogRecord memory r = LogFactory.toRecord(logs[0], BASE_SEPOLIA, 1, 1);
-        r.contractAddress = TALOS;
+        r.contractAddress = SAGA_ORIGIN;
         deliver(address(watch), r);
         assertEq(watch.requested(), 0);
         assertEq(watch.skippedUnrecognised(), 1);
@@ -244,7 +248,7 @@ contract WracklineWatchTest is OmniTest {
     }
 
     function test_spoofedEmitterWithRealTopicIsIgnored() public {
-        IReactive.LogRecord memory r = _clearaLog(bytes32(uint256(9)), 5e18, 0x1);
+        IReactive.LogRecord memory r = _settlementLog(bytes32(uint256(9)), 5e18, 0x1);
         r.contractAddress = address(0xFA4E); // same topic0, wrong contract
         deliver(address(watch), r);
         assertEq(watch.requested(), 0);
@@ -252,7 +256,7 @@ contract WracklineWatchTest is OmniTest {
     }
 
     function test_wrongChainWithRealEmitterIsIgnored() public {
-        IReactive.LogRecord memory r = _clearaLog(bytes32(uint256(9)), 5e18, 0x1);
+        IReactive.LogRecord memory r = _settlementLog(bytes32(uint256(9)), 5e18, 0x1);
         r.chainId = 1; // same address and topic0, but mainnet
         deliver(address(watch), r);
         assertEq(watch.requested(), 0);
@@ -262,22 +266,22 @@ contract WracklineWatchTest is OmniTest {
     function test_belowDustFloorIsCountedNotRequested() public {
         WracklineWatch w = _deploy(1e18, 1_000_000);
         w.setGate(GATE);
-        IReactive.LogRecord memory r = _clearaLog(bytes32(uint256(2)), 1e18 - 1, 0x2);
+        IReactive.LogRecord memory r = _settlementLog(bytes32(uint256(2)), 1e18 - 1, 0x2);
         deliver(address(w), r);
         assertEq(w.seen(), 1);
         assertEq(w.skippedDust(), 1);
         assertEq(w.requested(), 0);
 
-        IReactive.LogRecord memory ok = _clearaLog(bytes32(uint256(3)), 1e18, 0x3);
+        IReactive.LogRecord memory ok = _settlementLog(bytes32(uint256(3)), 1e18, 0x3);
         deliver(address(w), ok);
         assertEq(w.requested(), 1, "exactly the floor passes");
     }
 
     function test_dustFloorIsPerOriginUnits() public {
-        // 18-decimal Cleara floor of 1e18 must not block a 6-decimal Talos amount of 1_000_000.
+        // An 18-decimal settlement floor of 1e18 must not block a 6-decimal saga amount of 1_000_000.
         WracklineWatch w = _deploy(1e18, 1_000_000);
         w.setGate(GATE);
-        IReactive.LogRecord memory t = RealTalosFixture.record();
+        IReactive.LogRecord memory t = RecordedSagaLog.record();
         t.data = abi.encode(uint256(1_000_000), uint256(0x40), uint256(0));
         deliver(address(w), t);
         assertEq(w.requested(), 1);
@@ -285,19 +289,19 @@ contract WracklineWatchTest is OmniTest {
 
     function test_malformedShapesAreSkippedNeverReverted() public {
         // Wrong topic count.
-        IReactive.LogRecord memory a = _clearaLog(bytes32(uint256(4)), 5e18, 0x4);
+        IReactive.LogRecord memory a = _settlementLog(bytes32(uint256(4)), 5e18, 0x4);
         a.opCode = 3;
         deliver(address(watch), a);
         // Short data.
-        IReactive.LogRecord memory b = _clearaLog(bytes32(uint256(5)), 5e18, 0x5);
-        b.data = new bytes(191);
+        IReactive.LogRecord memory b = _settlementLog(bytes32(uint256(5)), 5e18, 0x5);
+        b.data = new bytes(63);
         deliver(address(watch), b);
-        // Talos with data shorter than three words.
-        IReactive.LogRecord memory c = RealTalosFixture.record();
+        // A saga log with data shorter than three words.
+        IReactive.LogRecord memory c = RecordedSagaLog.record();
         c.data = new bytes(95);
         deliver(address(watch), c);
-        // Talos with the wrong topic count.
-        IReactive.LogRecord memory d = RealTalosFixture.record();
+        // A saga log with the wrong topic count.
+        IReactive.LogRecord memory d = RecordedSagaLog.record();
         d.opCode = 2;
         deliver(address(watch), d);
 
@@ -308,7 +312,7 @@ contract WracklineWatchTest is OmniTest {
 
     function test_gateNotSetSkipsInsteadOfRequestingToZero() public {
         WracklineWatch w = _deploy(0, 0);
-        IReactive.LogRecord memory r = _clearaLog(bytes32(uint256(6)), 5e18, 0x6);
+        IReactive.LogRecord memory r = _settlementLog(bytes32(uint256(6)), 5e18, 0x6);
         deliver(address(w), r);
         assertEq(w.skippedNoGate(), 1);
         assertEq(w.requested(), 0);
@@ -344,14 +348,14 @@ contract WracklineWatchTest is OmniTest {
     }
 
     /// @notice Same, but aimed at the two real origins, so the decoder paths are actually reached.
-    function testFuzz_reactNeverRevertsOnTrustedOrigins(bool cleara, bytes memory data, uint256 opCode, uint256 t1)
+    function testFuzz_reactNeverRevertsOnTrustedOrigins(bool settlement, bytes memory data, uint256 opCode, uint256 t1)
         public
     {
         IReactive.LogRecord memory r;
-        if (cleara) {
-            r = blank(SEPOLIA, CLEARA, OriginEvents.CLEARA_SETTLEMENT_EXECUTED);
+        if (settlement) {
+            r = blank(SEPOLIA, SETTLEMENT_ORIGIN, OriginEvents.SETTLEMENT_EXECUTED);
         } else {
-            r = blank(BASE_SEPOLIA, TALOS, OriginEvents.TALOS_SAGA_RECOVERED);
+            r = blank(BASE_SEPOLIA, SAGA_ORIGIN, OriginEvents.SAGA_RECOVERED);
         }
         r.topic1 = t1;
         r.data = data;

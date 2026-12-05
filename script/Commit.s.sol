@@ -19,7 +19,7 @@ import { Config } from "./Config.sol";
 ///   ORIGIN_CONTRACT    contract that will emit the event
 ///   KEY                bytes32 topic1 of the event (obligationId or sagaId)
 ///   BENEFICIARY        who is paid on release
-///   TOKEN              payout token (required; the live run uses Talos' test USDC 0x798f07d2..., 6 decimals)
+///   TOKEN              payout token (required; the live run uses TestUSD on Base Sepolia, 6 decimals)
 ///   AMOUNT             payout in TOKEN units                (default: 1500000 = 1.50 at 6 decimals)
 ///   MIN_ORIGIN_AMOUNT  release only if the event reports at least this, in the ORIGIN's units (default: 0)
 ///   RECLAIM_IN         seconds from now until the sponsor may reclaim (default: 86400)
@@ -32,7 +32,7 @@ contract Commit is Script {
         require(block.chainid == Config.BASE_SEPOLIA, "Commit: run this against Base Sepolia (84532)");
 
         WracklineGate gate = WracklineGate(payable(vm.envAddress("GATE")));
-        // Required: Config.TALOS_TEST_USDC is the pre-existing Talos deployment, not the live run's token.
+        // Required: the payout token (TestUSD on Base Sepolia for the live run).
         address token = vm.envAddress("TOKEN");
         uint256 amountRaw = vm.envOr("AMOUNT", uint256(1_500_000));
         uint256 minRaw = vm.envOr("MIN_ORIGIN_AMOUNT", uint256(0));

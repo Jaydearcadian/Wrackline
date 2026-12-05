@@ -16,7 +16,7 @@ contract GateAuditPoC is OmniTest {
     address internal constant ORIGIN = address(0xC1EA);
     bytes32 internal constant KEY = keccak256("obligation-42");
     uint64 internal constant DELAY = 1 hours;
-    uint256 internal constant TOPIC = OriginEvents.CLEARA_SETTLEMENT_EXECUTED;
+    uint256 internal constant TOPIC = OriginEvents.SETTLEMENT_EXECUTED;
 
     address internal sponsor = makeAddr("sponsor");
     address internal beneficiary = makeAddr("beneficiary");

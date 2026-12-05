@@ -26,11 +26,11 @@ contract ScriptGuardsTest is Test {
     function test_deployWatchRefusesOversizedDust() public {
         vm.chainId(Config.LASNA);
         vm.setEnv("ORIGIN_MODE", "real");
-        vm.setEnv("CLEARA_DUST", vm.toString(uint256(type(uint128).max) + 1));
+        vm.setEnv("SETTLEMENT_DUST", vm.toString(uint256(type(uint128).max) + 1));
         DeployWatch s = new DeployWatch();
-        vm.expectRevert(bytes("DeployWatch: CLEARA_DUST exceeds uint128"));
+        vm.expectRevert(bytes("DeployWatch: SETTLEMENT_DUST exceeds uint128"));
         s.run();
-        vm.setEnv("CLEARA_DUST", "1000000000000000");
+        vm.setEnv("SETTLEMENT_DUST", "1000000000000000");
     }
 
     function test_deployEmitterAndEmitMockHaveChainGuards() public {

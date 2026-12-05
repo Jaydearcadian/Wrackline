@@ -5,8 +5,8 @@ import { Script, console } from "forge-std/Script.sol";
 import { WracklineEmitter } from "../src/harness/WracklineEmitter.sol";
 import { Config } from "./Config.sol";
 
-/// @notice Step 5 (mock origin only). Emit one Cleara-shaped settlement event from the MOCK emitter.
-///         Evidence produced this way proves the reactive loop and the gate, not Cleara integration.
+/// @notice Step 5 (mock origin only). Emit one settlement-shaped event from the MOCK emitter.
+///         Evidence produced this way proves the reactive loop and the gate, not a real settlement.
 ///
 /// Environment:
 ///   MOCK_EMITTER   WracklineEmitter address

@@ -32,7 +32,7 @@ import { IERC20Minimal } from "./interfaces/IERC20Minimal.sol";
 ///        commitmentId = keccak256(abi.encode(originChainId, originContract, key, sponsor, requiredTopic0))
 ///        eventId      = keccak256(abi.encode(originChainId, originContract, txHash, logIndex))
 ///      `requiredTopic0 = 0` means any watched event for the key releases the commitment (the earlier behaviour);
-///      a non-zero value accepts only that event signature, for example Talos `SagaRecovered` but not
+///      a non-zero value accepts only that event signature, for example `SagaRecovered` but not
 ///      `SagaRolledBack` (audit C-13).
 ///
 ///      There is no owner and no admin path that can move funds. Authority is two immutables set at deployment:

@@ -11,14 +11,13 @@ import { Config } from "./Config.sol";
 /// Environment:
 ///   ORIGIN_MODE            real | mock               (default: real). There is no "both": a mock origin must never
 ///                          share a watch and gate with real origins (audit C-06). Deploy a separate pair for mock.
-///   CLEARA_ADAPTER         Cleara SettlementAdapterV2 on Sepolia   (default: the pre-existing deployment)
-///   TALOS_VAULT            TalosSagaVault on Base Sepolia          (default: the pre-existing deployment)
-///                          For a live run set both to the fresh deployments from origins/. Origins are IMMUTABLE
-///                          in the watch, so deploy the origins first.
+///   SETTLEMENT_DESK        SettlementDesk on Ethereum Sepolia (required for real)
+///   SAGA_DESK              SagaDesk on Base Sepolia           (required for real)
+///                          Deploy them first with script/DeployOrigins.s.sol: origins are IMMUTABLE in the watch.
 ///   MOCK_EMITTER           address of WracklineEmitter (required for mock)
 ///   MOCK_EMITTER_CHAIN_ID  chain the mock lives on     (default: 11155111)
-///   CLEARA_DUST            floor in the origin's units (default: 1e15, an 18-decimal token)
-///   TALOS_DUST             floor in the origin's units (default: 1000, a 6-decimal token)
+///   SETTLEMENT_DUST        floor in the origin's units (default: 1000, 0.001 tUSD)
+///   SAGA_DUST              floor in the origin's units (default: 1000, 0.001 tUSD)
 ///   WATCH_FUNDING          wei of REACT to fund with   (default: 5 ether)
 ///
 ///   forge script script/DeployWatch.s.sol --rpc-url https://lasna-rpc.rnk.dev/ --account <keystore-name> --broadcast
@@ -31,28 +30,32 @@ contract DeployWatch is Script {
         require(block.chainid == Config.LASNA, "DeployWatch: run this against Reactive Lasna (5318007)");
 
         string memory mode = vm.envOr("ORIGIN_MODE", string("real"));
-        uint256 clearaDustRaw = vm.envOr("CLEARA_DUST", uint256(Config.DEFAULT_CLEARA_DUST));
-        uint256 talosDustRaw = vm.envOr("TALOS_DUST", uint256(Config.DEFAULT_TALOS_DUST));
-        require(clearaDustRaw <= type(uint128).max, "DeployWatch: CLEARA_DUST exceeds uint128");
-        require(talosDustRaw <= type(uint128).max, "DeployWatch: TALOS_DUST exceeds uint128");
+        uint256 settlementDustRaw = vm.envOr("SETTLEMENT_DUST", uint256(Config.DEFAULT_SETTLEMENT_DUST));
+        uint256 sagaDustRaw = vm.envOr("SAGA_DUST", uint256(Config.DEFAULT_SAGA_DUST));
+        require(settlementDustRaw <= type(uint128).max, "DeployWatch: SETTLEMENT_DUST exceeds uint128");
+        require(sagaDustRaw <= type(uint128).max, "DeployWatch: SAGA_DUST exceeds uint128");
         // forge-lint: disable-next-line(unsafe-typecast)
-        uint128 clearaDust = uint128(clearaDustRaw);
+        uint128 settlementDust = uint128(settlementDustRaw);
         // forge-lint: disable-next-line(unsafe-typecast)
-        uint128 talosDust = uint128(talosDustRaw);
+        uint128 sagaDust = uint128(sagaDustRaw);
         uint256 funding = vm.envOr("WATCH_FUNDING", uint256(5 ether));
-        address clearaAdapter = vm.envOr("CLEARA_ADAPTER", Config.CLEARA_ADAPTER_V2);
-        address talosVault = vm.envOr("TALOS_VAULT", Config.TALOS_VAULT);
 
         WracklineWatch.Origin[] memory origins;
         bytes32 m = keccak256(bytes(mode));
         if (m == keccak256("real")) {
-            origins = Config.realOrigins(clearaAdapter, talosVault, clearaDust, talosDust);
+            address settlementDesk = vm.envAddress("SETTLEMENT_DESK");
+            address sagaDesk = vm.envAddress("SAGA_DESK");
+            require(
+                settlementDesk != address(0) && sagaDesk != address(0),
+                "DeployWatch: SETTLEMENT_DESK and SAGA_DESK required"
+            );
+            origins = Config.realOrigins(settlementDesk, sagaDesk, settlementDust, sagaDust);
         } else if (m == keccak256("mock")) {
             address mockEmitter = vm.envAddress("MOCK_EMITTER");
             uint256 mockChain = vm.envOr("MOCK_EMITTER_CHAIN_ID", Config.SEPOLIA);
             require(mockEmitter != address(0), "DeployWatch: MOCK_EMITTER is zero");
             // The emitter lives on another chain, so its code cannot be checked here. preflight.sh checks it.
-            origins = Config.mockOnly(clearaDust, mockChain, mockEmitter);
+            origins = Config.mockOnly(settlementDust, mockChain, mockEmitter);
         } else if (m == keccak256("both")) {
             revert("DeployWatch: ORIGIN_MODE=both was removed (audit C-06). Deploy a separate mock watch and gate");
         } else {

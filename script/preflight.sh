@@ -13,7 +13,7 @@
 # Environment (all optional, defaults are the public endpoints):
 #   RPC_SEPOLIA  RPC_BASE_SEPOLIA  RPC_LASNA   (aliases: SEPOLIA_RPC, BASE_SEPOLIA_RPC, LASNA_RPC, WRACKLINE_RPC_*;
 #                                              two names set to different URLs are refused)
-#   CLEARA_ADAPTER  TALOS_VAULT   origins to check (default: the pre-existing deployments)
+#   SETTLEMENT_DESK  SAGA_DESK  TEST_USD   origins and token to check (default: deployments/origins.env)
 #   WATCH   address of WracklineWatch (Lasna)
 #   GATE    address of WracklineGate  (Base Sepolia)
 #   breaker:  BREAKER_WATCH (Lasna, BreakerWatch or DetectionWatch)  RECEIVER (Base Sepolia)  [CONTROLLER (Sepolia)]
@@ -35,13 +35,16 @@ wl_resolve_rpcs || exit 2
 
 SYSTEM=0x8888888888888888888888888888888888888888
 PROXY_BASE_SEPOLIA=0x476F44b11F5C942c58f4c8E3d0300E5710743585
-# Defaults are the PRE-EXISTING deployments. For a live run export CLEARA_ADAPTER and TALOS_VAULT to the fresh ones.
-CLEARA_ADAPTER="${CLEARA_ADAPTER:-0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e}"
-TALOS_VAULT="${TALOS_VAULT:-0xF161e01Ff698b0ACF5A0471E0b058dF047E46294}"
-TALOS_TUSDC=0x6a6097Ef738C67373310Cc3EEBd867B9423750a3
+# Defaults come from deployments/origins.env (script/drive.sh deploy-origins).
+ORIGINS_FILE="${ORIGINS_FILE:-$ROOT/deployments/origins.env}"
+from_file() { [ -f "$ORIGINS_FILE" ] && grep -E "^$1=" "$ORIGINS_FILE" | tail -1 | cut -d= -f2- || true; }
+SETTLEMENT_DESK="${SETTLEMENT_DESK:-$(from_file SETTLEMENT_DESK)}"
+SAGA_DESK="${SAGA_DESK:-$(from_file SAGA_DESK)}"
+TEST_USD="${TEST_USD:-$(from_file BASE_TEST_USD)}"
 is_addr() { wl_is_addr "$@"; }
 # Env-supplied addresses are validated before use and always quoted (X-11).
-for v in CLEARA_ADAPTER TALOS_VAULT; do is_addr "${!v}" || { echo "$v must be a 0x-prefixed 20-byte address (got '${!v}')" >&2; exit 2; }; done
+for v in SETTLEMENT_DESK SAGA_DESK TEST_USD; do [ -z "${!v:-}" ] || is_addr "${!v}" || { echo "$v must be a 0x-prefixed 20-byte address (got '${!v}')" >&2; exit 2; }; done
+for v in; do is_addr "${!v}" || { echo "$v must be a 0x-prefixed 20-byte address (got '${!v}')" >&2; exit 2; }; done
 for v in WATCH GATE BREAKER_WATCH RECEIVER CONTROLLER METRIC_EMITTER LEDGER VAULT ENGINE; do [ -z "${!v:-}" ] || is_addr "${!v}" || { echo "$v must be a 0x-prefixed 20-byte address (got '${!v}')" >&2; exit 2; }; done
 
 PASS=0; FAIL=0; SKIP=0; WARN=0
@@ -65,10 +68,10 @@ CAST_BIN="$(type -P cast)"
 cast() { wl_timeout "$CAST_TIMEOUT" "$CAST_BIN" "$@"; }
 
 # Event identities, derived here from signatures, never pasted.
-T_CLEARA="$(cast keccak 'SettlementExecuted(bytes32,bytes32,bytes32,address,address,bytes32,address,uint256,uint64)' 2>/dev/null || true)"
+T_SETTLE="$(cast keccak 'SettlementExecuted(bytes32,address,address,address,uint256)' 2>/dev/null || true)"
 T_REC="$(cast keccak 'SagaRecovered(bytes32,address,uint256,string)' 2>/dev/null || true)"
 T_RB="$(cast keccak 'SagaRolledBack(bytes32,address,uint256,string)' 2>/dev/null || true)"
-[ -n "$T_CLEARA" ] || { echo "cast keccak failed; is Foundry working?" >&2; exit 2; }
+[ -n "$T_SETTLE" ] || { echo "cast keccak failed; is Foundry working?" >&2; exit 2; }
 wl_show_rpcs
 
 code_len() { # rpc addr -> number of runtime bytes, 0 if none or unreachable
@@ -93,42 +96,25 @@ check_origins() {
   [ "$(code_len "$LASNA_RPC" "$SYSTEM")" -gt 0 ] && ok "system contract has code at $SYSTEM (Lasna)" || bad "no system contract at $SYSTEM on Lasna"
   [ "$(code_len "$BASE_SEPOLIA_RPC" "$PROXY_BASE_SEPOLIA")" -gt 0 ] && ok "Base Sepolia callback proxy has code ($PROXY_BASE_SEPOLIA)" || bad "no callback proxy at $PROXY_BASE_SEPOLIA on Base Sepolia"
 
-  hdr "Real origin: Cleara SettlementAdapterV2 (Ethereum Sepolia)"
-  local n; n="$(code_len "$SEPOLIA_RPC" "$CLEARA_ADAPTER")"
-  if [ "$n" -gt 0 ]; then
-    ok "adapter has $n bytes of runtime code ("$CLEARA_ADAPTER")"
-    has_topic "$SEPOLIA_RPC" "$CLEARA_ADAPTER" "$T_CLEARA" && ok "bytecode contains the nine-field SettlementExecuted topic0 ${T_CLEARA:0:12}..." || bad "bytecode does NOT contain topic0 ${T_CLEARA:0:12}...: the signature in OriginEvents.sol is wrong"
-    local tok; tok="$(cast call "$CLEARA_ADAPTER" 'supportedToken()(address)' --rpc-url "$SEPOLIA_RPC" 2>/dev/null || true)"
-    if is_addr "$tok"; then
-      local dec; dec="$(cast call "$tok" 'decimals()(uint8)' --rpc-url "$SEPOLIA_RPC" 2>/dev/null | head -1)"
-      ok "supported token $tok has $dec decimals (dust floor must use these units)"
-    else skip "could not read supportedToken()"; fi
-    local H last; H="$(cast block-number --rpc-url "$SEPOLIA_RPC" 2>/dev/null || echo 0)"; wl_is_uint "$H" || H=0
-    last="$(cast logs --address "$CLEARA_ADAPTER" --from-block $((H>50000?H-50000:0)) --to-block "$H" "$T_CLEARA" --rpc-url "$SEPOLIA_RPC" 2>/dev/null | grep -c blockNumber || true)"
-    info "SettlementExecuted logs in the last ~50k blocks: ${last:-0}"
-    info "Only the debtor can call executeSettlement, against an EIP-712 authorization from the authorizationSigner."
-    info "authorizationAdmin=$(cast call "$CLEARA_ADAPTER" 'authorizationAdmin()(address)' --rpc-url "$SEPOLIA_RPC" 2>/dev/null)  signer=$(cast call "$CLEARA_ADAPTER" 'authorizationSigner()(address)' --rpc-url "$SEPOLIA_RPC" 2>/dev/null)"
-    info "Status in Cleara's own docs: REPORT_ONLY. Bytecode and topic are confirmed here. Operators are not."
-  else
-    bad "no code at $CLEARA_ADAPTER on Sepolia: Fork A is unavailable, use the mock origin and disclose it"
-  fi
+  origin_check() { # rpc addr label topic [topic]
+    local rpc="$1" a="$2" label="$3"; shift 3
+    hdr "Origin: $label"
+    if [ -z "$a" ]; then skip "$label address not set (run script/drive.sh deploy-origins, or export it)"; return; fi
+    local n; n="$(code_len "$rpc" "$a")"
+    if [ "$n" -gt 0 ]; then
+      ok "$label has $n bytes of runtime code ($a)"
+      local t; for t in "$@"; do has_topic "$rpc" "$a" "$t" && ok "bytecode contains the watched topic0 ${t:0:12}..." || bad "bytecode does NOT contain topic0 ${t:0:12}...: OriginEvents.sol and the contract disagree"; done
+    else bad "no code at $a ($label)"; fi
+  }
+  origin_check "$SEPOLIA_RPC" "$SETTLEMENT_DESK" "SettlementDesk (Ethereum Sepolia)" "$T_SETTLE"
+  [ -z "$SETTLEMENT_DESK" ] || info "settlements so far: $(rd "$SEPOLIA_RPC" "$SETTLEMENT_DESK" 'settlements()(uint256)')"
+  origin_check "$BASE_SEPOLIA_RPC" "$SAGA_DESK" "SagaDesk (Base Sepolia)" "$T_REC" "$T_RB"
 
-  hdr "Real origin: Talos TalosSagaVault (Base Sepolia)"
-  n="$(code_len "$BASE_SEPOLIA_RPC" "$TALOS_VAULT")"
-  if [ "$n" -gt 0 ]; then
-    ok "vault has $n bytes of runtime code ("$TALOS_VAULT")"
-    has_topic "$BASE_SEPOLIA_RPC" "$TALOS_VAULT" "$T_REC" && ok "bytecode contains SagaRecovered topic0 ${T_REC:0:12}..." || bad "SagaRecovered topic0 missing from vault bytecode"
-    has_topic "$BASE_SEPOLIA_RPC" "$TALOS_VAULT" "$T_RB" && ok "bytecode contains SagaRolledBack topic0 ${T_RB:0:12}..." || bad "SagaRolledBack topic0 missing from vault bytecode"
-    info "owner=$(cast call "$TALOS_VAULT" 'owner()(address)' --rpc-url "$BASE_SEPOLIA_RPC" 2>/dev/null)"
-    info "triggerRollback* are relayer-only, so a fresh Talos event needs the relayer key."
-  else
-    bad "no code at $TALOS_VAULT on Base Sepolia"
-  fi
-
-  hdr "Demo payout token (Talos tUSDC, Base Sepolia)"
-  if [ "$(code_len "$BASE_SEPOLIA_RPC" "$TALOS_TUSDC")" -gt 0 ]; then
-    ok "tUSDC has code, decimals $(cast call "$TALOS_TUSDC" 'decimals()(uint8)' --rpc-url "$BASE_SEPOLIA_RPC" 2>/dev/null | head -1) (open mint, test token only)"
-  else bad "no code at $TALOS_TUSDC"; fi
+  hdr "TestUSD (Base Sepolia): the payout and vault token"
+  if [ -z "$TEST_USD" ]; then skip "TEST_USD not set"
+  elif [ "$(code_len "$BASE_SEPOLIA_RPC" "$TEST_USD")" -gt 0 ]; then
+    ok "TestUSD has code, symbol $(rd "$BASE_SEPOLIA_RPC" "$TEST_USD" 'symbol()(string)'), decimals $(rd "$BASE_SEPOLIA_RPC" "$TEST_USD" 'decimals()(uint8)') (open mint, test token only)"
+  else bad "no code at $TEST_USD"; fi
 }
 
 check_gate() {

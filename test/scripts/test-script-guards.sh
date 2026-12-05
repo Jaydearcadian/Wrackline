@@ -5,9 +5,8 @@
 # in a temp directory. Offline helpers (keccak, abi-encode, to-wei) go to the real cast, so it must be on PATH.
 #
 #   1. script/lib/common.sh    RPC aliases, URL redaction, big-int compare, timeouts, password-file checks, portability
-#   2. origins/verify-vendor.sh  vacuous manifest, unlisted, changed and missing files (X-10)
 #   3. script/deploy.sh        no destructive start, atomic record, resume, read-backs, timeouts, params (X-04 to X-08)
-#   4. origins/origins.sh      chain checks, never blind-signing, keystores only for signing commands (X-02, X-07, X-08)
+#   4. script/drive.sh        chain checks before signing, keystores only for signing commands, labels (X-02, X-07, X-11)
 #   5. script/evidence.sh      origin label from chain state, hop binding, chain ids (X-03)
 #   6. script/preflight.sh     address validation, RPC alias conflicts (X-06, X-11)
 set -uo pipefail
@@ -86,7 +85,7 @@ wl_is_label run-1.a_b && ok || bad "label ok"
 [ "$(wl_json_field "$(printf '{\n  "deployedTo": "0xabc",\n  "transactionHash": "0xdef"\n}')" deployedTo)" = 0xabc ] && ok || bad "json field from pretty-printed forge output"
 
 # Portability lint (X-09): no bash-4-only syntax and no unguarded GNU tools in the scripts in scope.
-SCRIPTS=("$ROOT/script/deploy.sh" "$ROOT/script/evidence.sh" "$ROOT/script/preflight.sh" "$ROOT/origins/origins.sh" "$ROOT/origins/verify-vendor.sh" "$ROOT/script/lib/common.sh")
+SCRIPTS=("$ROOT/script/deploy.sh" "$ROOT/script/evidence.sh" "$ROOT/script/preflight.sh" "$ROOT/script/drive.sh" "$ROOT/script/lib/common.sh")
 for f in "${SCRIPTS[@]}"; do
   n="${f#"$ROOT"/}"
   ! grep -vE '^[[:space:]]*#' "$f" | grep -nE '\$\{[A-Za-z_]+(,,|\^\^)\}|declare -A|mapfile|readarray|local -n|\$\{[A-Za-z_]+@[LUQ]\}' >/dev/null && ok || bad "$n uses bash-4-only syntax"
@@ -94,25 +93,8 @@ for f in "${SCRIPTS[@]}"; do
   bash -n "$f" && ok || bad "$n has a syntax error"
 done
 
-# --- 2. verify-vendor.sh (X-10) ---------------------------------------------------------------------------------------
-vend() { # vend <dir> <expected rows>: run verify-vendor against a fixture dir
-  VENDOR_DIR="$1" EXPECTED_ROWS="$2" bash "$ROOT/origins/verify-vendor.sh" > "$TMP/vo" 2> "$TMP/ve"; RC=$?
-}
-V="$TMP/vendor"; mkdir -p "$V/x"; printf 'contract A {}\n' > "$V/x/A.sol"
-sha="$(wl_sha256 "$V/x/A.sol")"
-printf '| File | Src | Commit | SHA-256 |\n|---|---|---|---|\n| `x/A.sol` | s | c | `%s` |\n' "$sha" > "$V/MANIFEST.md"
-vend "$V" 1; [ "$RC" = 0 ] && ok || bad "vendor: one listed, matching file passes ($(cat "$TMP/ve"))"
-vend "$V" 4; [ "$RC" = 1 ] && has "$TMP/ve" "expected 4" && ok || bad "vendor: fewer rows than expected fails"
-printf '| File | Src | Commit | SHA-256 |\n|---|---|---|---|\n| `x/A.sol` | s | c | not-a-sha |\n' > "$V/MANIFEST.md"
-vend "$V" 1; [ "$RC" = 1 ] && has "$TMP/ve" "0 verifiable row" && ok || bad "vendor: a manifest with zero valid rows fails (was vacuous)"
-printf '| File | Src | Commit | SHA-256 |\n|---|---|---|---|\n| `x/A.sol` | s | c | `%s` |\n' "$sha" > "$V/MANIFEST.md"
-printf 'contract Evil {}\n' > "$V/x/Evil.sol"
-vend "$V" 1; [ "$RC" = 1 ] && has "$TMP/ve" "UNLISTED x/Evil.sol" && ok || bad "vendor: an unlisted file fails"
-rm "$V/x/Evil.sol"; printf 'contract A { uint x; }\n' > "$V/x/A.sol"
-vend "$V" 1; [ "$RC" = 1 ] && has "$TMP/ve" "CHANGED" && ok || bad "vendor: a changed file fails"
-rm "$V/x/A.sol"
-vend "$V" 1; [ "$RC" = 1 ] && has "$TMP/ve" "MISSING" && ok || bad "vendor: a missing file fails"
-bash "$ROOT/origins/verify-vendor.sh" > "$TMP/vo" 2>&1 && has "$TMP/vo" "4 of 4 files verified" && ok || bad "vendor: the real origins/vendor verifies 4 of 4"
+# deploy.sh reads its token from deployments/origins.env by default; the fake chain has none.
+export TOKEN=0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271
 
 # --- 3. deploy.sh (X-04 to X-08, X-11) ---------------------------------------------------------------------------------
 OUTD="$TMP/deploy-out"
@@ -282,68 +264,40 @@ deploy_run detection METRIC_EMITTER=0x00000000000000000000000000000000000ab0c1
 [ "$( (source "$ROOT/script/deploy.sh"; wei_of 0.5ether) )" = 500000000000000000 ] && ok || bad "wei_of 0.5ether"
 [ "$( (source "$ROOT/script/deploy.sh"; strip_cast '  (84532 [8.453e4], 0xAb)  ') )" = "(84532, 0xAb)" ] && ok || bad "strip_cast"
 
-# --- 4. origins.sh (X-02, X-07, X-08, X-11) ----------------------------------------------------------------------------
-ADAPTER=0x00000000000000000000000000000000000ada01
-TOKEN=0x00000000000000000000000000000000000070c1
-DEPF="$TMP/origins-live.env"
-origins_state() { # a fake Sepolia with the Cleara adapter and token recorded
-  fresh_state
-  printf 'name=SettlementAdapterV2\narg1=0x1d771Ec828755949f4D3701647667F1F17051239\narg2=%s\narg3=%s\n' "${1:-0x2E882fD939866A5Af5e4812758778f2f28162340}" "$TOKEN" > "$FAKE_STATE/c_$ADAPTER"
-  printf 'name=Token\n' > "$FAKE_STATE/c_$TOKEN"
-  printf 'CLEARA_ADAPTER=%s\nCLEARA_TOKEN=%s\n' "$ADAPTER" "$TOKEN" > "$DEPF"
-}
-orun() { run_fake "$TMP/oo" "$TMP/oe" env DEPLOY_FILE="$DEPF" PASSWORD_FILE="$PW" SIGNER_PASSWORD_FILE="$SPW" CREDITOR=0x000000000000000000000000000000000000c0de CAST_TIMEOUT=5 SEND_TIMEOUT=5 RECEIPT_TIMEOUT=5 "$@"; }
+# --- 4. drive.sh (X-02, X-07, X-11) ------------------------------------------------------------------------------
+DEPF="$TMP/origins.env"
+printf 'SETTLEMENT_DESK=0x00000000000000000000000000000000000de5c1\nSEPOLIA_TEST_USD=0x00000000000000000000000000000000000070c1\nSAGA_DESK=0x00000000000000000000000000000000000005a6\nBASE_TEST_USD=0x00000000000000000000000000000000000070c2\n' > "$DEPF"
+drun() { run_fake "$TMP/oo" "$TMP/oe" env DEPLOY_FILE="$DEPF" PASSWORD_FILE="$PW" CREDITOR=0x000000000000000000000000000000000000c0de CAST_TIMEOUT=5 SEND_TIMEOUT=5 RECEIPT_TIMEOUT=5 "$@"; }
 no_wallet() { ! grep -qE '^cast wallet' "$FAKE_STATE/calls"; }
 no_send() { ! grep -qE '^cast send' "$FAKE_STATE/calls"; }
 
-origins_state
-run_fake "$TMP/oo" "$TMP/oe" env -u PASSWORD_FILE -u CREDITOR DEPLOY_FILE="$DEPF" bash "$ROOT/origins/origins.sh"
-[ "$RC" = 2 ] && has "$TMP/oo" "cleara-settle" && ok || bad "origins usage needs no password file"
-run_fake "$TMP/oo" "$TMP/oe" env -u PASSWORD_FILE -u CREDITOR DEPLOY_FILE="$DEPF" bash "$ROOT/origins/origins.sh" status
-[ "$RC" = 0 ] && has "$TMP/oo" "CLEARA_ADAPTER $ADAPTER code bytes: 5" && no_wallet && ok || bad "status is read-only: no keystore, no CREDITOR (X-07) (exit $RC: $(cat "$TMP/oe"))"
-
-origins_state
-orun FAKE_CHAIN_SEPOLIA=1 bash "$ROOT/origins/origins.sh" cleara-settle t1
-[ "$RC" = 1 ] && has "$TMP/oe" "expected chain id 11155111, got 1" && no_wallet && no_send && ok || bad "cleara-settle refuses a wrong chain before unlocking anything (X-02)"
-origins_state
-orun FAKE_DIGEST=0x1111111111111111111111111111111111111111111111111111111111111111 bash "$ROOT/origins/origins.sh" cleara-settle t1
-[ "$RC" = 1 ] && has "$TMP/oe" "DIGEST MISMATCH" && ! grep -q '^cast wallet sign' "$FAKE_STATE/calls" && no_send && ok || bad "a digest from the RPC that differs from the local one is never signed (X-02)"
-origins_state 0x000000000000000000000000000000000000dead
-orun bash "$ROOT/origins/origins.sh" cleara-settle t1
-[ "$RC" = 1 ] && has "$TMP/oe" "authorizationSigner is not" && ! grep -q '^cast wallet sign' "$FAKE_STATE/calls" && ok || bad "an adapter with another signer is refused"
-origins_state
-orun DRY_STOP_BEFORE_EVENT=1 bash "$ROOT/origins/origins.sh" cleara-settle t1
-[ "$RC" = 0 ] && ok || bad "cleara-settle with a matching digest (exit $RC): $(tail -3 "$TMP/oe")"
-dig="$(sed -n 's/^EIP-712 digest \(0x[0-9a-f]*\) .*/\1/p' "$TMP/oe")"
-sign="$(grep '^cast wallet sign' "$FAKE_STATE/calls" | head -1)"
-[ -n "$dig" ] && case "$sign" in *"--no-hash"*"$dig") true ;; *) false ;; esac && ok || bad "the signer signs exactly the locally computed digest ($dig / $sign)"
-case "$sign" in *"--password-file $SPW"*) ok ;; *) bad "the signer keystore uses SIGNER_PASSWORD_FILE" ;; esac
-[ "$(grep -c '^cast send --async' "$FAKE_STATE/calls")" = 3 ] && ok || bad "authorize, mint, approve sent with --async (X-08)"
-has "$TMP/oe" "sent 0x" && ok || bad "origins prints each hash before waiting"
-[ ! -e "$DEPF.tmp" ] && ok || bad "no temp record left behind"
-origins_state
-orun SIGNER_PASSWORD_FILE= DRY_STOP_BEFORE_EVENT=1 bash "$ROOT/origins/origins.sh" cleara-settle t2
-[ "$RC" = 0 ] && has "$TMP/oe" "SIGNER_PASSWORD_FILE not set" && ok || bad "one password for both keystores is warned about"
-origins_state
-orun bash "$ROOT/origins/origins.sh" cleara-settle 'bad|label'
-[ "$RC" = 2 ] && no_wallet && ok || bad "a label that would break the txlog is refused (X-11)"
-origins_state
-orun PASSWORD_FILE="$SECRETS/loose" bash "$ROOT/origins/origins.sh" cleara-settle t1
-[ "$RC" = 2 ] && has "$TMP/oe" "mode 644" && no_wallet && ok || bad "origins refuses a loose password file (X-07)"
-origins_state
-orun FAKE_RECEIPT_HANG=1 RECEIPT_TIMEOUT=1 bash "$ROOT/origins/origins.sh" cleara-settle t1
-[ "$RC" = 3 ] && has "$TMP/oe" "TIMEOUT: 0x" && ok || bad "a receipt timeout exits 3 with the hash (X-08) (exit $RC)"
-origins_state
-orun FAKE_CHAIN_BASE=8453 bash "$ROOT/origins/origins.sh" deploy-talos
-[ "$RC" = 1 ] && no_wallet && ! grep -q '^forge' "$FAKE_STATE/calls" && ok || bad "deploy-talos refuses a wrong chain before unlocking or deploying"
-
-# The local digest is the real EIP-712 digest: checked against an independent computation (viem hashTypedData).
-dig="$( source "$ROOT/origins/origins.sh"; cleara_digest 11155111 0x52Ee91dF05783B31d5a12a8636C350499FAb4316 \
-  0xd2d0628354ea93e3be965f9c50b184557da70c6a6ef9365cf42f4d7a49c3309e 0x953ae226cc035b2edfb0e2678f21e0b929b6093354a691d704f2c7333ed002bc \
-  0xbec98ffe0fa5e45e7374ac6b2505430cb6f516282cb80b7a7d9467456668ef0b 0x1d771Ec828755949f4D3701647667F1F17051239 \
-  0x2E882fD939866A5Af5e4812758778f2f28162340 0xc4ae21aac0c6549d71dd96035b7e0bdb6c79ebdba8891b666115bc976d16a29e \
-  0x705c29c04322C65a3F3DB742abf85d3288136b94 340000000000000000000000 1800000000 )"
-[ "$dig" = 0x32a5787735bd3c18a39780392cb9cadc85c448221843a8e10a6aac22a2f60d5b ] && ok || bad "cleara_digest matches viem's hashTypedData vector (got $dig)"
+fresh_state
+run_fake "$TMP/oo" "$TMP/oe" env -u PASSWORD_FILE -u CREDITOR DEPLOY_FILE="$DEPF" bash "$ROOT/script/drive.sh"
+[ "$RC" = 2 ] && has "$TMP/oo" "settle" && no_wallet && ok || bad "drive usage needs no password file"
+fresh_state
+drun FAKE_CHAIN_SEPOLIA=1 bash "$ROOT/script/drive.sh" settle t1
+[ "$RC" = 1 ] && has "$TMP/oe" "expected chain id 11155111, got 1" && no_send && ok || bad "settle refuses a wrong chain before sending anything (X-02) (exit $RC: $(tail -2 "$TMP/oe"))"
+fresh_state
+drun FAKE_CHAIN_BASE=8453 bash "$ROOT/script/drive.sh" saga-end t1 recovered
+[ "$RC" = 1 ] && has "$TMP/oe" "expected chain id 84532, got 8453" && no_send && ok || bad "saga-end refuses a wrong chain before sending anything (X-02)"
+fresh_state
+drun FAKE_CHAIN_SEPOLIA=1 bash "$ROOT/script/drive.sh" deploy-origins
+[ "$RC" = 1 ] && ! grep -q '^forge' "$FAKE_STATE/calls" && ok || bad "deploy-origins refuses a wrong chain before deploying"
+fresh_state
+drun bash "$ROOT/script/drive.sh" settle 'bad|label'
+[ "$RC" = 2 ] && no_wallet && ok || bad "a label outside A-Z a-z 0-9 . _ - is refused before unlocking a keystore (X-11)"
+fresh_state
+drun bash "$ROOT/script/drive.sh" saga-end t1 sideways
+[ "$RC" = 2 ] && has "$TMP/oe" "outcome must be recovered or rolledback" && no_send && ok || bad "an unknown saga outcome is refused"
+fresh_state
+drun bash "$ROOT/script/drive.sh" settle t1 0
+[ "$RC" = 2 ] && no_wallet && ok || bad "a zero amount is refused"
+fresh_state
+drun PASSWORD_FILE="$SECRETS/loose" bash "$ROOT/script/drive.sh" settle t1
+[ "$RC" = 2 ] && has "$TMP/oe" "mode 644" && no_wallet && ok || bad "drive refuses a loose password file (X-07)"
+fresh_state
+drun CREDITOR=0xnot bash "$ROOT/script/drive.sh" settle t1
+[ "$RC" = 2 ] && no_send && ok || bad "a malformed CREDITOR is refused before sending"
 
 # --- 5. evidence.sh (X-03) ------------------------------------------------------------------------------------------
 if command -v python3 >/dev/null; then
@@ -354,10 +308,10 @@ if command -v python3 >/dev/null; then
   GATE=0x116faace9518ea4e42fa6fed50fc238a1a129b07
   OTX=0x$(printf '1%.0s' {1..64}); RTX=0x$(printf '2%.0s' {1..64}); DTX=0x$(printf '3%.0s' {1..64})
   KEY=0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248
-  REALF="$TMP/real.env"; printf 'CLEARA_ADAPTER=%s\n' "$EMIT" > "$REALF"
+  REALF="$TMP/real.env"; printf 'SETTLEMENT_DESK=%s\n' "$EMIT" > "$REALF"
   XTX=0x$(printf '4%.0s' {1..64})
   SPONSOR=0x2e882fd939866a5af5e4812758778f2f28162340
-  T_CLEARA="$("$REAL_CAST" keccak 'SettlementExecuted(bytes32,bytes32,bytes32,address,address,bytes32,address,uint256,uint64)')"
+  T_SETTLE="$("$REAL_CAST" keccak 'SettlementExecuted(bytes32,address,address,address,uint256)')"
   # ev_state <emitter> [reactive origin tx] [watch origin emitter] [commitment id override]: fixtures for one run on the
   # CURRENT gate: the callback tx carries Proven, the release tx carries Wracklined. EV_LEGACY=1: the pre-audit layout
   # (the callback tx carries Wracklined, commitment id from chain, emitter and key). EV_RELEASE_EID / EV_RELEASE_BLOCK /
@@ -377,7 +331,7 @@ cast = lambda *a: subprocess.check_output([e["REAL_CAST"], *a], text=True).strip
 w = lambda x: format(int(x, 16) if isinstance(x, str) else x, "064x")
 pad = lambda a: "0x" + a[2:].lower().rjust(64, "0")
 emit, otx, rtxo, key, cid = e["EV_EMITTER"], e["OTX"], e["EV_RTXO"], e["KEY"], e["EV_CID"]
-t_cleara = e["T_CLEARA"]; watch = e["WATCH"]; gate = e["GATE"]; legacy = e.get("EV_LEGACY", "0") == "1"
+t_settle = e["T_SETTLE"]; watch = e["WATCH"]; gate = e["GATE"]; legacy = e.get("EV_LEGACY", "0") == "1"
 t_seen = cast("keccak", "Seen(uint256,uint256,address,uint256,uint256)")
 t_req = cast("keccak", "Requested(uint256,bytes32,uint256,uint256,uint256,uint256)")
 t_w = cast("keccak", "Wracklined(bytes32,bytes32,address,address,uint128,uint256,bytes32,bool)")
@@ -387,9 +341,9 @@ kid = cast("keccak", cast("abi-encode", "f(uint256,address,bytes32)", "11155111"
 ben = "0x1d771ec828755949f4d3701647667f1f17051239"; tok = "0x00000000000000000000000000000000000070c1"; sponsor = e["SPONSOR"]
 rec = lambda ev: {"address": gate, "topics": [t_w, cid, ev, pad(ben)], "data": "0x" + w(tok) + w(1500000) + w(340) + w(otx) + w(1), "logIndex": "0x0"}
 def dump(name, obj): open(f"{S}/{name}", "w").write(json.dumps(obj))
-dump(f"receipt_{otx}.json", {"status": "0x1", "blockNumber": "0x10", "logs": [{"address": emit, "topics": [t_cleara, key, "0x" + "0" * 64, "0x" + "0" * 64], "data": "0x", "logIndex": hex(243)}]})
+dump(f"receipt_{otx}.json", {"status": "0x1", "blockNumber": "0x10", "logs": [{"address": emit, "topics": [t_settle, key, "0x" + "0" * 64, "0x" + "0" * 64], "data": "0x", "logIndex": hex(243)}]})
 dump(f"receipt_{e['RTX']}.json", {"status": "0x1", "blockNumber": "0x20", "logs": [
-  {"address": watch, "topics": [t_seen, pad("0x5"), pad(hex(11155111)), pad(emit)], "data": "0x" + w(t_cleara) + w(rtxo), "logIndex": "0x0"},
+  {"address": watch, "topics": [t_seen, pad("0x5"), pad(hex(11155111)), pad(emit)], "data": "0x" + w(t_settle) + w(rtxo), "logIndex": "0x0"},
   {"address": watch, "topics": [t_req, pad("0x5"), key, pad(hex(11155111))], "data": "0x" + w(340) + w(rtxo) + w(243), "logIndex": "0x1"},
   {"address": "0x8888888888888888888888888888888888888888", "topics": ["0x" + "ab" * 32, pad("0x1"), pad("0x2"), pad("0x3")], "data": "0x", "logIndex": "0x2"}]})
 if legacy:
@@ -397,7 +351,7 @@ if legacy:
     open(f"{S}/bal_48", "w").write("1500000\n"); open(f"{S}/bal_47", "w").write("0\n")
 else:
     dump(f"receipt_{e['DTX']}.json", {"status": "0x1", "blockNumber": "0x30", "logs": [
-      {"address": gate, "topics": [t_p, eid, kid, pad(t_cleara)], "data": "0x" + w(340) + w(otx), "logIndex": "0x0"}]})
+      {"address": gate, "topics": [t_p, eid, kid, pad(t_settle)], "data": "0x" + w(340) + w(otx), "logIndex": "0x0"}]})
     rblock = int(e.get("EV_RELEASE_BLOCK", "64"))
     dump(f"receipt_{e['XTX']}.json", {"status": "0x1", "blockNumber": hex(rblock), "logs": [rec(e.get("EV_RELEASE_EID") or eid)]})
     open(f"{S}/bal_{rblock}", "w").write("1500000\n"); open(f"{S}/bal_{rblock - 1}", "w").write("0\n")
@@ -405,13 +359,13 @@ dump(f"tx_{e['DTX']}.json", {"from": "0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0
 # commitmentOf: sponsor, beneficiary, token, amount, minOriginAmount, reclaimAfter, status (2 = Released), createdSeq, keyId, requiredTopic0
 open(f"{S}/commitment", "w").write("0x" + w(sponsor) + w(ben) + w(tok) + w(1500000) + w(0) + w(1800000000) + w(2) + w(1) + w(kid) + w(int(e["EV_TOPIC"], 0)))
 PY
-    printf 'name=WracklineWatch\ngate=%s\norigin0=11155111|%s|%s\n' "$GATE" "$listed" "$("$REAL_CAST" to-dec "$T_CLEARA")" > "$FAKE_STATE/c_$WATCH"
+    printf 'name=WracklineWatch\ngate=%s\norigin0=11155111|%s|%s\n' "$GATE" "$listed" "$("$REAL_CAST" to-dec "$T_SETTLE")" > "$FAKE_STATE/c_$WATCH"
     printf 'name=WracklineGate\nwatch=%s\ncommitment=%s\n' "$WATCH" "$(cat "$FAKE_STATE/commitment")" > "$FAKE_STATE/c_$GATE"
     printf 'name=Token\n' > "$FAKE_STATE/c_0x00000000000000000000000000000000000070c1"
     [ "$emitter" = "$MOCKE" ] && printf 'name=WracklineEmitter\n' > "$FAKE_STATE/c_$MOCKE"
     [ "$emitter" = "$MOCKE" ] || printf 'name=SettlementAdapterV2\n' > "$FAKE_STATE/c_$emitter"
   }
-  export OTX RTX DTX XTX KEY WATCH GATE T_CLEARA SPONSOR
+  export OTX RTX DTX XTX KEY WATCH GATE T_SETTLE SPONSOR
   ev() { run_fake "$TMP/eo" "$TMP/ee" bash "$ROOT/script/evidence.sh" --origin-tx "$OTX" --origin-chain sepolia --reactive-tx "$RTX" --dest-tx "$DTX" --release-tx "$XTX" --gate "$GATE" --watch "$WATCH" --real-origins "$REALF" "$@"; }
   ev_norelease() { run_fake "$TMP/eo" "$TMP/ee" bash "$ROOT/script/evidence.sh" --origin-tx "$OTX" --origin-chain sepolia --reactive-tx "$RTX" --dest-tx "$DTX" --gate "$GATE" --watch "$WATCH" --real-origins "$REALF" "$@"; }
   row_is() { grep -E "^$1 +$2" "$TMP/eo" >/dev/null; }
@@ -439,7 +393,7 @@ PY
   [ "$RC" = 1 ] && row_is FAIL "  ORIGIN" && has "$TMP/eo" "ORIGIN: MOCK EMITTER" && ok || bad "evidence: a mock run without --mock is labelled MOCK and fails (X-03)"
   hasnt "$TMP/eo" "REAL ORIGIN" && ok || bad "evidence: a mock run never says REAL ORIGIN"
   ev --mock
-  [ "$RC" = 0 ] && has "$TMP/eo" "ORIGIN: MOCK EMITTER" && has "$TMP/eo" "Do not describe this run as a Cleara" && ok || bad "evidence: a mock run with --mock verifies as MOCK"
+  [ "$RC" = 0 ] && has "$TMP/eo" "ORIGIN: MOCK EMITTER" && has "$TMP/eo" "Do not describe this run as a real settlement" && ok || bad "evidence: a mock run with --mock verifies as MOCK"
   ev_state "$EMIT"; ev --mock
   [ "$RC" = 1 ] && has "$TMP/eo" "--mock was given, but" && ok || bad "evidence: --mock on a real origin is a FAIL"
   : > "$REALF.empty"; ev_state "$EMIT"
@@ -461,8 +415,8 @@ fi
 
 # --- 6. preflight.sh (X-06, X-11) -----------------------------------------------------------------------------------
 fresh_state
-run_fake "$TMP/po" "$TMP/pe" env CLEARA_ADAPTER='0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e --rpc-url http://evil.example' bash "$ROOT/script/preflight.sh" origins
-[ "$RC" = 2 ] && has "$TMP/pe" "CLEARA_ADAPTER must be" && [ ! -s "$FAKE_STATE/calls" ] && ok || bad "preflight refuses an injected CLEARA_ADAPTER before any call (X-11)"
+run_fake "$TMP/po" "$TMP/pe" env SETTLEMENT_DESK='0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e --rpc-url http://evil.example' bash "$ROOT/script/preflight.sh" origins
+[ "$RC" = 2 ] && has "$TMP/pe" "SETTLEMENT_DESK must be" && [ ! -s "$FAKE_STATE/calls" ] && ok || bad "preflight refuses an injected SETTLEMENT_DESK before any call (X-11)"
 run_fake "$TMP/po" "$TMP/pe" env WATCH='0x12 34' bash "$ROOT/script/preflight.sh" health
 [ "$RC" = 2 ] && ok || bad "preflight refuses a malformed WATCH"
 run_fake "$TMP/po" "$TMP/pe" env LASNA_RPC=https://other.fake.test bash "$ROOT/script/preflight.sh" origins

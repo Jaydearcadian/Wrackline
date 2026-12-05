@@ -33,7 +33,7 @@ contract WracklineWatch is AbstractReactive {
     ///        contract that emits a matching topic0.
     /// @param topic0 Event signature hash.
     /// @param kind One of `OriginEvents.KIND_*`. Selects how the log is decoded.
-    /// @param minOriginAmount Dust floor in the ORIGIN's own token units. Cleara's mock is 18 decimals, Talos' is 6.
+    /// @param minOriginAmount Dust floor in the ORIGIN's own token units (TestUSD: 6 decimals).
     struct Origin {
         uint256 chainId;
         address emitter;
@@ -139,7 +139,7 @@ contract WracklineWatch is AbstractReactive {
             Origin memory o = origins_[i];
             if (
                 o.chainId == 0 || o.emitter == address(0) || o.topic0 == 0 || o.topic0 == REACTIVE_IGNORE
-                    || o.kind == OriginEvents.KIND_NONE || o.kind > OriginEvents.KIND_TALOS_ROLLED_BACK
+                    || o.kind == OriginEvents.KIND_NONE || o.kind > OriginEvents.KIND_SAGA_ROLLED_BACK
             ) revert InvalidConfig();
             _origins.push(o);
         }
@@ -281,14 +281,15 @@ contract WracklineWatch is AbstractReactive {
     /// @dev Shape is checked through `opCode` (topic count) and data length before decoding. A zero in a topic slot
     ///      does not prove the log had fewer topics, so `opCode` is the reliable count.
     function _decodeAmount(uint8 kind_, LogRecord calldata log_) private pure returns (bool, uint256) {
-        if (kind_ == OriginEvents.KIND_CLEARA_SETTLEMENT) {
-            if (log_.opCode != OriginEvents.CLEARA_OPCODE || log_.data.length < OriginEvents.CLEARA_DATA_LENGTH) {
+        if (kind_ == OriginEvents.KIND_SETTLEMENT) {
+            if (log_.opCode != OriginEvents.SETTLEMENT_OPCODE || log_.data.length < OriginEvents.SETTLEMENT_DATA_LENGTH)
+            {
                 return (false, 0);
             }
-            return (true, abi.decode(log_.data[OriginEvents.CLEARA_AMOUNT_OFFSET:], (uint256)));
+            return (true, abi.decode(log_.data[OriginEvents.SETTLEMENT_AMOUNT_OFFSET:], (uint256)));
         }
-        // Talos SagaRecovered / SagaRolledBack: amount is the first data word. The reason string is ignored.
-        if (log_.opCode != OriginEvents.TALOS_OPCODE || log_.data.length < OriginEvents.TALOS_MIN_DATA_LENGTH) {
+        // SagaRecovered / SagaRolledBack: amount is the first data word. The reason string is ignored.
+        if (log_.opCode != OriginEvents.SAGA_OPCODE || log_.data.length < OriginEvents.SAGA_MIN_DATA_LENGTH) {
             return (false, 0);
         }
         return (true, abi.decode(log_.data[:32], (uint256)));

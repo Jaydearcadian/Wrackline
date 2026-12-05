@@ -9,7 +9,7 @@ import { IWracklineGate } from "../src/interfaces/IWracklineGate.sol";
 import { OriginEvents } from "../src/libraries/OriginEvents.sol";
 import { Config } from "../script/Config.sol";
 import { OmniTest } from "./utils/OmniHarness.sol";
-import { RealTalosFixture } from "./utils/Origins.sol";
+import { RecordedSagaLog } from "./utils/Origins.sol";
 import { MockToken, GasBurnToken } from "./mocks/Tokens.sol";
 
 /// @notice Measures the gas the destination callback actually needs and asserts the configured `gasLimit` covers the
@@ -59,8 +59,7 @@ contract GasBudgetTest is OmniTest {
 
     function _routeGas(uint256 txHash) internal returns (uint256 used) {
         bytes memory payload = abi.encodeCall(
-            IWracklineGate.route,
-            (address(0), SEPOLIA, EMITTER, KEY, OriginEvents.CLEARA_SETTLEMENT_EXECUTED, 5e18, txHash, 1)
+            IWracklineGate.route, (address(0), SEPOLIA, EMITTER, KEY, OriginEvents.SETTLEMENT_EXECUTED, 5e18, txHash, 1)
         );
         // Call the gate as the proxy, measuring only the callback body.
         vm.prank(address(proxy));
@@ -116,20 +115,16 @@ contract GasBudgetTest is OmniTest {
         assertLt(dup, 60_000);
     }
 
-    function test_reactGasOnRealTalosLog() public {
+    function test_reactGasOnRecordedSagaLog() public {
         WracklineWatch.Origin[] memory o = new WracklineWatch.Origin[](1);
         o[0] = WracklineWatch.Origin(
-            BASE_SEPOLIA,
-            RealTalosFixture.VAULT,
-            OriginEvents.TALOS_SAGA_RECOVERED,
-            OriginEvents.KIND_TALOS_RECOVERED,
-            1000
+            BASE_SEPOLIA, RecordedSagaLog.VAULT, OriginEvents.SAGA_RECOVERED, OriginEvents.KIND_SAGA_RECOVERED, 1000
         );
         WracklineWatch w = new WracklineWatch{ value: 1 ether }(o, BASE_SEPOLIA, CONFIGURED_GAS_LIMIT);
         w.setGate(address(gate));
 
         vm.prank(SYSTEM_ADDR);
-        w.react(RealTalosFixture.record());
-        console.log("react() gas on the real Talos log (mock system contract):", vm.lastCallGas().gasTotalUsed);
+        w.react(RecordedSagaLog.record());
+        console.log("react() gas on the recorded saga log (mock system contract):", vm.lastCallGas().gasTotalUsed);
     }
 }

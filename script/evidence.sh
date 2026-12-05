@@ -10,7 +10,7 @@
 #                      --dest-tx 0x.. --release-tx 0x.. \
 #                      --gate 0x.. --watch 0x.. [--mock] [--real-origins <file>]
 #
-#   --origin-tx     tx that emitted the origin event (Sepolia for Cleara, Base Sepolia for Talos)
+#   --origin-tx     tx that emitted the origin event (Sepolia for SettlementDesk, Base Sepolia for SagaDesk)
 #   --reactive-tx   the Lasna transaction in which react() ran. Find it on Reactscan by the origin tx hash.
 #   --dest-tx       the Base Sepolia CALLBACK tx (through the callback proxy). On the current gate it records the proof:
 #                   the gate's Proven event. Alias: --callback-tx.
@@ -19,8 +19,8 @@
 #                   rows are UNVERIFIED.
 #   --mock          you expect the origin to be the WracklineEmitter mock. The label is decided from the chain, not
 #                   from this flag: a mismatch either way is a FAIL.
-#   --real-origins  env file recording the real origin deployments (CLEARA_ADAPTER on Sepolia, TALOS_VAULT on Base
-#                   Sepolia). Default: origins/deployments/live.env.
+#   --real-origins  env file recording the origin deployments (SETTLEMENT_DESK on Sepolia, SAGA_DESK on Base
+#                   Sepolia). Default: deployments/origins.env (written by script/drive.sh deploy-origins).
 #
 # How the origin is labelled (X-03). The emitter is the address of the origin log in the origin tx, and it must be one
 # of the watch's own origins (watch.originAt) for that chain and topic.
@@ -52,7 +52,7 @@ SYSTEM=0x8888888888888888888888888888888888888888
 PROXY_DEST=0x476F44b11F5C942c58f4c8E3d0300E5710743585   # Base Sepolia callback proxy (Reactive "Origins & Destinations")
 
 ORIGIN_TX=""; ORIGIN_CHAIN=""; REACTIVE_TX=""; DEST_TX=""; RELEASE_TX=""; GATE=""; WATCH=""; MOCK=0
-REAL_ORIGINS="$ROOT/origins/deployments/live.env"
+REAL_ORIGINS="$ROOT/deployments/origins.env"
 while [ $# -gt 0 ]; do
   case "$1" in
     --origin-tx) ORIGIN_TX="${2:-}"; shift 2 ;;
@@ -81,8 +81,8 @@ for h in "$ORIGIN_TX" "$REACTIVE_TX" "$DEST_TX"; do is_hash "$h" || { echo "need
 [ -z "$RELEASE_TX" ] || is_hash "$RELEASE_TX" || { echo "--release-tx must be a 32-byte tx hash" >&2; exit 2; }
 is_addr "$GATE" && is_addr "$WATCH" || { echo "need --gate and --watch addresses" >&2; exit 2; }
 case "$ORIGIN_CHAIN" in
-  sepolia) ORIGIN_RPC="$RPC_SEPOLIA"; ORIGIN_ID=11155111; REAL_KEY=CLEARA_ADAPTER ;;
-  base) ORIGIN_RPC="$RPC_BASE_SEPOLIA"; ORIGIN_ID=84532; REAL_KEY=TALOS_VAULT ;;
+  sepolia) ORIGIN_RPC="$RPC_SEPOLIA"; ORIGIN_ID=11155111; REAL_KEY=SETTLEMENT_DESK ;;
+  base) ORIGIN_RPC="$RPC_BASE_SEPOLIA"; ORIGIN_ID=84532; REAL_KEY=SAGA_DESK ;;
   *) echo "--origin-chain must be sepolia or base" >&2; exit 2 ;;
 esac
 REAL_ORIGIN=""
@@ -110,7 +110,7 @@ T_WRACKLINED="$(cast keccak 'Wracklined(bytes32,bytes32,address,address,uint128,
 T_PROVEN="$(cast keccak 'Proven(bytes32,bytes32,uint256,uint256,bytes32)')"
 T_SEEN="$(cast keccak 'Seen(uint256,uint256,address,uint256,uint256)')"
 T_REQUESTED="$(cast keccak 'Requested(uint256,bytes32,uint256,uint256,uint256,uint256)')"
-T_CLEARA="$(cast keccak 'SettlementExecuted(bytes32,bytes32,bytes32,address,address,bytes32,address,uint256,uint64)')"
+T_SETTLE="$(cast keccak 'SettlementExecuted(bytes32,address,address,address,uint256)')"
 T_REC="$(cast keccak 'SagaRecovered(bytes32,address,uint256,string)')"
 T_RB="$(cast keccak 'SagaRolledBack(bytes32,address,uint256,string)')"
 
@@ -146,7 +146,7 @@ want={t.lower() for t in sys.argv[1:]}
 for l in json.load(sys.stdin)["logs"]:
     t=[x.lower() for x in l.get("topics",[])]
     if len(t)>=2 and t[0] in want:
-        print(l["address"].lower(), t[0], t[1], int(l["logIndex"],16)); break' "$T_CLEARA" "$T_REC" "$T_RB")"
+        print(l["address"].lower(), t[0], t[1], int(l["logIndex"],16)); break' "$T_SETTLE" "$T_REC" "$T_RB")"
   if [ -z "$hit" ]; then
     fail "  origin event emitted" "no SettlementExecuted / SagaRecovered / SagaRolledBack log in this tx"
   else
@@ -175,7 +175,7 @@ for l in json.load(sys.stdin)["logs"]:
       LABEL="REAL ORIGIN ($REAL_KEY recorded in ${REAL_ORIGINS#"$ROOT"/})"
       [ "$MOCK" = 0 ] && good "  ORIGIN" "$LABEL" || fail "  ORIGIN" "--mock was given, but $EMITTER is the recorded real origin $REAL_KEY"
     elif printf '%s' "$notice" | grep -q "MOCK ORIGIN"; then
-      LABEL="MOCK EMITTER (WracklineEmitter). Proves the loop and the gate. Does NOT prove Cleara/Talos integration."
+      LABEL="MOCK EMITTER (WracklineEmitter). Proves the loop and the gate. Does NOT prove a real origin settled or a real saga ended."
       [ "$MOCK" = 1 ] && good "  ORIGIN" "MOCK EMITTER: NOTICE() says $notice" || fail "  ORIGIN" "the emitter is a MOCK (NOTICE() says $notice). Re-run with --mock; never cite it as a real origin"
     else
       LABEL="UNRECOGNISED ORIGIN"
@@ -387,6 +387,6 @@ bound="$(cast call "$WATCH" 'gate()(address)' --rpc-url "$RPC_LASNA" 2>/dev/null
 echo
 echo "ORIGIN: $LABEL"
 [ "$GATE_MODE" = legacy ] && echo "GATE: PRE-AUDIT (retired). The callback paid directly; this layout is not produced by the current contracts."
-case "$LABEL" in MOCK*) echo "NOTE: origin was the MOCK emitter. Do not describe this run as a Cleara or Talos integration." ;; esac
+case "$LABEL" in MOCK*) echo "NOTE: origin was the MOCK emitter. Do not describe this run as a real settlement or saga." ;; esac
 if [ $BAD -eq 0 ]; then echo "RESULT: every hop verified from chain state."; else echo "RESULT: NOT fully verified. Fix every FAIL and UNVERIFIED row before citing this run."; fi
 exit $BAD

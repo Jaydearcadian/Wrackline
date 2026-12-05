@@ -267,7 +267,7 @@ contract WracklineGateTest is OmniTest {
     }
 
     function test_originAmountIsNeverThePayoutAmount() public {
-        // Cleara reports 18-decimal units, the gate pays 6-decimal units. Mixing them would be a 1e12 error.
+        // An origin may report 18-decimal units while the gate pays 6-decimal units. Mixing them would be a 1e12 error.
         bytes32 id = _commitDefault();
         _routeAndRelease(id, 3e18, 1, 1);
         assertEq(token.balanceOf(BENEFICIARY), AMOUNT);
