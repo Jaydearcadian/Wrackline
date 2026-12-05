@@ -17,13 +17,17 @@ This document states what that mechanism guarantees, what it does not, and how e
 
 ## 1. Problem
 
-Three concrete cases motivated the build, each taken from a real system.
+Three cases motivated the build.
 
-1. **Cleara** (Ethereum Sepolia) clears reciprocal obligations and settles the remainder natively. After
-   `executeSettlement` runs, someone off-chain must act on that fact elsewhere.
-2. **Talos** (Base Sepolia) unwinds failed multi-leg sagas. A full unwind emits `SagaRecovered` or `SagaRolledBack`,
-   and a downstream payment may depend on it.
+1. **Settlement.** A debtor settles an obligation on Ethereum Sepolia. A payment on another chain depends on that fact,
+   and today someone off-chain has to act on it.
+2. **Saga.** An agent's multi-step job on Base Sepolia fails and ends recovered or rolled back. A downstream payment may
+   depend on which.
 3. A generic third case: a payout owed because an event happened somewhere else.
+
+Wrackline's demo origins model the first two: `SettlementDesk` emits `SettlementExecuted`, and `SagaDesk` emits
+`SagaRecovered` or `SagaRolledBack` ([ORIGINS.md](ORIGINS.md)). Their ids derive from the debtor or agent, so nobody can
+emit an event for someone else's obligation or saga.
 
 In each, the dependable part (the origin contract) is on-chain and the fragile part (the watcher) is not.
 
@@ -48,15 +52,16 @@ anyone ──release(commitment, eventId)──▶ GATE ──▶ pays beneficia
 4. **Release.** Anyone calls `release(commitmentId, eventId)`. The gate checks the proof is for the commitment's key (and
    outcome, if one was required), was recorded after the commitment, and reports at least the minimum, then pays the
    beneficiary and emits `Wracklined`.
-5. **Reclaim.** If nothing arrives, the sponsor reclaims after `reclaimAfter`. Reclaim and release race from that
-   moment, so a beneficiary should release well before it.
+5. **Reclaim.** If nothing arrives, the sponsor reclaims after `reclaimAfter`. Once a proof that would release the
+   commitment is on the gate, `reclaim` reverts `ReleasableByProof` (audit R-01). Before the proof lands, reclaim can
+   still win, so a sponsor should leave time for delivery before `reclaimAfter`.
 
 ## 3. What is and is not guaranteed
 
 | Statement | Holds? | Why |
 |---|---|---|
 | A funded commitment is paid at most once | Yes | status machine, per-log replay guard; tested and fuzzed |
-| The payout equals the committed amount, in the committed token | Yes | tested, including the 18-vs-6 decimal case |
+| The payout equals the committed amount, in the committed token | Yes | tested; the origin's reported amount is never paid |
 | Only our watch, through the real proxy, can release | Yes, if the proxy and the log feed are honest | two guards; mutation-tested |
 | A broken or hostile token cannot fail the callback | Yes | the callback touches no token; `release` uses a gas cap, 32-byte return bound and escrow fallback |
 | Nobody can block another sponsor's commitment | Yes | the id includes the sponsor; one proof releases every matching commitment |
@@ -86,21 +91,23 @@ anyone ──release(commitment, eventId)──▶ GATE ──▶ pays beneficia
 
 ## 5. Limits worth restating
 
-- **Testnet only.** Mainnet and testnet must not be mixed. Cleara and Talos here are testnet deployments with mock tokens.
+- **Testnet only.** Mainnet and testnet must not be mixed. The origins settle in TestUSD, a test token with open mint.
 - **Not audited.** Tests include mutation checks and invariants, which are not an audit.
-- **The live origins are not independent.** The Cleara and Talos contracts are the owner's unmodified code, freshly
-  deployed for this buildathon by the operator who also runs Wrackline, with the same key in several roles. The live
+- **The live origins are not independent.** `SettlementDesk` and `SagaDesk` are Wrackline's own demo contracts,
+  deployed and driven by the operator who also runs Wrackline, with the same key as debtor and agent. The live
   runs show the pieces working together. They do not show an unrelated party's event releasing a payout. If the mock
   emitter is ever used it must be labelled as such. It is owner-only and is never configured in the same watch as the
   real origins.
-- **Live delivery was observed twice, not stress-tested.** Two callbacks went through Reactive's relayer and the real
-  proxy (`docs/EVIDENCE.md`). Failure modes (debt, low gas) were exercised only in the test harness.
+- **Live delivery was observed in small numbers, not stress-tested.** On 2026-12-05, 11 release callbacks went through
+  Reactive's relayer and the real proxy, 1 to 2 s from origin block to destination block (`docs/EVIDENCE.md`). A watch
+  in debt was shown live (Run E). A gate in debt and a callback under 100,000 gas were exercised only in the test
+  harness.
 
 ## 6. Related work
 
 The planning notes recorded that Reactive's own demo repository already covers cron scheduling, Uniswap stop orders and
 Aave liquidation protection (this was not re-checked while building), so those are treated as not novel here. Wrackline's narrower claim is the pairing of a pre-funded, reclaimable escrow with an
-authenticated release keyed to a real third-party event, and a test suite that treats the primitive's silent failure
+authenticated release keyed to a specific origin event, and a test suite that treats the primitive's silent failure
 modes (debt, wrong gas, wrong slot) as first-class.
 
 ## 7. Verification
