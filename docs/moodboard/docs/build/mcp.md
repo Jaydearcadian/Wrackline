@@ -2,7 +2,7 @@
 
 > @wrackline/mcp: read, prepare and simulate tools for any MCP client over stdio. One write tool, hidden unless the operator turns writes on.
 
-The server exposes 32 tools (18 read, 14 prepare), annotated `readOnlyHint: true`
+The server exposes 36 tools (18 read, 18 prepare), annotated `readOnlyHint: true`
 and `destructiveHint: false`. One more, the write tool, is **not even listed** unless the operator sets
 `WRACKLINE_ENABLE_WRITE=1`; it is annotated `readOnlyHint: false`, `destructiveHint: true`, so a client that asks for
 confirmation will. Nothing holds a key and nothing signs.
@@ -67,6 +67,10 @@ Start any health question with `wrackline_monitor`. Every tool, with its inputs:
 
 | Tool | What it does |
 |---|---|
+| [`testusd_prepare_mint`](../reference/mcp-tools.md#testusd_prepare_mint) | Prepare an unsigned TestUSD mint (the faucet) |
+| [`settlement_prepare_settle`](../reference/mcp-tools.md#settlement_prepare_settle) | Prepare an unsigned settlement (approve + settle) |
+| [`saga_prepare_open`](../reference/mcp-tools.md#saga_prepare_open) | Prepare an unsigned saga open (approve + open) |
+| [`saga_prepare_end`](../reference/mcp-tools.md#saga_prepare_end) | Prepare an unsigned saga end (complete, recover or roll back) |
 | [`breaker_prepare_trip`](../reference/mcp-tools.md#breaker_prepare_trip) | Prepare an unsigned breaker trip (the decision) |
 | [`breaker_prepare_unfreeze`](../reference/mcp-tools.md#breaker_prepare_unfreeze) | Prepare an unsigned local unfreeze step |
 | [`breaker_prepare_rearm`](../reference/mcp-tools.md#breaker_prepare_rearm) | Prepare an unsigned detector re-arm |

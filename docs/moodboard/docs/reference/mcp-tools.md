@@ -1,10 +1,10 @@
 # MCP tools
 
-> All 33 tool definitions of @wrackline/mcp, with their inputs.
+> All 37 tool definitions of @wrackline/mcp, with their inputs.
 
-Generated from [`packages/mcp/src/tools.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
+Generated from [`packages/mcp/src/tools.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
 
-33 tool definitions: 18 read, 14 prepare and 1 write. The write tool is not listed unless the operator sets `WRACKLINE_ENABLE_WRITE=1`. Inputs come from the OpenAPI document, which is generated from the same strict schemas the tools validate with: an unknown argument is an error.
+37 tool definitions: 18 read, 18 prepare and 1 write. The write tool is not listed unless the operator sets `WRACKLINE_ENABLE_WRITE=1`. Inputs come from the OpenAPI document, which is generated from the same strict schemas the tools validate with: an unknown argument is an error.
 
 | Tool | Kind | HTTP route |
 |---|---|---|
@@ -17,6 +17,10 @@ Generated from [`packages/mcp/src/tools.ts`](https://github.com/Jaydearcadian/Wr
 | [`wrackline_find_receipts`](#wrackline_find_receipts) | Read | [`GET /v1/receipts`](api-routes.md#get-v1-receipts) |
 | [`saga_get`](#saga_get) | Read | [`GET /v1/origins/saga`](api-routes.md#get-v1-origins-saga) |
 | [`settlement_get_obligation`](#settlement_get_obligation) | Read | [`GET /v1/origins/obligation`](api-routes.md#get-v1-origins-obligation) |
+| [`testusd_prepare_mint`](#testusd_prepare_mint) | Prepare (unsigned) | [`POST /v1/testusd/prepare/mint`](api-routes.md#post-v1-testusd-prepare-mint) |
+| [`settlement_prepare_settle`](#settlement_prepare_settle) | Prepare (unsigned) | [`POST /v1/origins/prepare/settle`](api-routes.md#post-v1-origins-prepare-settle) |
+| [`saga_prepare_open`](#saga_prepare_open) | Prepare (unsigned) | [`POST /v1/origins/prepare/saga-open`](api-routes.md#post-v1-origins-prepare-saga-open) |
+| [`saga_prepare_end`](#saga_prepare_end) | Prepare (unsigned) | [`POST /v1/origins/prepare/saga-end`](api-routes.md#post-v1-origins-prepare-saga-end) |
 | [`wrackline_simulate_transaction`](#wrackline_simulate_transaction) | Read | [`POST /v1/transactions/simulate`](api-routes.md#post-v1-transactions-simulate) |
 | [`wrackline_get_transaction`](#wrackline_get_transaction) | Read | [`GET /v1/transaction`](api-routes.md#get-v1-transaction) |
 | [`wrackline_send_signed_transaction`](#wrackline_send_signed_transaction) | Write (off by default) | [`POST /v1/transactions/send`](api-routes.md#post-v1-transactions-send) |
@@ -155,6 +159,65 @@ Read whether an obligation on Wrackline's SettlementDesk (Ethereum Sepolia) is s
 | `obligationId` | bytes32 | no |   |
 | `label` | string (1–31 chars) | no |   |
 | `debtor` | address | no |   |
+
+## testusd_prepare_mint
+
+`prepare` · **Prepare an unsigned TestUSD mint (the faucet)**
+
+Build the UNSIGNED faucet transaction: TestUSD.mint(to, amount) on Ethereum Sepolia or Base Sepolia. TestUSD (tUSD, 6 decimals) is a test token with no value; anyone may mint up to 10,000 tUSD (10000000000 base units) per call. Settlements pay in it on Sepolia; payouts, guarded vaults and clearing use it on Base Sepolia. The sender pays gas.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `chain` | "sepolia" \\| "baseSepolia" | yes | Where to mint: sepolia (to settle obligations) or baseSepolia (payouts, sagas, vaults, clearing). |
+| `to` | address | yes |   |
+| `amount` | decimal string (≤ 20 digits) | yes | Base units (6 decimals), 1 to 10000000000. |
+| `token` | address | no |   |
+
+## settlement_prepare_settle
+
+`prepare` · **Prepare an unsigned settlement (approve + settle)**
+
+Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline's SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch's callback lands, someone sends the release). Sign both from `debtor`: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `desk` | address | no |   |
+| `debtor` | address | yes | The account that will sign and send both transactions. |
+| `label` | string (1–31 chars) | yes |   |
+| `creditor` | address | yes |   |
+| `amount` | decimal string (≤ 39 digits) | yes | Base units of the token (TestUSD: 6 decimals). |
+| `token` | address | no | Default: TestUSD on Sepolia. |
+
+## saga_prepare_open
+
+`prepare` · **Prepare an unsigned saga open (approve + open)**
+
+Build the two UNSIGNED transactions an agent sends on Base Sepolia to open a saga on Wrackline's SagaDesk: approve the desk, then open(label, token, amount, timeout), which escrows the job's funds. sagaId = sagaIdOf(agent, label). Commit payouts to the saga (wrackline_prepare_commit with originContract = the desk and key = sagaId) BEFORE it ends. It ends with saga_prepare_end. Sign both from `agent`.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `desk` | address | no |   |
+| `agent` | address | yes | The account that will sign and send both transactions. |
+| `label` | string (1–31 chars) | yes |   |
+| `amount` | decimal string (≤ 39 digits) | yes | Base units of the token (TestUSD: 6 decimals). |
+| `timeoutSeconds` | decimal string (≤ 20 digits) | yes | 1 to 2592000 (30 days). After it anyone may roll the saga back. |
+| `token` | address | no | Default: TestUSD on Base Sepolia. |
+
+## saga_prepare_end
+
+`prepare` · **Prepare an unsigned saga end (complete, recover or roll back)**
+
+Build the UNSIGNED transaction that ends an open saga on the SagaDesk (Base Sepolia). outcome 'recover' emits SagaRecovered and 'rollback' emits SagaRolledBack: both are watched, and each releases the Wrackline payouts committed to the saga for any outcome or for that outcome only. 'complete' pays the escrow to `recipient` and emits SagaCompleted, which is NOT watched and releases nothing. The agent sends it; after the deadline anyone may roll back. Identify the saga by sagaId, or by label and agent.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `desk` | address | no |   |
+| `sagaId` | bytes32 | no |   |
+| `label` | string (1–31 chars) | no |   |
+| `agent` | address | no |   |
+| `outcome` | "complete" \\| "recover" \\| "rollback" | yes |   |
+| `reason` | string (0–256 chars) | no | Recorded in the event (recover and rollback). At most 256 bytes. |
+| `recipient` | address | no | Required for complete: who receives the escrow. |
 
 ## wrackline_simulate_transaction
 

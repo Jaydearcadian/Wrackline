@@ -2,12 +2,13 @@
 
 > Wrackline is one reactive stack on Reactive Network used three ways: an event proven on one chain releases a pre-funded payout on another, a decision or a detector freezes guarded contracts cross-chain, and obligations are netted on Lasna so only the difference moves. Testnet only (Ethereum Sepolia, Base Sepolia, Reactive Lasna), not independently audited, and one operator controls every contract.
 
-These docs are built from the `devtools-webapp` branch at 496da30. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
+These docs are built from the `devtools-webapp` branch at 7b35758. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
 
 ## Get started
 
 - [What Wrackline is](get-started/what-is-wrackline.md): One reactive stack, used three ways. An event on one chain releases a payout, freezes a contract or nets a set of debts on another, with no bot in between.
 - [Quickstart](get-started/quickstart.md): Read the live testnet deployments with the SDK in about five minutes. Nothing here signs, sends or needs a key.
+- [Try the live stack](get-started/try-it.md): Use the deployed contracts yourself, with no deployment of your own. Get test tUSD, then lock a payout on a settlement or a saga, watch a guarded vault, and register a debt for netting.
 - [Run it yourself](get-started/run-it-yourself.md): Deploy your own stack on the three testnets and drive a live end-to-end run. The runbook has every command; this page is the map.
 
 ## Learn
@@ -43,13 +44,13 @@ These docs are built from the `devtools-webapp` branch at 496da30. Every page ha
 - [Monitoring and funding](reference/sdk/monitor.md): SDK reference: monitor.ts, reactive.ts.
 - [Breaker](reference/sdk/breaker.md): SDK reference: breaker.ts.
 - [Clearing](reference/sdk/clearing.md): SDK reference: clearing.ts.
-- [Settlement and saga origins](reference/sdk/origins.md): SDK reference: settlement.ts, saga.ts.
+- [Origins and TestUSD](reference/sdk/origins.md): SDK reference: settlement.ts, saga.ts, testusd.ts.
 - [Clients and chains](reference/sdk/clients-chains.md): SDK reference: clients.ts, chains.ts.
 - [Deployments and configuration](reference/sdk/deployments-config.md): SDK reference: deployments.ts, config.ts, targets.ts.
 - [Events and ids](reference/sdk/events-ids.md): SDK reference: events.ts, ids.ts.
 - [Types, errors and limits](reference/sdk/types-errors.md): SDK reference: types.ts, prepared.ts, errors.ts, limits.ts.
-- [MCP tools](reference/mcp-tools.md): All 33 tool definitions of @wrackline/mcp, with their inputs.
-- [API routes](reference/api-routes.md): All 35 operations of @wrackline/api, from its OpenAPI document.
+- [MCP tools](reference/mcp-tools.md): All 37 tool definitions of @wrackline/mcp, with their inputs.
+- [API routes](reference/api-routes.md): All 39 operations of @wrackline/api, from its OpenAPI document.
 - [Errors](reference/errors.md): SDK error codes, safe error classes, API error codes and every contract custom error.
 
 ## Evidence

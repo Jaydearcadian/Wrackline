@@ -1,10 +1,10 @@
-# Settlement and saga origins
+# Origins and TestUSD
 
-> SDK reference: settlement.ts, saga.ts.
+> SDK reference: settlement.ts, saga.ts, testusd.ts.
 
-The `settlement` and `saga` namespaces, or the subpaths `@wrackline/sdk/settlement` and `@wrackline/sdk/saga`.
+The `settlement` and `saga` namespaces, or the subpaths `@wrackline/sdk/settlement` and `@wrackline/sdk/saga`. The TestUSD faucet and balance helpers are exported at the root.
 
-14 documented exports. Generated from [`packages/sdk/src/settlement.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts), [`packages/sdk/src/saga.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
+21 documented exports. Generated from [`packages/sdk/src/settlement.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts), [`packages/sdk/src/saga.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts), [`packages/sdk/src/testusd.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
 
 ## settlement.ts
 
@@ -142,9 +142,20 @@ function prepareOpenSaga(desk: Address, p: { label: string; token: Address; amou
 
 An unsigned `open(label, token, amount, timeout)`: escrow the job's funds. The sender becomes the agent.
 
+### prepareCompleteSaga
+
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L85)
+
+```ts
+function prepareCompleteSaga(desk: Address, sagaId: Hex, recipient: Address): PreparedTx
+```
+
+An unsigned `complete(sagaId, recipient)`: the job finished, so the escrow goes to `recipient` and `SagaCompleted` is
+emitted. Agent only. The release watch does NOT hear `SagaCompleted`: a completed saga releases no Wrackline payout.
+
 ### prepareRecoverSaga
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L82)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L92)
 
 ```ts
 function prepareRecoverSaga(desk: Address, sagaId: Hex, reason: string): PreparedTx
@@ -154,10 +165,73 @@ An unsigned `recover(sagaId, reason)`: return the escrow to the agent and emit `
 
 ### prepareRollBackSaga
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L89)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts#L99)
 
 ```ts
 function prepareRollBackSaga(desk: Address, sagaId: Hex, reason: string): PreparedTx
 ```
 
 An unsigned `rollBack(sagaId, reason)`: return the escrow to the agent and emit `SagaRolledBack`.
+
+## testusd.ts
+
+### TestUsdChain
+
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L15)
+
+```ts
+type TestUsdChain = "sepolia" | "baseSepolia"
+```
+
+The chains TestUSD is deployed on.
+
+### TEST_USD_DECIMALS
+
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L18)
+
+```ts
+const TEST_USD_DECIMALS = 6
+```
+
+TestUSD's decimals: 1 tUSD is 1,000,000 base units.
+
+### TEST_USD_MAX_MINT
+
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L21)
+
+```ts
+const TEST_USD_MAX_MINT = 10_000_000_000n
+```
+
+Largest amount one `mint` call can create: 10,000 tUSD (10,000,000,000 base units). Larger calls revert `MintTooLarge`.
+
+### prepareMintTestUsd
+
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L27)
+
+```ts
+function prepareMintTestUsd(p: { chain: TestUsdChain; token: Address; to: Address; amount: bigint }): PreparedTx
+```
+
+An unsigned `TestUSD.mint(to, amount)`: the faucet. Anyone may send it; it only creates test tokens. `amount` is in
+base units (6 decimals) and must be 1 to [`TEST_USD_MAX_MINT`](origins.md#TEST_USD_MAX_MINT).
+
+### getTestUsdBalance
+
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L44)
+
+```ts
+async function getTestUsdBalance(clients: Clients, chain: TestUsdChain, token: Address, account: Address): Promise<bigint>
+```
+
+The tUSD balance of `account`, in base units.
+
+### formatTestUsd
+
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts#L53)
+
+```ts
+function formatTestUsd(amount: bigint): string
+```
+
+Base units to a decimal string with 2 to 6 places: 1500000n is "1.50", 1234567n is "1.234567".

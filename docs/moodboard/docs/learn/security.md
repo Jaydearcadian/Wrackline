@@ -93,7 +93,13 @@ From AUDIT.md, before mainnet or any public deployment:
 4. **S-23:** strip `internalType` from the generated ABIs to cut bundle size.
 5. **Independence.** The origins are Wrackline's own demo contracts, run by the same operator: the runs show the pieces
    work together, not an independent third party's settlement.
-6. **The new origins.** `SettlementDesk`, `SagaDesk` and `TestUSD` were not part of the internal review.
+6. **O-01, from the origins review (2026-12-05).** A settlement's obligation id binds the debtor and the label but not
+   the creditor or the token, and the desk accepts any token. A debtor can settle with its own worthless token, paid to
+   its own second account, and release every payout committed to that obligation; once the proof lands the sponsor can
+   no longer reclaim. Fix proposed: bind the creditor and token into the id (a release-stack redeploy). Until then a
+   settlement payout trusts its debtor. The other origin findings are by design: a saga's agent alone picks its outcome
+   (O-02), TestUSD mints freely (O-03), and anyone may roll a saga back after its deadline (O-04).
+   Tests: [`test/review/OriginsReview.t.sol`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/test/review/OriginsReview.t.sol).
 
 ## Design properties that hold
 

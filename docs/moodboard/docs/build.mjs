@@ -38,7 +38,7 @@ const REPO = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: HERE, 
 
 // ================================================================ Sources
 /** The developer branch the generated pages come from. Change `commit` to rebuild against a newer one. */
-const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "496da30ac3bded2bf07b41afc40854d8538879aa" };
+const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "7b35758188ec1487bb7c055f7ae55c6d356f5ddb" };
 /** Every "source" link points here. On devtools-webapp until PR #2 merges, then main (skill decision A4). */
 export const SOURCE_BASE = `https://github.com/${SOURCE.repo}/blob/${SOURCE.branch}/`;
 const COMMIT_URL = `https://github.com/${SOURCE.repo}/tree/${SOURCE.commit}`;
@@ -275,7 +275,7 @@ const SDK_PAGES = [
   { slug: "reference/sdk/monitor", title: "Monitoring and funding", files: ["monitor.ts", "reactive.ts"], use: "Exported at the root." },
   { slug: "reference/sdk/breaker", title: "Breaker", files: ["breaker.ts"], use: "The `breaker` namespace (`import { breaker } from \"@wrackline/sdk\"`, then `breaker.diagnoseBreaker`), or the subpath `@wrackline/sdk/breaker`." },
   { slug: "reference/sdk/clearing", title: "Clearing", files: ["clearing.ts"], use: "The `clearing` namespace, or the subpath `@wrackline/sdk/clearing`." },
-  { slug: "reference/sdk/origins", title: "Settlement and saga origins", files: ["settlement.ts", "saga.ts"], use: "The `settlement` and `saga` namespaces, or the subpaths `@wrackline/sdk/settlement` and `@wrackline/sdk/saga`." },
+  { slug: "reference/sdk/origins", title: "Origins and TestUSD", files: ["settlement.ts", "saga.ts", "testusd.ts"], use: "The `settlement` and `saga` namespaces, or the subpaths `@wrackline/sdk/settlement` and `@wrackline/sdk/saga`. The TestUSD faucet and balance helpers are exported at the root." },
   { slug: "reference/sdk/clients-chains", title: "Clients and chains", files: ["clients.ts", "chains.ts"], use: "Exported at the root." },
   { slug: "reference/sdk/deployments-config", title: "Deployments and configuration", files: ["deployments.ts", "config.ts", "targets.ts"], use: "Exported at the root." },
   { slug: "reference/sdk/events-ids", title: "Events and ids", files: ["events.ts", "ids.ts"], use: "Exported at the root." },
@@ -576,7 +576,7 @@ const GEN = {
 // ================================================================ The site map (sidebar order = prev/next order)
 const G = (slug, gen, meta) => ({ slug, gen, ...meta });
 const NAV = [
-  { title: "Get started", pages: ["get-started/what-is-wrackline", "get-started/quickstart", "get-started/run-it-yourself"] },
+  { title: "Get started", pages: ["get-started/what-is-wrackline", "get-started/quickstart", "get-started/try-it", "get-started/run-it-yourself"] },
   { title: "Learn", pages: ["learn/release", "learn/freeze", "learn/net", "learn/reactive-network", "learn/limits", "learn/security"] },
   { title: "Build", pages: ["build/sdk", "build/mcp", "build/api", "build/agent-skill", "build/deploy", "build/monitoring"] },
   { title: "Reference", pages: [

@@ -43,7 +43,7 @@ transactions on Sepolia.
 **Amounts.** Every release paid the beneficiary 1,000,000 units (1 tUSD). The origin reported 2,500,000 for each
 settlement and 3,000,000 for each saga. The gate pays the committed amount, never the origin amount.
 
-**Attacks.** The campaign sent its attacks as real transactions. Every one was mined and reverted, with the custom
+**Attacks.** The campaign sent its 21 attacks as real transactions. Every one was mined and reverted, with the custom
 error the contract is meant to raise ([list](#attacks)).
 
 ## Deployment {#deployment}
@@ -194,7 +194,11 @@ metric under the cap does nothing, then show that one over the cap freezes the v
 | **Control:** `emitWithdrawal(…, 500,000)`, under the 1,000,000 cap. After 75 s: `latched()` false, `isFrozen` false | [[chain:sepolia]] | [](tx:sepolia:0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647) |
 | `emitWithdrawal` from a non-owner (attack, reverted) | [[chain:sepolia]] | [](tx:sepolia:0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d) |
 | `emitWithdrawal(…, 3,000,000)` by the owner, over the cap | [[chain:sepolia]] | [](tx:sepolia:0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5) |
+| detector trip | [[chain:lasna]] | [](tx:lasna:0x7634b9ab729b4c0e7ab7302648876a10d1918ad3c701728d7c7f40e7ec5e069f) |
 | freeze callback (`isFrozen` true; the detector latched 12 s after the script sent the metric) | [[chain:base]] | [](tx:base:0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb) |
+| `requestUnfreeze` after the run | [[chain:base]] | [](tx:base:0xea34a54716ef55f31f5806f4a9bdceda740f960cc3d371699761fbc95971028b) |
+| `executeUnfreeze` after the timelock (vault open again) | [[chain:base]] | [](tx:base:0x41e91502921c7da0788da697651b2e58329d2b08eecd0f48fb5b980ee80b249b) |
+| `rearm` after the run (detector armed again) | [[chain:lasna]] | [](tx:lasna:0x60de746d0de23f8d903c0bbfe3924a848c41e365e5e8a47eae1954a42e75b711) |
 
 75 s is several times the 12 s the detector took to latch in both over-cap runs, so the control shows the cap
 held, not a slow delivery.

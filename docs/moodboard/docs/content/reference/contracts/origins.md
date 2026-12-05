@@ -33,7 +33,14 @@ the agent can open the saga that later emits `SagaRecovered` or `SagaRolledBack`
 else's obligation or saga, so nobody can release a payout committed to it.
 
 A sponsor uses the id as the `KEY` of a gate commitment. Compute it before the event with `obligationIdOf` or
-`sagaIdOf`, on the desk or in the SDK ([Settlement and saga origins](page:reference/sdk/origins)).
+`sagaIdOf`, on the desk or in the SDK ([Origins and TestUSD](page:reference/sdk/origins)).
+
+**What the binding does not cover.** It stops strangers, not the bound party. The desk accepts any token and any
+creditor except the debtor, and the id covers neither, so a debtor can settle with a worthless token paid to its own
+second account and still release the payouts committed to its obligation. The `minOriginAmount` floor is then met in
+that token's units. This is audit O-01, open. The proposed fix derives the id from
+`(chainId, desk, debtor, creditor, token, label)`, which needs a new desk, watch and gate. Likewise a saga's agent alone
+decides its outcome (O-02, by design).
 
 Both saga events carry the same `sagaId`. A commitment that should pay on one outcome only names that event's topic0 as
 its `requiredTopic0`. With 0, either outcome releases it.

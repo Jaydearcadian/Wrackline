@@ -125,7 +125,7 @@ if (s.match) {
 ## Drive the origins {#origins}
 
 The `settlement` and `saga` namespaces cover Wrackline's two origin desks. Each id is bound to the debtor or agent, so
-only that account can produce its event. Reference: [Settlement and saga origins](page:reference/sdk/origins).
+only that account can produce its event. Reference: [Origins and TestUSD](page:reference/sdk/origins).
 
 ```ts
 import { settlement, saga, DEPLOYMENTS } from "@wrackline/sdk";
@@ -144,12 +144,23 @@ g.status;    // one of saga.SAGA_STATUS: "NONE" | "OPEN" | "COMPLETED" | "RECOVE
 saga.prepareOpenSaga(L.baseSepolia.sagaDesk, { label: "s1", token: L.baseSepolia.testUsd, amount: 3_000_000n, timeoutSeconds: 86_400n });
 saga.prepareRecoverSaga(L.baseSepolia.sagaDesk, sagaId, "job failed, funds recovered");    // emits SagaRecovered
 saga.prepareRollBackSaga(L.baseSepolia.sagaDesk, sagaId, "abandoned");                     // emits SagaRolledBack
+saga.prepareCompleteSaga(L.baseSepolia.sagaDesk, sagaId, recipient);                       // SagaCompleted: releases nothing
+
+// Test funds: the TestUSD faucet, on either chain (at most 10,000 tUSD per call)
+import { prepareMintTestUsd, getTestUsdBalance, formatTestUsd } from "@wrackline/sdk";
+const mint = prepareMintTestUsd({ chain: "sepolia", token: L.sepolia.testUsd, to: debtor, amount: 100_000_000n }); // 100 tUSD
+formatTestUsd(await getTestUsdBalance(clients, "sepolia", L.sepolia.testUsd, debtor));     // "100.00"
 ```
 
 A label is UTF-8, at most 31 bytes, right-padded to `bytes32`; `labelBytes` throws `INVALID_ARGUMENT` otherwise.
 `obligationIdOf`, `sagaIdOf` and `labelBytes` are also exported at the root. `TOPICS.settlementExecuted`,
 `TOPICS.sagaRecovered` and `TOPICS.sagaRolledBack` are the three watched topic0 values. After a saga's deadline anyone
 may roll it back, so an escrow is never stuck.
+
+**What a payout trusts.** A settlement's id binds the debtor and the label, but not the creditor or the token. A debtor
+can settle with a token it made, paid to an account it owns, and release the payouts committed to its obligation (audit
+O-01, open). Commit to a settlement only if you trust its debtor, as you would trust a saga's agent to report its
+outcome. [Security](page:learn/security#open).
 
 ## The write path: simulate, sign, send {#write}
 

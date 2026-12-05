@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>API routes · Wrackline docs</title>
-<meta name="description" content="All 35 operations of @wrackline/api, from its OpenAPI document." />
+<meta name="description" content="All 39 operations of @wrackline/api, from its OpenAPI document." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
 <!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
@@ -24,8 +24,8 @@
       <a class="logo" href="../../landing/index.html" aria-label="Wrackline home">
         <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
         <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
-    <defs><mask id="mk130"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
-    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="currentColor" mask="url(#mk130)"/>
+    <defs><mask id="mk132"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="currentColor" mask="url(#mk132)"/>
     <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
     <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
   </svg></span>
@@ -57,15 +57,15 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <div class="shell">
   <aside class="side" id="side" aria-label="Docs pages">
     <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Reference</span><b>API routes</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
-    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../get-started/quickstart.html">Quickstart</a></li><li><a href="../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../learn/release.html">How release works</a></li><li><a href="../learn/freeze.html">How freeze works</a></li><li><a href="../learn/net.html">How net works</a></li><li><a href="../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../learn/limits.html">Limits</a></li><li><a href="../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../build/sdk.html">SDK</a></li><li><a href="../build/mcp.html">MCP server</a></li><li><a href="../build/api.html">HTTP API</a></li><li><a href="../build/agent-skill.html">Agent skill</a></li><li><a href="../build/deploy.html">Deploy your own stack</a></li><li><a href="../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="contracts.html">Contracts</a><ul class="sub"><li><a href="contracts/release.html">Release stack</a></li><li><a href="contracts/breaker.html">Breaker</a></li><li><a href="contracts/clearing.html">Clearing</a></li><li><a href="contracts/origins.html">Origins</a></li></ul></li><li><a href="deployments.html">Deployments</a></li><li><a href="sdk.html">SDK API</a><ul class="sub"><li><a href="sdk/release.html">Release</a></li><li><a href="sdk/evidence.html">Evidence and receipts</a></li><li><a href="sdk/relay.html">Simulate and send</a></li><li><a href="sdk/monitor.html">Monitoring and funding</a></li><li><a href="sdk/breaker.html">Breaker</a></li><li><a href="sdk/clearing.html">Clearing</a></li><li><a href="sdk/origins.html">Settlement and saga origins</a></li><li><a href="sdk/clients-chains.html">Clients and chains</a></li><li><a href="sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="sdk/events-ids.html">Events and ids</a></li><li><a href="sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="mcp-tools.html">MCP tools</a></li><li><a href="api-routes.html" aria-current="page">API routes</a></li><li><a href="errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="../evidence/native.html">Native runs</a></li><li><a href="../evidence/post-audit.html">Post-audit runs</a></li><li><a href="../evidence/pre-audit.html">Pre-audit runs</a></li><li><a href="../evidence/raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../changelog.html">Changelog</a></li><li><a href="../glossary.html">Glossary</a></li></ul></nav>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../get-started/quickstart.html">Quickstart</a></li><li><a href="../get-started/try-it.html">Try the live stack</a></li><li><a href="../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../learn/release.html">How release works</a></li><li><a href="../learn/freeze.html">How freeze works</a></li><li><a href="../learn/net.html">How net works</a></li><li><a href="../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../learn/limits.html">Limits</a></li><li><a href="../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../build/sdk.html">SDK</a></li><li><a href="../build/mcp.html">MCP server</a></li><li><a href="../build/api.html">HTTP API</a></li><li><a href="../build/agent-skill.html">Agent skill</a></li><li><a href="../build/deploy.html">Deploy your own stack</a></li><li><a href="../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="contracts.html">Contracts</a><ul class="sub"><li><a href="contracts/release.html">Release stack</a></li><li><a href="contracts/breaker.html">Breaker</a></li><li><a href="contracts/clearing.html">Clearing</a></li><li><a href="contracts/origins.html">Origins</a></li></ul></li><li><a href="deployments.html">Deployments</a></li><li><a href="sdk.html">SDK API</a><ul class="sub"><li><a href="sdk/release.html">Release</a></li><li><a href="sdk/evidence.html">Evidence and receipts</a></li><li><a href="sdk/relay.html">Simulate and send</a></li><li><a href="sdk/monitor.html">Monitoring and funding</a></li><li><a href="sdk/breaker.html">Breaker</a></li><li><a href="sdk/clearing.html">Clearing</a></li><li><a href="sdk/origins.html">Origins and TestUSD</a></li><li><a href="sdk/clients-chains.html">Clients and chains</a></li><li><a href="sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="sdk/events-ids.html">Events and ids</a></li><li><a href="sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="mcp-tools.html">MCP tools</a></li><li><a href="api-routes.html" aria-current="page">API routes</a></li><li><a href="errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="../evidence/native.html">Native runs</a></li><li><a href="../evidence/post-audit.html">Post-audit runs</a></li><li><a href="../evidence/pre-audit.html">Pre-audit runs</a></li><li><a href="../evidence/raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../changelog.html">Changelog</a></li><li><a href="../glossary.html">Glossary</a></li></ul></nav>
   </aside>
   <main id="content" class="doc" tabindex="-1">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Reference</li><li><span aria-current="page">API routes</span></li></ol></nav>
     <article class="prose">
-      <header class="doc-head"><h1><span class="g">Reference</span>API routes</h1><p class="lead">All 35 operations of @wrackline/api, from its OpenAPI document.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#get-v1-deployments">GET /v1/deployments</a></li><li class="d2"><a href="#get-v1-watch-diagnose">GET /v1/watch/diagnose</a></li><li class="d2"><a href="#get-v1-watch">GET /v1/watch</a></li><li class="d2"><a href="#get-v1-gate">GET /v1/gate</a></li><li class="d2"><a href="#get-v1-commitment">GET /v1/commitment</a></li><li class="d2"><a href="#get-v1-receipts">GET /v1/receipts</a></li><li class="d2"><a href="#post-v1-runs-verify">POST /v1/runs/verify</a></li><li class="d2"><a href="#get-v1-origins-saga">GET /v1/origins/saga</a></li><li class="d2"><a href="#get-v1-origins-obligation">GET /v1/origins/obligation</a></li><li class="d2"><a href="#post-v1-transactions-simulate">POST /v1/transactions/simulate</a></li><li class="d2"><a href="#get-v1-transaction">GET /v1/transaction</a></li><li class="d2"><a href="#post-v1-transactions-send">POST /v1/transactions/send</a></li><li class="d2"><a href="#get-v1-monitor">GET /v1/monitor</a></li><li class="d2"><a href="#get-v1-breaker-diagnose">GET /v1/breaker/diagnose</a></li><li class="d2"><a href="#get-v1-breaker-scope">GET /v1/breaker/scope</a></li><li class="d2"><a href="#get-v1-breaker-vault">GET /v1/breaker/vault</a></li><li class="d2"><a href="#post-v1-breaker-prepare-trip">POST /v1/breaker/prepare/trip</a></li><li class="d2"><a href="#post-v1-breaker-prepare-unfreeze">POST /v1/breaker/prepare/unfreeze</a></li><li class="d2"><a href="#post-v1-breaker-prepare-rearm">POST /v1/breaker/prepare/rearm</a></li><li class="d2"><a href="#post-v1-breaker-prepare-handover">POST /v1/breaker/prepare/handover</a></li><li class="d2"><a href="#get-v1-clearing-diagnose">GET /v1/clearing/diagnose</a></li><li class="d2"><a href="#get-v1-clearing-epoch">GET /v1/clearing/epoch</a></li><li class="d2"><a href="#post-v1-clearing-preview">POST /v1/clearing/preview</a></li><li class="d2"><a href="#post-v1-clearing-prepare-register">POST /v1/clearing/prepare/register</a></li><li class="d2"><a href="#post-v1-clearing-prepare-close">POST /v1/clearing/prepare/close</a></li><li class="d2"><a href="#post-v1-clearing-prepare-deposit">POST /v1/clearing/prepare/deposit</a></li><li class="d2"><a href="#post-v1-clearing-prepare-unwind">POST /v1/clearing/prepare/unwind</a></li><li class="d2"><a href="#post-v1-prepare-commit">POST /v1/prepare/commit</a></li><li class="d2"><a href="#post-v1-prepare-release">POST /v1/prepare/release</a></li><li class="d2"><a href="#post-v1-prepare-reclaim">POST /v1/prepare/reclaim</a></li><li class="d2"><a href="#post-v1-prepare-claim">POST /v1/prepare/claim</a></li><li class="d2"><a href="#post-v1-prepare-fund-watch">POST /v1/prepare/fund-watch</a></li><li class="d2"><a href="#post-v1-prepare-fund-gate">POST /v1/prepare/fund-gate</a></li><li class="d2"><a href="#get-healthz">GET /healthz</a></li><li class="d2"><a href="#get-v1-limits">GET /v1/limits</a></li></ul></nav></details>
-      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" class="ext"><code>packages/api/openapi.json</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa" class="ext"><code>496da30</code></a> (devtools-webapp, 2026-12-05).</p>
-<p>35 operations, OpenAPI 3.0.3, <code>Wrackline API</code> 0.1.0. Default server: <code>http://127.0.0.1:8787</code> (Default local bind). Every <code>200</code> is <code>{ &quot;result&quot;: …, &quot;limits&quot;: […] }</code>; every error is <code>{ &quot;error&quot;: { &quot;code&quot;, &quot;message&quot; }, &quot;limits&quot;: […] }</code>.</p>
+      <header class="doc-head"><h1><span class="g">Reference</span>API routes</h1><p class="lead">All 39 operations of @wrackline/api, from its OpenAPI document.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#get-v1-deployments">GET /v1/deployments</a></li><li class="d2"><a href="#get-v1-watch-diagnose">GET /v1/watch/diagnose</a></li><li class="d2"><a href="#get-v1-watch">GET /v1/watch</a></li><li class="d2"><a href="#get-v1-gate">GET /v1/gate</a></li><li class="d2"><a href="#get-v1-commitment">GET /v1/commitment</a></li><li class="d2"><a href="#get-v1-receipts">GET /v1/receipts</a></li><li class="d2"><a href="#post-v1-runs-verify">POST /v1/runs/verify</a></li><li class="d2"><a href="#get-v1-origins-saga">GET /v1/origins/saga</a></li><li class="d2"><a href="#get-v1-origins-obligation">GET /v1/origins/obligation</a></li><li class="d2"><a href="#post-v1-origins-prepare-settle">POST /v1/origins/prepare/settle</a></li><li class="d2"><a href="#post-v1-origins-prepare-saga-open">POST /v1/origins/prepare/saga-open</a></li><li class="d2"><a href="#post-v1-origins-prepare-saga-end">POST /v1/origins/prepare/saga-end</a></li><li class="d2"><a href="#post-v1-testusd-prepare-mint">POST /v1/testusd/prepare/mint</a></li><li class="d2"><a href="#post-v1-transactions-simulate">POST /v1/transactions/simulate</a></li><li class="d2"><a href="#get-v1-transaction">GET /v1/transaction</a></li><li class="d2"><a href="#post-v1-transactions-send">POST /v1/transactions/send</a></li><li class="d2"><a href="#get-v1-monitor">GET /v1/monitor</a></li><li class="d2"><a href="#get-v1-breaker-diagnose">GET /v1/breaker/diagnose</a></li><li class="d2"><a href="#get-v1-breaker-scope">GET /v1/breaker/scope</a></li><li class="d2"><a href="#get-v1-breaker-vault">GET /v1/breaker/vault</a></li><li class="d2"><a href="#post-v1-breaker-prepare-trip">POST /v1/breaker/prepare/trip</a></li><li class="d2"><a href="#post-v1-breaker-prepare-unfreeze">POST /v1/breaker/prepare/unfreeze</a></li><li class="d2"><a href="#post-v1-breaker-prepare-rearm">POST /v1/breaker/prepare/rearm</a></li><li class="d2"><a href="#post-v1-breaker-prepare-handover">POST /v1/breaker/prepare/handover</a></li><li class="d2"><a href="#get-v1-clearing-diagnose">GET /v1/clearing/diagnose</a></li><li class="d2"><a href="#get-v1-clearing-epoch">GET /v1/clearing/epoch</a></li><li class="d2"><a href="#post-v1-clearing-preview">POST /v1/clearing/preview</a></li><li class="d2"><a href="#post-v1-clearing-prepare-register">POST /v1/clearing/prepare/register</a></li><li class="d2"><a href="#post-v1-clearing-prepare-close">POST /v1/clearing/prepare/close</a></li><li class="d2"><a href="#post-v1-clearing-prepare-deposit">POST /v1/clearing/prepare/deposit</a></li><li class="d2"><a href="#post-v1-clearing-prepare-unwind">POST /v1/clearing/prepare/unwind</a></li><li class="d2"><a href="#post-v1-prepare-commit">POST /v1/prepare/commit</a></li><li class="d2"><a href="#post-v1-prepare-release">POST /v1/prepare/release</a></li><li class="d2"><a href="#post-v1-prepare-reclaim">POST /v1/prepare/reclaim</a></li><li class="d2"><a href="#post-v1-prepare-claim">POST /v1/prepare/claim</a></li><li class="d2"><a href="#post-v1-prepare-fund-watch">POST /v1/prepare/fund-watch</a></li><li class="d2"><a href="#post-v1-prepare-fund-gate">POST /v1/prepare/fund-gate</a></li><li class="d2"><a href="#get-healthz">GET /healthz</a></li><li class="d2"><a href="#get-v1-limits">GET /v1/limits</a></li></ul></nav></details>
+      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" class="ext"><code>packages/api/openapi.json</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb" class="ext"><code>7b35758</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>39 operations, OpenAPI 3.0.3, <code>Wrackline API</code> 0.1.0. Default server: <code>http://127.0.0.1:8787</code> (Default local bind). Every <code>200</code> is <code>{ &quot;result&quot;: …, &quot;limits&quot;: […] }</code>; every error is <code>{ &quot;error&quot;: { &quot;code&quot;, &quot;message&quot; }, &quot;limits&quot;: […] }</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -117,6 +117,26 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <tr>
 <td><a href="#get-v1-origins-obligation"><code>GET /v1/origins/obligation</code></a></td>
 <td><code>settlement_get_obligation</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><a href="#post-v1-origins-prepare-settle"><code>POST /v1/origins/prepare/settle</code></a></td>
+<td><code>settlement_prepare_settle</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><a href="#post-v1-origins-prepare-saga-open"><code>POST /v1/origins/prepare/saga-open</code></a></td>
+<td><code>saga_prepare_open</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><a href="#post-v1-origins-prepare-saga-end"><code>POST /v1/origins/prepare/saga-end</code></a></td>
+<td><code>saga_prepare_end</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><a href="#post-v1-testusd-prepare-mint"><code>POST /v1/testusd/prepare/mint</code></a></td>
+<td><code>testusd_prepare_mint</code></td>
 <td>1</td>
 </tr>
 <tr>
@@ -902,6 +922,368 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <tr>
 <td><code>413</code></td>
 <td>Body too large.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>rate_limited: this client&#39;s read budget is spent. Heavy routes cost more.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td>A chain RPC call failed.</td>
+</tr>
+<tr>
+<td><code>504</code></td>
+<td>deadline_exceeded: the request did not finish within the server&#39;s per-request deadline and was stopped.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="post-v1-origins-prepare-settle">POST /v1/origins/prepare/settle<a class="anchor" href="#post-v1-origins-prepare-settle" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>Prepare unsigned approve + settle on the SettlementDesk (sender is the debtor)</strong>. Operation <code>settlement_prepare_settle</code>, tag <code>prepare (unsigned transactions)</code>, the same as the MCP tool <a href="mcp-tools.html#settlement_prepare_settle"><code>settlement_prepare_settle</code></a>.</p>
+<p>Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline&#39;s SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch&#39;s callback lands, someone sends the release). Sign both from <code>debtor</code>: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.</p>
+<p>Kind: <strong>prepare</strong>. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client&#39;s read budget by default. Each returned transaction carries <code>target</code> (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>desk</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>debtor</code></td>
+<td>address</td>
+<td>yes</td>
+<td>The account that will sign and send both transactions.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>string (1–31 chars)</td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>creditor</code></td>
+<td>address</td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>decimal string (≤ 39 digits)</td>
+<td>yes</td>
+<td>Base units of the token (TestUSD: 6 decimals).</td>
+</tr>
+<tr>
+<td><code>token</code></td>
+<td>address</td>
+<td>no</td>
+<td>Default: TestUSD on Sepolia.</td>
+</tr>
+</tbody></table>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>200</code></td>
+<td>Result plus the limits every consumer must repeat.</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>Invalid input.</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>host_not_allowed (the Host header is not in the operator&#39;s allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td>Body too large.</td>
+</tr>
+<tr>
+<td><code>415</code></td>
+<td>Content-Type must be application/json.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>rate_limited: this client&#39;s read budget is spent. Heavy routes cost more.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td>A chain RPC call failed.</td>
+</tr>
+<tr>
+<td><code>504</code></td>
+<td>deadline_exceeded: the request did not finish within the server&#39;s per-request deadline and was stopped.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="post-v1-origins-prepare-saga-open">POST /v1/origins/prepare/saga-open<a class="anchor" href="#post-v1-origins-prepare-saga-open" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>Prepare unsigned approve + open on the SagaDesk (sender is the agent)</strong>. Operation <code>saga_prepare_open</code>, tag <code>prepare (unsigned transactions)</code>, the same as the MCP tool <a href="mcp-tools.html#saga_prepare_open"><code>saga_prepare_open</code></a>.</p>
+<p>Build the two UNSIGNED transactions an agent sends on Base Sepolia to open a saga on Wrackline&#39;s SagaDesk: approve the desk, then open(label, token, amount, timeout), which escrows the job&#39;s funds. sagaId = sagaIdOf(agent, label). Commit payouts to the saga (wrackline_prepare_commit with originContract = the desk and key = sagaId) BEFORE it ends. It ends with saga_prepare_end. Sign both from <code>agent</code>.</p>
+<p>Kind: <strong>prepare</strong>. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client&#39;s read budget by default. Each returned transaction carries <code>target</code> (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>desk</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td>address</td>
+<td>yes</td>
+<td>The account that will sign and send both transactions.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>string (1–31 chars)</td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>decimal string (≤ 39 digits)</td>
+<td>yes</td>
+<td>Base units of the token (TestUSD: 6 decimals).</td>
+</tr>
+<tr>
+<td><code>timeoutSeconds</code></td>
+<td>decimal string (≤ 20 digits)</td>
+<td>yes</td>
+<td>1 to 2592000 (30 days). After it anyone may roll the saga back.</td>
+</tr>
+<tr>
+<td><code>token</code></td>
+<td>address</td>
+<td>no</td>
+<td>Default: TestUSD on Base Sepolia.</td>
+</tr>
+</tbody></table>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>200</code></td>
+<td>Result plus the limits every consumer must repeat.</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>Invalid input.</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>host_not_allowed (the Host header is not in the operator&#39;s allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td>Body too large.</td>
+</tr>
+<tr>
+<td><code>415</code></td>
+<td>Content-Type must be application/json.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>rate_limited: this client&#39;s read budget is spent. Heavy routes cost more.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td>A chain RPC call failed.</td>
+</tr>
+<tr>
+<td><code>504</code></td>
+<td>deadline_exceeded: the request did not finish within the server&#39;s per-request deadline and was stopped.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="post-v1-origins-prepare-saga-end">POST /v1/origins/prepare/saga-end<a class="anchor" href="#post-v1-origins-prepare-saga-end" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>Prepare an unsigned saga end: complete, recover or roll back</strong>. Operation <code>saga_prepare_end</code>, tag <code>prepare (unsigned transactions)</code>, the same as the MCP tool <a href="mcp-tools.html#saga_prepare_end"><code>saga_prepare_end</code></a>.</p>
+<p>Build the UNSIGNED transaction that ends an open saga on the SagaDesk (Base Sepolia). outcome &#39;recover&#39; emits SagaRecovered and &#39;rollback&#39; emits SagaRolledBack: both are watched, and each releases the Wrackline payouts committed to the saga for any outcome or for that outcome only. &#39;complete&#39; pays the escrow to <code>recipient</code> and emits SagaCompleted, which is NOT watched and releases nothing. The agent sends it; after the deadline anyone may roll back. Identify the saga by sagaId, or by label and agent.</p>
+<p>Kind: <strong>prepare</strong>. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client&#39;s read budget by default. Each returned transaction carries <code>target</code> (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>desk</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sagaId</code></td>
+<td>bytes32</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>string (1–31 chars)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>outcome</code></td>
+<td>&quot;complete&quot; \</td>
+<td>&quot;recover&quot; \</td>
+<td>&quot;rollback&quot;</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>string (0–256 chars)</td>
+<td>no</td>
+<td>Recorded in the event (recover and rollback). At most 256 bytes.</td>
+</tr>
+<tr>
+<td><code>recipient</code></td>
+<td>address</td>
+<td>no</td>
+<td>Required for complete: who receives the escrow.</td>
+</tr>
+</tbody></table>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>200</code></td>
+<td>Result plus the limits every consumer must repeat.</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>Invalid input.</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>host_not_allowed (the Host header is not in the operator&#39;s allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td>Body too large.</td>
+</tr>
+<tr>
+<td><code>415</code></td>
+<td>Content-Type must be application/json.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>rate_limited: this client&#39;s read budget is spent. Heavy routes cost more.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td>A chain RPC call failed.</td>
+</tr>
+<tr>
+<td><code>504</code></td>
+<td>deadline_exceeded: the request did not finish within the server&#39;s per-request deadline and was stopped.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="post-v1-testusd-prepare-mint">POST /v1/testusd/prepare/mint<a class="anchor" href="#post-v1-testusd-prepare-mint" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>Prepare an unsigned TestUSD mint (the faucet, up to 10,000 tUSD per call)</strong>. Operation <code>testusd_prepare_mint</code>, tag <code>prepare (unsigned transactions)</code>, the same as the MCP tool <a href="mcp-tools.html#testusd_prepare_mint"><code>testusd_prepare_mint</code></a>.</p>
+<p>Build the UNSIGNED faucet transaction: TestUSD.mint(to, amount) on Ethereum Sepolia or Base Sepolia. TestUSD (tUSD, 6 decimals) is a test token with no value; anyone may mint up to 10,000 tUSD (10000000000 base units) per call. Settlements pay in it on Sepolia; payouts, guarded vaults and clearing use it on Base Sepolia. The sender pays gas.</p>
+<p>Kind: <strong>prepare</strong>. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client&#39;s read budget by default. Each returned transaction carries <code>target</code> (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>chain</code></td>
+<td>&quot;sepolia&quot; \</td>
+<td>&quot;baseSepolia&quot;</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>to</code></td>
+<td>address</td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>decimal string (≤ 20 digits)</td>
+<td>yes</td>
+<td>Base units (6 decimals), 1 to 10000000000.</td>
+</tr>
+<tr>
+<td><code>token</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>200</code></td>
+<td>Result plus the limits every consumer must repeat.</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>Invalid input.</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>host_not_allowed (the Host header is not in the operator&#39;s allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td>Body too large.</td>
+</tr>
+<tr>
+<td><code>415</code></td>
+<td>Content-Type must be application/json.</td>
 </tr>
 <tr>
 <td><code>429</code></td>
@@ -2711,18 +3093,18 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </div>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json">packages/api/openapi.json</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa">496da30</a>. · <a href="api-routes.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json">packages/api/openapi.json</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">7b35758</a>. · <a href="api-routes.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="mcp-tools.html"><span class="micro muted">Previous</span><b>MCP tools</b></a><a class="card lift pn-next" href="errors.html"><span class="micro muted">Next</span><b>Errors</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#get-v1-deployments">GET /v1/deployments</a></li><li class="d2"><a href="#get-v1-watch-diagnose">GET /v1/watch/diagnose</a></li><li class="d2"><a href="#get-v1-watch">GET /v1/watch</a></li><li class="d2"><a href="#get-v1-gate">GET /v1/gate</a></li><li class="d2"><a href="#get-v1-commitment">GET /v1/commitment</a></li><li class="d2"><a href="#get-v1-receipts">GET /v1/receipts</a></li><li class="d2"><a href="#post-v1-runs-verify">POST /v1/runs/verify</a></li><li class="d2"><a href="#get-v1-origins-saga">GET /v1/origins/saga</a></li><li class="d2"><a href="#get-v1-origins-obligation">GET /v1/origins/obligation</a></li><li class="d2"><a href="#post-v1-transactions-simulate">POST /v1/transactions/simulate</a></li><li class="d2"><a href="#get-v1-transaction">GET /v1/transaction</a></li><li class="d2"><a href="#post-v1-transactions-send">POST /v1/transactions/send</a></li><li class="d2"><a href="#get-v1-monitor">GET /v1/monitor</a></li><li class="d2"><a href="#get-v1-breaker-diagnose">GET /v1/breaker/diagnose</a></li><li class="d2"><a href="#get-v1-breaker-scope">GET /v1/breaker/scope</a></li><li class="d2"><a href="#get-v1-breaker-vault">GET /v1/breaker/vault</a></li><li class="d2"><a href="#post-v1-breaker-prepare-trip">POST /v1/breaker/prepare/trip</a></li><li class="d2"><a href="#post-v1-breaker-prepare-unfreeze">POST /v1/breaker/prepare/unfreeze</a></li><li class="d2"><a href="#post-v1-breaker-prepare-rearm">POST /v1/breaker/prepare/rearm</a></li><li class="d2"><a href="#post-v1-breaker-prepare-handover">POST /v1/breaker/prepare/handover</a></li><li class="d2"><a href="#get-v1-clearing-diagnose">GET /v1/clearing/diagnose</a></li><li class="d2"><a href="#get-v1-clearing-epoch">GET /v1/clearing/epoch</a></li><li class="d2"><a href="#post-v1-clearing-preview">POST /v1/clearing/preview</a></li><li class="d2"><a href="#post-v1-clearing-prepare-register">POST /v1/clearing/prepare/register</a></li><li class="d2"><a href="#post-v1-clearing-prepare-close">POST /v1/clearing/prepare/close</a></li><li class="d2"><a href="#post-v1-clearing-prepare-deposit">POST /v1/clearing/prepare/deposit</a></li><li class="d2"><a href="#post-v1-clearing-prepare-unwind">POST /v1/clearing/prepare/unwind</a></li><li class="d2"><a href="#post-v1-prepare-commit">POST /v1/prepare/commit</a></li><li class="d2"><a href="#post-v1-prepare-release">POST /v1/prepare/release</a></li><li class="d2"><a href="#post-v1-prepare-reclaim">POST /v1/prepare/reclaim</a></li><li class="d2"><a href="#post-v1-prepare-claim">POST /v1/prepare/claim</a></li><li class="d2"><a href="#post-v1-prepare-fund-watch">POST /v1/prepare/fund-watch</a></li><li class="d2"><a href="#post-v1-prepare-fund-gate">POST /v1/prepare/fund-gate</a></li><li class="d2"><a href="#get-healthz">GET /healthz</a></li><li class="d2"><a href="#get-v1-limits">GET /v1/limits</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#get-v1-deployments">GET /v1/deployments</a></li><li class="d2"><a href="#get-v1-watch-diagnose">GET /v1/watch/diagnose</a></li><li class="d2"><a href="#get-v1-watch">GET /v1/watch</a></li><li class="d2"><a href="#get-v1-gate">GET /v1/gate</a></li><li class="d2"><a href="#get-v1-commitment">GET /v1/commitment</a></li><li class="d2"><a href="#get-v1-receipts">GET /v1/receipts</a></li><li class="d2"><a href="#post-v1-runs-verify">POST /v1/runs/verify</a></li><li class="d2"><a href="#get-v1-origins-saga">GET /v1/origins/saga</a></li><li class="d2"><a href="#get-v1-origins-obligation">GET /v1/origins/obligation</a></li><li class="d2"><a href="#post-v1-origins-prepare-settle">POST /v1/origins/prepare/settle</a></li><li class="d2"><a href="#post-v1-origins-prepare-saga-open">POST /v1/origins/prepare/saga-open</a></li><li class="d2"><a href="#post-v1-origins-prepare-saga-end">POST /v1/origins/prepare/saga-end</a></li><li class="d2"><a href="#post-v1-testusd-prepare-mint">POST /v1/testusd/prepare/mint</a></li><li class="d2"><a href="#post-v1-transactions-simulate">POST /v1/transactions/simulate</a></li><li class="d2"><a href="#get-v1-transaction">GET /v1/transaction</a></li><li class="d2"><a href="#post-v1-transactions-send">POST /v1/transactions/send</a></li><li class="d2"><a href="#get-v1-monitor">GET /v1/monitor</a></li><li class="d2"><a href="#get-v1-breaker-diagnose">GET /v1/breaker/diagnose</a></li><li class="d2"><a href="#get-v1-breaker-scope">GET /v1/breaker/scope</a></li><li class="d2"><a href="#get-v1-breaker-vault">GET /v1/breaker/vault</a></li><li class="d2"><a href="#post-v1-breaker-prepare-trip">POST /v1/breaker/prepare/trip</a></li><li class="d2"><a href="#post-v1-breaker-prepare-unfreeze">POST /v1/breaker/prepare/unfreeze</a></li><li class="d2"><a href="#post-v1-breaker-prepare-rearm">POST /v1/breaker/prepare/rearm</a></li><li class="d2"><a href="#post-v1-breaker-prepare-handover">POST /v1/breaker/prepare/handover</a></li><li class="d2"><a href="#get-v1-clearing-diagnose">GET /v1/clearing/diagnose</a></li><li class="d2"><a href="#get-v1-clearing-epoch">GET /v1/clearing/epoch</a></li><li class="d2"><a href="#post-v1-clearing-preview">POST /v1/clearing/preview</a></li><li class="d2"><a href="#post-v1-clearing-prepare-register">POST /v1/clearing/prepare/register</a></li><li class="d2"><a href="#post-v1-clearing-prepare-close">POST /v1/clearing/prepare/close</a></li><li class="d2"><a href="#post-v1-clearing-prepare-deposit">POST /v1/clearing/prepare/deposit</a></li><li class="d2"><a href="#post-v1-clearing-prepare-unwind">POST /v1/clearing/prepare/unwind</a></li><li class="d2"><a href="#post-v1-prepare-commit">POST /v1/prepare/commit</a></li><li class="d2"><a href="#post-v1-prepare-release">POST /v1/prepare/release</a></li><li class="d2"><a href="#post-v1-prepare-reclaim">POST /v1/prepare/reclaim</a></li><li class="d2"><a href="#post-v1-prepare-claim">POST /v1/prepare/claim</a></li><li class="d2"><a href="#post-v1-prepare-fund-watch">POST /v1/prepare/fund-watch</a></li><li class="d2"><a href="#post-v1-prepare-fund-gate">POST /v1/prepare/fund-gate</a></li><li class="d2"><a href="#get-healthz">GET /healthz</a></li><li class="d2"><a href="#get-v1-limits">GET /v1/limits</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">
   <svg class="ft-tide" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><path d="M-160 12c27 1 107 5 160 8c53 3 107 10 160 12c53 2 107 -1 160 1c53 2 107 6 160 10c53 4 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -13 160 -17c53 -3 107 -3 160 -4c53 -1 107 -1 160 -4c53 -3 107 -12 160 -15c53 -3 133 -2 160 -3"/><path d="M-160 71c27 -1 107 -10 160 -9c53 1 107 9 160 14c53 5 107 11 160 14c53 3 107 4 160 6c53 2 107 5 160 5c53 1 107 2 160 -2c53 -4 107 -14 160 -21c53 -7 107 -17 160 -19c53 -2 107 3 160 9c53 6 107 20 160 26c53 6 133 9 160 11"/><path d="M-160 145c27 1 107 4 160 5c53 1 107 -1 160 0c53 1 107 3 160 5c53 2 107 7 160 8c53 1 107 1 160 -2c53 -3 107 -10 160 -16c53 -5 107 -14 160 -17c53 -3 107 -4 160 -3c53 1 107 5 160 7c53 2 107 4 160 5c53 1 133 0 160 0"/><path class="hi" d="M-160 191c27 -2 107 -7 160 -10c53 -3 107 -8 160 -10c53 -2 107 -2 160 -2c53 0 107 3 160 4c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 5c53 2 107 6 160 8c53 2 107 4 160 4c53 0 107 -2 160 -5c53 -3 133 -9 160 -11"/><path d="M-160 256c27 1 107 5 160 4c53 -1 107 -6 160 -10c53 -4 107 -10 160 -15c53 -4 107 -8 160 -12c53 -3 107 -7 160 -9c53 -2 107 -3 160 -2c53 1 107 4 160 8c53 4 107 12 160 18c53 6 107 15 160 19c53 4 107 6 160 5c53 -1 133 -10 160 -12"/><path d="M-160 302c27 1 107 7 160 6c53 -1 107 -7 160 -13c53 -5 107 -16 160 -20c53 -4 107 -6 160 -6c53 0 107 4 160 5c53 1 107 2 160 2c53 0 107 -2 160 0c53 2 107 6 160 11c53 5 107 14 160 18c53 4 107 6 160 4c53 -2 133 -12 160 -14"/><path d="M-160 309c27 1 107 2 160 6c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 -1 160 -2c53 0 107 1 160 -1c53 -1 107 -4 160 -8c53 -4 107 -11 160 -16c53 -5 107 -11 160 -13c53 -2 107 -1 160 0c53 1 133 7 160 8"/><path d="M-160 353c27 2 107 8 160 10c53 3 107 2 160 5c53 4 107 11 160 16c53 5 107 13 160 14c53 1 107 -5 160 -9c53 -4 107 -12 160 -15c53 -3 107 -2 160 -5c53 -3 107 -9 160 -13c53 -4 107 -11 160 -11c53 1 107 9 160 14c53 5 133 14 160 17"/><path d="M-160 411c27 0 107 1 160 1c53 0 107 2 160 1c53 -1 107 -3 160 -5c53 -2 107 -6 160 -7c53 -1 107 -2 160 0c53 2 107 8 160 11c53 4 107 9 160 10c53 1 107 -2 160 -6c53 -4 107 -12 160 -16c53 -4 107 -8 160 -7c53 1 133 10 160 12"/><path d="M-160 439c27 1 107 2 160 5c53 3 107 11 160 15c53 4 107 8 160 8c53 0 107 -5 160 -8c53 -3 107 -9 160 -11c53 -2 107 -3 160 -3c53 0 107 2 160 1c53 0 107 -3 160 -4c53 -1 107 -5 160 -4c53 1 107 5 160 9c53 4 133 13 160 15"/><path d="M-160 503c27 2 107 11 160 14c53 3 107 6 160 6c53 0 107 -5 160 -7c53 -2 107 -5 160 -7c53 -2 107 -1 160 -3c53 -2 107 -7 160 -11c53 -4 107 -10 160 -12c53 -2 107 -2 160 -1c53 1 107 7 160 9c53 2 107 3 160 5c53 2 133 4 160 5"/><path d="M-160 543c27 0 107 -2 160 0c53 2 107 7 160 10c53 3 107 9 160 8c53 -1 107 -9 160 -15c53 -6 107 -17 160 -21c53 -4 107 -4 160 -4c53 0 107 3 160 2c53 -1 107 -6 160 -7c53 -1 107 -3 160 1c53 4 107 16 160 22c53 7 133 14 160 17"/><path d="M-160 558c27 4 107 21 160 24c53 4 107 0 160 -3c53 -3 107 -11 160 -15c53 -4 107 -6 160 -9c53 -3 107 -6 160 -8c53 -2 107 -7 160 -5c53 2 107 10 160 17c53 7 107 22 160 26c53 4 107 5 160 0c53 -5 107 -21 160 -29c53 -8 133 -15 160 -18"/><path d="M-160 591c27 2 107 6 160 9c53 3 107 6 160 7c53 1 107 0 160 -2c53 -1 107 -5 160 -7c53 -2 107 -3 160 -5c53 -1 107 -3 160 -4c53 -1 107 -2 160 -3c53 0 107 -1 160 0c53 1 107 4 160 7c53 3 107 7 160 9c53 2 133 4 160 5"/><path d="M-160 663c27 -2 107 -6 160 -11c53 -5 107 -14 160 -19c53 -5 107 -11 160 -13c53 -2 107 -1 160 2c53 3 107 11 160 16c53 6 107 13 160 17c53 4 107 7 160 8c53 1 107 -1 160 -3c53 -2 107 -5 160 -9c53 -4 107 -9 160 -13c53 -4 133 -9 160 -11"/><path d="M-160 677c27 1 107 3 160 3c53 1 107 2 160 0c53 -2 107 -8 160 -12c53 -3 107 -9 160 -9c53 0 107 4 160 7c53 3 107 8 160 9c53 1 107 -1 160 -1c53 0 107 -2 160 0c53 2 107 8 160 10c53 3 107 6 160 5c53 -1 133 -9 160 -11"/><path d="M-160 717c27 -1 107 -4 160 -7c53 -2 107 -7 160 -8c53 -1 107 0 160 0c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 107 2 160 4c53 2 107 7 160 9c53 2 107 4 160 4c53 0 107 -2 160 -2c53 0 107 1 160 1c53 0 133 0 160 0"/><path d="M-160 734c27 3 107 16 160 20c53 4 107 6 160 4c53 -2 107 -9 160 -14c53 -5 107 -12 160 -15c53 -3 107 -3 160 -2c53 1 107 5 160 8c53 3 107 7 160 10c53 3 107 6 160 7c53 1 107 0 160 -2c53 -2 107 -7 160 -11c53 -4 133 -11 160 -13"/><path d="M-160 798c27 2 107 9 160 10c53 2 107 2 160 -1c53 -3 107 -10 160 -16c53 -6 107 -16 160 -21c53 -5 107 -9 160 -11c53 -2 107 -1 160 0c53 1 107 2 160 4c53 2 107 4 160 8c53 4 107 10 160 16c53 6 107 14 160 18c53 4 133 5 160 6"/><path d="M-160 811c27 2 107 9 160 13c53 4 107 9 160 11c53 2 107 3 160 2c53 -1 107 -6 160 -10c53 -4 107 -12 160 -16c53 -4 107 -8 160 -10c53 -2 107 -2 160 -1c53 1 107 3 160 5c53 2 107 6 160 9c53 3 107 8 160 11c53 4 133 8 160 10"/><path d="M-160 846c27 2 107 8 160 10c53 3 107 2 160 5c53 3 107 9 160 14c53 5 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -12 160 -17c53 -4 107 -7 160 -10c53 -3 107 -3 160 -6c53 -3 107 -9 160 -12c53 -3 107 -7 160 -6c53 2 133 13 160 15"/><path d="M-160 905c27 -1 107 -5 160 -6c53 0 107 0 160 3c53 3 107 10 160 15c53 5 107 12 160 15c53 3 107 3 160 2c53 -1 107 -3 160 -6c53 -2 107 -5 160 -9c53 -4 107 -10 160 -14c53 -4 107 -9 160 -9c53 0 107 3 160 7c53 4 133 13 160 16"/><path d="M-160 978c27 -2 107 -7 160 -13c53 -6 107 -17 160 -23c53 -6 107 -13 160 -14c53 -1 107 4 160 9c53 5 107 17 160 23c53 7 107 13 160 16c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -1 160 -4c53 -3 107 -7 160 -13c53 -6 133 -18 160 -22"/><path d="M-160 992c27 -1 107 -6 160 -8c53 -2 107 -3 160 -3c53 0 107 2 160 3c53 1 107 4 160 5c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 4c53 1 107 3 160 4c53 1 107 1 160 0c53 -1 107 -5 160 -7c53 -2 133 -6 160 -7"/><path d="M-160 1053c27 -1 107 -4 160 -8c53 -4 107 -14 160 -17c53 -3 107 -1 160 0c53 1 107 3 160 5c53 2 107 2 160 5c53 3 107 9 160 11c53 2 107 4 160 1c53 -3 107 -13 160 -17c53 -4 107 -9 160 -9c53 0 107 6 160 8c53 2 133 5 160 6"/><path d="M-160 1046c27 1 107 1 160 4c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -3 160 -7c53 -4 107 -11 160 -16c53 -5 107 -12 160 -14c53 -1 107 1 160 5c53 4 107 13 160 18c53 5 133 12 160 14"/><path d="M-160 1088c27 0 107 -1 160 0c53 1 107 2 160 5c53 3 107 10 160 14c53 4 107 10 160 11c53 1 107 0 160 -3c53 -3 107 -10 160 -14c53 -4 107 -10 160 -12c53 -2 107 -2 160 -2c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 133 1 160 1"/><path class="hi" d="M-160 1124c27 -2 107 -10 160 -12c53 -1 107 1 160 3c53 3 107 9 160 12c53 3 107 6 160 7c53 1 107 0 160 1c53 1 107 3 160 4c53 1 107 3 160 1c53 -2 107 -7 160 -11c53 -4 107 -12 160 -15c53 -3 107 -3 160 -1c53 2 133 9 160 11"/><path class="hi" d="M-160 1162c27 -2 107 -10 160 -10c53 0 107 3 160 8c53 5 107 14 160 20c53 6 107 12 160 16c53 4 107 6 160 7c53 2 107 2 160 2c53 0 107 0 160 -3c53 -2 107 -6 160 -12c53 -5 107 -15 160 -21c53 -6 107 -13 160 -15c53 -2 133 2 160 2"/></svg>
   <div class="ft-brand">
     <span class="ft-mark"><svg class="mark " viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
-    <defs><mask id="mk131"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
-    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#F2F2F2" mask="url(#mk131)"/>
+    <defs><mask id="mk133"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#F2F2F2" mask="url(#mk133)"/>
     <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#F2F2F2" stroke-width="3.6" stroke-linecap="round"/>
     <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
   </svg></span>
@@ -2742,7 +3124,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa">devtools-webapp 496da30</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

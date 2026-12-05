@@ -2,7 +2,7 @@
 
 > Every documented export of @wrackline/sdk, grouped by module, from its TSDoc.
 
-Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts), [`packages/sdk/package.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/package.json) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts), [`packages/sdk/package.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/package.json) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
 
 ## Entry points
 
@@ -23,7 +23,7 @@ Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wr
 | [Monitoring and funding](sdk/monitor.md) | `monitor.ts`, `reactive.ts` | 7 |
 | [Breaker](sdk/breaker.md) | `breaker.ts` | 30 |
 | [Clearing](sdk/clearing.md) | `clearing.ts` | 36 |
-| [Settlement and saga origins](sdk/origins.md) | `settlement.ts`, `saga.ts` | 14 |
+| [Origins and TestUSD](sdk/origins.md) | `settlement.ts`, `saga.ts`, `testusd.ts` | 21 |
 | [Clients and chains](sdk/clients-chains.md) | `clients.ts`, `chains.ts` | 12 |
 | [Deployments and configuration](sdk/deployments-config.md) | `deployments.ts`, `config.ts`, `targets.ts` | 12 |
 | [Events and ids](sdk/events-ids.md) | `events.ts`, `ids.ts` | 9 |

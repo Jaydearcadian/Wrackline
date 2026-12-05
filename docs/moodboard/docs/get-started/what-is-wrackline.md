@@ -40,8 +40,8 @@ and the same silent failure when the reactive contract runs out of REACT.
 | Surface | What it does | Page |
 |---|---|---|
 | SDK, `@wrackline/sdk` | TypeScript on viem. Read, diagnose, prepare unsigned transactions, simulate, verify a run | [SDK](../build/sdk.md) |
-| MCP server, `@wrackline/mcp` | 32 read and prepare tools for any MCP client, plus 1 write tool hidden unless enabled | [MCP server](../build/mcp.md) |
-| HTTP API, `@wrackline/api` | 35 operations with an OpenAPI document. Loopback and read-only by default | [HTTP API](../build/api.md) |
+| MCP server, `@wrackline/mcp` | 36 read and prepare tools for any MCP client, plus 1 write tool hidden unless enabled | [MCP server](../build/mcp.md) |
+| HTTP API, `@wrackline/api` | 39 operations with an OpenAPI document. Loopback and read-only by default | [HTTP API](../build/api.md) |
 | Agent skill | Tells an agent which tool to use when, and what it must always say | [Agent skill](../build/agent-skill.md) |
 | `script/deploy.sh` | Your own breaker, detection or clearing stack, every binding read back | [Deploy your own stack](../build/deploy.md) |
 | `monitorAll` and the board | One health sweep over every component. A failed read is `unknown`, never healthy | [Monitoring](../build/monitoring.md) |

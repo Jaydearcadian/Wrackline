@@ -117,6 +117,7 @@ ESM and CommonJS are both shipped, each with its own types. Smaller imports: `@w
 
 ## Next {#next}
 
+- Use the live contracts yourself, starting with test tUSD: [Try the live stack](page:get-started/try-it).
 - Write path: [prepare, simulate, sign in your own wallet, send](page:build/sdk#write).
 - What the numbers mean: [Monitoring](page:build/monitoring).
 - How the pieces fit: [How release works](page:learn/release).

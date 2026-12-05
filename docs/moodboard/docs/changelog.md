@@ -2,7 +2,7 @@
 
 > What changed in @wrackline/sdk, from its CHANGELOG.md.
 
-Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
 
 All notable changes to `@wrackline/sdk`. Semver within 0.x: a minor version may change the API, a patch version does
 not. The recorded deployment addresses (`DEPLOYMENTS`) are data: a redeploy ships as a minor version, and its entry
@@ -49,8 +49,14 @@ are gone. Every stack was redeployed on these origins. Breaking changes are mark
     was the pre-audit breaker vault on Base Sepolia); `ledgerDeployedAtBlock` -> `67681831`.
 - (breaking) `RETIRED_DEPLOYMENTS` replaces `PRE_AUDIT_DEPLOYMENTS`. It holds `postAudit` (2026-12-04) and `preAudit`
   (2026-12-03). Do not drive either with this SDK.
-- The relay's default allowlist covers `approve` on both TestUSD copies, `settle` on the SettlementDesk, and `open`,
-  `complete`, `recover` and `rollBack` on the SagaDesk. It still refuses every mint.
+- The relay's default allowlist covers `approve` and `mint` on both TestUSD copies (the faucet; no other contract's mint
+  is allowed), `settle` on the SettlementDesk, and `open`, `complete`, `recover` and `rollBack` on the SagaDesk.
+
+### Test funds
+
+- New at the root: `prepareMintTestUsd({ chain, token, to, amount })` (the faucet, 1 to `TEST_USD_MAX_MINT` base
+  units), `getTestUsdBalance`, `formatTestUsd`, `TEST_USD_DECIMALS` and `TEST_USD_MAX_MINT`.
+- New in `saga`: `prepareCompleteSaga(desk, sagaId, recipient)`. `SagaCompleted` is not watched, so it releases nothing.
 
 ### MCP server and API (same repository)
 

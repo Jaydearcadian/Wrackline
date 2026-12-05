@@ -1,10 +1,10 @@
 # API routes
 
-> All 35 operations of @wrackline/api, from its OpenAPI document.
+> All 39 operations of @wrackline/api, from its OpenAPI document.
 
-Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
+Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
 
-35 operations, OpenAPI 3.0.3, `Wrackline API` 0.1.0. Default server: `http://127.0.0.1:8787` (Default local bind). Every `200` is `{ "result": …, "limits": […] }`; every error is `{ "error": { "code", "message" }, "limits": […] }`.
+39 operations, OpenAPI 3.0.3, `Wrackline API` 0.1.0. Default server: `http://127.0.0.1:8787` (Default local bind). Every `200` is `{ "result": …, "limits": […] }`; every error is `{ "error": { "code", "message" }, "limits": […] }`.
 
 | Route | Operation | Read cost |
 |---|---|---|
@@ -17,6 +17,10 @@ Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wr
 | [`POST /v1/runs/verify`](#post-v1-runs-verify) | `wrackline_verify_run` | 5 |
 | [`GET /v1/origins/saga`](#get-v1-origins-saga) | `saga_get` | 1 |
 | [`GET /v1/origins/obligation`](#get-v1-origins-obligation) | `settlement_get_obligation` | 1 |
+| [`POST /v1/origins/prepare/settle`](#post-v1-origins-prepare-settle) | `settlement_prepare_settle` | 1 |
+| [`POST /v1/origins/prepare/saga-open`](#post-v1-origins-prepare-saga-open) | `saga_prepare_open` | 1 |
+| [`POST /v1/origins/prepare/saga-end`](#post-v1-origins-prepare-saga-end) | `saga_prepare_end` | 1 |
+| [`POST /v1/testusd/prepare/mint`](#post-v1-testusd-prepare-mint) | `testusd_prepare_mint` | 1 |
 | [`POST /v1/transactions/simulate`](#post-v1-transactions-simulate) | `wrackline_simulate_transaction` | 2 |
 | [`GET /v1/transaction`](#get-v1-transaction) | `wrackline_get_transaction` | 1 |
 | [`POST /v1/transactions/send`](#post-v1-transactions-send) | `wrackline_send_signed_transaction` |   |
@@ -263,6 +267,117 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 | `400` | Invalid input. |
 | `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
 | `413` | Body too large. |
+| `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
+| `502` | A chain RPC call failed. |
+| `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
+
+## POST /v1/origins/prepare/settle
+
+**Prepare unsigned approve + settle on the SettlementDesk (sender is the debtor)**. Operation `settlement_prepare_settle`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`settlement_prepare_settle`](mcp-tools.md#settlement_prepare_settle).
+
+Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline's SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch's callback lands, someone sends the release). Sign both from `debtor`: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.
+
+Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `desk` | address | no |   |
+| `debtor` | address | yes | The account that will sign and send both transactions. |
+| `label` | string (1–31 chars) | yes |   |
+| `creditor` | address | yes |   |
+| `amount` | decimal string (≤ 39 digits) | yes | Base units of the token (TestUSD: 6 decimals). |
+| `token` | address | no | Default: TestUSD on Sepolia. |
+
+| Status | Meaning |
+|---|---|
+| `200` | Result plus the limits every consumer must repeat. |
+| `400` | Invalid input. |
+| `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
+| `413` | Body too large. |
+| `415` | Content-Type must be application/json. |
+| `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
+| `502` | A chain RPC call failed. |
+| `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
+
+## POST /v1/origins/prepare/saga-open
+
+**Prepare unsigned approve + open on the SagaDesk (sender is the agent)**. Operation `saga_prepare_open`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`saga_prepare_open`](mcp-tools.md#saga_prepare_open).
+
+Build the two UNSIGNED transactions an agent sends on Base Sepolia to open a saga on Wrackline's SagaDesk: approve the desk, then open(label, token, amount, timeout), which escrows the job's funds. sagaId = sagaIdOf(agent, label). Commit payouts to the saga (wrackline_prepare_commit with originContract = the desk and key = sagaId) BEFORE it ends. It ends with saga_prepare_end. Sign both from `agent`.
+
+Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `desk` | address | no |   |
+| `agent` | address | yes | The account that will sign and send both transactions. |
+| `label` | string (1–31 chars) | yes |   |
+| `amount` | decimal string (≤ 39 digits) | yes | Base units of the token (TestUSD: 6 decimals). |
+| `timeoutSeconds` | decimal string (≤ 20 digits) | yes | 1 to 2592000 (30 days). After it anyone may roll the saga back. |
+| `token` | address | no | Default: TestUSD on Base Sepolia. |
+
+| Status | Meaning |
+|---|---|
+| `200` | Result plus the limits every consumer must repeat. |
+| `400` | Invalid input. |
+| `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
+| `413` | Body too large. |
+| `415` | Content-Type must be application/json. |
+| `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
+| `502` | A chain RPC call failed. |
+| `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
+
+## POST /v1/origins/prepare/saga-end
+
+**Prepare an unsigned saga end: complete, recover or roll back**. Operation `saga_prepare_end`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`saga_prepare_end`](mcp-tools.md#saga_prepare_end).
+
+Build the UNSIGNED transaction that ends an open saga on the SagaDesk (Base Sepolia). outcome 'recover' emits SagaRecovered and 'rollback' emits SagaRolledBack: both are watched, and each releases the Wrackline payouts committed to the saga for any outcome or for that outcome only. 'complete' pays the escrow to `recipient` and emits SagaCompleted, which is NOT watched and releases nothing. The agent sends it; after the deadline anyone may roll back. Identify the saga by sagaId, or by label and agent.
+
+Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `desk` | address | no |   |
+| `sagaId` | bytes32 | no |   |
+| `label` | string (1–31 chars) | no |   |
+| `agent` | address | no |   |
+| `outcome` | "complete" \\| "recover" \\| "rollback" | yes |   |
+| `reason` | string (0–256 chars) | no | Recorded in the event (recover and rollback). At most 256 bytes. |
+| `recipient` | address | no | Required for complete: who receives the escrow. |
+
+| Status | Meaning |
+|---|---|
+| `200` | Result plus the limits every consumer must repeat. |
+| `400` | Invalid input. |
+| `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
+| `413` | Body too large. |
+| `415` | Content-Type must be application/json. |
+| `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
+| `502` | A chain RPC call failed. |
+| `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
+
+## POST /v1/testusd/prepare/mint
+
+**Prepare an unsigned TestUSD mint (the faucet, up to 10,000 tUSD per call)**. Operation `testusd_prepare_mint`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`testusd_prepare_mint`](mcp-tools.md#testusd_prepare_mint).
+
+Build the UNSIGNED faucet transaction: TestUSD.mint(to, amount) on Ethereum Sepolia or Base Sepolia. TestUSD (tUSD, 6 decimals) is a test token with no value; anyone may mint up to 10,000 tUSD (10000000000 base units) per call. Settlements pay in it on Sepolia; payouts, guarded vaults and clearing use it on Base Sepolia. The sender pays gas.
+
+Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `chain` | "sepolia" \\| "baseSepolia" | yes | Where to mint: sepolia (to settle obligations) or baseSepolia (payouts, sagas, vaults, clearing). |
+| `to` | address | yes |   |
+| `amount` | decimal string (≤ 20 digits) | yes | Base units (6 decimals), 1 to 10000000000. |
+| `token` | address | no |   |
+
+| Status | Meaning |
+|---|---|
+| `200` | Result plus the limits every consumer must repeat. |
+| `400` | Invalid input. |
+| `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
+| `413` | Body too large. |
+| `415` | Content-Type must be application/json. |
 | `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
 | `502` | A chain RPC call failed. |
 | `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
