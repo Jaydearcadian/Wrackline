@@ -46,11 +46,12 @@ def revert_reason(chain, t, errors):
     code, out = cast("receipt", t["hash"], "status", "--rpc-url", RPC[chain])
     mined_reverted = out.strip() in ("0", "0x0", "false", "0 (failed)")
     block = int(t["blockNumber"], 16)
-    _, out = cast("call", "--from", t["from"], t["to"], t["input"], "--block", str(block - 1), "--rpc-url", RPC[chain])
     sel = None
-    if 'data: "0x' in out:
-        data = out.split('data: "')[1].split('"')[0]
-        sel = data[:10].lower()
+    for _ in range(3):  # public RPCs drop some historic calls; retry before reporting "no revert data"
+        _, out = cast("call", "--from", t["from"], t["to"], t["input"], "--block", str(block - 1), "--rpc-url", RPC[chain])
+        if 'data: "0x' in out:
+            sel = out.split('data: "')[1].split('"')[0][:10].lower()
+            break
     return mined_reverted, errors.get(sel, sel or "no revert data")
 
 

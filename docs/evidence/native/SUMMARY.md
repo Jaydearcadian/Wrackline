@@ -26,7 +26,7 @@ Each was mined on-chain and reverted. The reason is decoded from the revert data
 | reclaim-after-proof-r3 | reclaim-after-proof | yes | `ReleasableByProof(bytes32,bytes32)` | [0x7d33c834c0…](https://sepolia.basescan.org/tx/0x7d33c834c0a820761c8d0069a4bd3bc10c40c445e4d09e57f7ba27859369086f) |
 | breaker-b1 | trip-by-non-guardian | yes | `NotGuardian(address)` | [0x70a14986fe…](https://sepolia.etherscan.io/tx/0x70a14986fe7ffa0f275e63df38bf5eeb09316a47375fa80d1ac232fd043b6676) |
 | breaker-b1 | withdraw-while-frozen | yes | `Frozen(bytes32)` | [0x5181423488…](https://sepolia.basescan.org/tx/0x5181423488a1d71535c847098cbb529f3792e38940bcb2028af0461ad36f1742) |
-| detection-d1 | metric-by-non-owner | yes | `no revert data` | [0x23ba7e3109…](https://sepolia.etherscan.io/tx/0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3) |
+| detection-d1 | metric-by-non-owner | yes | `NotOwner(address)` | [0x23ba7e3109…](https://sepolia.etherscan.io/tx/0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3) |
 | clearing-e0 | register-without-deposit | yes | `InsufficientBalance()` | [0xd0d9e4950d…](https://sepolia.basescan.org/tx/0xd0d9e4950d3ec3df120e72c1c9da298fda0418e1fc747a85bf3a347955dbe967) |
 | clearing-e0 | register-oversized | yes | `AmountTooLarge(uint256)` | [0x76b45f990f…](https://sepolia.basescan.org/tx/0x76b45f990fc15adefc65e97bba6af45063070531efc97b89776b25ffc76df9d0) |
 | clearing-e1 | register-oversized | yes | `AmountTooLarge(uint256)` | [0xb6edba782a…](https://sepolia.basescan.org/tx/0xb6edba782a426b588fe33d3273d2b89f2a4fe277bd6f654af12827ca824b0515) |

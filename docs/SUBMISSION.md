@@ -14,7 +14,8 @@ Confirm the track and required fields on the DoraHacks page before relying on an
       2026-12-05, each exit 0
 - [x] Reclaim when no event comes: 3 commitments reclaimed on 2026-12-05 (and Run D earlier)
 - [x] Run E (failure and recovery) completed and recorded
-- [x] 19 attack transactions sent on-chain and reverted (`docs/evidence/native/SUMMARY.md`)
+- [x] 21 attack transactions sent on-chain and reverted (`docs/evidence/native/SUMMARY.md`)
+- [x] Freeze: 2 decision runs and 2 detection runs, a below-cap control that froze nothing, and 3 timelocked unfreezes
 - [ ] `README.md` status table matches reality (re-read every row against `docs/EVIDENCE.md`)
 - [ ] No private key, keystore or `.env` in the repository (`git log -p | grep -i "private"` and `git status`)
 - [ ] Repository is public and the submission links to it
@@ -26,7 +27,7 @@ Only if the matching evidence exists. Otherwise use the weaker sentence.
 
 | If you have | You may say |
 |---|---|
-| The 2026-12-05 runs verified (you do) | "On live testnets, 5 settlements and 5 saga outcomes each released a pre-funded payout on Base Sepolia, delivered by Reactive Network 1 to 2 seconds after the origin block, with every hop read back from the chains. 19 attack transactions were sent and all reverted." |
+| The 2026-12-05 runs verified (you do) | "On live testnets, 5 settlements and 5 saga outcomes each released a pre-funded payout on Base Sepolia, delivered by Reactive Network 1 to 2 seconds after the origin block, with every hop read back from the chains. 21 attack transactions were sent and all reverted." |
 | Always add | "The origin contracts are Wrackline's own demo contracts, and one operator controls everything. They are not independent systems." |
 | A mock run (none yet) | "The loop works with a mock origin that emits the `SettlementDesk` event shape." Say MOCK. |
 | Nothing live | "Built and tested against forks of the real networks. A live deployment has not been demonstrated." |
@@ -64,4 +65,8 @@ Pre-record. Run the commands beforehand and show the verified output rather than
    (sent live in reclaim-after-proof-r3). Before the proof lands, the sponsor can still reclaim after `reclaimAfter`.
 4. *Why not use `reactive-test-lib`?* It models only the deprecated `Callback` event.
 5. *What breaks silently?* An unfunded watch or gate. The counters and `preflight.sh health` exist for that.
-6. *Is delivery really through Reactive?* Yes: see the "delivered through the callback proxy" row. The sender is Reactive's relayer calling `deliverCallback` on the proxy. `getCallbacks` returned empty and is not relied on.
+6. *Can a debtor fake a settlement?* Yes, today (audit O-01). The obligation id binds the debtor and a label, not the
+   creditor or the token, so a debtor can settle with its own token to its own account and release payouts committed to
+   it. A payout trusts its debtor, as a saga payout trusts its agent. The fix (bind creditor and token into the id) needs
+   a release-stack redeploy.
+7. *Is delivery really through Reactive?* Yes: see the "delivered through the callback proxy" row. The sender is Reactive's relayer calling `deliverCallback` on the proxy. `getCallbacks` returned empty and is not relied on.

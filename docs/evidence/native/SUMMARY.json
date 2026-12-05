@@ -1252,7 +1252,7 @@
    "tx": "0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3",
    "chain": "sepolia",
    "minedAndReverted": true,
-   "reason": "no revert data"
+   "reason": "NotOwner(address)"
   },
   {
    "run": "clearing-e0",

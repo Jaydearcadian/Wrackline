@@ -57,18 +57,18 @@ Every point below is also enforced in code or tests.
 
 | Area | State | Evidence |
 |---|---|---|
-| Contracts | 249 offline Foundry tests pass; 11 fork tests skip without an RPC | `forge test` |
+| Contracts | 253 offline Foundry tests pass; 11 fork tests skip without an RPC | `forge test` |
 | Origins | Wrackline's own `SettlementDesk`, `SagaDesk` and `TestUSD`, deployed 2026-12-05 | [`docs/ORIGINS.md`](docs/ORIGINS.md) |
 | Live deployment | Every stack redeployed on 2026-12-05 on the native origins. Addresses: `DEPLOYMENTS` in `packages/sdk/src/deployments.ts` and `deployments/*.env`. Earlier sets: `RETIRED_DEPLOYMENTS` (`postAudit` 2026-12-04, `preAudit` 2026-12-03) | `script/preflight.sh all` |
 | Release, live | 5 settlement runs, 5 saga runs and 1 reclaim-refused run, each verified end to end by `script/evidence.sh`. Origin block to destination block: median 1 to 2 s, max 2 s | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
 | Reclaim, live | 3 commitments whose origin event never came were reclaimed by the sponsor | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
-| Attacks, live | 19 attack transactions sent on-chain; all reverted with the expected error (`NotFunded`, `WrongOutcome`, `ReleasableByProof`, `NotGuardian`, `Frozen`, `NotOwner`, `InsufficientBalance`, `AmountTooLarge`) | [`docs/evidence/native/SUMMARY.md`](docs/evidence/native/SUMMARY.md) |
-| Freeze, live | A guardian decision on Sepolia froze a vault on Base Sepolia (1 s). A metric event over the cap tripped the detector, which froze another vault (2 s) | [`docs/BREAKER.md`](docs/BREAKER.md) |
+| Attacks, live | 21 attack transactions sent on-chain; all reverted with the expected error (`NotFunded`, `WrongOutcome`, `ReleasableByProof`, `NotGuardian`, `Frozen`, `NotOwner`, `InsufficientBalance`, `AmountTooLarge`) | [`docs/evidence/native/SUMMARY.md`](docs/evidence/native/SUMMARY.md) |
+| Freeze, live | Two guardian decisions on Sepolia froze a vault on Base Sepolia (1 s and 2 s); each was lifted by the local, timelocked unfreeze. Two metric events over the cap tripped the detector, which froze another vault (2 s each). A metric under the cap, sent as a control, froze nothing | [`docs/BREAKER.md`](docs/BREAKER.md) |
 | Net, live | 3 clearing epochs: 240 gross netted to 40 moved, 70 to 30, 60 to 50 | [`docs/CLEARING_DESIGN.md`](docs/CLEARING_DESIGN.md) |
 | Silent failure, live | Run E (2026-12-03, pre-audit contracts): a watch in debt stopped receiving events; funding fixed it going forward only | [`docs/EVIDENCE.md`](docs/EVIDENCE.md#run-e-the-silent-failure-an-unfunded-watch) |
-| Developer tools | SDK (`wrackline`, `settlement`, `saga`, `breaker`, `clearing`, `monitorAll`), MCP server (32 tools plus 1 opt-in write), HTTP API (35 paths, OpenAPI), agent skill, `script/deploy.sh`. None signs or holds a key. The write path only broadcasts transactions you signed and is off by default. 335 TypeScript tests pass | [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) |
+| Developer tools | SDK (`wrackline`, `settlement`, `saga`, `breaker`, `clearing`, `monitorAll`), MCP server (36 tools plus 1 opt-in write, including a TestUSD faucet and the origin writes), HTTP API (39 paths, OpenAPI), agent skill, `script/deploy.sh`. None signs or holds a key. The write path only broadcasts transactions you signed and is off by default. 346 TypeScript tests pass | [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) |
 | Web app | Static site (`apps/web`): RainbowKit and wagmi 2, Coinbase Smart Wallet or a browser wallet. Writes go through the visitor's wallet after an in-browser simulation. 136 web tests pass | [`apps/web/README.md`](apps/web/README.md) |
-| Security review | Internal only, not an independent audit. Findings C-01 to C-16 and R-01 are fixed | [`docs/AUDIT.md`](docs/AUDIT.md) |
+| Security review | Internal only, not an independent audit. Findings C-01 to C-16 and R-01 are fixed. The origins review (2026-12-05) left O-01 open: a settlement's id does not bind its creditor or token, so a payout trusts the debtor | [`docs/AUDIT.md`](docs/AUDIT.md) |
 | Independence | None. One operator controls Wrackline, the origins, the guardian and every clearing participant | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
 
 ## About the red CI mark
@@ -77,14 +77,14 @@ The GitHub Actions runs on this repository show a failure. No step ran. GitHub d
 is: "The job was not started because your account is locked due to a billing issue." The owner reports that this is a
 problem on GitHub's side with the account. It is outside this repository's control.
 
-The workflow's checks were run locally instead. On 2026-12-05 `forge test` gave 249 passed, 0 failed, 11 fork tests
+The workflow's checks were run locally instead. On 2026-12-05 `forge test` gave 253 passed, 0 failed, 11 fork tests
 skipped (no RPC set), and `npm test` passed.
 
 ## Quick start
 
 ```bash
 git clone --recurse-submodules https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
-forge build && forge test                    # 249 offline tests, no network
+forge build && forge test                    # 253 offline tests, no network
 npm install && npm test                      # SDK, MCP, API, skill and web app tests, no network
 script/preflight.sh origins                  # read-only check of the origins and the Reactive infrastructure
 
