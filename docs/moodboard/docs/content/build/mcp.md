@@ -12,14 +12,14 @@ confirmation will. Nothing holds a key and nothing signs.
 
 ## Run it {#run}
 
-The server runs on your machine over stdio. Add it to your MCP client; `npx` fetches the v0.1.0 tarball from GitHub:
+The server runs on your machine over stdio. Add it to your MCP client; `npx` fetches it from npm:
 
 ```json
 {
   "mcpServers": {
     "wrackline": {
       "command": "npx",
-      "args": ["-y", "https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz"],
+      "args": ["-y", "@wrackline/mcp"],
       "env": { "WRACKLINE_RPC_BASE_SEPOLIA": "https://sepolia.base.org" }
     }
   }

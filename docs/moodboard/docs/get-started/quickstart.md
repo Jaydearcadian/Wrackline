@@ -99,10 +99,10 @@ record was empty: it never gates, because it stayed empty for deliveries that we
 
 ## 4. Use it from your own project
 
-Install the v0.1.0 tarball from GitHub, with viem (a peer dependency, `^2.21.0`):
+Install it from npm, with viem (a peer dependency, `^2.21.0`):
 
 ```bash
-npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem
+npm install @wrackline/sdk viem
 ```
 
 Or pack your own build: `npm pack -w @wrackline/sdk` in the repository writes `wrackline-sdk-0.1.0.tgz`.

@@ -68,7 +68,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 OpenAPI document (<a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" class="ext"><code>packages/api/openapi.json</code></a>) is generated from the route table the
 server uses. Every route: <a href="../reference/api-routes.html">API routes</a>.</p>
 <h2 id="run">Run it<a class="anchor" href="#run" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz      <span class="c"># http://127.0.0.1:8787</span></code></pre></div>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npx -y @wrackline/api                   <span class="c"># http://127.0.0.1:8787</span></code></pre></div>
 <p>From a clone of the repository: <code>npm install &amp;&amp; npm run build</code>, then <code>node packages/api/dist/cli.js</code>.</p>
 <div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">curl -s <span class="s">&quot;http://127.0.0.1:8787/v1/monitor&quot;</span> | jq <span class="s">&#39;.result.overall&#39;</span>
 curl -s <span class="s">&quot;http://127.0.0.1:8787/v1/watch/diagnose&quot;</span> | jq <span class="s">&#39;.result | {healthy, findings: [.findings[] | {severity, code}]}&#39;</span>

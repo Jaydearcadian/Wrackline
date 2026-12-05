@@ -134,8 +134,8 @@ console.log(v.verified, v.origin); <span class="c">// true REAL ORIGIN</span>
 <p><code>verified</code> is true only if no row is <code>FAIL</code> or <code>UNVERIFIED</code>. One <code>NOTE</code> row says the system contract&#39;s <code>getCallbacks</code>
 record was empty: it never gates, because it stayed empty for deliveries that were otherwise proven.</p>
 <h2 id="own-project">4. Use it from your own project<a class="anchor" href="#own-project" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>Install the v0.1.0 tarball from GitHub, with viem (a peer dependency, <code>^2.21.0</code>):</p>
-<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem</code></pre></div>
+<p>Install it from npm, with viem (a peer dependency, <code>^2.21.0</code>):</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npm install @wrackline/sdk viem</code></pre></div>
 <p>Or pack your own build: <code>npm pack -w @wrackline/sdk</code> in the repository writes <code>wrackline-sdk-0.1.0.tgz</code>.</p>
 <p>ESM and CommonJS are both shipped, each with its own types. Smaller imports: <code>@wrackline/sdk/breaker</code>, <code>/clearing</code>,
 <code>/settlement</code>, <code>/saga</code>, <code>/errors</code>, <code>/abis</code>.</p>

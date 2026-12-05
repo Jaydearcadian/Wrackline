@@ -43,7 +43,7 @@ report.components;  // one per component: status, headline, metrics, findings
 ```json
 {
   "mcpServers": {
-    "wrackline": { "command": "npx", "args": ["-y", "https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz"] }
+    "wrackline": { "command": "npx", "args": ["-y", "@wrackline/mcp"] }
   }
 }
 ```
@@ -53,7 +53,7 @@ Then ask your agent to call `wrackline_monitor`.
 **HTTP API**
 
 ```bash
-npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz &   # http://127.0.0.1:8787, loopback only
+npx -y @wrackline/api &                # http://127.0.0.1:8787, loopback only
 curl -s http://127.0.0.1:8787/v1/monitor | jq '.result.overall'
 ```
 

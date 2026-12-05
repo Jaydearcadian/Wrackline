@@ -8,14 +8,15 @@ its TSDoc in the [SDK API reference](../reference/sdk.md).
 
 ## Install
 
-The SDK is not on npm yet. Install the v0.1.0 tarball from GitHub, with viem:
+Install it from npm, with viem:
 
 ```bash
-npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem
+npm install @wrackline/sdk viem
 ```
 
-The checksums are in [`releases/v0.1.0/SHA256SUMS`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/releases/v0.1.0/SHA256SUMS). To build it yourself instead, see
-the [Quickstart](../get-started/quickstart.md#build). viem `^2.21.0` is a peer dependency: the SDK's types are viem's
+The same 0.1.0 file is on the [GitHub release](https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0), with
+checksums in [`releases/v0.1.0/SHA256SUMS`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/releases/v0.1.0/SHA256SUMS). To build it yourself instead, see the
+[Quickstart](../get-started/quickstart.md#build). viem `^2.21.0` is a peer dependency: the SDK's types are viem's
 types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 `sideEffects: false` lets a bundler drop what you don't import.
 

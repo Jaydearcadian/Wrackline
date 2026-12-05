@@ -76,11 +76,20 @@ Every point below is also enforced in code or tests.
 ## About the red CI mark
 
 The GitHub Actions runs on this repository show a failure. No step ran. GitHub did not start the job, and its message
-is: "The job was not started because your account is locked due to a billing issue." The owner reports that this is a
-problem on GitHub's side with the account. It is outside this repository's control.
+is: "The job was not started because your account is locked due to a billing issue." That is an account setting, not
+something in this repository, and it has not been cleared.
 
-The workflow's checks were run locally instead. On 2026-12-05 `forge test` gave 259 passed, 0 failed, 11 fork tests
-skipped (no RPC set), and `npm test` passed.
+The workflow's checks were run locally instead. On 2026-12-05, on the merged `main` content:
+
+- `forge test`: 259 passed, 0 failed, 11 fork tests skipped (no RPC set)
+- `npx vitest run` (SDK, MCP, API, skill): 349 passed, 44 live tests skipped
+- web app tests: 141 passed, 5 skipped
+- design tokens check: 51 tokens in sync, no colour literals outside the token blocks
+- site check (`.kiro/skills/wrackline-web-build/scripts/verify-theme.mjs`): 192 page loads, 0 accessibility
+  violations, 0 overflow, 0 errors
+- every link reachable from the landing page resolves (47 pages)
+
+Re-run them with the commands in [Quick start](#quick-start).
 
 ## Quick start
 

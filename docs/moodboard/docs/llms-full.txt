@@ -48,7 +48,7 @@ report.components;  // one per component: status, headline, metrics, findings
 ```json
 {
   "mcpServers": {
-    "wrackline": { "command": "npx", "args": ["-y", "https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz"] }
+    "wrackline": { "command": "npx", "args": ["-y", "@wrackline/mcp"] }
   }
 }
 ```
@@ -58,7 +58,7 @@ Then ask your agent to call `wrackline_monitor`.
 **HTTP API**
 
 ```bash
-npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz &   # http://127.0.0.1:8787, loopback only
+npx -y @wrackline/api &                # http://127.0.0.1:8787, loopback only
 curl -s http://127.0.0.1:8787/v1/monitor | jq '.result.overall'
 ```
 
@@ -303,10 +303,10 @@ record was empty: it never gates, because it stayed empty for deliveries that we
 
 ## 4. Use it from your own project
 
-Install the v0.1.0 tarball from GitHub, with viem (a peer dependency, `^2.21.0`):
+Install it from npm, with viem (a peer dependency, `^2.21.0`):
 
 ```bash
-npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem
+npm install @wrackline/sdk viem
 ```
 
 Or pack your own build: `npm pack -w @wrackline/sdk` in the repository writes `wrackline-sdk-0.1.0.tgz`.
@@ -1151,14 +1151,15 @@ its TSDoc in the [SDK API reference](../reference/sdk.md).
 
 ## Install
 
-The SDK is not on npm yet. Install the v0.1.0 tarball from GitHub, with viem:
+Install it from npm, with viem:
 
 ```bash
-npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem
+npm install @wrackline/sdk viem
 ```
 
-The checksums are in [`releases/v0.1.0/SHA256SUMS`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/releases/v0.1.0/SHA256SUMS). To build it yourself instead, see
-the [Quickstart](../get-started/quickstart.md#build). viem `^2.21.0` is a peer dependency: the SDK's types are viem's
+The same 0.1.0 file is on the [GitHub release](https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0), with
+checksums in [`releases/v0.1.0/SHA256SUMS`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/releases/v0.1.0/SHA256SUMS). To build it yourself instead, see the
+[Quickstart](../get-started/quickstart.md#build). viem `^2.21.0` is a peer dependency: the SDK's types are viem's
 types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 `sideEffects: false` lets a bundler drop what you don't import.
 
@@ -1401,14 +1402,14 @@ confirmation will. Nothing holds a key and nothing signs.
 
 ## Run it
 
-The server runs on your machine over stdio. Add it to your MCP client; `npx` fetches the v0.1.0 tarball from GitHub:
+The server runs on your machine over stdio. Add it to your MCP client; `npx` fetches it from npm:
 
 ```json
 {
   "mcpServers": {
     "wrackline": {
       "command": "npx",
-      "args": ["-y", "https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz"],
+      "args": ["-y", "@wrackline/mcp"],
       "env": { "WRACKLINE_RPC_BASE_SEPOLIA": "https://sepolia.base.org" }
     }
   }
@@ -1528,7 +1529,7 @@ server uses. Every route: [API routes](../reference/api-routes.md).
 ## Run it
 
 ```bash
-npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz      # http://127.0.0.1:8787
+npx -y @wrackline/api                   # http://127.0.0.1:8787
 ```
 
 From a clone of the repository: `npm install && npm run build`, then `node packages/api/dist/cli.js`.
