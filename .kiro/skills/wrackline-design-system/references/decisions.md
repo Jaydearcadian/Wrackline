@@ -11,6 +11,24 @@ Status values:
 - **default:** proposed and not objected to.
 - **open:** waiting for an answer.
 
+## 2026-12-04 (the footer, from the owner's footer reference)
+
+The owner sent a footer reference (a golf club site) and a brief for adapting it. The brief's own asks are `directed`
+in substance; these rows record the calls the agent made in building it. They are `default` until the user says
+otherwise. The component is in `components.md`, "Footer".
+
+| # | Decision | Status | Notes |
+|---|---|---|---|
+| A32 | One footer markup, `footer({ base, landing, note })` in `shared.js`, returning a string. The docs build imports `shared.js` in Node and writes it into every page; the landing page and the moodboard insert it with `mountFooter()` in place of `<div id="site-foot">`. To make the import work, `shared.js` reads browser globals through `W` (null in Node) at its top level | default | Brief: "Put the footer markup in ONE place". The docs keep a footer without JavaScript; on the landing and moodboard it needs the page's module, as the board and the receipts already do. Replaces the A31 placeholder |
+| A33 | The footer is chrome, like the nav: a `--dark` panel with a 56 px top radius rising out of the light page. It is not a dark card, so it doesn't count against "at most one dark card per section" (A1), and it holds none | default | |
+| A34 | The background is about 29 seeded tide lines (`tideLines()`), `--on-dark` at 7–13%, cropped from the top so phones aren't distorted. The drift moves the whole layer (a composited transform, 28 s, `--slack`), is off under Calm water and reduced motion, and pauses off screen | default | Brief: "draw them as tide lines … optionally a very slow drift". Seeded so the docs build stays idempotent |
+| A35 | The mark is drawn large without the white logo disc: wave and moon in `--on-dark`, the red bead as the only pop. The name is "Wrackline" on one line, "Wrack" in `--on-dark2` and "line" in `--on-dark` | default | The reference set the name on two lines; one line keeps the word whole at every width. The grey/ink split follows rule 6 on dark |
+| A36 | "Open the app" is a white pill (the nav CTA's style), not a green one; "Read the docs" is `--dark2`. Both carry the round arrow disc | default | Green means release / ok (rule 2); white is the existing primary on dark (V1). The link is `app/index.html`, which 404s until the app is published there |
+| A37 | No "partners" strip above the footer. The landing already has the hero's **Runs on** strip (the chain marks) and the eight-run evidence carousel, and the footer's **Built on** column carries the three marks on every page | default | Brief: optional, "only if it fits the skill" and "adapt it rather than duplicating". A marquee would be motion with no new information |
+| A38 | Footer links open in the same tab, on the landing page too, and external ones carry a ↗. "Audit" goes to `docs/AUDIT.md` on `devtools-webapp` (A4); "Not independently audited" goes to the docs' Security page | default | A27. One markup can't differ per page; the landing's other links still use new tabs |
+| A39 | The base row's line is "No cookies. Calm water is remembered in this browser." followed by the page's own facts: the landing's "reads the public RPCs directly" line, the docs' source commit and `llms.txt`, the moodboard's link to draft v1 | default | Brief. Keeps what the old footers said |
+| A40 | The moodboard gets the real footer at its foot rather than a separate "Footer" specimen section | default | One copy to keep current; the moodboard shows the live component, as it does for the nav |
+
 ## 2026-12-04 (docs site, `docs/moodboard/docs/`)
 
 The agent made these calls while building the docs site the user asked for (P1, P3). They are `default` until the user
@@ -30,7 +48,7 @@ says otherwise.
 | A28 | Pip appears once in the docs: `pip("alone")`, decorative, in the search dialog's empty state | default | An empty state, never next to an action (A2) |
 | A29 | The landing nav gains a "Docs" item (`../docs/index.html`) after Evidence, and its Developers menu's "Docs" item and the phone menu point there too (the menu item used to open `DEVELOPERS.md` on GitHub) | default | Two "Docs" entries going to different places would mislead |
 | A30 | The limits list has nine entries, as `LIMITS` in `limits.ts` on `devtools-webapp` does (`release-race` was added by audit R-01). `brand.md` now lists all nine | default | The landing page already said nine; the skill still said eight |
-| A31 | The docs footer is a minimal placeholder, marked in every page with a `FOOTER PLACEHOLDER` comment, until the user's footer reference arrives | default | P1: "The footer reference is still to come from the user" |
+| A31 | The docs footer is a minimal placeholder, marked in every page with a `FOOTER PLACEHOLDER` comment, until the user's footer reference arrives | default | P1: "The footer reference is still to come from the user". Superseded by A32: the reference came and the placeholder is gone |
 
 ## 2026-12-04 (audit close-out: F-12, F-13, F-17, F-18, F-25, F-26, F-31, F-34)
 
@@ -92,8 +110,8 @@ they are `default` until the user says otherwise.
 
 ## Open
 
-- **Audit decisions A1–A18 and docs decisions A19–A31:** made by the agent on 2026-12-04; waiting for the user to approve or overrule them.
-- **Docs footer:** waiting for the user's footer reference (A31).
+- **Audit decisions A1–A18, docs decisions A19–A31 and footer decisions A32–A40:** made by the agent on 2026-12-04; waiting for the user to approve or overrule them.
+- **Footer:** "Open the app" links to `docs/moodboard/app/index.html`, which 404s until the app is published there.
 - **Left from the audit:** on SwiftShader the scene's first draw is still one long task of about 420 ms (budget 200 ms);
   real GPUs with parallel shader compile should be under it, but nobody has measured one. Android and other systems
   without Arial get no metric-matched fallback face. `style-src` still needs `'unsafe-inline'` until the `style=""`

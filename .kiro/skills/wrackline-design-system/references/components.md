@@ -37,6 +37,30 @@ class names. The "interaction" column names the library that owns the motion (se
 | **Section head** (`.tag` + `.head-row`) | A red pill label (small uppercase, `--red-ink`), then a two-tone `.h2` on the left and a muted paragraph aligned right. | None. |
 | **Calm water toggle** (`.calm`) | A pill switch fixed bottom-right. It persists in `localStorage` under `wl-calm`; `boot.js` applies it in `<head>` before first paint. `aria-pressed` shows the toggle's own state. | `calmToggle()` in `shared.js`. Applies at once, without a reload: everything that moves follows `motion.onChange` (`motion.md`, "Followed live"). If storage is blocked, it still applies for the visit. |
 
+## Footer
+
+One footer for the landing page, the moodboard and every docs page: `footer({ base, landing, note })` in `shared.js`
+returns the markup as a string, and its styles are the `.ft` block in `styles.css`. The docs build writes it into each
+page (`build.mjs` imports `shared.js` in Node, which is why `shared.js` reads browser globals only through `W`); the
+landing page and the moodboard put it in place of `<div id="site-foot">` with `mountFooter()`. Never copy the markup
+into a page. Decisions A32–A40.
+
+| Part | Anatomy | Tokens and spacing | Behaviour |
+|---|---|---|---|
+| **Panel** (`footer.ft#site-foot > .ft-panel`) | A dark panel rising out of the light page: 56 px top radius (36 px under 640 px), square bottom, 12 px from the page edges (8 px on phones), up to 1680 px wide. Content is 1240 px wide, centred. | `--dark`, text `--on-dark`; padding 88 px top, `clamp(24px, 4vw, 56px)` sides, **84 px bottom** so the floating Calm water button never covers the chips; 64 px above it (40 px on phones). | Chrome, like the nav: not a card, so it doesn't count against "one dark card per section" (A1), and it holds no dark card. Focus rings inside are `--on-dark`. |
+| **Tide lines** (`svg.ft-tide`) | `tideLines()` in `shared.js`: about 29 seeded, gently wavy horizontal paths in a 1440×1200 box, cropped from the top (`xMidYMin slice`), so the build writes the same bytes every run. About one in seven is `.hi`. | Stroke 1 px (`non-scaling-stroke`), `--on-dark` at 7% (`.hi` 13%), masked to fade out towards the bottom. `aria-hidden`. | A 28 s drift of the whole layer (−20 px, +12 px, `--slack`, alternate): a composited transform, nothing repaints. None under Calm water or reduced motion (live); paused off screen (`pauseOffscreen(".ft")`). |
+| **Brand** (`.ft-brand`) | Centred: the mark (`mark()`, wave and moon in `--on-dark`, the red bead as the one pop), the name in two tones, the tagline. | Mark `clamp(96px, 10vw, 148px)`. Name `clamp(66px, 14.5vw, 196px)`, Geist 600, tracking −5.5%, line-height .86: "Wrack" `--on-dark2`, "line" `--on-dark`. Tagline italic, `clamp(17px, 1.5vw, 21px)`, `--on-dark2`, 20 px below. The name is a `<p>`, not a heading. | None. |
+| **Columns** (`.ft-grid`) | Three areas, bottom-aligned: left `.ft-side` = **Project** (GitHub repo ↗, Docs, Evidence, Audit ↗) and **Built on** (Reactive Network, Base, Ethereum: the official marks from `assets/logos/` on 28 px white discs, each ↗ to the chain's site); centre the buttons; right **Quick links** in two columns (Release, Freeze, Net, Board · SDK, MCP, API, Limits). | 80 px below the brand. Headings `h2.ft-h` 18 px, weight 500, `--on-dark`, 14 px gap. Links 14.5 px `--on-dark2`, `--white` on hover. Quick links: 48 px column gap. | External links get the `.ft-ext` ↗ (`aria-hidden`), which nudges up-right on hover. All links open in the same tab (A27). |
+| **Buttons** (`.ft-ctas`) | Two pills side by side: **Open the app** (`.btn.ft-go`, white, a `--dark` arrow disc), **Read the docs** (`.btn.ft-docs`, `--dark2` with a `--dark-line` border, a light arrow disc). | 14×22 px padding, 15 px text, 10 px apart. | The `.btn` press and arrow-disc motion. "Open the app" goes to `app/index.html`, which 404s until the app is published (a comment in the markup says so). |
+| **Base row** (`.ft-base`) | Left: one small line, "No cookies. Calm water is remembered in this browser." plus the page's `note` (the landing: the browser reads the RPCs directly; the docs: the source commit and `llms.txt`; the moodboard: draft v1). Right: chips "Testnet only", "Not independently audited" (a link to the docs' Security page), "© 2026 Wrackline". | 56 px below the columns, 20 px above a `--dark-line` rule. Note 12.5 px `--on-dark2`. Chips 12.5 px, weight 500, `--hover-on-dark` fill, `--on-dark` text. | The linked chip brightens on hover. |
+| **Responsive** | Under 1100 px the buttons move to their own centred row above the columns. Under 640 px everything stacks in one column (brand, buttons, Project, Built on, Quick links, note, chips) and the buttons are full-width pills. | Quick links keep their two columns on phones. | No horizontal overflow at 390 px. |
+
+- **Do:** keep links relative through `base`, so they resolve from `landing/`, the moodboard root and every docs depth. Keep
+  the limits honest in the chips. Change the footer only in `footer()` and `.ft`, then rebuild the docs.
+- **Don't:** add Pip (the footer holds actions, A2), a cookie or privacy chip (the site sets no cookies), `style=""`
+  attributes (the docs' CSP has no `'unsafe-inline'`, A22), a marquee or autoplaying strip, or chain data: `footer()` takes
+  constant markup only.
+
 ## Hero (landing)
 
 | Component | Anatomy | Interaction |

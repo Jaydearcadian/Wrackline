@@ -1,14 +1,18 @@
 import { dot, paint, pauseOffscreen, pip, statusPill } from "./art.js";
 import {
   $, ADDRESSES, BREAKER_SCOPE, ST, art, byWorst, calmToggle, dropBead, drawLogo, fillAddresses, fillSummary, flip, gsap, healthyCount, idleAndVisible,
-  motion, paintArrows, rects, run, sceneAllowed, short, slidingHighlight, smoothScroll, stationCard, storyTimeline, worst,
+  motion, mountFooter, paintArrows, rects, run, sceneAllowed, short, slidingHighlight, smoothScroll, stationCard, storyTimeline, worst,
 } from "./shared.js";
 
 const root = document.documentElement;
+// The site footer (footer() in shared.js), the same one as the landing page and the docs.
+mountFooter($("#site-foot"), { base: "./",
+  note: 'Moodboard draft v2. <a href="v1/index.html">See draft v1</a>. Fonts and scripts are vendored in vendor/ with their licences.' });
 paintArrows();
 paint();
 fillAddresses();
 pauseOffscreen();
+pauseOffscreen(".ft");
 
 // ---------------------------------------------------------------- Calm water, Lenis
 calmToggle($("#calm"));

@@ -500,7 +500,81 @@ main { padding: 100px 20px 40px; }
 .decide b { color: var(--ink); font-weight: 600; display: block; font-size: 15px; margin-bottom: 2px; }
 @media (max-width: 860px) { .decide { grid-template-columns: 1fr; } }
 
-footer { max-width: 1240px; margin: 0 auto; padding: 8px 24px 48px; font-size: 12.5px; color: var(--ink2); display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap; align-items: center; }
+/* ---------------- Footer: footer() in shared.js, on the landing page, the moodboard and every docs page ----------------
+   A dark panel with a big top radius rising out of the light page, faint tide lines behind it. It is chrome, like the nav,
+   not a card (decision A1): it holds no dark card. Anatomy and the do/don't: the skill's components.md, "Footer". */
+.ft { margin-top: 64px; padding: 0 12px; }
+.ft-panel { position: relative; isolation: isolate; overflow: hidden; max-width: 1680px; margin: 0 auto; background: var(--dark); color: var(--on-dark);
+  border-radius: 56px 56px 0 0; padding: 88px clamp(24px, 4vw, 56px) 84px; } /* 84 px at the bottom: the Calm water button floats there */
+.ft-tide { position: absolute; z-index: -1; top: -14px; left: -24px; width: calc(100% + 48px); height: calc(100% + 28px); fill: none; stroke-width: 1;
+  stroke: color-mix(in srgb, var(--on-dark) 7%, transparent); pointer-events: none;
+  -webkit-mask-image: linear-gradient(var(--ink) 35%, transparent 96%); mask-image: linear-gradient(var(--ink) 35%, transparent 96%); }
+.ft-tide path { vector-effect: non-scaling-stroke; }
+.ft-tide .hi { stroke: color-mix(in srgb, var(--on-dark) 13%, transparent); }
+/* A very slow drift, as a tide moves. The whole layer moves (composited); nothing inside it repaints. Off under Calm water
+   and reduced motion, and paused while the footer is off screen (pauseOffscreen). */
+.ft-tide { animation: ftTide 28s var(--slack) infinite alternate; }
+@keyframes ftTide { to { transform: translate3d(-20px, 12px, 0); } }
+@media (prefers-reduced-motion: reduce) { .ft-tide { animation: none; } }
+.ft :focus-visible { outline-color: var(--on-dark); }
+.ft ul { list-style: none; margin: 0; padding: 0; }
+
+.ft-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ft-mark .mark { width: clamp(96px, 10vw, 148px); height: auto; }
+.ft-name { margin: 14px 0 0; font-size: clamp(66px, 14.5vw, 196px); font-weight: 600; line-height: .86; letter-spacing: -.055em; color: var(--on-dark); }
+.ft-name .g { color: var(--on-dark2); }
+.ft-tag { margin: 20px 0 0; font-size: clamp(17px, 1.5vw, 21px); font-style: italic; letter-spacing: -.01em; color: var(--on-dark2); }
+
+.ft-grid { max-width: 1240px; margin: 80px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 40px; align-items: end; }
+.ft-side { display: flex; gap: clamp(32px, 4vw, 64px); }
+.ft-h { margin: 0 0 14px; font-size: 18px; font-weight: 500; letter-spacing: -.02em; color: var(--on-dark); }
+.ft-col li + li { margin-top: 6px; }
+.ft-col a { display: inline-flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 14.5px; color: var(--on-dark2); text-decoration: none; border-radius: 6px;
+  transition: color var(--swell) var(--foam-ease); }
+.ft-col a:hover { color: var(--white); }
+.ft-ext { width: 9px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--swell) var(--foam-ease); }
+.ft a:hover > .ft-ext { transform: translate(1.5px, -1.5px); }
+.ft-col a.ft-chain { gap: 10px; }
+.ft-chain .ft-ext { margin-left: -4px; }
+.ft-chain .cmark { width: 28px; height: 28px; box-shadow: none; }
+.ft-quick { justify-self: end; }
+.ft-quick ul { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); column-gap: 48px; row-gap: 6px; }
+.ft-quick li + li { margin-top: 0; }
+
+.ft-ctas { display: flex; gap: 10px; padding-bottom: 4px; }
+.ft .btn { justify-content: center; padding: 14px 22px; font-size: 15px; }
+.ft-go { background: var(--white); color: var(--ink); border-color: var(--white); }
+.ft-go:hover { background: var(--white); box-shadow: 0 0 0 4px color-mix(in srgb, var(--white) 14%, transparent); }
+.ft .btn.ft-go .ic { background: var(--dark); color: var(--on-dark); }
+.ft-docs { background: var(--dark2); color: var(--on-dark); border-color: var(--dark-line); }
+.ft-docs:hover { background: color-mix(in srgb, var(--white) 7%, var(--dark2)); box-shadow: none; }
+.ft .btn.ft-docs .ic { background: color-mix(in srgb, var(--white) 12%, transparent); }
+
+.ft-base { max-width: 1240px; margin: 56px auto 0; padding-top: 20px; border-top: 1px solid var(--dark-line); display: flex; flex-wrap: wrap; gap: 14px 24px;
+  align-items: center; justify-content: space-between; }
+.ft-note { margin: 0; max-width: 72ch; font-size: 12.5px; color: var(--on-dark2); }
+.ft-note a { color: var(--on-dark2); }
+.ft-note a:hover { color: var(--white); }
+.ft-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ft-chip { display: inline-block; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; background: var(--hover-on-dark); color: var(--on-dark);
+  text-decoration: none; transition: background var(--swell) var(--foam-ease); }
+a.ft-chip:hover { background: color-mix(in srgb, var(--white) 15%, transparent); }
+
+@media (max-width: 1100px) {
+  .ft-grid { grid-template-columns: minmax(0, 1fr) auto; }
+  .ft-ctas { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .ft { margin-top: 40px; padding: 0 8px; }
+  .ft-panel { border-radius: 36px 36px 0 0; padding: 60px 22px 84px; }
+  .ft-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 52px; }
+  .ft-ctas { flex-direction: column; }
+  .ft .btn { width: 100%; }
+  .ft-side { flex-direction: column; gap: 36px; }
+  .ft-quick { justify-self: stretch; }
+  .ft-base { flex-direction: column; align-items: flex-start; margin-top: 44px; }
+}
 .calm { font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line2); border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--ink); }
 .calm i { width: 28px; height: 16px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 15%, transparent); position: relative; transition: background var(--swell); }
 .calm i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--white); transition: transform var(--swell) var(--foam-ease); }

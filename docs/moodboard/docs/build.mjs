@@ -29,6 +29,7 @@ import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked, Renderer } from "../vendor/marked/marked.esm.mjs";
 import { icon, mark, pip, statusPill } from "../art.js";
+import { footer } from "../shared.js"; // the site footer, shared with the landing page and the moodboard
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(HERE, "content");
@@ -902,8 +903,7 @@ ${navHtml(slug)}
   </main>
   <aside class="toc" aria-label="On this page">${tocBlock ? `<p class="micro muted">On this page</p><nav aria-label="On this page">${tocBlock}</nav>` : ""}</aside>
 </div>
-<!-- FOOTER PLACEHOLDER. The owner will send a footer reference (skill decisions.md P1); replace this <footer> with it. -->
-<footer class="doc-foot"><span>Wrackline docs. Testnet only, not independently audited. Built from <a class="ext" href="${COMMIT_URL}">${SOURCE.branch} ${SHORT_COMMIT}</a>.</span><span><a href="${mb}landing/index.html">Landing page</a> · <a href="${r}llms.txt">llms.txt</a> · <a class="ext" href="${GITHUB}">GitHub</a></span></footer>
+${footer({ base: mb, note: `These docs are built from <a href="${COMMIT_URL}">${SOURCE.branch} ${SHORT_COMMIT}</a>. <a href="${r}llms.txt">llms.txt</a>` })}
 <button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
 <dialog class="search" id="search" aria-labelledby="search-title">
   <h2 id="search-title" class="sr-only">Search the docs</h2>

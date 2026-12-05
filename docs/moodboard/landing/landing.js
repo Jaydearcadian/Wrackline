@@ -2,14 +2,18 @@ import { C, TILE_ART, alpha, chainLogo, dot, paint, pauseOffscreen, pip, statusP
 import {
   $, ARROW, CHAINS, RUNS, SEL, SYSTEM, WATCHERS, REACT_PER_EVENT, ST, addressUrl, answered, art, byWorst, calmToggle, dropBead, drawLogo, dropNav, ethCall,
   fillSummary, flip, fmtReact, getBalance, gsap, h, healthyCount, idleAndVisible, motion, pad, paintArrows, rects, rove, rpcBatch, sceneAllowed, short,
-  slidingHighlight, smoothScroll, stationCard, statusAnnouncer, storyTimeline, txUrl, worst,
+  mountFooter, slidingHighlight, smoothScroll, stationCard, statusAnnouncer, storyTimeline, txUrl, worst,
 } from "../shared.js";
 import { sandY, wrackZ } from "./scene.js";
 
 const root = document.documentElement;
+// The site footer (footer() in shared.js), before Lenis starts so its in-page links are smooth too.
+mountFooter($("#site-foot"), { base: "../", landing: true,
+  note: 'Your browser reads Lasna and Base Sepolia directly from their public RPCs; nothing goes through a Wrackline server. <a href="../index.html">Moodboard</a>' });
 paintArrows();
 paint();
 pauseOffscreen();
+pauseOffscreen(".ft");
 
 // ---------------------------------------------------------------- Calm, Lenis, nav
 calmToggle($("#calm"));

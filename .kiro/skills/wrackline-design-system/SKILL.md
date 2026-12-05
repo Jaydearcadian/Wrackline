@@ -2,7 +2,7 @@
 name: wrackline-design-system
 description: Wrackline's design system and brand rules. Covers colour tokens and the "colour only as pops" rule, Geist typography with two-tone headlines, the floating dark pill nav, bento cards and dark cards, status pills with shaped dots, chain logos, Pip the sanderling mascot, the moonlit-beach hero scene, motion tokens, which animation library owns which job, microcopy and accessibility. Use when building, styling, reviewing or changing any Wrackline UI: the landing page, the docs site, the moodboard, the web app (apps/web), the pitch deck, social graphics, or when choosing colours, fonts, icons, animations or copy. Also use when the user approves or rejects a design decision, so the decision log stays current.
 metadata:
-  version: "0.6"
+  version: "0.7"
   status: "draft, refined as the landing page and app UI are finished"
 ---
 
@@ -15,7 +15,7 @@ The design system is in progress. Its live reference is the moodboard and the la
 - `docs/moodboard/styles.css` (tokens and shared components), `docs/moodboard/landing/landing.css` (landing-only pieces)
 - `docs/moodboard/art.js` (mark, Pip, icons, status dots, chain marks, hero tiles, `alpha()`, `pauseOffscreen()`)
 - `docs/moodboard/shared.js` (code the pages share: addresses and chain constants, motion and Calm water, Lenis, the
-  drop-down nav (`dropNav()`), nav highlight, tabs (`rove()`), RPC batches, station and summary cards, the board announcer, the Run E story, when to load a scene)
+  drop-down nav (`dropNav()`), nav highlight, tabs (`rove()`), RPC batches, station and summary cards, the board announcer, the Run E story, when to load a scene, and the site footer (`footer()`, a pure string the docs build also uses))
 - `docs/moodboard/landing/landing.js` (live board, panel, carousel, tabs, FAQ) and `landing/scene.js` (the three.js beach)
 - `docs/moodboard/vendor/` (GSAP, Lenis, minimal three.js, Geist fonts, and marked for the docs build, pinned, with licences) and `boot.js` (Calm water before paint)
 

@@ -9,7 +9,12 @@
 //   6. The board: RANK/POSE, station and summary cards, the status announcer
 //   7. The Run E story timeline
 //   8. WebGL scenes: when to load them
-import { C, CHAIN_MARK, STATUS, pip, statusPill } from "./art.js";
+//   9. The site footer: footer({ base }), a pure string, also used by the docs build in Node
+//
+// The docs build (docs/build.mjs) imports this file in Node for footer(), so nothing at the top level may touch the DOM
+// unguarded: browser globals are read through `W`, which is null in Node.
+import { C, CHAIN_MARK, STATUS, mark, pip, statusPill } from "./art.js";
+const W = typeof window === "undefined" ? null : window;
 
 // ================================================================ 1. Chains, contracts and recorded runs
 // EDIT HERE AFTER A REDEPLOY. Every contract address and chain constant on the landing page and the moodboard lives in
@@ -112,10 +117,10 @@ export function h(tag, props = {}, ...kids) {
 }
 
 // ================================================================ 3. Motion
-export const gsap = window.gsap, ST = window.ScrollTrigger;
+export const gsap = W?.gsap, ST = W?.ScrollTrigger;
 if (gsap && ST) gsap.registerPlugin(ST);
-const root = document.documentElement;
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const root = W?.document.documentElement;
+const reduce = W?.matchMedia("(prefers-reduced-motion: reduce)");
 const listeners = new Set();
 /** Calm water (the in-page toggle) or the OS reduced-motion setting, read live. Code that animates checks `motion.calm`
  *  when it runs, not once at load, and long-lived motion (Lenis, scenes, loops, the story) subscribes to changes. */
@@ -124,9 +129,9 @@ export const motion = {
   /** fn(calm) runs whenever the effective setting flips, from the OS or from the toggle. */
   onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 };
-let wasCalm = motion.calm;
+let wasCalm = W ? motion.calm : true;
 function motionChanged() { const now = motion.calm; if (now === wasCalm) return; wasCalm = now; listeners.forEach((fn) => fn(now)); }
-reduce.addEventListener("change", motionChanged);
+reduce?.addEventListener("change", motionChanged);
 /** The Calm water toggle. It applies at once (no reload) and is remembered in localStorage; if storage is blocked it
  *  still applies for this visit. aria-pressed shows the toggle's own state; the OS setting applies on top. */
 export function calmToggle(btn) {
@@ -461,4 +466,92 @@ export function idleAndVisible(el) {
     });
     io.observe(el);
   }));
+}
+
+// ================================================================ 9. The site footer
+// One footer for the landing page, the moodboard and every docs page (skill components.md, "Footer"). footer() returns a
+// string and touches no DOM, so docs/build.mjs writes it into each page at build time and the browser pages insert it with
+// mountFooter(). It holds constant markup only: never pass it data from a chain or a URL. No style="" attributes: the
+// docs' CSP has no 'unsafe-inline' for styles (decision A22), so sizes come from classes in styles.css.
+export const REPO_URL = "https://github.com/Jaydearcadian/Wrackline";
+/** Docs that live only on GitHub point at devtools-webapp until PR #2 merges, then main (decision A4). */
+const DEV_BLOB = `${REPO_URL}/blob/devtools-webapp/`;
+const EXT = `<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg>`;
+
+/** The footer's background: faint tide lines, the marks a falling tide leaves on the sand. Seeded, so the docs build
+ *  writes the same bytes on every run. Drawn in a 1440×1200 box that the panel crops from the top (xMidYMin slice). */
+export function tideLines({ w = 1440, h = 1200, gap = 42, seed = 20261204 } = {}) {
+  let s = seed;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  const r = (v) => Math.round(v);
+  const out = [];
+  for (let y0 = 36; y0 < h; y0 += gap * (0.55 + rnd() * 0.9)) {
+    const a1 = 8 + rnd() * 20, l1 = 900 + rnd() * 900, p1 = rnd() * 6.283, a2 = 2 + rnd() * 6, l2 = 520 + rnd() * 260, p2 = rnd() * 6.283;
+    const y = (x) => y0 + a1 * Math.sin((x / l1) * 6.283 + p1) + a2 * Math.sin((x / l2) * 6.283 + p2);
+    const step = 160, pts = [];
+    for (let x = -step; x <= w + step; x += step) pts.push([x, r(y(x))]);
+    // Catmull-Rom through the points, written as relative cubic Béziers.
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0p] = pts[i - 1] ?? pts[i], [x1, y1] = pts[i], [x2, y2] = pts[i + 1], [x3, y3] = pts[i + 2] ?? pts[i + 1];
+      d += `c${r((x2 - x0) / 6)} ${r((y2 - y0p) / 6)} ${r(x2 - x1 - (x3 - x1) / 6)} ${r(y2 - y1 - (y3 - y1) / 6)} ${x2 - x1} ${y2 - y1}`;
+    }
+    out.push(`<path${rnd() < 0.14 ? ' class="hi"' : ""} d="${d}"/>`);
+  }
+  return `<svg class="ft-tide" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">${out.join("")}</svg>`;
+}
+
+/**
+ * The site footer as a string. `base` is the path from the page to docs/moodboard/ ("../" from landing/, "./" from the
+ * moodboard, "../../" from docs/learn/…), so every link resolves from wherever it is written. `landing: true` turns links
+ * to landing sections into in-page anchors. `note` is extra constant markup for the bottom line (the page's own facts).
+ */
+export function footer({ base = "../", landing = false, note = "" } = {}) {
+  const docs = (p) => `${base}docs/${p}.html`;
+  const land = (id) => (landing ? `#${id}` : `${base}landing/index.html#${id}`);
+  const ext = (href, text) => `<a href="${href}">${text}${EXT}</a>`;
+  const li = (a) => `<li>${a}</li>`;
+  const chain = (key, name, href) => {
+    const { file, scale } = CHAIN_MARK[key], px = Math.round(28 * scale);
+    return li(`<a class="ft-chain" href="${href}"><span class="cmark"><img src="${base}assets/logos/${file}" alt="" width="${px}" height="${px}" loading="lazy" decoding="async" /></span>${name}${EXT}</a>`);
+  };
+  const quick = [["Release", docs("learn/release")], ["Freeze", docs("learn/freeze")], ["Net", docs("learn/net")], ["Board", land("board")],
+    ["SDK", docs("build/sdk")], ["MCP", docs("build/mcp")], ["API", docs("build/api")], ["Limits", docs("learn/limits")]];
+  return `<footer class="ft" id="site-foot">
+<div class="ft-panel">
+  ${tideLines()}
+  <div class="ft-brand">
+    <span class="ft-mark">${mark({ size: 120, ink: C.onDark })}</span>
+    <p class="ft-name"><span class="g">Wrack</span>line</p>
+    <p class="ft-tag">When it happens there, it happens here.</p>
+  </div>
+  <div class="ft-grid">
+    <div class="ft-side">
+      <div class="ft-col"><h2 class="ft-h">Project</h2><ul>${[ext(REPO_URL, "GitHub repo"), `<a href="${docs("index")}">Docs</a>`,
+        `<a href="${docs("evidence/post-audit")}">Evidence</a>`, ext(`${DEV_BLOB}docs/AUDIT.md`, "Audit")].map(li).join("")}</ul></div>
+      <div class="ft-col"><h2 class="ft-h">Built on</h2><ul class="ft-chains">${chain("lasna", "Reactive Network", "https://reactive.network")}${chain("base", "Base", "https://base.org")}${chain("sepolia", "Ethereum", "https://ethereum.org")}</ul></div>
+    </div>
+    <div class="ft-ctas">
+      <!-- The app is published at docs/moodboard/app/index.html. Until it is, this link 404s; that is expected. -->
+      <a class="btn ft-go" href="${base}app/index.html">Open the app <span class="ic">${ARROW}</span></a>
+      <a class="btn ft-docs" href="${docs("index")}">Read the docs <span class="ic">${ARROW}</span></a>
+    </div>
+    <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul>${quick.map(([t, href]) => li(`<a href="${href}">${t}</a>`)).join("")}</ul></div>
+  </div>
+  <div class="ft-base">
+    <p class="ft-note">No cookies. Calm water is remembered in this browser.${note ? ` ${note}` : ""}</p>
+    <ul class="ft-chips">
+      <li><span class="ft-chip">Testnet only</span></li>
+      <li><a class="ft-chip" href="${docs("learn/security")}">Not independently audited</a></li>
+      <li><span class="ft-chip">© 2026 Wrackline</span></li>
+    </ul>
+  </div>
+</div>
+</footer>`;
+}
+/** Put the footer in place of `el` (the browser pages; the docs have it written in at build time). */
+export function mountFooter(el, opts) {
+  if (!el) return null;
+  el.outerHTML = footer(opts);
+  return document.querySelector("#site-foot");
 }

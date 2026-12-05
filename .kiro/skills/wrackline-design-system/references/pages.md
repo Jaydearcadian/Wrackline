@@ -37,8 +37,9 @@
 10. **What it doesn't do** (`#limits`): all nine limits from `packages/sdk/src/limits.ts`.
 11. **Questions** (`#faq`): seven answers in an accordion. It opens with the nav's timings: 400 ms `power3.out` height,
     items 80 ms later; closes in 140 ms linear. Closed answers are `hidden`.
-12. **Close**, then the footer (the user's reference is coming). The footer says the browser reads Lasna and Base
-    Sepolia directly from their public RPCs.
+12. **Close**, then the **footer** (`footer()` in `shared.js`, put in place of `#site-foot` by `landing.js`; see
+    `components.md`, "Footer"). Its Board link is the in-page `#board`, and its base row says the browser reads Lasna and
+    Base Sepolia directly from their public RPCs.
 
 The nav's **Docs** item, the Developers menu's Docs item and the phone menu link to the docs site, `../docs/index.html`
 (decision A29).
@@ -48,6 +49,14 @@ operator's own code.
 
 **Why the headline is top-left, not bottom-left as in the reference:** the receipts lie along the bottom of the scene,
 and text there would cover them. "The sky holds the promise, the beach holds the proof."
+
+## The footer, on every page
+
+The landing page, the moodboard and all docs pages end with the same footer, `footer({ base, landing, note })` in
+`shared.js` (anatomy in `components.md`, "Footer"; decisions A32–A40). `base` is the path to `docs/moodboard/`, so its
+links are relative everywhere. It links the docs pages relatively, the landing's `#board`, GitHub (`AUDIT.md` on
+`devtools-webapp`), the three chains' sites, and `app/index.html` for "Open the app" (a 404 until the app is published).
+Checks: every footer target resolves (except that one), and the tide drift is off under Calm water and reduced motion.
 
 ## Docs pages (`docs/moodboard/docs/`)
 
@@ -73,7 +82,9 @@ writes the HTML next to itself; the output is checked in, because githack serves
   shell: the sidebar (`nav[aria-label=Docs]`, grouped, sticky, a disclosure under 900 px), the article in a `--surface`
   container (breadcrumb, two-tone `h1` with the section as the grey line, lead, content, "Edit this page on GitHub" or the
   generated-from line, "View as Markdown", prev/next cards), and "On this page" (h2 and h3, sticky, the current section
-  marked `aria-current`; inline as a `<details>` under 1200 px). Then the footer placeholder, Calm water, the search dialog.
+  marked `aria-current`; inline as a `<details>` under 1200 px). Then the site footer (`footer()` from `shared.js`,
+  written in at build time, so it works without JavaScript; its base row names the source commit and `llms.txt`), Calm
+  water, the search dialog.
 - **Search.** `docs.js` fetches `search-index.json` on first open. `/`, Cmd+K or Ctrl+K opens a modal `<dialog>`; the
   input is a combobox over a `listbox`, every query word must match, title and heading matches rank first.
 - **CSP.** `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self';
@@ -212,7 +223,7 @@ should send these as HTTP headers:
 ## Moodboard (`docs/moodboard/index.html`, draft v2)
 
 Sections 00–13: hero, what changed, core, brand, Pip, system (colour), type, icons and status, components, motion, story,
-words, deck, social, and "Your call" (decisions D1–D12). The hero's "4/5" is a labelled snapshot of the live board; the
+words, deck, social, and "Your call" (decisions D1–D12), then the site footer itself (`main.js` mounts it; decision A40). The hero's "4/5" is a labelled snapshot of the live board; the
 components board is labelled demo data and stages one failed read, so it says 3/5. Draft v1 (chart-paper style) stays at
 `docs/moodboard/v1/` for comparison; it is archived and exempt from the token check.
 

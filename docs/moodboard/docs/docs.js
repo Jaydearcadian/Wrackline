@@ -1,6 +1,7 @@
 // The docs pages' behaviour. The nav is the landing page's (dropNav in shared.js); everything else here is docs-only:
 // search, the "On this page" highlight, copy buttons, code tabs, the phone sidebar and focusable scroll regions.
 // No inline script runs (CSP script-src 'self'), and nothing here writes markup from data: results are built with h().
+import { pauseOffscreen } from "../art.js";
 import { $, calmToggle, drawLogo, dropNav, h, paintArrows, rove, slidingHighlight } from "../shared.js";
 
 const live = $("#docs-live");
@@ -11,6 +12,7 @@ paintArrows();
 calmToggle($("#calm"));
 dropNav();
 drawLogo($(".nav .logo .mark"), 0.15);
+pauseOffscreen(".ft"); // the footer's tide lines drift only while it is on screen
 const navLinks = $("#nav-links");
 const hl = slidingHighlight(navLinks, [...navLinks.querySelectorAll("a, .trig")]);
 const current = navLinks.querySelector("[data-current]");
