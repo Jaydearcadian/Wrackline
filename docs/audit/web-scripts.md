@@ -133,7 +133,7 @@ Verified as sound (no finding):
   the wallet enforcing the `chainId` field. MetaMask enforces it. Not every wallet does. After a hash comes back, the app
   polls only the intended chain and never compares the mined tx with the simulated one.
 - **Context:** One deployer key was used on several chains, so the same address exists on different chains.
-  `origins/deployments/live.env` shows `0x798f07d2…` as Talos test USDC on Base Sepolia (`TALOS_TOKEN`) and as the live
+  `origins/deployments/live.env` shows `0x798f07d2…` as the saga origin's test USDC on Base Sepolia (its token variable) and as the live
   WracklineWatch on Lasna (`WATCH`). `0xab242cdf…` is the gate on Base Sepolia and the failure-demo watch on Lasna. A tx
   on the wrong chain therefore reaches a different contract. On these testnet contracts it would most likely revert.
 - **Fix:** Re-read `eth_chainId` immediately before `eth_sendTransaction`. After the hash returns, call
@@ -199,8 +199,8 @@ Verified as sound (no finding):
 ### W-10 · Info · Harness allowlist scope
 
 - **Where:** `apps/web/src/lib/harness.ts:17-28`.
-- **Verified:** `webRules()` copies the SDK defaults without mutating them. It changes only the Talos test USDC rule on
-  Base Sepolia (adds `mint` and swaps the ABI to `talosTestUsdcAbi`) and adds one rule, `emitWithdrawal` on the detection
+- **Verified:** `webRules()` copies the SDK defaults without mutating them. It changes only the saga origin's test-USDC rule on
+  Base Sepolia (adds `mint` and swaps the ABI to that token's ABI) and adds one rule, `emitWithdrawal` on the detection
   MetricEmitter on Sepolia. The SDK default policy (HTTP relay) still refuses `mint`.
 - **Notes:**
   - The allowlist is a self-check over transactions the app builds itself. It is not a boundary against a modified
@@ -269,13 +269,13 @@ Verified as sound (no finding):
 
 - **Where:** `origins/origins.sh:23-37` (no `cast chain-id` anywhere), `:110-111`.
 - **Issue:**
-  - Every `deploy-*`, `cleara-settle` and `talos-unwind` command signs with the deployer keystore against whatever
+  - Every `deploy-*`, settle and unwind command signs with the deployer keystore against whatever
     `SEPOLIA_RPC` or `BASE_SEPOLIA_RPC` points to. That could be mainnet, swapped chains, or a fork you meant to use only
     for rehearsal.
-  - `cleara-settle` fetches `authorizationDigest(...)` from the RPC and signs it raw with the signer key
+  - the settle command fetches `authorizationDigest(...)` from the RPC and signs it raw with the signer key
     (`cast wallet sign --no-hash`). A wrong or malicious RPC decides what the signer key signs.
 - **Impact:** Real transactions on an unintended network with the operator's keystore. Arbitrary 32-byte signatures from
-  the signer key. The header says that key holds no funds, but it is Cleara's authorisation key.
+  the signer key. The header says that key holds no funds, but it is the settlement origin's authorisation key.
 - **Fix:** Add `deploy.sh`'s `expect_chain` for both RPCs before any signing command. Check that `$adapter` has code.
   Compute the EIP-712 digest locally and compare it with the RPC's value before signing. The domain uses
   chainId 11155111 and the adapter address. Tools: `cast keccak` over the encoded struct, or `forge script` with
@@ -291,8 +291,8 @@ Verified as sound (no finding):
   - **Hop 2** accepts any Lasna tx in which the watch emitted logs. It does not check that the tx refers to the cited
     origin tx, or that the callback targets the gate.
   - **No chain-id checks:** a fork RPC can serve fabricated receipts.
-- **Impact:** The tool exists so "a stranger can re-run" the evidence, yet it can certify a mock-origin run as a Cleara
-  or Talos integration, or cite an unrelated reactive tx.
+- **Impact:** The tool exists so "a stranger can re-run" the evidence, yet it can certify a mock-origin run as a real
+  settlement or saga integration, or cite an unrelated reactive tx.
 - **Fix:**
   - Require the hop-1 emitter to be one of the watch's origins, read from the watch or the SDK's `DEPLOYMENTS`.
   - Detect the mock by calling `NOTICE()(string)` on the emitter. `WracklineEmitter` exposes "MOCK ORIGIN…". Set the
@@ -344,7 +344,7 @@ Verified as sound (no finding):
 
 - **Where:** `origins/origins.sh:27,34-38`, `script/deploy.sh:53-54`, `.gitignore:6-12`.
 - **Issues:**
-  - One `PASSWORD_FILE` unlocks both the deployer and the Cleara signer keystores.
+  - One `PASSWORD_FILE` unlocks both the deployer and the settlement-origin signer keystores.
   - No script checks that the password file is outside the repo or has mode 600. `.gitignore` covers `.env`, `.env.*`,
     `*.key`, `*.keystore` and `keystore/`, but not names like `password`, `*.pass` or `pw.txt`.
   - `origins.sh` decrypts both keystores (`cast wallet address`) and requires `CREDITOR` even for the read-only
@@ -384,7 +384,7 @@ Verified as sound (no finding):
 
 - **Where:** `origins/verify-vendor.sh:181-187`.
 - **Issue:** Rows without a 64-hex SHA are skipped, so a manifest with zero valid rows passes. Files added to
-  `vendor/cleara` or `vendor/talos` but missing from the manifest are not detected, and `forge build` compiles them,
+  the two vendor directories but missing from the manifest are not detected, and `forge build` compiles them,
   because `src = vendor/<x>`.
 - **Fix:** Count the verified rows and require 4. Compare `find vendor -name '*.sol'` with the manifest's file set.
 
@@ -392,7 +392,7 @@ Verified as sound (no finding):
 
 - **`script/evidence.sh:178`:** `python3 -c "print(int('$bal')-int('$pre'))"` builds Python source from RPC-derived
   values. Today they are digits from cast's `uint256` decoding, so it is not exploitable. Pass them through `sys.argv`.
-- **`script/preflight.sh:70-107`:** the env-overridable `$CLEARA_ADAPTER` and `$TALOS_VAULT` are unquoted and never
+- **`script/preflight.sh:70-107`:** the env-overridable origin-address variables are unquoted and never
   validated. A value containing spaces injects extra `cast` arguments. The calls are read-only. Validate with `is_addr`
   and quote.
 - **`origins/origins.sh:69,123,149`:** the label goes into the tracked `deployments/txlog.md` unsanitised, so `|` or a
