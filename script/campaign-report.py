@@ -90,6 +90,23 @@ def main():
           "| Run | Attack | Mined and reverted | Revert reason | Transaction |", "|---|---|---|---|---|"]
     for a in out["attacks"]:
         L.append(f"| {a['run']} | {a['attack']} | {'yes' if a['minedAndReverted'] else 'NO'} | `{a['reason']}` | [{a['tx'][:12]}…]({EXPLORER.get(a['chain'] or 'base')}{a['tx']}) |")
+    L += ["", "## Controls and timelocked unfreezes", "",
+          "A metric under the detector's cap must not freeze anything. An unfreeze is requested, then executed only after the receiver's 600 s delay.", "",
+          "| Run | Step | Detail | Transaction |", "|---|---|---|---|"]
+    for r in out["runs"]:
+        req = None
+        for s in r["steps"]:
+            if s["step"] == "under-cap-control":
+                d = f"amount {s['amount']} under cap {s['cap']}; after {s['waitedSeconds']} s latched={s['latchedAfter']}, frozen={s['frozenAfter']}"
+            elif s["step"] in ("request-unfreeze", "request-unfreeze-before-run"):
+                req = next(x["at"] for x in runs[r["run"]] if x.get("tx") == s["tx"]); d = "unfreeze requested"
+            elif s["step"] == "execute-unfreeze":
+                at = next(x["at"] for x in runs[r["run"]] if x.get("tx") == s["tx"])
+                d = f"executed, frozen after = {s['frozenAfter']}" + (f"; {at - req} s after the request" if req else "")
+            else:
+                continue
+            chain, _ = tx_chain(s["tx"])
+            L.append(f"| {r['run']} | {s['step']} | {d} | [{s['tx'][:12]}…]({EXPLORER.get(chain or 'base')}{s['tx']}) |")
     L += ["", "## Runs", ""]
     for r in out["runs"]:
         L.append(f"- **{r['run']}**: latency {r['latencySeconds']} s" + (f", evidence.sh exit {r['evidenceExit']} ([output]({os.path.basename(r['evidenceFile'])}))" if r["evidenceFile"] else ""))

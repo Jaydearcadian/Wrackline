@@ -480,6 +480,12 @@
      "step": "request-unfreeze",
      "tx": "0x8eea9c8d1f5f2a9a38b316f6d3da7f3148fed9a05cd86cb8ec9f41a587d43f78",
      "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x3cb0022eecfb964d3b5370a9e8075ef6cff24ae5484efbbbcb22ba220c30dad4",
+     "ok": true,
+     "frozenAfter": "false"
     }
    ]
   },
@@ -1045,6 +1051,118 @@
      "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
     }
    ]
+  },
+  {
+   "run": "detection-d2",
+   "kind": "detection",
+   "latencySeconds": 2,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "request-unfreeze-before-run",
+     "tx": "0xd6a9a9a53aa585964f1a3d2abb000456b833ae3df96ed870ddd57b41a65ecb08",
+     "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x4052fcb16e471f4980d6d46d53603553712528eaa915ffd918efb0c73aa4da65",
+     "ok": true,
+     "frozenAfter": "false"
+    },
+    {
+     "step": "rearm",
+     "tx": "0x8dc0b1191c18a4a66e32f0cc2cf73425f8a3904ed756e16c494288cabd30baab",
+     "ok": true
+    },
+    {
+     "step": "under-cap-control",
+     "tx": "0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647",
+     "amount": 500000,
+     "cap": 1000000,
+     "waitedSeconds": 75,
+     "latchedAfter": "false",
+     "frozenAfter": "false"
+    },
+    {
+     "step": "attack-metric-by-non-owner",
+     "tx": "0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d",
+     "reverted": true
+    },
+    {
+     "step": "origin",
+     "tx": "0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5",
+     "ok": true,
+     "chain": "sepolia",
+     "amount": 3000000
+    },
+    {
+     "step": "latched-seen",
+     "waitedSeconds": 12,
+     "vaultWasFrozen": false
+    },
+    {
+     "step": "hops",
+     "originTx": "0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5",
+     "originTime": 1796463816,
+     "callbackTx": "0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb",
+     "callbackTime": 1796463818,
+     "latencySeconds": 2
+    }
+   ]
+  },
+  {
+   "run": "breaker-b2",
+   "kind": "breaker",
+   "latencySeconds": 2,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "attack-trip-by-non-guardian",
+     "tx": "0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b",
+     "reverted": true
+    },
+    {
+     "step": "deposit",
+     "tx": "0x3dd6e7eddaabce4d4f8690eb149a70563baf8fe7c402db09471c04e75fa23ffe",
+     "amount": 2000000
+    },
+    {
+     "step": "origin",
+     "tx": "0x14100430b1f99ae6e38e4452a381cd9f6acaa3d1a3729f58c4e02d6d34959d79",
+     "ok": true,
+     "chain": "sepolia"
+    },
+    {
+     "step": "frozen-seen",
+     "waitedSeconds": 14
+    },
+    {
+     "step": "hops",
+     "originTx": "0x14100430b1f99ae6e38e4452a381cd9f6acaa3d1a3729f58c4e02d6d34959d79",
+     "originTime": 1796462784,
+     "callbackTx": "0xec214bc59c7a0b84aca84bf100cd18c3c0a1e689c50a95b207280db0c741e2bd",
+     "callbackTime": 1796462786,
+     "latencySeconds": 2
+    },
+    {
+     "step": "attack-withdraw-while-frozen",
+     "tx": "0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0",
+     "reverted": true
+    },
+    {
+     "step": "request-unfreeze",
+     "tx": "0x29e6b394e78251763696a9fd0f9eacd8f82dfb60b544707460e397076bfd5842",
+     "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x0ba057d09f2a3d821fe4057454436a59c86e71aaf9203d655d9ad9815f47fc24",
+     "ok": true,
+     "frozenAfter": "false"
+    }
+   ]
   }
  ],
  "attacks": [
@@ -1191,6 +1309,30 @@
    "chain": "base",
    "minedAndReverted": true,
    "reason": "WrongOutcome(uint256,uint256)"
+  },
+  {
+   "run": "detection-d2",
+   "attack": "metric-by-non-owner",
+   "tx": "0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d",
+   "chain": "sepolia",
+   "minedAndReverted": true,
+   "reason": "NotOwner(address)"
+  },
+  {
+   "run": "breaker-b2",
+   "attack": "trip-by-non-guardian",
+   "tx": "0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b",
+   "chain": "sepolia",
+   "minedAndReverted": true,
+   "reason": "NotGuardian(address)"
+  },
+  {
+   "run": "breaker-b2",
+   "attack": "withdraw-while-frozen",
+   "tx": "0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "Frozen(bytes32)"
   }
  ],
  "latency": {
@@ -1213,14 +1355,14 @@
    "min": 2
   },
   "breaker": {
-   "n": 1,
-   "median": 1,
-   "max": 1,
+   "n": 2,
+   "median": 1.5,
+   "max": 2,
    "min": 1
   },
   "detection": {
-   "n": 1,
-   "median": 2,
+   "n": 2,
+   "median": 2.0,
    "max": 2,
    "min": 2
   },

@@ -8,8 +8,8 @@ Latency is the destination block's timestamp minus the origin block's timestamp,
 | Release: settlement | 5 | 5 | 2 | 2 |
 | Release: saga | 5 | 5 | 1 | 2 |
 | Release: reclaim refused after proof | 1 | 1 | 2 | 2 |
-| Freeze: decision | 1 | n/a (read back by the run) | 1 | 1 |
-| Freeze: detection | 1 | n/a (read back by the run) | 2 | 2 |
+| Freeze: decision | 2 | n/a (read back by the run) | 1.5 | 2 |
+| Freeze: detection | 2 | n/a (read back by the run) | 2.0 | 2 |
 | Net: clearing epoch | 3 | n/a (read back by the run) | 1 | 1 |
 
 ## Attacks sent as real transactions
@@ -36,6 +36,23 @@ Each was mined on-chain and reverted. The reason is decoded from the revert data
 | saga-s4-rolledback | wrong-outcome | yes | `WrongOutcome(uint256,uint256)` | [0x5576ccc14b…](https://sepolia.basescan.org/tx/0x5576ccc14beb399934300c40b8a7f7944d1c3e82b1541c19ab3a7db3cd117528) |
 | settle-n6 | double-release | yes | `NotFunded(bytes32,uint8)` | [0xf6ae468a5c…](https://sepolia.basescan.org/tx/0xf6ae468a5c61948ff40366b21dc26189c6d82862879b5efa5e102d788651b24d) |
 | saga-s5-recovered | wrong-outcome | yes | `WrongOutcome(uint256,uint256)` | [0xa8fa60b36d…](https://sepolia.basescan.org/tx/0xa8fa60b36d5baf68b9079f2d39df82ec448135267ce867ec35f05dfe25124e1d) |
+| detection-d2 | metric-by-non-owner | yes | `NotOwner(address)` | [0xcf51dd7e2e…](https://sepolia.etherscan.io/tx/0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d) |
+| breaker-b2 | trip-by-non-guardian | yes | `NotGuardian(address)` | [0xce9958d51e…](https://sepolia.etherscan.io/tx/0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b) |
+| breaker-b2 | withdraw-while-frozen | yes | `Frozen(bytes32)` | [0x328f1cecd5…](https://sepolia.basescan.org/tx/0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0) |
+
+## Controls and timelocked unfreezes
+
+A metric under the detector's cap must not freeze anything. An unfreeze is requested, then executed only after the receiver's 600 s delay.
+
+| Run | Step | Detail | Transaction |
+|---|---|---|---|
+| breaker-b1 | request-unfreeze | unfreeze requested | [0x8eea9c8d1f…](https://sepolia.basescan.org/tx/0x8eea9c8d1f5f2a9a38b316f6d3da7f3148fed9a05cd86cb8ec9f41a587d43f78) |
+| breaker-b1 | execute-unfreeze | executed, frozen after = false; 2819 s after the request | [0x3cb0022eec…](https://sepolia.basescan.org/tx/0x3cb0022eecfb964d3b5370a9e8075ef6cff24ae5484efbbbcb22ba220c30dad4) |
+| detection-d2 | request-unfreeze-before-run | unfreeze requested | [0xd6a9a9a53a…](https://sepolia.basescan.org/tx/0xd6a9a9a53aa585964f1a3d2abb000456b833ae3df96ed870ddd57b41a65ecb08) |
+| detection-d2 | execute-unfreeze | executed, frozen after = false; 832 s after the request | [0x4052fcb16e…](https://sepolia.basescan.org/tx/0x4052fcb16e471f4980d6d46d53603553712528eaa915ffd918efb0c73aa4da65) |
+| detection-d2 | under-cap-control | amount 500000 under cap 1000000; after 75 s latched=false, frozen=false | [0x3eacfa0c6a…](https://sepolia.etherscan.io/tx/0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647) |
+| breaker-b2 | request-unfreeze | unfreeze requested | [0x29e6b394e7…](https://sepolia.basescan.org/tx/0x29e6b394e78251763696a9fd0f9eacd8f82dfb60b544707460e397076bfd5842) |
+| breaker-b2 | execute-unfreeze | executed, frozen after = false; 1035 s after the request | [0x0ba057d09f…](https://sepolia.basescan.org/tx/0x0ba057d09f2a3d821fe4057454436a59c86e71aaf9203d655d9ad9815f47fc24) |
 
 ## Runs
 
@@ -58,3 +75,5 @@ Each was mined on-chain and reverted. The reason is decoded from the revert data
 - **saga-s4-rolledback**: latency 1 s, evidence.sh exit 0 ([output](saga-s4-rolledback.txt))
 - **settle-n6**: latency 2 s, evidence.sh exit 0 ([output](settle-n6.txt))
 - **saga-s5-recovered**: latency 1 s, evidence.sh exit 0 ([output](saga-s5-recovered.txt))
+- **detection-d2**: latency 2 s
+- **breaker-b2**: latency 2 s
