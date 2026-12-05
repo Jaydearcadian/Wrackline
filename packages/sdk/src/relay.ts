@@ -5,8 +5,8 @@ import {
 import { formatAbiItem } from "viem/utils";
 import * as generatedAbis from "./abis.js";
 import {
-  breakerReceiverAbi, breakerWatchAbi, clearaSettlementAdapterAbi, clearingEngineAbi, detectionWatchAbi, freezableVaultAbi,
-  guardianControllerAbi, obligationLedgerAbi, settlementVaultAbi, talosSagaVaultAbi, wracklineGateAbi, wracklineWatchAbi,
+  breakerReceiverAbi, breakerWatchAbi, settlementDeskAbi, clearingEngineAbi, detectionWatchAbi, freezableVaultAbi,
+  guardianControllerAbi, obligationLedgerAbi, settlementVaultAbi, sagaDeskAbi, testUsdAbi, wracklineGateAbi, wracklineWatchAbi,
 } from "./abis.js";
 import { CHAINS, CHAIN_BY_ID, assertChainKey, type ChainKey } from "./chains.js";
 import type { Clients } from "./clients.js";
@@ -71,10 +71,10 @@ export function defaultRelayRules(deployments: Deployment = resolveDeployment())
   add({ label: "Reactive system contract", chain: "lasna", address: D.infrastructure.system, abi: systemContractAbi, functions: ["depositTo"], payable: ["depositTo"] });
   add({ label: "Callback proxy (Base Sepolia)", chain: "baseSepolia", address: D.infrastructure.callbackProxy.baseSepolia, abi: callbackProxyAbi, functions: ["depositTo"], payable: ["depositTo"] });
   add({ label: "Callback proxy (Sepolia)", chain: "sepolia", address: D.infrastructure.callbackProxy.sepolia, abi: callbackProxyAbi, functions: ["depositTo"], payable: ["depositTo"] });
-  add({ label: "Talos demo USDC (approve only)", chain: "baseSepolia", address: D.live?.baseSepolia?.talosTestUsdc, abi: erc20Abi, functions: ["approve"] });
-  add({ label: "Talos vault", chain: "baseSepolia", address: D.live?.baseSepolia?.talosSagaVault, abi: talosSagaVaultAbi, functions: ["initiateSagaWithCovenant", "dispatchSaga", "executeForwardEffect", "triggerRollbackByCommittedRoute"] });
-  add({ label: "Cleara settlement adapter", chain: "sepolia", address: D.live?.sepolia?.clearaSettlementAdapter, abi: clearaSettlementAdapterAbi, functions: ["authorizeSettlement", "executeSettlement"] });
-  add({ label: "Cleara mock token (approve only)", chain: "sepolia", address: D.live?.sepolia?.clearaMockToken, abi: erc20Abi, functions: ["approve"] });
+  add({ label: "TestUSD (Base Sepolia)", chain: "baseSepolia", address: D.live?.baseSepolia?.testUsd, abi: testUsdAbi, functions: ["approve", "mint"] });
+  add({ label: "SagaDesk", chain: "baseSepolia", address: D.live?.baseSepolia?.sagaDesk, abi: sagaDeskAbi, functions: ["open", "complete", "recover", "rollBack"] });
+  add({ label: "SettlementDesk", chain: "sepolia", address: D.live?.sepolia?.settlementDesk, abi: settlementDeskAbi, functions: ["settle"] });
+  add({ label: "TestUSD (Sepolia)", chain: "sepolia", address: D.live?.sepolia?.testUsd, abi: testUsdAbi, functions: ["approve", "mint"] });
   // Circuit breaker. Note what is absent: no cross-chain unfreeze exists, and `trip` on a receiver is callback-proxy only.
   // Handovers are two-step: only the ACCEPT step (sent by the incoming owner or guardian) is relayed. The proposing step
   // (transferOwnership, setGuardian) moves authority and is sent from the current holder's own wallet.

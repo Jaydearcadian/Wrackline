@@ -43,16 +43,16 @@ export interface PlainCtx {
 const lc = (a: string) => a.toLowerCase();
 const D = DEPLOYMENTS;
 
-/** Tokens the app uses. Talos' open-mint test USDC is the release payout token. */
+/** Tokens the app uses. TestUSD (open mint, 6 decimals) is the release payout token. */
 const KNOWN_TOKENS: Record<string, TokenMeta> = {
-  [lc(D.live.baseSepolia.talosTestUsdc)]: { name: "test USDC", decimals: 6 },
+  [lc(D.live.baseSepolia.testUsd)]: { name: "test USDC", decimals: 6 },
 };
 
 /** Contracts by address, with a plain name and the ABI to read their calldata. */
 const depositToAbi = parseAbi(["function depositTo(address)"]);
 const CONTRACTS: Record<string, { name: string; abi: Abi }> = Object.fromEntries(([
   [D.live.baseSepolia.gate, "the Wrackline gate", abis.wracklineGateAbi],
-  [D.live.baseSepolia.talosTestUsdc, "the test USDC token", abis.talosTestUsdcAbi],
+  [D.live.baseSepolia.testUsd, "the test USDC token", abis.testUsdAbi],
   [D.live.lasna.watch, "the release watch", abis.wracklineWatchAbi],
   [D.infrastructure.system, "Reactive's system contract", depositToAbi],
   [D.infrastructure.callbackProxy.baseSepolia, "the Base Sepolia callback proxy", depositToAbi],
@@ -70,7 +70,7 @@ const CONTRACTS: Record<string, { name: string; abi: Abi }> = Object.fromEntries
 ] as [string | undefined, string, unknown][]).filter(([a]) => !!a).map(([a, name, abi]) => [lc(a!), { name, abi: abi as Abi }]));
 
 /** Every ABI, for calldata sent to an address this module does not know (another stack). */
-const ALL_ABIS: Abi[] = [erc20Abi as Abi, abis.wracklineGateAbi, abis.talosTestUsdcAbi, depositToAbi, abis.guardianControllerAbi, abis.breakerReceiverAbi, abis.freezableVaultAbi,
+const ALL_ABIS: Abi[] = [erc20Abi as Abi, abis.wracklineGateAbi, abis.testUsdAbi, depositToAbi, abis.guardianControllerAbi, abis.breakerReceiverAbi, abis.freezableVaultAbi,
   abis.breakerWatchAbi, abis.detectionWatchAbi, metricEmitterAbi, abis.obligationLedgerAbi, abis.settlementVaultAbi] as Abi[];
 
 function decode(tx: Pick<PreparedTx, "to" | "data">): { fn: string; args: readonly unknown[] } | undefined {
@@ -115,10 +115,10 @@ function originPhrase(originChainId: bigint, key: Hex, topic0: bigint, ctx: Plai
   const label = ctx.keyLabels?.[lc(key)];
   const named = label ? `'${label}'` : `with key ${key.slice(0, 6)}…${key.slice(-4)}`;
   const where = chainName(originChainId);
-  if (Number(originChainId) === CHAINS.sepolia.chain.id) return `Pays out when Cleara settles obligation ${named} on ${where}.`;
+  if (Number(originChainId) === CHAINS.sepolia.chain.id) return `Pays out when obligation ${named} is settled on ${where}.`;
   const t = topic0 === 0n ? undefined : `0x${topic0.toString(16).padStart(64, "0")}`;
-  const how = t === lc(TOPICS.talosSagaRecovered) ? "recovers" : t === lc(TOPICS.talosSagaRolledBack) ? "rolls back" : "ends (recovered or rolled back)";
-  return `Pays out when Talos saga ${named} ${how} on ${where}.`;
+  const how = t === lc(TOPICS.sagaRecovered) ? "recovers" : t === lc(TOPICS.sagaRolledBack) ? "rolls back" : "ends (recovered or rolled back)";
+  return `Pays out when saga ${named} ${how} on ${where}.`;
 }
 
 /**

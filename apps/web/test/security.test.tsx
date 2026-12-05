@@ -106,8 +106,8 @@ describe("W-09: CSP, RPC endpoints and CCIP-read", () => {
 });
 
 describe("W-10: demo harness scope", () => {
-  const usdc = DEPLOYMENTS.live.baseSepolia.talosTestUsdc;
-  const mintData = (to: string, n: bigint) => encodeFunctionData({ abi: abis.talosTestUsdcAbi, functionName: "mint", args: [to as `0x${string}`, n] });
+  const usdc = DEPLOYMENTS.live.baseSepolia.testUsd;
+  const mintData = (to: string, n: bigint) => encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [to as `0x${string}`, n] });
 
   it("lets the demo mint go only to the connected account and caps it", () => {
     expect(harnessPolicyReasons({ chain: "baseSepolia", to: usdc, data: mintData(ME, 1n) }, ME)).toEqual([]);

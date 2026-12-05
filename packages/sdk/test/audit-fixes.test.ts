@@ -49,7 +49,7 @@ function world(o: World = {}): Clients & { calls: { destinationAt: number } } {
         case "active": return true;
         case "gate": return D.live.baseSepolia.gate;
         case "originCount": return 3n;
-        case "originAt": return { chainId: 11155111n, emitter: D.live.sepolia.clearaSettlementAdapter, topic0: BigInt(TOPICS.clearaSettlementExecuted), kind: 0, minOriginAmount: 0n };
+        case "originAt": return { chainId: 11155111n, emitter: D.live.sepolia.settlementDesk, topic0: BigInt(TOPICS.settlementExecuted), kind: 0, minOriginAmount: 0n };
         case "seen": case "requested": case "tripped": return 5n;
         case "skipped": case "skippedUnrecognised": case "skippedMalformed": case "skippedDust": case "skippedNoGate": case "skippedPaused": case "windowSum": case "epochsFailed": return 0n;
         case "failed": return false;
@@ -98,7 +98,7 @@ function world(o: World = {}): Clients & { calls: { destinationAt: number } } {
         case "unfreezeReadyAt": return 0n;
         case "BREAKER_SCOPE": return D.breaker.scope;
         case "BREAKER": return D.breaker.baseSepolia.receiver;
-        case "TOKEN": return D.live.baseSepolia.talosTestUsdc;
+        case "TOKEN": return D.live.baseSepolia.testUsd;
         case "CLEARER": return addr(0xc);
         case "MAX_OBLIGATIONS_PER_EPOCH": return 16n;
         case "MAX_PARTICIPANTS": return 8n;
@@ -227,7 +227,7 @@ describe("S-02 / S-08: only legacy (EIP-155), EIP-2930 and EIP-1559 transactions
   it("refuses EIP-7702 with a third-party authorization, and with a chainId-0 authorization, saying why", async () => {
     for (const chainId of [84532, 0]) {
       const authorization = await other.signAuthorization({ chainId, address: addr(0xdead), nonce: 0 });
-      const raw = await acct.signTransaction({ type: "eip7702", chainId: 84532, nonce: 0, to: D.live.baseSepolia.talosTestUsdc, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [addr(1), 0n] }), authorizationList: [authorization], ...fee });
+      const raw = await acct.signTransaction({ type: "eip7702", chainId: 84532, nonce: 0, to: D.live.baseSepolia.testUsd, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [addr(1), 0n] }), authorizationList: [authorization], ...fee });
       const i = await inspectSignedTransaction(raw);
       expect(i.ok).toBe(false);
       expect(i.reasons.join()).toMatch(/EIP-7702/);
@@ -422,12 +422,12 @@ function runWorld(emitter: Address, opts: { configured?: Address } = {}) {
 
 describe("S-06: verifyRun derives the origin label from the emitter, not the caller", () => {
   it("the live Cleara adapter as emitter, configured on the watch: REAL ORIGIN and verified", async () => {
-    const { clients, args } = runWorld(D.live.sepolia.clearaSettlementAdapter);
+    const { clients, args } = runWorld(D.live.sepolia.settlementDesk);
     const v = await verifyRun(clients, args);
     expect(v.rows.filter((r) => r.status === "FAIL" || r.status === "UNVERIFIED")).toEqual([]);
     expect(v.verified).toBe(true);
     expect(v.origin).toBe("REAL ORIGIN");
-    expect(v.originEmitter).toBe(D.live.sepolia.clearaSettlementAdapter);
+    expect(v.originEmitter).toBe(D.live.sepolia.settlementDesk);
     expect(v.rows.find((r) => r.hop.includes("configured origin"))!.status).toBe("OK");
   });
   it("an emitter that is not a configured origin is a FAIL and UNVERIFIED ORIGIN, even if the caller omits mock", async () => {
@@ -450,7 +450,7 @@ describe("S-06: verifyRun derives the origin label from the emitter, not the cal
     expect(unflagged.notice).toMatch(/not a recorded Cleara or Talos deployment/);
   });
   it("mock:true that contradicts a recorded live emitter is a FAIL row; the label stays REAL", async () => {
-    const { clients, args } = runWorld(D.live.sepolia.clearaSettlementAdapter);
+    const { clients, args } = runWorld(D.live.sepolia.settlementDesk);
     const v = await verifyRun(clients, { ...args, mock: true });
     expect(v.origin).toBe("REAL ORIGIN");
     expect(v.verified).toBe(false);

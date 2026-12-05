@@ -121,7 +121,7 @@ describe("W-01: the review cannot go stale", () => {
       data: {
         diag: { severity: "ok", findings: [], receivers: [], watch: { seen: 0n, fired: 0n, skipped: 0n, destinations: [], health: { address: S.lasna.watch, hasCode: true, balance: 0n, reserves: 0n, debt: 0n, estimatedEventsRemaining: 0n } } },
         scope: { frozen: false, frozenDirectly: false, since: 0n, originTxHash: `0x${"0".repeat(64)}`, unfreezeReadyAt: 0n, unfreezeExecutable: false, chainTime: 0n },
-        vault: { token: sdk.DEPLOYMENTS.live.baseSepolia.talosTestUsdc, frozen: false, balance: 0n },
+        vault: { token: sdk.DEPLOYMENTS.live.baseSepolia.testUsd, frozen: false, balance: 0n },
         guardian: true, token: { symbol: "tUSDC", decimals: 6, balance: 0n },
       },
     };

@@ -18,7 +18,8 @@ export function FindProofPage() {
   const diag = useAsync(() => diagnoseWatch(clients, WATCH, GATE), [clients]);
   const origins = diag.data?.watch.origins ?? [];
   const [idText, setIdText] = useState("");
-  const [source, setSource] = useState<"cleara" | "talos">("cleara");
+  const [source, setSource] = useState<"settlement" | "saga">("settlement");
+  const [party, setParty] = useState("");
   const [key, setKey] = useState("");
   const [sponsor, setSponsor] = useState("");
   const [outcome, setOutcome] = useState<OutcomeKey>("any");
@@ -35,7 +36,7 @@ export function FindProofPage() {
       const o = originFor(origins, source);
       if (!o) throw new InputError("origin: the watch reports no such origin right now");
       const who = parseAddress(sponsor || account || "", "sponsor");
-      setFound(commitmentIdOf(o.chainId, o.emitter, keyFor(o, key), who, outcomeFor(o, source === "cleara" ? "any" : outcome)));
+      setFound(commitmentIdOf(o.chainId, o.emitter, keyFor(o, key, parseAddress(party || who, "who settles it")), who, outcomeFor(o, source === "settlement" ? "any" : outcome)));
     } catch (e) {
       setFound(undefined);
       setError(e instanceof Error ? e.message : String(e));
@@ -52,10 +53,11 @@ export function FindProofPage() {
         </form>
         <Advanced title="I don't have the id">
           <p className="small muted">The id is built from the origin, the key, the sponsor (the account that committed) and the outcome it waits for.</p>
-          <Select label="Origin" value={source} onChange={setSource} options={[{ value: "cleara", label: "Cleara settlement (Ethereum Sepolia)" }, { value: "talos", label: "Talos saga (Base Sepolia)" }]} />
+          <Select label="Origin" value={source} onChange={setSource} options={[{ value: "settlement", label: "Settlement (SettlementDesk, Ethereum Sepolia)" }, { value: "saga", label: "Saga (SagaDesk, Base Sepolia)" }]} />
           <Field label="Label or key" value={key} onChange={setKey} placeholder="run-42, or 0x…" />
           <Field label="Sponsor" value={sponsor} onChange={setSponsor} placeholder={account ?? "0x…"} hint="Ids are bound to the sponsor. Default: your address." />
-          {source === "talos" && <Select label="Only if…" value={outcome} onChange={setOutcome} options={(Object.keys(OUTCOMES) as OutcomeKey[]).map((k) => ({ value: k, label: OUTCOMES[k].label }))} />}
+          <Field label="Who settles it (debtor or agent)" value={party} onChange={setParty} placeholder={sponsor || account || "0x…"} hint="Needed with a label. Default: the sponsor." />
+          {source === "saga" && <Select label="Only if…" value={outcome} onChange={setOutcome} options={(Object.keys(OUTCOMES) as OutcomeKey[]).map((k) => ({ value: k, label: OUTCOMES[k].label }))} />}
           <button className="btn" onClick={byParts} disabled={!origins.length}>{origins.length ? "Build the id and look up" : "Reading the watch's origins…"}</button>
           {error && key && <p className="error small" role="alert">{error}</p>}
         </Advanced>

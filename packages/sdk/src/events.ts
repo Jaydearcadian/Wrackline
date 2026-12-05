@@ -2,10 +2,9 @@ import { toEventSelector, type Hex } from "viem";
 
 /** Event identities Wrackline subscribes to or emits, derived from their signatures (never pasted). */
 export const EVENT_SIGNATURES = {
-  clearaSettlementExecuted: "SettlementExecuted(bytes32,bytes32,bytes32,address,address,bytes32,address,uint256,uint64)",
-  talosSagaRecovered: "SagaRecovered(bytes32,address,uint256,string)",
-  talosSagaRolledBack: "SagaRolledBack(bytes32,address,uint256,string)",
-  talosSagaContained: "SagaContained(bytes32,uint256,string)",
+  settlementExecuted: "SettlementExecuted(bytes32,address,address,address,uint256)",
+  sagaRecovered: "SagaRecovered(bytes32,address,uint256,string)",
+  sagaRolledBack: "SagaRolledBack(bytes32,address,uint256,string)",
   /** The gate's payout receipt. Emitted in the RELEASE transaction (`release`), not in the callback. */
   wracklined: "Wracklined(bytes32,bytes32,address,address,uint128,uint256,bytes32,bool)",
   /** The gate's proof that an origin event was delivered. Emitted in the CALLBACK transaction (`route`). */
@@ -16,17 +15,16 @@ export const EVENT_SIGNATURES = {
 
 /** topic0 of each event in {@link EVENT_SIGNATURES}, computed from the signature. */
 export const TOPICS: Readonly<Record<keyof typeof EVENT_SIGNATURES, Hex>> = /* @__PURE__ */ Object.freeze({
-  clearaSettlementExecuted: toEventSelector(EVENT_SIGNATURES.clearaSettlementExecuted),
-  talosSagaRecovered: toEventSelector(EVENT_SIGNATURES.talosSagaRecovered),
-  talosSagaRolledBack: toEventSelector(EVENT_SIGNATURES.talosSagaRolledBack),
-  talosSagaContained: toEventSelector(EVENT_SIGNATURES.talosSagaContained),
+  settlementExecuted: toEventSelector(EVENT_SIGNATURES.settlementExecuted),
+  sagaRecovered: toEventSelector(EVENT_SIGNATURES.sagaRecovered),
+  sagaRolledBack: toEventSelector(EVENT_SIGNATURES.sagaRolledBack),
   wracklined: toEventSelector(EVENT_SIGNATURES.wracklined),
   proven: toEventSelector(EVENT_SIGNATURES.proven),
   committed: toEventSelector(EVENT_SIGNATURES.committed),
 });
 
-/** The three origin events the watch acts on. SagaContained is deliberately absent. */
-export const WATCHED_ORIGIN_TOPICS: readonly Hex[] = [TOPICS.clearaSettlementExecuted, TOPICS.talosSagaRecovered, TOPICS.talosSagaRolledBack];
+/** The three origin events the watch acts on. */
+export const WATCHED_ORIGIN_TOPICS: readonly Hex[] = [TOPICS.settlementExecuted, TOPICS.sagaRecovered, TOPICS.sagaRolledBack];
 
 /** ABI item of the gate's `Wracklined` receipt event (release transaction), for `decodeEventLog` and `getLogs`. */
 export const WRACKLINED_EVENT = {

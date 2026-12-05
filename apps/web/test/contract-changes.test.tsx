@@ -26,11 +26,11 @@ async function mount(ui: React.ReactNode, account: Address = ME) {
 }
 
 describe("Release: only this outcome", () => {
-  const cleara: WatchOriginInfo = { chainId: 11155111n, emitter: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, topic0: TOPICS.clearaSettlementExecuted, kind: 1, minOriginAmount: 0n };
-  const talos: WatchOriginInfo = { chainId: 84532n, emitter: DEPLOYMENTS.live.baseSepolia.talosSagaVault, topic0: TOPICS.talosSagaRecovered, kind: 2, minOriginAmount: 0n };
+  const cleara: WatchOriginInfo = { chainId: 11155111n, emitter: DEPLOYMENTS.live.sepolia.settlementDesk, topic0: TOPICS.settlementExecuted, kind: 1, minOriginAmount: 0n };
+  const talos: WatchOriginInfo = { chainId: 84532n, emitter: DEPLOYMENTS.live.baseSepolia.sagaDesk, topic0: TOPICS.sagaRecovered, kind: 2, minOriginAmount: 0n };
   it("the options are any, Talos SagaRecovered and Talos SagaRolledBack, by topic0", () => {
-    expect(Object.values(OUTCOMES).map((o) => o.topic0)).toEqual(["0x" + "00".repeat(32), TOPICS.talosSagaRecovered, TOPICS.talosSagaRolledBack]);
-    expect(outcomeFor(talos, "recovered")).toBe(TOPICS.talosSagaRecovered);
+    expect(Object.values(OUTCOMES).map((o) => o.topic0)).toEqual(["0x" + "00".repeat(32), TOPICS.sagaRecovered, TOPICS.sagaRolledBack]);
+    expect(outcomeFor(talos, "recovered")).toBe(TOPICS.sagaRecovered);
     expect(outcomeFor(cleara, "any")).toBe(OUTCOMES.any.topic0);
   });
   it("a Talos outcome on a Cleara origin is refused: it could never release", () => {
@@ -39,12 +39,12 @@ describe("Release: only this outcome", () => {
 });
 
 describe("Release: the Proven proof and the Release button", () => {
-  const keyId = keyIdOf(84532, DEPLOYMENTS.live.baseSepolia.talosSagaVault, keccak256(toHex("s")));
+  const keyId = keyIdOf(84532, DEPLOYMENTS.live.baseSepolia.sagaDesk, keccak256(toHex("s")));
   const commitment: Commitment = {
-    commitmentId: keccak256(toHex("c")), exists: true, status: "Funded", sponsor: ME, beneficiary: BOB, token: DEPLOYMENTS.live.baseSepolia.talosTestUsdc,
-    amount: 5n, minOriginAmount: 0n, reclaimAfter: 2_000_000_000n, createdSeq: 4n, keyId, requiredTopic0: TOPICS.talosSagaRecovered, chainTime: 1n, reclaimable: false,
+    commitmentId: keccak256(toHex("c")), exists: true, status: "Funded", sponsor: ME, beneficiary: BOB, token: DEPLOYMENTS.live.baseSepolia.testUsd,
+    amount: 5n, minOriginAmount: 0n, reclaimAfter: 2_000_000_000n, createdSeq: 4n, keyId, requiredTopic0: TOPICS.sagaRecovered, chainTime: 1n, reclaimable: false,
   };
-  const proof = (seq: bigint, eventId: Hex) => ({ eventId, exists: true, keyId, topic0: TOPICS.talosSagaRecovered, originAmount: 9n, seq, originTxHash: keccak256(toHex("o")) });
+  const proof = (seq: bigint, eventId: Hex) => ({ eventId, exists: true, keyId, topic0: TOPICS.sagaRecovered, originAmount: 9n, seq, originTxHash: keccak256(toHex("o")) });
   const base = { commitment, scannedFromBlock: 1n, scannedToBlock: 2n, requestedFromBlock: 1n, windows: 3, truncated: null };
   it("shows the proof and builds release(commitmentId, eventId) for review before anything is signed", async () => {
     const ev = keccak256(toHex("e"));
@@ -75,7 +75,7 @@ describe("Release: the Proven proof and the Release button", () => {
 
 describe("Net: deposit before register, unwind, failed epochs", () => {
   const ledger: clearing.LedgerState = {
-    ledger: DEPLOYMENTS.clearing.baseSepolia.ledger, token: DEPLOYMENTS.live.baseSepolia.talosTestUsdc, clearer: ME, vault: DEPLOYMENTS.clearing.baseSepolia.vault, vaultBound: true,
+    ledger: DEPLOYMENTS.clearing.baseSepolia.ledger, token: DEPLOYMENTS.live.baseSepolia.testUsd, clearer: ME, vault: DEPLOYMENTS.clearing.baseSepolia.vault, vaultBound: true,
     maxObligationsPerEpoch: 16n, maxParticipants: 8n, minAmount: 10n, currentEpoch: 1n, currentEpochCount: 0n, currentEpochParticipants: 0n, openClosableAt: 0n,
   };
   it("short of free balance: approve and deposit the difference, then register", () => {

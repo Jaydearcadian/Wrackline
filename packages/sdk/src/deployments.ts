@@ -12,19 +12,19 @@ export const DEPLOYMENTS = {
   network: "testnet" as const,
   recordedAt: "2026-12-04",
   /**
-   * The release stack. Cleara and Talos are the owner's UNMODIFIED code (pinned in origins/vendor/MANIFEST.md), freshly
-   * deployed for this buildathon by the same operator who controls Wrackline. They are not independent systems. The
-   * origins were not redeployed: the audit fixes are all in Wrackline's own contracts.
+   * The release stack and its origins. The origins are Wrackline's own contracts (src/origins/): SettlementDesk on
+   * Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives them, so
+   * runs against them show the pieces working together, not an unrelated party's event releasing a payout.
    */
   live: {
     independent: false as const,
     sepolia: {
-      clearaMockToken: a("0x705c29c04322C65a3F3DB742abf85d3288136b94"), // 18 decimals
-      clearaSettlementAdapter: a("0x52Ee91dF05783B31d5a12a8636C350499FAb4316"),
+      testUsd: a("0x705c29c04322C65a3F3DB742abf85d3288136b94"), // TestUSD, 6 decimals
+      settlementDesk: a("0x52Ee91dF05783B31d5a12a8636C350499FAb4316"),
     },
     baseSepolia: {
-      talosTestUsdc: a("0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271"), // 6 decimals, open mint, also the payout token
-      talosSagaVault: a("0x3E371D82d91c9919A41d3e371eDF711acF207EFe"),
+      testUsd: a("0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271"), // TestUSD, 6 decimals: the payout and vault token
+      sagaDesk: a("0x3E371D82d91c9919A41d3e371eDF711acF207EFe"),
       gate: a("0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07"),
     },
     lasna: {
@@ -53,18 +53,13 @@ export const DEPLOYMENTS = {
   },
   /**
    * Reactive multilateral clearing. Ledger and settlement vault on Base Sepolia (bound once with `bindVault`), engine on
-   * Lasna. Single token: Talos' 6-decimal test USDC. Debtors deposit before registering; the amount is locked.
+   * Lasna. Single token: TestUSD (6 decimals). Debtors deposit before registering; the amount is locked.
    */
   clearing: {
     baseSepolia: { ledger: a("0xF004A89c3a83C8d2Ced51f7e1A0e08BE8641A689"), vault: a("0x32FE7aCF97Ee5F1cA9E27eb680FfDfA57cBFFfdb") },
     lasna: { engine: a("0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482") },
     /** First Base Sepolia block with the ledger's code. No obligation log can be older, so log reads stop here. */
     ledgerDeployedAtBlock: 67_411_278n,
-  },
-  /** Earlier deployments found on-chain. Their operator keys are not held here, so they cannot be driven. */
-  preExisting: {
-    sepolia: { clearaSettlementAdapter: a("0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e") },
-    baseSepolia: { talosSagaVault: a("0xF161e01Ff698b0ACF5A0471E0b058dF047E46294"), talosTestUsdc: a("0x6a6097Ef738C67373310Cc3EEBd867B9423750a3") },
   },
   infrastructure: {
     /** Reactive system contract. Same address on Reactive Mainnet (1597) and Lasna (5318007). */

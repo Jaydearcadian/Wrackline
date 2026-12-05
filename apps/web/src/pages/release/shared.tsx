@@ -1,6 +1,6 @@
 import { isHex, parseEther, type Address, type Hex } from "viem";
 import {
-  ANY_OUTCOME, DEPLOYMENTS, TOPICS, clearaObligationKey, outcomeLabel, prepareRelease, talosSagaKey, type Commitment, type ProofSearch, type WatchOriginInfo,
+  ANY_OUTCOME, DEPLOYMENTS, TOPICS, obligationIdOf, outcomeLabel, prepareRelease, sagaIdOf, type Commitment, type ProofSearch, type WatchOriginInfo,
 } from "@wrackline/sdk";
 import { TxRunner } from "../../components/TxRunner";
 import { KV, TxLink } from "../../components/ui";
@@ -8,28 +8,28 @@ import { InputError, parseBytes32 } from "../../lib/format";
 import { releaseSnippet } from "./snippets";
 import { StepExtras } from "./details";
 
-/** The one release stack: the live watch on Lasna and its gate on Base Sepolia (Cleara and Talos origins). */
+/** The one release stack: the live watch on Lasna and its gate on Base Sepolia (SettlementDesk and SagaDesk origins). */
 export const WATCH = DEPLOYMENTS.live.lasna.watch;
 export const GATE = DEPLOYMENTS.live.baseSepolia.gate;
-/** The payout token: Talos' open-mint test USDC on Base Sepolia, 6 decimals. */
-export const TOKEN = DEPLOYMENTS.live.baseSepolia.talosTestUsdc;
+/** The payout token: TestUSD on Base Sepolia, open mint, 6 decimals. */
+export const TOKEN = DEPLOYMENTS.live.baseSepolia.testUsd;
 
-export const KIND_LABEL: Record<number, string> = { 1: "Cleara settlement", 2: "Talos recovered", 3: "Talos rolled back" };
+export const KIND_LABEL: Record<number, string> = { 1: "Settlement", 2: "Saga recovered", 3: "Saga rolled back" };
 
 /**
- * "Only this outcome" (audit C-13): which origin event may release a commitment. A Talos saga ends either recovered or
+ * "Only this outcome" (audit C-13): which origin event may release a commitment. A saga ends either recovered or
  * rolled back, and both events carry the same key, so "any" lets a rolled-back saga pay a commitment meant for recovery.
  */
 export const OUTCOMES = {
   any: { label: "Any watched event for the key", topic0: ANY_OUTCOME },
-  recovered: { label: "Only if it recovers (SagaRecovered)", topic0: TOPICS.talosSagaRecovered },
-  rolledBack: { label: "Only if it rolls back (SagaRolledBack)", topic0: TOPICS.talosSagaRolledBack },
+  recovered: { label: "Only if it recovers (SagaRecovered)", topic0: TOPICS.sagaRecovered },
+  rolledBack: { label: "Only if it rolls back (SagaRolledBack)", topic0: TOPICS.sagaRolledBack },
 } as const;
 export type OutcomeKey = keyof typeof OUTCOMES;
 
-/** The outcome's topic0 for a commitment on `origin`. A Talos outcome on a Cleara origin could never release it. */
+/** The outcome's topic0 for a commitment on `origin`. A saga outcome on a settlement origin could never release it. */
 export function outcomeFor(origin: Pick<WatchOriginInfo, "kind">, key: OutcomeKey): Hex {
-  if (key !== "any" && origin.kind === 1) throw new InputError("outcome: a Talos outcome can never release a Cleara commitment. Choose 'Any watched event'.");
+  if (key !== "any" && origin.kind === 1) throw new InputError("outcome: a saga outcome can never release a settlement commitment. Choose 'Any watched event'.");
   return OUTCOMES[key].topic0;
 }
 
@@ -37,14 +37,18 @@ export function outcomeFor(origin: Pick<WatchOriginInfo, "kind">, key: OutcomeKe
 export const MAX_GATE_TOP_UP = parseEther("1");
 
 /**
- * A key is the origin event's topic1. Accept it raw, or derive it from a label with the origin's convention, exactly as
- * origins/origins.sh does: `clearaObligationKey(label)` for Cleara, `talosSagaKey(label)` for Talos.
+ * A key is the origin event's topic1. Accept it raw, or derive it from a label and the party that will settle or end it,
+ * exactly as the desk does: `SettlementDesk.obligationIdOf(debtor, label)` for a settlement (kind 1),
+ * `SagaDesk.sagaIdOf(agent, label)` for a saga (kinds 2 and 3). Only that party can ever produce the event.
  */
-export function keyFor(origin: Pick<WatchOriginInfo, "kind">, input: string): Hex {
+export function keyFor(origin: Pick<WatchOriginInfo, "kind" | "emitter" | "chainId">, input: string, party?: Address): Hex {
   const t = input.trim();
   if (!t) throw new InputError("key: enter a label or a bytes32 key");
   if (isHex(t)) return parseBytes32(t, "key");
-  return origin.kind === 1 ? clearaObligationKey(t) : talosSagaKey(t);
+  if (!party) throw new InputError("who settles it: a label needs the debtor or agent's address");
+  if (new TextEncoder().encode(t).length > 31) throw new InputError("label: at most 31 bytes");
+  const p = { desk: origin.emitter, label: t, chainId: Number(origin.chainId) };
+  return origin.kind === 1 ? obligationIdOf({ ...p, debtor: party }) : sagaIdOf({ ...p, agent: party });
 }
 
 /** The commitment ids this browser committed, so they are listed even before (or without) the log walk. */

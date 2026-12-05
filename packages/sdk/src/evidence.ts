@@ -32,7 +32,7 @@ export interface VerifyRunArgs extends DeploymentOptions {
   /**
    * Your assertion that the origin was the mock emitter. It never makes a run look more real: the label is derived from
    * the origin log's emitter. `true` labels an unrecognised-but-configured emitter MOCK, and contradicting a recorded
-   * live Cleara or Talos emitter is a FAIL row.
+   * recorded origin (SettlementDesk or SagaDesk) is a FAIL row.
    */
   mock?: boolean;
 }
@@ -42,7 +42,7 @@ export interface RunVerification {
   /** True only if no row is FAIL or UNVERIFIED. NOTE rows never gate. */
   verified: boolean;
   /**
-   * Derived from the origin log's EMITTER, not from the caller. REAL: the emitter is a recorded live Cleara/Talos
+   * Derived from the origin log's EMITTER, not from the caller. REAL: the emitter is a recorded SettlementDesk/SagaDesk
    * deployment, or a configured origin of the watch (see the NOTE row for the latter). MOCK: you said mock and the emitter
    * is not a recorded live origin. UNVERIFIED: no origin log, or the emitter is not a configured origin of the watch.
    */
@@ -53,12 +53,12 @@ export interface RunVerification {
   notice?: string;
 }
 
-/** The origin contracts recorded in DEPLOYMENTS (Cleara settlement adapters on Sepolia, Talos vaults on Base Sepolia). */
+/** The origin contracts recorded in DEPLOYMENTS (SettlementDesk on Sepolia, SagaDesk on Base Sepolia). */
 export function knownOriginLabel(chain: "sepolia" | "baseSepolia", emitter: Address, deployments: Deployment = resolveDeployment()): string | undefined {
   const D = deployments;
   const known: Record<"sepolia" | "baseSepolia", [Address | undefined, string][]> = {
-    sepolia: [[D.live?.sepolia?.clearaSettlementAdapter, "the live Cleara settlement adapter"], [D.preExisting?.sepolia?.clearaSettlementAdapter, "the pre-existing Cleara settlement adapter"]],
-    baseSepolia: [[D.live?.baseSepolia?.talosSagaVault, "the live Talos saga vault"], [D.preExisting?.baseSepolia?.talosSagaVault, "the pre-existing Talos saga vault"]],
+    sepolia: [[D.live?.sepolia?.settlementDesk, "the live SettlementDesk"]],
+    baseSepolia: [[D.live?.baseSepolia?.sagaDesk, "the live SagaDesk"]],
   };
   return known[chain].find(([a]) => !!a && lc(a) === lc(emitter))?.[1];
 }
@@ -160,8 +160,8 @@ export async function verifyRun(clients: Clients, a: VerifyRunArgs): Promise<Run
       } else if (conf) {
         originLabel = a.mock ? "MOCK ORIGIN" : "REAL ORIGIN";
         if (!a.mock) {
-          note("  origin emitter is not a recorded Cleara/Talos deployment", `${hit.address} is configured on the watch but is not in DEPLOYMENTS. REAL here means only that the watch listens to it. If it is the mock emitter, pass mock: true`);
-          notice = `The origin emitter ${hit.address} is a configured origin of the watch but not a recorded Cleara or Talos deployment. Do not describe this as a Cleara or Talos integration without checking what that contract is.`;
+          note("  origin emitter is not a recorded origin deployment", `${hit.address} is configured on the watch but is not in DEPLOYMENTS. REAL here means only that the watch listens to it. If it is the mock emitter, pass mock: true`);
+          notice = `The origin emitter ${hit.address} is a configured origin of the watch but not a recorded SettlementDesk or SagaDesk. Do not describe this as a real settlement or saga without checking what that contract is.`;
         }
       } else {
         originLabel = a.mock ? "MOCK ORIGIN" : "UNVERIFIED ORIGIN";
@@ -314,7 +314,7 @@ export async function verifyRun(clients: Clients, a: VerifyRunArgs): Promise<Run
   }
 
   const verified = !rows.some((x) => x.status === "FAIL" || x.status === "UNVERIFIED");
-  if (originLabel === "MOCK ORIGIN") notice = "The origin was the MOCK emitter. This proves the reactive loop and the gate. It does NOT prove Cleara or Talos integration. Do not describe it as one.";
+  if (originLabel === "MOCK ORIGIN") notice = "The origin was the MOCK emitter. This proves the reactive loop and the gate. It does NOT prove that a real settlement or saga happened. Do not describe it as one.";
   else if (originLabel === "UNVERIFIED ORIGIN") notice = "The origin emitter could not be confirmed as a configured origin of this watch. Do not describe this run as an integration.";
   return { verified, origin: originLabel, originEmitter: originLog ? getAddress(originLog.address) : undefined, rows, notice };
 }

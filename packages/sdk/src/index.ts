@@ -2,11 +2,11 @@
  * @wrackline/sdk
  *
  * Slices over testnet contracts, plus the shared pieces:
- *   - wrackline : release. Commit, watch, release, reclaim, diagnose, verify. (Exported flat at the root and as `wrackline`.)
- *   - breaker   : freeze. A decision or a detection on one chain freezes guarded contracts on another.
- *   - clearing  : net. Reactive multilateral clearing: register, close, net, settle only the net.
- *   - talos     : the recoverability slice. Escrow a saga, forward part, unwind the rest.
- *   - cleara    : the settlement adapter of the owner's Cleara (source chain only). Not the same as `clearing`.
+ *   - wrackline  : release. Commit, watch, release, reclaim, diagnose, verify. (Exported flat at the root and as `wrackline`.)
+ *   - breaker    : freeze. A decision or a detection on one chain freezes guarded contracts on another.
+ *   - clearing   : net. Reactive multilateral clearing: register, close, net, settle only the net.
+ *   - settlement : the settlement origin (SettlementDesk, Ethereum Sepolia): settle an obligation, emit SettlementExecuted.
+ *   - saga       : the saga origin (SagaDesk, Base Sepolia): open a saga, end it as recovered or rolled back.
  *
  * The SDK never creates a wallet and never reads a private key. Anything that must be signed is returned as an unsigned
  * PreparedTx. To write, sign it yourself and pass the signed bytes to sendSignedTransaction, which broadcasts only
@@ -33,10 +33,10 @@ export * from "./reactive.js";
 export * from "./monitor.js";
 /** The release slice as a namespace, for symmetry with the others. The same functions are exported at the root. */
 export * as wrackline from "./wrackline.js";
-/** The Talos recoverability slice. */
-export * as talos from "./talos.js";
-/** The Cleara settlement-adapter slice (source chain only; not Cleara's clearing engine). */
-export * as cleara from "./cleara.js";
+/** The saga origin slice (SagaDesk on Base Sepolia). */
+export * as saga from "./saga.js";
+/** The settlement origin slice (SettlementDesk on Ethereum Sepolia). */
+export * as settlement from "./settlement.js";
 /** The cross-chain circuit-breaker slice. */
 export * as breaker from "./breaker.js";
 /** The reactive multilateral clearing slice. */

@@ -69,7 +69,7 @@ describe("offline routes", () => {
     expect(j.result.transactions).toHaveLength(2);
     expect(j.result.transactions[1].description).toMatch(/BEFORE THE EVENT/);
     // requiredTopic0 by name, and a missing sponsor is the caller's 400.
-    const only: any = await (await post("/v1/prepare/commit", { ...body, requiredTopic0: "talosSagaRecovered" })).json();
+    const only: any = await (await post("/v1/prepare/commit", { ...body, requiredTopic0: "sagaRecovered" })).json();
     expect(only.result.requiredTopic0).toBe("0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0");
     expect(only.result.commitmentId).not.toBe(j.result.commitmentId);
     const { sponsor: _s, ...noSponsor } = body;
@@ -381,7 +381,7 @@ describe("simulate and transaction status", () => {
 describe("live write-adjacent reads (public RPC, nothing is sent)", () => {
   withRun("reclaimed")("simulate decodes a real revert: reclaiming an already-reclaimed commitment is NotFunded(.., 3)", async () => {
     const r = LIVE_RUNS.reclaimed!;
-    const id = commitmentIdOf(11155111, DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, clearaObligationKey(r.label), r.sponsor, r.requiredTopic0);
+    const id = commitmentIdOf(11155111, DEPLOYMENTS.live.sepolia.settlementDesk, clearaObligationKey(r.label), r.sponsor, r.requiredTopic0);
     for (const from of [r.sponsor, "0x1d771Ec828755949f4D3701647667F1F17051239"]) {
       // Status is checked before the sponsor, so every caller sees NotFunded for a reclaimed commitment.
       const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from, to: GATE, data: prepareReclaim(GATE, id).data })).json();
@@ -394,7 +394,7 @@ describe("live write-adjacent reads (public RPC, nothing is sent)", () => {
   });
   withRun("talos")("simulate decodes a real release revert: releasing an already-released commitment is NotFunded(.., 2)", async () => {
     const r = LIVE_RUNS.talos!;
-    const id = commitmentIdOf(84532, DEPLOYMENTS.live.baseSepolia.talosSagaVault, talosSagaKey(r.label), r.sponsor, r.requiredTopic0);
+    const id = commitmentIdOf(84532, DEPLOYMENTS.live.baseSepolia.sagaDesk, talosSagaKey(r.label), r.sponsor, r.requiredTopic0);
     const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from: r.sponsor, to: GATE, data: prepareRelease(GATE, id, ("0x" + "00".repeat(32)) as Hex).data })).json();
     expect(j.result.revert.name).toBe("NotFunded");
   });

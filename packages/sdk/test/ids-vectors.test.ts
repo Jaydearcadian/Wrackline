@@ -22,8 +22,8 @@ const KEY_VECTORS: [bigint, Address, Hex, Hex][] = [
 const COMMITMENT_VECTORS: [bigint, Address, Hex, Address, bigint, Hex][] = [
   [11155111n, CLEARA_ADAPTER, KEY_LIVE_1, SPONSOR, 0n, "0xa1249ba36648648cc3ea99b2e359d3ddefbe0fcb5e126abad3a3c17977437bde"],
   [11155111n, CLEARA_ADAPTER, KEY_LIVE_1, SPONSOR_2, 0n, "0x4ac36b0338026a74dd371ee6b834fe18b941292e810cf1fb369acf6ddecd7cca"],
-  [84532n, TALOS_VAULT, KEY_LIVE_2, SPONSOR, BigInt(TOPICS.talosSagaRecovered), "0x5aee7245a2ba4864aa777eb6fd4f8ea2a1e3954e62c5c695be2ba5995b5b933e"],
-  [84532n, TALOS_VAULT, KEY_LIVE_2, SPONSOR, BigInt(TOPICS.talosSagaRolledBack), "0x36e994d0d4f11fce49607d5e01e06865bc9de721f79f7547d2acefc9e0155b92"],
+  [84532n, TALOS_VAULT, KEY_LIVE_2, SPONSOR, BigInt(TOPICS.sagaRecovered), "0x5aee7245a2ba4864aa777eb6fd4f8ea2a1e3954e62c5c695be2ba5995b5b933e"],
+  [84532n, TALOS_VAULT, KEY_LIVE_2, SPONSOR, BigInt(TOPICS.sagaRolledBack), "0x36e994d0d4f11fce49607d5e01e06865bc9de721f79f7547d2acefc9e0155b92"],
   [84532n, TALOS_VAULT, KEY_LIVE_2, SPONSOR, 0n, "0x6b4078e47f789cbf54fd8f4875c8119029f40a9fbe292e66d3bd87b9304dc526"],
 ];
 
@@ -44,7 +44,7 @@ describe("keyIdOf and commitmentIdOf equal WracklineGate's (fixed vectors, also 
   it("commitmentIdOf: sponsor-bound and outcome-bound", () => {
     for (const [chain, origin, key, sponsor, topic, want] of COMMITMENT_VECTORS) expect(commitmentIdOf(chain, origin, key, sponsor, topic)).toBe(want);
     // The topic may be given as the 32-byte hex the TOPICS table holds.
-    expect(commitmentIdOf(84532n, TALOS_VAULT, KEY_LIVE_2, SPONSOR, TOPICS.talosSagaRecovered)).toBe(COMMITMENT_VECTORS[2]![5]);
+    expect(commitmentIdOf(84532n, TALOS_VAULT, KEY_LIVE_2, SPONSOR, TOPICS.sagaRecovered)).toBe(COMMITMENT_VECTORS[2]![5]);
     // Lower-case sponsor spelling is the same address.
     expect(commitmentIdOf(11155111n, CLEARA_ADAPTER, KEY_LIVE_1, SPONSOR.toLowerCase() as Address)).toBe(COMMITMENT_VECTORS[0]![5]);
   });

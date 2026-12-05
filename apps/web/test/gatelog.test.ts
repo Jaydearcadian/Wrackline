@@ -13,7 +13,7 @@ const GATE = DEPLOYMENTS.live.baseSepolia.gate;
 const ME = "0x1d771Ec828755949f4D3701647667F1F17051239" as Address;
 const BOB = "0x000000000000000000000000000000000000B0b0" as Address;
 const pad = (a: string) => `0x${a.slice(2).toLowerCase().padStart(64, "0")}` as Hex;
-const ORIGIN = DEPLOYMENTS.live.sepolia.clearaSettlementAdapter;
+const ORIGIN = DEPLOYMENTS.live.sepolia.settlementDesk;
 const KEY = keccak256(toHex("run-1"));
 const KEYID = keyIdOf(11155111n, ORIGIN, KEY);
 
@@ -23,14 +23,14 @@ function committedLog(id: Hex, block: bigint, logIndex = 0, reclaimAfter = 2_000
     topics: [TOPICS.committed, id, pad(ME), pad(BOB)],
     data: encodeAbiParameters(
       [{ type: "uint256" }, { type: "address" }, { type: "bytes32" }, { type: "address" }, { type: "uint128" }, { type: "uint128" }, { type: "uint64" }, { type: "uint256" }],
-      [11155111n, ORIGIN, KEY, DEPLOYMENTS.live.baseSepolia.talosTestUsdc, 5_000_000n, 0n, reclaimAfter, 0n],
+      [11155111n, ORIGIN, KEY, DEPLOYMENTS.live.baseSepolia.testUsd, 5_000_000n, 0n, reclaimAfter, 0n],
     ),
   };
 }
 function provenLog(block: bigint, eventId: Hex = keccak256(toHex("ev"))) {
   return {
     address: GATE, blockNumber: block, logIndex: 0, transactionHash: keccak256(toHex(`p${block}`)),
-    topics: [TOPICS.proven, eventId, KEYID, TOPICS.clearaSettlementExecuted],
+    topics: [TOPICS.proven, eventId, KEYID, TOPICS.settlementExecuted],
     data: encodeAbiParameters([{ type: "uint256" }, { type: "bytes32" }], [7n, keccak256(toHex("origin"))]),
   };
 }
@@ -38,7 +38,7 @@ function wracklinedLog(id: Hex, block: bigint) {
   return {
     address: GATE, blockNumber: block, logIndex: 1, transactionHash: keccak256(toHex(`w${block}`)),
     topics: [TOPICS.wracklined, id, keccak256(toHex("ev")), pad(BOB)],
-    data: encodeAbiParameters([{ type: "address" }, { type: "uint128" }, { type: "uint256" }, { type: "bytes32" }, { type: "bool" }], [DEPLOYMENTS.live.baseSepolia.talosTestUsdc, 5_000_000n, 7n, keccak256(toHex("origin")), true]),
+    data: encodeAbiParameters([{ type: "address" }, { type: "uint128" }, { type: "uint256" }, { type: "bytes32" }, { type: "bool" }], [DEPLOYMENTS.live.baseSepolia.testUsd, 5_000_000n, 7n, keccak256(toHex("origin")), true]),
   };
 }
 

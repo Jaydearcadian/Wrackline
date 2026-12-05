@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   type Clients, type Address, type Hex, LIMITS, diagnoseWatch, getCommitment, getGateState, getWatchState, verifyRun, findWracklined,
-  talos, cleara, breaker, clearing, monitorAll, simulateTransaction, sendSignedTransaction, getTransactionStatus, RelayRejected, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, clearaObligationKey, talosSagaKey, commitmentIdOf,
+  saga, settlement, obligationIdOf, sagaIdOf, breaker, clearing, monitorAll, simulateTransaction, sendSignedTransaction, getTransactionStatus, RelayRejected, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, commitmentIdOf,
   keyIdOf, getCommitmentById, getProof, checkRelease, findProof, prepareRelease, outcomeLabel, TOPICS,
 } from "@wrackline/sdk";
 import { toJson } from "./serialize.js";
@@ -29,12 +29,12 @@ const uint = uintBits(256);
 const uint128 = uintBits(128);
 const uint64 = uintBits(64);
 const chainIdNumber = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-/** Which origin event may release a commitment: a name for the watched Talos outcomes, "any", or a raw 32-byte topic0. */
+/** Which origin event may release a commitment: a name for the watched saga outcomes, "any", or a raw 32-byte topic0. */
 const outcome = z
-  .union([z.enum(["any", "talosSagaRecovered", "talosSagaRolledBack", "clearaSettlementExecuted"]), bytes32])
-  .describe("Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'talosSagaRecovered', 'talosSagaRolledBack', 'clearaSettlementExecuted', or a raw 32-byte topic0.");
+  .union([z.enum(["any", "sagaRecovered", "sagaRolledBack", "settlementExecuted"]), bytes32])
+  .describe("Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'sagaRecovered', 'sagaRolledBack', 'settlementExecuted', or a raw 32-byte topic0.");
 const topicOf = (o: string | undefined): Hex =>
-  !o || o === "any" ? (("0x" + "00".repeat(32)) as Hex) : o.startsWith("0x") ? (o as Hex) : TOPICS[o as "talosSagaRecovered" | "talosSagaRolledBack" | "clearaSettlementExecuted"];
+  !o || o === "any" ? (("0x" + "00".repeat(32)) as Hex) : o.startsWith("0x") ? (o as Hex) : TOPICS[o as "sagaRecovered" | "sagaRolledBack" | "settlementExecuted"];
 const originChain = z.enum(["sepolia", "baseSepolia"]);
 
 export interface ToolDef {
@@ -65,7 +65,7 @@ const DEFS: Def[] = [
     title: "Live deployments",
     kind: "read",
     description:
-      "Return the addresses of the live testnet deployments (Wrackline watch and gate, the Cleara settlement adapter, the Talos vault, the Reactive infrastructure). All testnet, unaudited. The Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent systems.",
+      "Return the addresses of the live testnet deployments (Wrackline watch and gate, the SettlementDesk and SagaDesk origins, TestUSD, the Reactive infrastructure). All testnet, unaudited. The origins are Wrackline's own demo contracts, deployed and driven by the same operator, so they are not independent.",
     input: {},
     run: async (_c, _a, ctx) => withLimits(ctx.deployments),
   },
@@ -104,7 +104,7 @@ const DEFS: Def[] = [
     title: "Read a commitment",
     kind: "read",
     description:
-      "Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a Cleara obligationId or a Talos sagaId) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `label` plus `origin` derive the key with the repo's convention. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.",
+      "Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `origin`, `label` and `party` (the debtor or agent) derive the key the way the desk does. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.",
     input: {
       gate: address.optional(),
       commitmentId: bytes32.optional(),
@@ -113,20 +113,24 @@ const DEFS: Def[] = [
       key: bytes32.optional(),
       sponsor: address.optional().describe("The account that sent commit. Needed unless commitmentId is given."),
       requiredTopic0: outcome.optional(),
-      origin: z.enum(["cleara", "talos"]).optional().describe("With `label`: derive the key as the repo's origins.sh does."),
-      label: z.string().min(1).max(64).optional(),
+      origin: z.enum(["settlement", "saga"]).optional().describe("With `label` and `party`: derive the key as SettlementDesk.obligationIdOf / SagaDesk.sagaIdOf do."),
+      label: z.string().min(1).max(31).optional(),
+      party: address.optional().describe("The debtor (settlement) or agent (saga) that settles or ends it."),
     },
-    run: async (c, a: { gate?: string; commitmentId?: string; originChainId?: number; originContract?: string; key?: string; sponsor?: string; requiredTopic0?: string; origin?: "cleara" | "talos"; label?: string }, ctx) => {
+    run: async (c, a: { gate?: string; commitmentId?: string; originChainId?: number; originContract?: string; key?: string; sponsor?: string; requiredTopic0?: string; origin?: "settlement" | "saga"; label?: string; party?: string }, ctx) => {
       const L = ctx.deployments.live;
       const gate = (a.gate ?? need(L?.baseSepolia?.gate, "gate")) as Address;
       if (a.commitmentId) return withLimits(await getCommitmentById(c, gate, a.commitmentId as Hex));
       let originChainId = a.originChainId, originContract = a.originContract as Address | undefined, key = a.key as Hex | undefined;
       if (a.label && a.origin) {
-        key = a.origin === "cleara" ? clearaObligationKey(a.label) : talosSagaKey(a.label);
-        originChainId ??= a.origin === "cleara" ? 11155111 : 84532;
-        originContract ??= a.origin === "cleara" ? need(L?.sepolia?.clearaSettlementAdapter, "Cleara adapter") : need(L?.baseSepolia?.talosSagaVault, "Talos vault");
+        if (!a.party) throw new ToolInputError("With origin and label, provide party: the debtor (settlement) or agent (saga). Keys are bound to them.");
+        originChainId ??= a.origin === "settlement" ? 11155111 : 84532;
+        originContract ??= a.origin === "settlement" ? need(L?.sepolia?.settlementDesk, "SettlementDesk") : need(L?.baseSepolia?.sagaDesk, "SagaDesk");
+        key = a.origin === "settlement"
+          ? obligationIdOf({ desk: originContract, debtor: a.party as Address, label: a.label })
+          : sagaIdOf({ desk: originContract, agent: a.party as Address, label: a.label });
       }
-      if (!originChainId || !originContract || !key) throw new ToolInputError("Provide commitmentId, or originChainId, originContract, key and sponsor (or origin and label instead of the key).");
+      if (!originChainId || !originContract || !key) throw new ToolInputError("Provide commitmentId, or originChainId, originContract, key and sponsor (or origin, label and party instead of the key).");
       if (!a.sponsor) throw new ToolInputError("Provide sponsor: the account that sent commit. Commitment ids are bound to their sponsor.");
       return withLimits(await getCommitment(c, { gate, originChainId, originContract, key, sponsor: a.sponsor as Address, requiredTopic0: topicOf(a.requiredTopic0) }));
     },
@@ -136,7 +140,7 @@ const DEFS: Def[] = [
     title: "Verify an end-to-end run from chain state",
     kind: "read",
     description:
-      "Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, the CALLBACK tx on Base Sepolia (`destTx`, which carries the gate's Proven proof) and the RELEASE tx (`releaseTx`, which carries the Wracklined receipt and pays). Nothing you pass is trusted. Every hop is checked, including that the callback was a delivery through the callback proxy, that the proof's eventId and keyId recompute from the origin log, that the release used that proof, that the released commitment's id recomputes from the origin key and its recorded sponsor, and that the beneficiary's balance moved by exactly the payout in the release block. Without releaseTx the payout is UNVERIFIED. Anything it cannot confirm is UNVERIFIED, never OK. The REAL/MOCK origin label is derived from the origin log's emitter (a recorded live Cleara or Talos contract, or a configured origin of the watch), never from the caller; an emitter that is not a configured origin of the watch is a FAIL. Set mock=true if the origin was the mock emitter: it can only downgrade the label, and it is a FAIL if it contradicts a recorded live emitter.",
+      "Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, the CALLBACK tx on Base Sepolia (`destTx`, which carries the gate's Proven proof) and the RELEASE tx (`releaseTx`, which carries the Wracklined receipt and pays). Nothing you pass is trusted. Every hop is checked, including that the callback was a delivery through the callback proxy, that the proof's eventId and keyId recompute from the origin log, that the release used that proof, that the released commitment's id recomputes from the origin key and its recorded sponsor, and that the beneficiary's balance moved by exactly the payout in the release block. Without releaseTx the payout is UNVERIFIED. Anything it cannot confirm is UNVERIFIED, never OK. The REAL/MOCK origin label is derived from the origin log's emitter (a recorded SettlementDesk or SagaDesk, or a configured origin of the watch), never from the caller; an emitter that is not a configured origin of the watch is a FAIL. Set mock=true if the origin was the mock emitter: it can only downgrade the label, and it is a FAIL if it contradicts a recorded live emitter.",
     input: { originTx: bytes32, originChain, reactiveTx: bytes32, destTx: bytes32.describe("The callback delivery tx (Proven)."), releaseTx: bytes32.optional().describe("The release tx (Wracklined). Find it with wrackline_find_receipts."), gate: address.optional(), watch: address.optional(), mock: z.boolean().optional() },
     run: async (c, a: { originTx: string; originChain: "sepolia" | "baseSepolia"; reactiveTx: string; destTx: string; releaseTx?: string; gate?: string; watch?: string; mock?: boolean }, ctx) =>
       withLimits(await verifyRun(c, { originTx: a.originTx as Hex, originChain: a.originChain, reactiveTx: a.reactiveTx as Hex, destTx: a.destTx as Hex, releaseTx: a.releaseTx as Hex | undefined, gate: (a.gate ?? need(ctx.deployments.live?.baseSepolia?.gate, "gate")) as Address, watch: (a.watch ?? need(ctx.deployments.live?.lasna?.watch, "watch")) as Address, mock: a.mock, deployments: ctx.deployments })),
@@ -152,28 +156,29 @@ const DEFS: Def[] = [
       withLimits(await findWracklined(c, (a.gate ?? need(ctx.deployments.live?.baseSepolia?.gate, "gate")) as Address, { lookbackSeconds: a.lookbackSeconds, limit: a.limit, commitmentId: a.commitmentId as Hex | undefined, signal: ctx.signal })),
   },
   {
-    name: "talos_get_saga",
-    title: "Read a Talos saga (recoverability slice)",
+    name: "saga_get",
+    title: "Read a saga on the SagaDesk",
     kind: "read",
-    description: "Read a Talos saga: its state, the amounts escrowed, forwarded, charged as fees and still held, its deadline, and which event its terminal state emits. SagaRecovered and SagaRolledBack are watched by Wrackline. SagaContained is deliberately not.",
-    input: { vault: address.optional(), sagaId: bytes32.optional(), label: z.string().min(1).max(64).optional() },
-    run: async (c, a: { vault?: string; sagaId?: string; label?: string }, ctx) => {
-      const id = (a.sagaId ?? (a.label ? talosSagaKey(a.label) : undefined)) as Hex | undefined;
-      if (!id) throw new ToolInputError("Provide sagaId or label.");
-      return withLimits(await talos.getSaga(c, (a.vault ?? need(ctx.deployments.live?.baseSepolia?.talosSagaVault, "Talos vault")) as Address, id));
+    description: "Read a saga on Wrackline's SagaDesk (Base Sepolia): status (NONE, OPEN, COMPLETED, RECOVERED, ROLLED_BACK), agent, token, escrowed amount, deadline, and which watched event its end emitted (SagaRecovered or SagaRolledBack; a completed saga emits nothing watched). Identify it by sagaId, or by label and agent.",
+    input: { desk: address.optional(), sagaId: bytes32.optional(), label: z.string().min(1).max(31).optional(), agent: address.optional() },
+    run: async (c, a: { desk?: string; sagaId?: string; label?: string; agent?: string }, ctx) => {
+      const desk = (a.desk ?? need(ctx.deployments.live?.baseSepolia?.sagaDesk, "SagaDesk")) as Address;
+      const id = (a.sagaId ?? (a.label && a.agent ? sagaIdOf({ desk, agent: a.agent as Address, label: a.label }) : undefined)) as Hex | undefined;
+      if (!id) throw new ToolInputError("Provide sagaId, or label and agent.");
+      return withLimits(await saga.getSaga(c, desk, id));
     },
   },
   {
-    name: "cleara_get_authorization",
-    title: "Read a Cleara settlement authorization (settlement slice)",
+    name: "settlement_get_obligation",
+    title: "Read an obligation on the SettlementDesk",
     kind: "read",
-    description:
-      "Read a settlement authorization on Cleara's source-chain adapter (Ethereum Sepolia): status (NONE, AUTHORIZED, CONSUMED, CANCELLED), parties, token, amount in the token's own units (18 decimals for the mock), expiry, and whether it can be executed now. SCOPE: this is the settlement adapter only. Cleara's clearing engine, which nets reciprocal obligations, is on Creditcoin and is not covered.",
-    input: { adapter: address.optional(), obligationId: bytes32.optional(), label: z.string().min(1).max(64).optional() },
-    run: async (c, a: { adapter?: string; obligationId?: string; label?: string }, ctx) => {
-      const id = (a.obligationId ?? (a.label ? clearaObligationKey(a.label) : undefined)) as Hex | undefined;
-      if (!id) throw new ToolInputError("Provide obligationId or label.");
-      return withLimits(await cleara.getAuthorization(c, (a.adapter ?? need(ctx.deployments.live?.sepolia?.clearaSettlementAdapter, "Cleara adapter")) as Address, id));
+    description: "Read whether an obligation on Wrackline's SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label and debtor (ids are derived from the debtor, so only that debtor can settle it).",
+    input: { desk: address.optional(), obligationId: bytes32.optional(), label: z.string().min(1).max(31).optional(), debtor: address.optional() },
+    run: async (c, a: { desk?: string; obligationId?: string; label?: string; debtor?: string }, ctx) => {
+      const desk = (a.desk ?? need(ctx.deployments.live?.sepolia?.settlementDesk, "SettlementDesk")) as Address;
+      const id = (a.obligationId ?? (a.label && a.debtor ? obligationIdOf({ desk, debtor: a.debtor as Address, label: a.label }) : undefined)) as Hex | undefined;
+      if (!id) throw new ToolInputError("Provide obligationId, or label and debtor.");
+      return withLimits(await settlement.getObligation(c, desk, id));
     },
   },
   {
@@ -417,7 +422,7 @@ const DEFS: Def[] = [
     run: async (_c, a: { action: "deposit" | "withdraw"; amount: string; vault?: string; token?: string }, ctx) => {
       const v = (a.vault ?? need(ctx.deployments.clearing?.baseSepolia.vault, "settlement vault")) as Address;
       return withLimits(a.action === "deposit"
-        ? checkTargets(ctx, clearing.prepareSettlementDeposit(v, (a.token ?? need(ctx.deployments.live?.baseSepolia?.talosTestUsdc, "token")) as Address, BigInt(a.amount)))
+        ? checkTargets(ctx, clearing.prepareSettlementDeposit(v, (a.token ?? need(ctx.deployments.live?.baseSepolia?.testUsd, "token")) as Address, BigInt(a.amount)))
         : checkTargets(ctx, clearing.prepareSettlementWithdraw(v, BigInt(a.amount))));
     },
   },
@@ -441,11 +446,11 @@ const DEFS: Def[] = [
     title: "Prepare an unsigned commit (approve + commit)",
     kind: "prepare",
     description:
-      "Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet, from `sponsor`: the returned commitmentId is bound to the sponsor and the required outcome, so a different sender creates a different commitment. COMMIT BEFORE THE ORIGIN EVENT: a proof recorded before the commit can never release it. `requiredTopic0` limits which origin event may release it (for a Talos saga, 'talosSagaRecovered' so a rolled-back saga cannot pay). `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay (at least 600 s). After the origin event's callback lands, someone must RELEASE it (wrackline_prepare_release).",
+      "Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet, from `sponsor`: the returned commitmentId is bound to the sponsor and the required outcome, so a different sender creates a different commitment. COMMIT BEFORE THE ORIGIN EVENT: a proof recorded before the commit can never release it. `requiredTopic0` limits which origin event may release it (for a saga, 'sagaRecovered' so a rolled-back saga cannot pay). `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay (at least 600 s). After the origin event's callback lands, someone must RELEASE it (wrackline_prepare_release).",
     input: {
       gate: address.optional(), originChainId: chainIdNumber, originContract: address, key: bytes32,
       sponsor: address.describe("The account that will sign and send the commit."), beneficiary: address,
-      token: address.optional().describe("Default: Talos' 6-decimal demo USDC on Base Sepolia."), amount: uint128, minOriginAmount: uint128.optional(), reclaimAfter: uint64,
+      token: address.optional().describe("Default: TestUSD (6 decimals) on Base Sepolia."), amount: uint128, minOriginAmount: uint128.optional(), reclaimAfter: uint64,
       requiredTopic0: outcome.optional(),
     },
     run: async (_c, a: { gate?: string; originChainId: number; originContract: string; key: string; sponsor: string; beneficiary: string; token?: string; amount: string; minOriginAmount?: string; reclaimAfter: string; requiredTopic0?: string }, ctx) => {
@@ -456,7 +461,7 @@ const DEFS: Def[] = [
         sponsor: a.sponsor, requiredTopic0: required, outcome: outcomeLabel(required),
         transactions: checkTargets(ctx, prepareCommit((a.gate ?? need(ctx.deployments.live?.baseSepolia?.gate, "gate")) as Address, {
           originChainId: a.originChainId, originContract: a.originContract as Address, key: a.key as Hex, sponsor: a.sponsor as Address, beneficiary: a.beneficiary as Address,
-          token: (a.token ?? need(ctx.deployments.live?.baseSepolia?.talosTestUsdc, "token")) as Address, amount: BigInt(a.amount), minOriginAmount: a.minOriginAmount ? BigInt(a.minOriginAmount) : 0n, reclaimAfter: BigInt(a.reclaimAfter), requiredTopic0: required,
+          token: (a.token ?? need(ctx.deployments.live?.baseSepolia?.testUsd, "token")) as Address, amount: BigInt(a.amount), minOriginAmount: a.minOriginAmount ? BigInt(a.minOriginAmount) : 0n, reclaimAfter: BigInt(a.reclaimAfter), requiredTopic0: required,
         })),
       });
     },
@@ -501,7 +506,7 @@ const DEFS: Def[] = [
     kind: "prepare",
     description: "Build the UNSIGNED claim transaction for a payout that could not be sent directly and was credited to escrow. Beneficiary only.",
     input: { gate: address.optional(), token: address.optional() },
-    run: async (_c, a: { gate?: string; token?: string }, ctx) => withLimits(checkTargets(ctx, prepareClaim((a.gate ?? need(ctx.deployments.live?.baseSepolia?.gate, "gate")) as Address, (a.token ?? need(ctx.deployments.live?.baseSepolia?.talosTestUsdc, "token")) as Address))),
+    run: async (_c, a: { gate?: string; token?: string }, ctx) => withLimits(checkTargets(ctx, prepareClaim((a.gate ?? need(ctx.deployments.live?.baseSepolia?.gate, "gate")) as Address, (a.token ?? need(ctx.deployments.live?.baseSepolia?.testUsd, "token")) as Address))),
   },
   {
     name: "wrackline_prepare_fund_watch",

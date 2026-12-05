@@ -33,7 +33,7 @@ function stub(s: Scenario = {}): Clients {
         case "active": return sc.active;
         case "gate": return sc.gate;
         case "originCount": return sc.originCount;
-        case "originAt": originAtCalls++; return { chainId: 11155111n, emitter: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, topic0: 1n, kind: 0, minOriginAmount: 0n };
+        case "originAt": originAtCalls++; return { chainId: 11155111n, emitter: DEPLOYMENTS.live.sepolia.settlementDesk, topic0: 1n, kind: 0, minOriginAmount: 0n };
         case "seen": return sc.seen;
         case "requested": return sc.requested;
         case "skippedUnrecognised": return sc.skippedUnrecognised;

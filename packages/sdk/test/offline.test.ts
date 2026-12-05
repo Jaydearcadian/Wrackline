@@ -6,7 +6,7 @@ import {
   prepareCommit, prepareRelease, checkRelease, outcomeLabel, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, abis, talos, cleara, CHAINS, chainKeyForId,
 } from "../src/index.js";
 
-const ADAPTER = DEPLOYMENTS.live.sepolia.clearaSettlementAdapter;
+const ADAPTER = DEPLOYMENTS.live.sepolia.settlementDesk;
 const SPONSOR = getAddress("0x1d771Ec828755949f4D3701647667F1F17051239");
 const wracklineGateAbi = abis.wracklineGateAbi;
 
@@ -21,7 +21,7 @@ describe("ids: must equal the contracts' own functions", () => {
   it("keyIdOf for run 2 (Talos)", () => {
     const key = talosSagaKey("live-2");
     expect(key).toBe("0xf8e33a0873b80bde955b25966ee24d19e8ab1fc08b19077fc114e80003773e59");
-    expect(keyIdOf(84532, DEPLOYMENTS.live.baseSepolia.talosSagaVault, key)).toBe("0xc13a707c276d0159dd3e8687efe7aac68b32e2da8465872a89ab1d76902cfe11");
+    expect(keyIdOf(84532, DEPLOYMENTS.live.baseSepolia.sagaDesk, key)).toBe("0xc13a707c276d0159dd3e8687efe7aac68b32e2da8465872a89ab1d76902cfe11");
   });
   it("keyIdOf for the failure-demo keys", () => {
     expect(keyIdOf(11155111, ADAPTER, clearaObligationKey("fail-1"))).toBe("0xd15ac1bcb72de42bfcc9da97bb8510ea2a55620199ab4964ea8e2f9862de0adc");
@@ -34,7 +34,7 @@ describe("ids: must equal the contracts' own functions", () => {
     expect(commitmentIdOf(11155111, DEPLOYMENTS.live.baseSepolia.gate, k, SPONSOR)).not.toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, clearaObligationKey("y"), SPONSOR)).not.toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, k, getAddress("0x2E882fD939866A5Af5e4812758778f2f28162340"))).not.toBe(base);
-    expect(commitmentIdOf(11155111, ADAPTER, k, SPONSOR, TOPICS.clearaSettlementExecuted)).not.toBe(base);
+    expect(commitmentIdOf(11155111, ADAPTER, k, SPONSOR, TOPICS.settlementExecuted)).not.toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, k, SPONSOR, 0n)).toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, k, SPONSOR, "0x0")).toBe(base);
   });
@@ -53,9 +53,9 @@ describe("ids: must equal the contracts' own functions", () => {
 
 describe("event topics: derived from signatures, and equal to the values read from deployed bytecode", () => {
   it("matches the constants proven on-chain", () => {
-    expect(TOPICS.clearaSettlementExecuted).toBe("0xd06c6eeb166f822ee6f48c5e36bd18923d0b6ce76b09affc5c5c21cf5b132752");
-    expect(TOPICS.talosSagaRecovered).toBe("0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0");
-    expect(TOPICS.talosSagaRolledBack).toBe("0x625b63217b89beb8b9ddf01a63ef73f3febaa093453b1ac64399e340ba6d8796");
+    expect(TOPICS.settlementExecuted).toBe("0xd06c6eeb166f822ee6f48c5e36bd18923d0b6ce76b09affc5c5c21cf5b132752");
+    expect(TOPICS.sagaRecovered).toBe("0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0");
+    expect(TOPICS.sagaRolledBack).toBe("0x625b63217b89beb8b9ddf01a63ef73f3febaa093453b1ac64399e340ba6d8796");
     expect(TOPICS.wracklined).toBe("0x2e4d0c4c73daecb6bf1dbbfadac859d8a3d5db01ebe58c617c7804c5cda1a070");
   });
   it("the gate's new events: Proven (callback tx) and Committed with requiredTopic0 (values from `cast keccak`)", () => {
@@ -68,10 +68,10 @@ describe("event topics: derived from signatures, and equal to the values read fr
   });
   it("SagaContained is deliberately not watched", () => {
     expect(WATCHED_ORIGIN_TOPICS).toHaveLength(3);
-    expect(WATCHED_ORIGIN_TOPICS).not.toContain(TOPICS.talosSagaContained);
+    expect(WATCHED_ORIGIN_TOPICS).not.toContain(TOPICS.sagaContained);
   });
   it("signature strings match what the contracts declare", () => {
-    expect(keccak256(toHex(EVENT_SIGNATURES.clearaSettlementExecuted))).toBe(TOPICS.clearaSettlementExecuted);
+    expect(keccak256(toHex(EVENT_SIGNATURES.settlementExecuted))).toBe(TOPICS.settlementExecuted);
   });
 });
 
@@ -86,7 +86,7 @@ describe("prepared transactions are unsigned, well-formed and honest", () => {
   const gate = DEPLOYMENTS.live.baseSepolia.gate;
   const params = {
     originChainId: 11155111, originContract: ADAPTER, key: clearaObligationKey("t"), sponsor: SPONSOR, beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"),
-    token: DEPLOYMENTS.live.baseSepolia.talosTestUsdc, amount: 1_500_000n, reclaimAfter: 1_800_000_000n,
+    token: DEPLOYMENTS.live.baseSepolia.testUsd, amount: 1_500_000n, reclaimAfter: 1_800_000_000n,
   };
   it("prepareCommit returns approve then commit, targeting the right contracts, with value 0", () => {
     const [approve, commit] = prepareCommit(gate, params);
@@ -103,11 +103,11 @@ describe("prepared transactions are unsigned, well-formed and honest", () => {
     expect(arg.requiredTopic0).toBe(0n);
   });
   it("prepareCommit carries requiredTopic0 and names the sponsor-bound id and the outcome", () => {
-    const [, commit] = prepareCommit(gate, { ...params, requiredTopic0: TOPICS.talosSagaRecovered });
+    const [, commit] = prepareCommit(gate, { ...params, requiredTopic0: TOPICS.sagaRecovered });
     const arg = (decodeFunctionData({ abi: wracklineGateAbi, data: commit!.data }).args as readonly [Record<string, unknown>])[0];
-    expect(arg.requiredTopic0).toBe(BigInt(TOPICS.talosSagaRecovered));
-    const id = commitmentIdOf(11155111, ADAPTER, params.key, SPONSOR, TOPICS.talosSagaRecovered);
-    expect(commitmentIdForParams({ ...params, requiredTopic0: TOPICS.talosSagaRecovered })).toBe(id);
+    expect(arg.requiredTopic0).toBe(BigInt(TOPICS.sagaRecovered));
+    const id = commitmentIdOf(11155111, ADAPTER, params.key, SPONSOR, TOPICS.sagaRecovered);
+    expect(commitmentIdForParams({ ...params, requiredTopic0: TOPICS.sagaRecovered })).toBe(id);
     expect(commit!.description).toContain(id);
     expect(commit!.description).toContain(SPONSOR);
     expect(commit!.description).toMatch(/SagaRecovered only/);
@@ -160,7 +160,7 @@ describe("Cleara EIP-712 authorization", () => {
   const auth = {
     obligationId: clearaObligationKey("sig-test"), settlementId: keccak256(toHex("s")), residualId: keccak256(toHex("r")),
     debtor: getAddress("0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e"), creditor: getAddress("0x2f3c23A2360d136Fb8C06C8133774e54172cd853"),
-    assetClassId: keccak256(toHex("USD")), token: DEPLOYMENTS.live.sepolia.clearaMockToken, amount: 340_000n * 10n ** 18n, expiresAt: 1_800_000_000n,
+    assetClassId: keccak256(toHex("USD")), token: DEPLOYMENTS.live.sepolia.testUsd, amount: 340_000n * 10n ** 18n, expiresAt: 1_800_000_000n,
   };
   it("a signature recovers to the signer, and not to anyone else", async () => {
     const sig = await cleara.signAuthorization(signer, ADAPTER, auth);
@@ -169,7 +169,7 @@ describe("Cleara EIP-712 authorization", () => {
     expect(await cleara.recoverAuthorizationSigner(ADAPTER, tampered, sig)).not.toBe(signer.address);
   });
   it("the domain is bound to the adapter address and the chain", () => {
-    expect(cleara.authorizationDigest(ADAPTER, auth)).not.toBe(cleara.authorizationDigest(DEPLOYMENTS.preExisting.sepolia.clearaSettlementAdapter, auth));
+    expect(cleara.authorizationDigest(ADAPTER, auth)).not.toBe(cleara.authorizationDigest(DEPLOYMENTS.preExisting.sepolia.settlementDesk, auth));
     expect(cleara.authorizationDigest(ADAPTER, auth, 1)).not.toBe(cleara.authorizationDigest(ADAPTER, auth, 11155111));
   });
 });
@@ -201,7 +201,7 @@ describe("chains and limits", () => {
 describe("checkRelease mirrors WracklineGate.release, check by check and in order", () => {
   const keyId = keyIdOf(11155111, ADAPTER, clearaObligationKey("r"));
   const c = { status: "Funded" as const, keyId, requiredTopic0: "0x" + "00".repeat(32) as `0x${string}`, createdSeq: 5n, minOriginAmount: 10n };
-  const p = { exists: true, keyId, topic0: TOPICS.talosSagaRecovered, seq: 6n, originAmount: 10n };
+  const p = { exists: true, keyId, topic0: TOPICS.sagaRecovered, seq: 6n, originAmount: 10n };
   const codes = (x: ReturnType<typeof checkRelease>) => x.blockers.map((b) => b.code);
   it("a later proof for the same key with enough amount releases; any outcome is accepted when requiredTopic0 is 0", () => {
     expect(checkRelease(c, p)).toEqual({ ok: true, blockers: [] });
@@ -210,8 +210,8 @@ describe("checkRelease mirrors WracklineGate.release, check by check and in orde
     expect(codes(checkRelease({ ...c, status: "Released" }, p))).toEqual(["NotFunded"]);
     expect(codes(checkRelease(c, { ...p, exists: false }))).toEqual(["NotProven"]);
     expect(codes(checkRelease(c, { ...p, keyId: keyIdOf(1, ADAPTER, clearaObligationKey("r")) }))).toEqual(["WrongKey"]);
-    expect(codes(checkRelease({ ...c, requiredTopic0: TOPICS.talosSagaRolledBack }, p))).toEqual(["WrongOutcome"]);
-    expect(codes(checkRelease({ ...c, requiredTopic0: TOPICS.talosSagaRecovered }, p))).toEqual([]);
+    expect(codes(checkRelease({ ...c, requiredTopic0: TOPICS.sagaRolledBack }, p))).toEqual(["WrongOutcome"]);
+    expect(codes(checkRelease({ ...c, requiredTopic0: TOPICS.sagaRecovered }, p))).toEqual([]);
     expect(codes(checkRelease(c, { ...p, seq: 4n }))).toEqual(["ProvenBeforeCommit"]);
     expect(codes(checkRelease(c, { ...p, originAmount: 9n }))).toEqual(["BelowMinimum"]);
   });

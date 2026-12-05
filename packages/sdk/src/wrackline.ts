@@ -61,8 +61,8 @@ export interface Commitment {
 }
 
 /**
- * Read one commitment from the gate by its origin key and sponsor. `key` is the origin event's topic1: a Cleara
- * obligationId or a Talos sagaId. `sponsor` is the account that sent `commit`; `requiredTopic0` is what it committed
+ * Read one commitment from the gate by its origin key and sponsor. `key` is the origin event's topic1: a SettlementDesk
+ * obligation id or a SagaDesk saga id. `sponsor` is the account that sent `commit`; `requiredTopic0` is what it committed
  * with (default 0, any outcome).
  */
 export async function getCommitment(
@@ -385,7 +385,7 @@ export async function diagnoseWatch(clients: Clients, watch: Address, gate?: Add
 export interface CommitParams {
   originChainId: number | bigint;
   originContract: Address;
-  /** The origin event's topic1: a Cleara obligationId or a Talos sagaId. */
+  /** The origin event's topic1: a SettlementDesk obligation id or a SagaDesk saga id. */
   key: Hex;
   /**
    * The account that will SIGN and send the commit (the connected wallet). The gate binds the commitment id to it, so a
@@ -401,7 +401,7 @@ export interface CommitParams {
   /** Unix seconds. Must be at least now + the gate's MIN_RECLAIM_DELAY, or the commit reverts. */
   reclaimAfter: bigint;
   /**
-   * Only this origin event signature may release the commitment, for example `TOPICS.talosSagaRecovered` so a rolled-back
+   * Only this origin event signature may release the commitment, for example `TOPICS.sagaRecovered` so a rolled-back
    * saga cannot pay. 0 (default) accepts any event the watch delivers for the key.
    */
   requiredTopic0?: bigint | Hex;
@@ -414,9 +414,9 @@ const UINT64_MAX = 2n ** 64n - 1n;
 export function outcomeLabel(topic0: Hex | bigint): string {
   const t = typeof topic0 === "bigint" ? topicHex(topic0) : (topic0.toLowerCase() as Hex);
   if (BigInt(t) === 0n) return "any watched event for the key";
-  if (t === TOPICS.talosSagaRecovered) return "Talos SagaRecovered only";
-  if (t === TOPICS.talosSagaRolledBack) return "Talos SagaRolledBack only";
-  if (t === TOPICS.clearaSettlementExecuted) return "Cleara SettlementExecuted only";
+  if (t === TOPICS.sagaRecovered) return "SagaRecovered only";
+  if (t === TOPICS.sagaRolledBack) return "SagaRolledBack only";
+  if (t === TOPICS.settlementExecuted) return "SettlementExecuted only";
   return `only events with topic0 ${t}`;
 }
 

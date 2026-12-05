@@ -17,20 +17,20 @@ import { Stepper } from "./Stepper";
 import { GATE, keyFor, MAX_GATE_TOP_UP, OUTCOMES, outcomeFor, rememberId, TOKEN, WATCH, type OutcomeKey } from "./shared";
 import { commitSnippet } from "./snippets";
 
-type Source = "cleara" | "talos";
+type Source = "settlement" | "saga";
 /** Extra minutes on top of the gate's minimum reclaim delay: inclusion takes a few seconds, and clocks drift. */
 export const RECLAIM_MARGIN_MINUTES = 5;
 
-/** Pick the watched origin for a source: Cleara is kind 1; Talos is kind 2 or 3 (one vault, two outcomes). */
+/** Pick the watched origin for a source: a settlement is kind 1; a saga is kind 2 or 3 (one desk, two outcomes). */
 export function originFor(origins: WatchOriginInfo[], source: Source): WatchOriginInfo | undefined {
-  return origins.find((o) => (source === "cleara" ? o.kind === 1 : o.kind === 2 || o.kind === 3));
+  return origins.find((o) => (source === "settlement" ? o.kind === 1 : o.kind === 2 || o.kind === 3));
 }
 
 /** The minimum reclaim time in minutes the form offers: the gate's delay rounded up, plus the margin. */
 export const minReclaimMinutes = (minDelaySeconds: bigint) => Math.ceil(Number(minDelaySeconds) / 60) + RECLAIM_MARGIN_MINUTES;
 
 export interface LockForm {
-  source: Source; keyMode: "label" | "raw"; key: string; toMe: boolean; beneficiary: string; amount: string; outcome: OutcomeKey; minutes: string;
+  source: Source; keyMode: "label" | "raw"; key: string; party: string; toMe: boolean; beneficiary: string; amount: string; outcome: OutcomeKey; minutes: string;
 }
 
 /** Build the commit parameters from the form. Throws InputError with a sentence for the first problem. */
@@ -44,8 +44,8 @@ export function lockParams(f: LockForm, ctx: { origins: WatchOriginInfo[]; accou
   if (mins > 5_256_000) throw new InputError("reclaim time: at most 10 years (5256000 minutes)");
   if (BigInt(mins * 60) < ctx.minDelay) throw new InputError(`reclaim time: at least ${fmtDuration(ctx.minDelay)} (the gate's minimum)`);
   return {
-    originChainId: o.chainId, originContract: o.emitter, key: keyFor(o, f.key), sponsor: ctx.account,
-    requiredTopic0: outcomeFor(o, f.source === "cleara" ? "any" : f.outcome),
+    originChainId: o.chainId, originContract: o.emitter, key: keyFor(o, f.key, f.keyMode === "label" ? (f.party.trim() ? parseAddress(f.party, "who settles it") : ctx.account) : undefined), sponsor: ctx.account,
+    requiredTopic0: outcomeFor(o, f.source === "settlement" ? "any" : f.outcome),
     beneficiary: f.toMe ? ctx.account : parseAddress(f.beneficiary, "beneficiary"),
     token: TOKEN, amount: parseAmount(f.amount, ctx.decimals),
     minOriginAmount: 0n,
@@ -65,7 +65,7 @@ export function LockPage() {
   const dec = token.data?.decimals ?? 6;
   const sym = token.data?.symbol ?? "tUSDC";
 
-  const [f, setF] = useState<LockForm>({ source: "cleara", keyMode: "label", key: "", toMe: true, beneficiary: "", amount: "1", outcome: "any", minutes: "" });
+  const [f, setF] = useState<LockForm>({ source: "settlement", keyMode: "label", key: "", party: "", toMe: true, beneficiary: "", amount: "1", outcome: "any", minutes: "" });
   const set = <K extends keyof LockForm>(k: K, v: LockForm[K]) => setF((p) => ({ ...p, [k]: v }));
   const [mint, setMint] = useState("100");
   const [locked, setLocked] = useState<Hex>();
@@ -78,7 +78,7 @@ export function LockPage() {
     if (!account) return { error: "Connect a wallet to see your commitment id: it includes your address." };
     try {
       const key = keyFor(origin, f.key);
-      const topic0 = outcomeFor(origin, f.source === "cleara" ? "any" : f.outcome);
+      const topic0 = outcomeFor(origin, f.source === "settlement" ? "any" : f.outcome);
       return { key, topic0, id: commitmentIdOf(origin.chainId, origin.emitter, key, account, topic0) };
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
@@ -99,19 +99,19 @@ export function LockPage() {
         <Card title="1. What to watch" className="form-card">
           <fieldset className="choices">
             <legend className="sr-only">Origin event</legend>
-            {(["cleara", "talos"] as const).map((s) => {
+            {(["settlement", "saga"] as const).map((s) => {
               const o = originFor(origins, s);
               const chain = o ? CHAIN_BY_ID[Number(o.chainId)]?.chain.name : undefined;
               return (
                 <label key={s} className={`choice${f.source === s ? " on" : ""}`}>
                   <input type="radio" name="source" value={s} checked={f.source === s} onChange={() => set("source", s)} />
-                  <span className="choice-title">{s === "cleara" ? "A Cleara settlement" : "A Talos saga"}</span>
-                  <span className="choice-sub">{s === "cleara" ? "SettlementExecuted on Ethereum Sepolia" : "SagaRecovered or SagaRolledBack on Base Sepolia"}{o ? ` · ${short(o.emitter)}${chain ? "" : ""}` : d ? " · not watched right now" : ""}</span>
+                  <span className="choice-title">{s === "settlement" ? "A settlement" : "A saga"}</span>
+                  <span className="choice-sub">{s === "settlement" ? "SettlementExecuted on Ethereum Sepolia" : "SagaRecovered or SagaRolledBack on Base Sepolia"}{o ? ` · ${short(o.emitter)}${chain ? "" : ""}` : d ? " · not watched right now" : ""}</span>
                 </label>
               );
             })}
           </fieldset>
-          {f.source === "talos" && (
+          {f.source === "saga" && (
             <Select label="Only if…" value={f.outcome} onChange={(v) => set("outcome", v)}
               options={(Object.keys(OUTCOMES) as OutcomeKey[]).map((k) => ({ value: k, label: OUTCOMES[k].label }))}
               hint="Part of the commitment id. A saga ends either recovered or rolled back, with the same key: choose which one pays." />
@@ -122,7 +122,8 @@ export function LockPage() {
           </div>
           <Field label={f.keyMode === "label" ? "Label" : "Key (bytes32)"} value={f.key} onChange={(v) => set("key", v)}
             placeholder={f.keyMode === "label" ? "for example run-42" : "0x…"}
-            hint={f.keyMode === "label" ? `Hashed the way origins/origins.sh does (${f.source === "cleara" ? "clearaObligationKey" : "talosSagaKey"}). Use the same label on the origin.` : "The origin event's topic1."} />
+            hint={f.keyMode === "label" ? `At most 31 characters. The key is derived the way the ${f.source === "settlement" ? "SettlementDesk" : "SagaDesk"} derives it, from this label and who settles it.` : "The origin event's topic1."} />
+          {f.keyMode === "label" && <Field label={f.source === "settlement" ? "Who settles it (the debtor)" : "Who runs the saga (the agent)"} value={f.party} onChange={(v) => set("party", v)} placeholder={account ?? "0x…"} hint="Only this address can produce the event. Default: you." />}
           {origin && f.key.trim() && "key" in preview && <p className="small muted">Key: <span className="mono break">{preview.key}</span></p>}
         </Card>
 
@@ -151,7 +152,7 @@ export function LockPage() {
         <KV rows={[
           ["Commitment id", "id" in preview ? <span className="mono small break" data-testid="commit-id">{preview.id}</span> : <span className="muted">{preview.error}</span>],
           ["Bound to", account ? <span className="mono">{short(account)} (you, the sponsor)</span> : <span className="muted">your address, once signed in</span>],
-          ["Released by", f.source === "cleara" ? "the Cleara settlement with this key" : OUTCOMES[f.outcome].label.toLowerCase()],
+          ["Released by", f.source === "settlement" ? "the settlement with this key" : OUTCOMES[f.outcome].label.toLowerCase()],
         ]} />
         <p className="small muted">Commit before the event: a proof recorded before this commit can never release it.</p>
         <TxRunner label="lock the payout (approve, then commit)"

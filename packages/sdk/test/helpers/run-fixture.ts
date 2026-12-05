@@ -35,17 +35,17 @@ export interface RunFixture {
 
 export function runFixture(o: RunFixture = {}) {
   const originTx = keccak256(toHex("origin")), reactiveTx = keccak256(toHex("reactive")), destTx = keccak256(toHex("dest")), releaseTx = keccak256(toHex("release"));
-  const W = D.live.lasna.watch, G = D.live.baseSepolia.gate, token = D.live.baseSepolia.talosTestUsdc, ben = addr(0xbe), sponsor = addr(0x5905);
-  const originLogs = o.originLogs ?? [{ address: D.live.sepolia.clearaSettlementAdapter, logIndex: 4 }];
+  const W = D.live.lasna.watch, G = D.live.baseSepolia.gate, token = D.live.baseSepolia.testUsd, ben = addr(0xbe), sponsor = addr(0x5905);
+  const originLogs = o.originLogs ?? [{ address: D.live.sepolia.settlementDesk, logIndex: 4 }];
   const m = originLogs[o.matchIndex ?? 0]!;
   const key = keccak256(toHex("k"));
   const eventId = eventIdOf(11155111, m.address, originTx, m.logIndex);
   const keyId = keyIdOf(11155111, m.address, key);
   const commitmentId = commitmentIdOf(11155111, m.address, key, sponsor, 0n);
-  const configured = o.configured ?? D.live.sepolia.clearaSettlementAdapter;
+  const configured = o.configured ?? D.live.sepolia.settlementDesk;
   const releaseBlock = o.releaseBlock ?? 21n;
 
-  const provenTopics = encodeEventTopics({ abi: [PROVEN_EVENT], eventName: "Proven", args: { eventId, keyId, topic0: BigInt(TOPICS.clearaSettlementExecuted) } });
+  const provenTopics = encodeEventTopics({ abi: [PROVEN_EVENT], eventName: "Proven", args: { eventId, keyId, topic0: BigInt(TOPICS.settlementExecuted) } });
   const provenData = encodeAbiParameters([{ type: "uint256" }, { type: "bytes32" }], [9n, originTx]);
   const recTopics = encodeEventTopics({ abi: [WRACKLINED_EVENT], eventName: "Wracklined", args: { commitmentId, eventId: o.releaseEventId ?? eventId, beneficiary: ben } });
   const recData = encodeAbiParameters([{ type: "address" }, { type: "uint128" }, { type: "uint256" }, { type: "bytes32" }, { type: "bool" }], [token, 7n, 9n, originTx, true]);
@@ -53,7 +53,7 @@ export function runFixture(o: RunFixture = {}) {
 
   const clients = {
     sepolia: {
-      getTransactionReceipt: async () => ({ status: "success", blockNumber: 10n, logs: originLogs.map((l) => ({ ...l, topics: [TOPICS.clearaSettlementExecuted, key], data: "0x" })) }),
+      getTransactionReceipt: async () => ({ status: "success", blockNumber: 10n, logs: originLogs.map((l) => ({ ...l, topics: [TOPICS.settlementExecuted, key], data: "0x" })) }),
     },
     lasna: {
       getTransactionReceipt: async () => ({ status: "success", logs: [{ address: W, topics: ["0x01"] }, { address: D.infrastructure.system, topics: sys }] }),
@@ -64,7 +64,7 @@ export function runFixture(o: RunFixture = {}) {
           case "active": return true;
           case "gate": return G;
           case "originCount": return 1n;
-          case "originAt": return { chainId: 11155111n, emitter: configured, topic0: BigInt(TOPICS.clearaSettlementExecuted), kind: 0, minOriginAmount: 0n };
+          case "originAt": return { chainId: 11155111n, emitter: configured, topic0: BigInt(TOPICS.settlementExecuted), kind: 0, minOriginAmount: 0n };
           default: return 0n;
         }
       },

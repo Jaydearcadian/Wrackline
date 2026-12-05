@@ -16,7 +16,7 @@ const withRun = <K extends keyof typeof LIVE_RUNS>(k: K) => (LIVE && LIVE_RUNS[k
 
 const L = DEPLOYMENTS.live;
 const clients = createClients();
-const ORIGIN = { sepolia: { chainId: 11155111, contract: L.sepolia.clearaSettlementAdapter, key: clearaObligationKey }, baseSepolia: { chainId: 84532, contract: L.baseSepolia.talosSagaVault, key: talosSagaKey } } as const;
+const ORIGIN = { sepolia: { chainId: 11155111, contract: L.sepolia.settlementDesk, key: clearaObligationKey }, baseSepolia: { chainId: 84532, contract: L.baseSepolia.sagaDesk, key: talosSagaKey } } as const;
 const runs: [string, "cleara" | "talos"][] = [["Cleara (Sepolia)", "cleara"], ["Talos (Base Sepolia)", "talos"]];
 
 d("gate and watch state (any healthy deployment)", () => {
@@ -32,8 +32,8 @@ d("gate and watch state (any healthy deployment)", () => {
     const w = await getWatchState(clients, L.lasna.watch);
     expect(w.active).toBe(true);
     expect(w.gate).toBe(L.baseSepolia.gate);
-    expect(w.origins.map((o) => o.topic0)).toEqual([TOPICS.clearaSettlementExecuted, TOPICS.talosSagaRecovered, TOPICS.talosSagaRolledBack]);
-    expect(w.origins[0]!.emitter).toBe(L.sepolia.clearaSettlementAdapter);
+    expect(w.origins.map((o) => o.topic0)).toEqual([TOPICS.settlementExecuted, TOPICS.sagaRecovered, TOPICS.sagaRolledBack]);
+    expect(w.origins[0]!.emitter).toBe(L.sepolia.settlementDesk);
     const c = w.counters;
     expect(c.seen).toBe(c.requested + c.skippedUnrecognised + c.skippedMalformed + c.skippedDust + c.skippedNoGate + c.skippedPaused);
     expect(w.debt).toBe(0n);
@@ -85,7 +85,7 @@ d("commitments and proofs of the recorded runs", () => {
   }
   withRun("reclaimed")("the reclaimed commitment reads Reclaimed, and an unknown one does not exist", async () => {
     const r = LIVE_RUNS.reclaimed!;
-    const base = { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.clearaSettlementAdapter };
+    const base = { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.settlementDesk };
     expect((await getCommitment(clients, { ...base, key: clearaObligationKey(r.label), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 })).status).toBe("Reclaimed");
     const none = await getCommitment(clients, { ...base, key: clearaObligationKey("never-created"), sponsor: r.sponsor });
     expect(none.exists).toBe(false);
@@ -140,7 +140,7 @@ d("verifyRun: Proven in the callback tx, Wracklined in the release tx", () => {
 // The origins are the owner's Cleara and Talos code; the audit did not change them and they were not redeployed.
 d("talos and cleara reads match the chain (origins unchanged by the audit)", () => {
   it("the live Talos saga from run 2 is RECOVERED with the documented accounting", async () => {
-    const s = await talos.getSaga(clients, L.baseSepolia.talosSagaVault, talosSagaKey("live-2"));
+    const s = await talos.getSaga(clients, L.baseSepolia.sagaDesk, talosSagaKey("live-2"));
     expect(s.state).toBe("RECOVERED");
     expect(s.emits).toBe("SagaRecovered");
     expect(s.reservedAmount).toBe(300_000_000n);
@@ -149,27 +149,27 @@ d("talos and cleara reads match the chain (origins unchanged by the audit)", () 
     expect(s.remainingAmount).toBe(0n);
   });
   it("an unknown saga does not exist", async () => {
-    expect((await talos.getSaga(clients, L.baseSepolia.talosSagaVault, talosSagaKey("nope"))).exists).toBe(false);
+    expect((await talos.getSaga(clients, L.baseSepolia.sagaDesk, talosSagaKey("nope"))).exists).toBe(false);
   });
   it("the Cleara authorization from run 1 is CONSUMED, and an unknown one is NONE", async () => {
-    const a = await cleara.getAuthorization(clients, L.sepolia.clearaSettlementAdapter, clearaObligationKey("live-1"));
+    const a = await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("live-1"));
     expect(a.status).toBe("CONSUMED");
     expect(a.amount).toBe(340_000n * 10n ** 18n);
     expect(a.canExecute).toBe(false);
-    expect((await cleara.getAuthorization(clients, L.sepolia.clearaSettlementAdapter, clearaObligationKey("nope"))).status).toBe("NONE");
+    expect((await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("nope"))).status).toBe("NONE");
   });
   it("the locally computed EIP-712 digest equals the digest the real adapter computes", async () => {
-    const a = await cleara.getAuthorization(clients, L.sepolia.clearaSettlementAdapter, clearaObligationKey("live-1"));
+    const a = await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("live-1"));
     const onChain = await clients.sepolia.readContract({
-      address: L.sepolia.clearaSettlementAdapter, abi: (await import("../src/abis.js")).clearaSettlementAdapterAbi, functionName: "authorizationDigest",
+      address: L.sepolia.settlementDesk, abi: (await import("../src/abis.js")).settlementDeskAbi, functionName: "authorizationDigest",
       args: [a.obligationId, a.settlementId, a.residualId, a.debtor, a.creditor, a.assetClassId, a.token, a.amount, a.expiresAt],
     });
-    expect(cleara.authorizationDigest(L.sepolia.clearaSettlementAdapter, a)).toBe(onChain);
+    expect(cleara.authorizationDigest(L.sepolia.settlementDesk, a)).toBe(onChain);
   });
   it("a signature made locally is accepted by the real adapter's digest (recovers to the chosen signer)", async () => {
     const signer = privateKeyToAccount(generatePrivateKey());
-    const a = await cleara.getAuthorization(clients, L.sepolia.clearaSettlementAdapter, clearaObligationKey("live-1"));
-    const sig = await cleara.signAuthorization(signer, L.sepolia.clearaSettlementAdapter, a);
-    expect(await cleara.recoverAuthorizationSigner(L.sepolia.clearaSettlementAdapter, a, sig)).toBe(signer.address);
+    const a = await cleara.getAuthorization(clients, L.sepolia.settlementDesk, clearaObligationKey("live-1"));
+    const sig = await cleara.signAuthorization(signer, L.sepolia.settlementDesk, a);
+    expect(await cleara.recoverAuthorizationSigner(L.sepolia.settlementDesk, a, sig)).toBe(signer.address);
   });
 });

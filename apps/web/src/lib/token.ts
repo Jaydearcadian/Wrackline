@@ -9,7 +9,7 @@ export interface TokenInfo {
   balance?: bigint;
 }
 
-/** Read an ERC-20 on Base Sepolia. Decimals come from the token: Talos' test USDC is 6, Cleara's mock token is 18. */
+/** Read an ERC-20 on Base Sepolia. Decimals come from the token: TestUSD is 6. */
 export async function readToken(clients: Clients, address: Address, account?: Address): Promise<TokenInfo> {
   const c = clients.baseSepolia;
   const [symbol, decimals, balance] = await Promise.all([

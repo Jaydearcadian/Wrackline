@@ -29,7 +29,7 @@ export const LIMITS = [
   },
   {
     id: "payout-not-origin-amount",
-    text: "The payout is the committed amount in the committed token. The origin's reported amount is in the origin's own units (Cleara's mock token is 18 decimals, Talos' is 6) and is never the payout.",
+    text: "The payout is the committed amount in the committed token. The origin's reported amount is in the origin's own units (both origins settle in TestUSD, 6 decimals, but a payout may be in any token) and is never the payout.",
   },
   {
     id: "testnet-unaudited",
@@ -37,7 +37,7 @@ export const LIMITS = [
   },
   {
     id: "not-independent",
-    text: "The live Cleara and Talos origins are the owner's unmodified code, freshly deployed by the same operator who runs Wrackline. Runs against them show the pieces working together, not an unrelated party's event releasing a payout.",
+    text: "The live origins (SettlementDesk and SagaDesk) are Wrackline's own demo contracts, deployed and driven by the same operator who runs Wrackline. Runs against them show the pieces working together, not an unrelated party's event releasing a payout.",
   },
 ] as const;
 

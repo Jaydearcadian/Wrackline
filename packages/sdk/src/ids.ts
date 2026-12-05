@@ -20,7 +20,7 @@ export function keyIdOf(originChainId: bigint | number, originContract: Address,
  * `keccak256(abi.encode(uint256 originChainId, address originContract, bytes32 key, address sponsor, uint256 requiredTopic0))`,
  * identical to `WracklineGate.commitmentIdOf`. `sponsor` is the account that sends `commit` (its `msg.sender`), so two
  * sponsors committing to the same key get different ids. `requiredTopic0` is 0 for "any watched event for the key", or
- * the one origin event signature that may release it (for example `TOPICS.talosSagaRecovered`).
+ * the one origin event signature that may release it (for example `TOPICS.sagaRecovered`).
  *
  * The gate before the 2026-12 audit fixes derived the id from (originChainId, originContract, key) only. Ids of
  * commitments on those older gates do not match this function.
@@ -52,12 +52,5 @@ export function eventIdOf(originChainId: bigint | number, originContract: Addres
   );
 }
 
-/** The key convention used by `origins/origins.sh`: a Cleara obligationId derived from a human label. */
-export function clearaObligationKey(label: string): Hex {
-  return keccak256(toHex(`wrackline-cleara-${label}`));
-}
-
-/** The key convention used by `origins/origins.sh`: a Talos sagaId derived from a human label. */
-export function talosSagaKey(label: string): Hex {
-  return keccak256(toHex(`wrackline-talos-${label}`));
-}
+export { obligationIdOf, labelBytes } from "./settlement.js";
+export { sagaIdOf } from "./saga.js";

@@ -8,7 +8,7 @@ import { InputError } from "./format";
  * than this app.
  *
  * Two DEMO HARNESS writes, so a visitor can try the stack end to end:
- *  - mint on Talos' open-mint test USDC (Base Sepolia), to get tokens to deposit. Callable by anyone on-chain;
+ *  - mint TestUSD (open mint, Base Sepolia), to get tokens to deposit. Callable by anyone on-chain;
  *  - emitWithdrawal on the detection demo's MetricEmitter (Sepolia), to fire a metric the detector watches. Since audit
  *    C-09 only the emitter's OWNER (its deployer) may call it; anyone else reverts NotOwner, which the simulation shows.
  *
@@ -25,7 +25,7 @@ export const metricEmitterAbi = parseAbi([
 
 /** The web-only functions added to an SDK relay rule, by (chain, address). */
 const WEB_ONLY: { chain: string; address: () => string; functions: string[]; label?: string; abi?: unknown }[] = [
-  { chain: "baseSepolia", address: () => DEPLOYMENTS.live.baseSepolia.talosTestUsdc, functions: ["mint"], label: "Talos test USDC (approve; open test mint)", abi: abis.talosTestUsdcAbi },
+  { chain: "baseSepolia", address: () => DEPLOYMENTS.live.baseSepolia.testUsd, functions: ["mint"], label: "TestUSD (approve; open test mint)", abi: abis.testUsdAbi },
   { chain: "sepolia", address: () => DEPLOYMENTS.breaker.sepolia.controller, functions: ["transferOwnership"] },
   { chain: "baseSepolia", address: () => DEPLOYMENTS.breaker.baseSepolia.receiver, functions: ["setGuardian"] },
   { chain: "baseSepolia", address: () => DEPLOYMENTS.detection.baseSepolia.receiver, functions: ["setGuardian"] },
@@ -56,11 +56,11 @@ export const MAX_HARNESS_MINT = 1_000_000n * 10n ** 6n;
  * bundle. The boundary is the wallet prompt. Returns the reasons a step is refused; empty means allowed.
  */
 export function harnessPolicyReasons(tx: Pick<PreparedTx, "chain" | "to" | "data">, from: Address): string[] {
-  const token = DEPLOYMENTS.live.baseSepolia.talosTestUsdc.toLowerCase();
+  const token = DEPLOYMENTS.live.baseSepolia.testUsd.toLowerCase();
   if (tx.chain !== "baseSepolia" || tx.to.toLowerCase() !== token) return [];
   let dec;
   try {
-    dec = decodeFunctionData({ abi: abis.talosTestUsdcAbi, data: tx.data });
+    dec = decodeFunctionData({ abi: abis.testUsdAbi, data: tx.data });
   } catch {
     return []; // not decodable: the allowlist refuses it with its own reason
   }
@@ -75,9 +75,9 @@ export function harnessPolicyReasons(tx: Pick<PreparedTx, "chain" | "to" | "data
 export function prepareMintTestUsdc(to: Address, amount: bigint): PreparedTx {
   if (amount > MAX_HARNESS_MINT) throw new InputError("amount: at most 1,000,000 test USDC per mint");
   return {
-    chain: "baseSepolia", chainId: CHAINS.baseSepolia.chain.id, to: DEPLOYMENTS.live.baseSepolia.talosTestUsdc, value: 0n,
-    data: encodeFunctionData({ abi: abis.talosTestUsdcAbi, functionName: "mint", args: [to, amount] }),
-    description: `DEMO HARNESS. Mint ${amount} units of Talos' open-mint test USDC to ${to}. Worthless testnet tokens.`,
+    chain: "baseSepolia", chainId: CHAINS.baseSepolia.chain.id, to: DEPLOYMENTS.live.baseSepolia.testUsd, value: 0n,
+    data: encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [to, amount] }),
+    description: `DEMO HARNESS. Mint ${amount} units of TestUSD (open mint) to ${to}. Worthless testnet tokens.`,
     requires: ["None: the test token lets anyone mint."],
   };
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fail if any public export of @wrackline/sdk has no TSDoc comment. Walks the root entry point and every namespace
-// it re-exports (wrackline, breaker, clearing, talos, cleara). The generated ABIs (`abis`) are exempt: they are data.
+// it re-exports (wrackline, breaker, clearing, settlement, saga). The generated ABIs (`abis`) are exempt: they are data.
 // Usage: node scripts/check-docs.mjs [--json]
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -79,8 +79,8 @@ describe("breaker and clearing prepared transactions are unsigned and encode the
     expect(decodeFunctionData({ abi: abis.obligationLedgerAbi, data: reg.data }).args).toEqual([addr(0xb), 100n]);
     expect(reg.description).toMatch(/SENDER owes/);
     expect(decodeFunctionData({ abi: abis.obligationLedgerAbi, data: clearing.prepareRequestClearing(D.clearing.baseSepolia.ledger).data }).functionName).toBe("requestClearing");
-    const [approve, dep] = clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, 5n);
-    expect(approve!.to).toBe(D.live.baseSepolia.talosTestUsdc);
+    const [approve, dep] = clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.testUsd, 5n);
+    expect(approve!.to).toBe(D.live.baseSepolia.testUsd);
     expect(decodeFunctionData({ abi: abis.settlementVaultAbi, data: dep!.data }).functionName).toBe("deposit");
     const un = clearing.prepareUnwind(D.clearing.baseSepolia.vault, 3n);
     expect(decodeFunctionData({ abi: abis.settlementVaultAbi, data: un.data })).toMatchObject({ functionName: "unwind", args: [3n] });
@@ -105,7 +105,7 @@ describe("the write allowlist covers the new contracts, and only safe functions"
       breaker.prepareRearmDetector(D.detection.lasna.watch),
       clearing.prepareRegisterObligation(D.clearing.baseSepolia.ledger, addr(0xb), 1n),
       clearing.prepareRequestClearing(D.clearing.baseSepolia.ledger),
-      clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, 1n)[1]!,
+      clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.testUsd, 1n)[1]!,
       clearing.prepareUnwind(D.clearing.baseSepolia.vault, 0n),
       prepareRelease(D.live.baseSepolia.gate, keccak256(toHex("c")), keccak256(toHex("e"))),
       breaker.prepareAcceptOwnership(D.breaker.sepolia.controller),

@@ -58,7 +58,7 @@ export function CommitmentCard({ id, indexed, decimals = 6, symbol = "tUSDC" }: 
       <header className="card-head">
         <h2>
           {c ? `${fmtAmount(c.amount, decimals)} ${symbol}` : `Commitment ${short(id)}`}
-          {indexed && <span className="muted small"> · {indexed.originChainId === 11155111n ? KIND_LABEL[1] : "Talos saga"}{originChain ? ` on ${originChain}` : ""}</span>}
+          {indexed && <span className="muted small"> · {indexed.originChainId === 11155111n ? KIND_LABEL[1] : "Saga"}{originChain ? ` on ${originChain}` : ""}</span>}
         </h2>
         {pill ? <StatusPill status={pill.status}>{pill.word}</StatusPill> : r.error ? <StatusPill status="unknown" /> : null}
       </header>

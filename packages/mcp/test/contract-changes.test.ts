@@ -25,24 +25,24 @@ describe("the tool set follows the contracts", () => {
 });
 
 describe("wrackline_prepare_commit", () => {
-  const base = { originChainId: 84532, originContract: D.live.baseSepolia.talosSagaVault, key: keccak256(toHex("saga")), sponsor: ME, beneficiary: BOB, amount: "5", reclaimAfter: "1800000000" };
+  const base = { originChainId: 84532, originContract: D.live.baseSepolia.sagaDesk, key: keccak256(toHex("saga")), sponsor: ME, beneficiary: BOB, amount: "5", reclaimAfter: "1800000000" };
   it("returns the sponsor-bound id for the named outcome, and the outcome is in the calldata", async () => {
-    const out = await run("wrackline_prepare_commit", none, { ...base, requiredTopic0: "talosSagaRecovered" });
-    expect(out.result.commitmentId).toBe(commitmentIdOf(84532, base.originContract, base.key, ME, TOPICS.talosSagaRecovered));
+    const out = await run("wrackline_prepare_commit", none, { ...base, requiredTopic0: "sagaRecovered" });
+    expect(out.result.commitmentId).toBe(commitmentIdOf(84532, base.originContract, base.key, ME, TOPICS.sagaRecovered));
     expect(out.result.keyId).toBe(keyIdOf(84532, base.originContract, base.key));
     expect(out.result.outcome).toMatch(/SagaRecovered only/);
     const arg = (decodeFunctionData({ abi: abis.wracklineGateAbi, data: out.result.transactions[1].data }).args as readonly [Record<string, unknown>])[0];
-    expect(arg.requiredTopic0).toBe(BigInt(TOPICS.talosSagaRecovered));
+    expect(arg.requiredTopic0).toBe(BigInt(TOPICS.sagaRecovered));
     expect(out.result.transactions[1].target.known).toBe(true);
   });
   it("'any' (the default) and a raw topic0 both work", async () => {
     expect((await run("wrackline_prepare_commit", none, base)).result.requiredTopic0).toBe("0x" + "00".repeat(32));
-    expect((await run("wrackline_prepare_commit", none, { ...base, requiredTopic0: TOPICS.talosSagaRolledBack })).result.requiredTopic0).toBe(TOPICS.talosSagaRolledBack);
+    expect((await run("wrackline_prepare_commit", none, { ...base, requiredTopic0: TOPICS.sagaRolledBack })).result.requiredTopic0).toBe(TOPICS.sagaRolledBack);
   });
 });
 
 describe("wrackline_prepare_release finds the proof, checks it, and only then returns a transaction", () => {
-  const origin = D.live.sepolia.clearaSettlementAdapter;
+  const origin = D.live.sepolia.settlementDesk;
   const key = keccak256(toHex("k"));
   const keyId = keyIdOf(11155111, origin, key);
   const id = commitmentIdOf(11155111, origin, key, ME);
@@ -54,8 +54,8 @@ describe("wrackline_prepare_release finds the proof, checks it, and only then re
         getBlockNumber: async () => 1_000n,
         getLogs: async ({ args }: { args: { keyId: Hex } }) => (o.proofs === false || args.keyId !== keyId ? [] : [{ args: { eventId }, transactionHash: keccak256(toHex("cb")), blockNumber: 990n }]),
         readContract: async ({ functionName }: { functionName: string }) => {
-          if (functionName === "commitmentOf") return { sponsor: ME, beneficiary: BOB, token: D.live.baseSepolia.talosTestUsdc, amount: 5n, minOriginAmount: 0n, reclaimAfter: 9n, status: o.status ?? 1, createdSeq: 4n, keyId, requiredTopic0: 0n };
-          if (functionName === "proofOf") return { keyId, topic0: BigInt(TOPICS.clearaSettlementExecuted), originAmount: 3n, seq: o.proofSeq ?? 5n, originTxHash: keccak256(toHex("o")) };
+          if (functionName === "commitmentOf") return { sponsor: ME, beneficiary: BOB, token: D.live.baseSepolia.testUsd, amount: 5n, minOriginAmount: 0n, reclaimAfter: 9n, status: o.status ?? 1, createdSeq: 4n, keyId, requiredTopic0: 0n };
+          if (functionName === "proofOf") return { keyId, topic0: BigInt(TOPICS.settlementExecuted), originAmount: 3n, seq: o.proofSeq ?? 5n, originTxHash: keccak256(toHex("o")) };
           throw new Error(functionName);
         },
       },
@@ -96,10 +96,10 @@ describe("clearing tools: register plan, unwind, epoch status", () => {
         getBlock: async () => ({ timestamp: o.now ?? 10_000n }),
         readContract: async ({ address, functionName, args }: { address: Address; functionName: string; args?: unknown[] }) => {
           if (lc(address) === lc(LEDGER)) {
-            return ({ TOKEN: D.live.baseSepolia.talosTestUsdc, CLEARER: ME, MAX_OBLIGATIONS_PER_EPOCH: 16n, MAX_PARTICIPANTS: 8n, MIN_AMOUNT: 1n, epoch: 1n, vault: VAULT, openClosableAt: 0n, obligationCount: 0n, participantCount: 0n, isParticipant: false } as Record<string, unknown>)[functionName];
+            return ({ TOKEN: D.live.baseSepolia.testUsd, CLEARER: ME, MAX_OBLIGATIONS_PER_EPOCH: 16n, MAX_PARTICIPANTS: 8n, MIN_AMOUNT: 1n, epoch: 1n, vault: VAULT, openClosableAt: 0n, obligationCount: 0n, participantCount: 0n, isParticipant: false } as Record<string, unknown>)[functionName];
           }
           const closed = o.closedAt ?? 0n;
-          return ({ balanceOf: o.free ?? 0n, _CALLBACK_SENDER: D.clearing.lasna.engine, TOKEN: D.live.baseSepolia.talosTestUsdc, SETTLEMENT_TIMEOUT: 3600n, settled: o.settled ?? false, unwound: false, closedAt: closed, unwindableAt: closed ? closed + 3600n : 0n, lockersOf: [ME], lockedOf: 0n } as Record<string, unknown>)[functionName] ?? (() => { throw new Error(`${functionName} ${String(args)}`); })();
+          return ({ balanceOf: o.free ?? 0n, _CALLBACK_SENDER: D.clearing.lasna.engine, TOKEN: D.live.baseSepolia.testUsd, SETTLEMENT_TIMEOUT: 3600n, settled: o.settled ?? false, unwound: false, closedAt: closed, unwindableAt: closed ? closed + 3600n : 0n, lockersOf: [ME], lockedOf: 0n } as Record<string, unknown>)[functionName] ?? (() => { throw new Error(`${functionName} ${String(args)}`); })();
         },
       },
     } as unknown as Clients;
@@ -108,7 +108,7 @@ describe("clearing tools: register plan, unwind, epoch status", () => {
     const out = await run("clearing_prepare_register", chain({ free: 2n }), { creditor: BOB, amount: "10", debtor: ME });
     expect(out.result).toMatchObject({ checked: true, ok: true, depositNeeded: "8", freeBalance: "2" });
     expect(out.result.note).toMatch(/DEPOSIT FIRST/);
-    expect(out.result.transactions.map((t: { to: string }) => t.to)).toEqual([D.live.baseSepolia.talosTestUsdc, VAULT, LEDGER]);
+    expect(out.result.transactions.map((t: { to: string }) => t.to)).toEqual([D.live.baseSepolia.testUsd, VAULT, LEDGER]);
   });
   it("register that the ledger would refuse returns problems and nothing to sign", async () => {
     const out = await run("clearing_prepare_register", chain({ free: 100n }), { creditor: ME, amount: "10", debtor: ME });

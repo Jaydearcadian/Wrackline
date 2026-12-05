@@ -228,7 +228,7 @@ guardian role and makes the new owner a guardian.
 - Use `wrackline_prepare_commit` with `sponsor` set to the account that will sign. `amount` is in the **token's** units,
   never the origin's. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum
   reclaim delay (at least 600 s) or the commit reverts. For a Talos saga, ask whether only `SagaRecovered` should pay:
-  then pass `requiredTopic0: talosSagaRecovered`, so a rolled-back saga cannot release it.
+  then pass `requiredTopic0: sagaRecovered`, so a rolled-back saga cannot release it.
 - After the origin event, the payout needs a release: `wrackline_prepare_release`.
 - Keys: a Cleara commitment is keyed on the `obligationId` and a Talos one on the `sagaId`. Both are the origin event's
   `topic1`. `wrackline_get_commitment` accepts `origin` plus `label` to derive them the way this repo's scripts do, plus the

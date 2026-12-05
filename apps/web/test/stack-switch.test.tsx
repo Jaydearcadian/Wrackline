@@ -64,7 +64,7 @@ describe("W-02: useAsync keys every result by its deps", () => {
 
 const D = sdk.DEPLOYMENTS;
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
-const LIVE_EMITTER = D.live.sepolia.clearaSettlementAdapter;
+const LIVE_EMITTER = D.live.sepolia.settlementDesk;
 const diag = (emitter: string, kind: number) => ({
   severity: "ok", findings: [], estimatedEventsRemaining: 10n,
   watch: { watch: D.live.lasna.watch, active: true, hasCode: true, balance: 0n, reserves: 0n, debt: 0n, counters: { seen: 3n, requested: 2n }, origins: [{ chainId: 11155111n, emitter, kind, topic0: 0n, minOriginAmount: 0n }] },
@@ -98,7 +98,7 @@ function mockBreakerReads(opts: { failDetection?: boolean } = {}) {
     return breakerDiag(watch, kind) as never;
   });
   m.breaker.getScopeState.mockImplementation(async (_c, receiver, scope) => ({ receiver, scope, frozen: false, frozenDirectly: false, since: 0n, originChainId: 0n, originController: ZERO, originTxHash: `0x${"00".repeat(32)}`, unfreezeReadyAt: 0n, unfreezeExecutable: false, chainTime: 1n }) as never);
-  m.breaker.getGuardedVault.mockImplementation(async (_c, vault) => ({ vault, frozen: false, scope: D.breaker.scope, breaker: D.breaker.baseSepolia.receiver, token: D.live.baseSepolia.talosTestUsdc, balance: 0n }) as never);
+  m.breaker.getGuardedVault.mockImplementation(async (_c, vault) => ({ vault, frozen: false, scope: D.breaker.scope, breaker: D.breaker.baseSepolia.receiver, token: D.live.baseSepolia.testUsd, balance: 0n }) as never);
   m.breaker.getControllerState.mockResolvedValue({ controller: D.breaker.sepolia.controller, owner: ZERO, pendingOwner: ZERO });
   // The connected account is the decision stack's guardian and the detection emitter's owner, so both stacks show
   // their (role-gated) forms.

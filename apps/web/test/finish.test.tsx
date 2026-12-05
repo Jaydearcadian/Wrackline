@@ -35,11 +35,11 @@ const NOW = 1_796_400_000; // a fixed "now" for times
 describe("plain review sentences (problem 2)", () => {
   const commit = (label: string, topic0: bigint | Hex = 0n, source: "cleara" | "talos" = "cleara", ben = ME) => {
     const originChainId = source === "cleara" ? 11155111n : 84532n;
-    const originContract = source === "cleara" ? D.live.sepolia.clearaSettlementAdapter : D.live.baseSepolia.talosSagaVault;
+    const originContract = source === "cleara" ? D.live.sepolia.settlementDesk : D.live.baseSepolia.sagaDesk;
     const key = source === "cleara" ? sdk.clearaObligationKey(label) : sdk.talosSagaKey(label);
     return {
       key,
-      steps: sdk.prepareCommit(D.live.baseSepolia.gate, { originChainId, originContract, key, sponsor: ME, beneficiary: ben, token: D.live.baseSepolia.talosTestUsdc, amount: 1_000_000n, minOriginAmount: 0n, reclaimAfter: BigInt(NOW + 900), requiredTopic0: topic0 }),
+      steps: sdk.prepareCommit(D.live.baseSepolia.gate, { originChainId, originContract, key, sponsor: ME, beneficiary: ben, token: D.live.baseSepolia.testUsd, amount: 1_000_000n, minOriginAmount: 0n, reclaimAfter: BigInt(NOW + 900), requiredTopic0: topic0 }),
     };
   };
 
@@ -58,9 +58,9 @@ describe("plain review sentences (problem 2)", () => {
   });
 
   it("lock: Talos outcomes, someone else as beneficiary, and a raw key without a label", () => {
-    expect(plainText(plainStep(commit("s-1", sdk.TOPICS.talosSagaRecovered, "talos").steps[1]!, { me: ME, keyLabels: { [sdk.talosSagaKey("s-1").toLowerCase()]: "s-1" }, nowSeconds: NOW })))
+    expect(plainText(plainStep(commit("s-1", sdk.TOPICS.sagaRecovered, "talos").steps[1]!, { me: ME, keyLabels: { [sdk.talosSagaKey("s-1").toLowerCase()]: "s-1" }, nowSeconds: NOW })))
       .toMatch(/Pays out when Talos saga 's-1' recovers on Base Sepolia\./);
-    expect(plainText(plainStep(commit("s-1", sdk.TOPICS.talosSagaRolledBack, "talos").steps[1]!, { nowSeconds: NOW }))).toMatch(/Talos saga with key 0x[0-9a-f]{4}…[0-9a-f]{4} rolls back on Base Sepolia/);
+    expect(plainText(plainStep(commit("s-1", sdk.TOPICS.sagaRolledBack, "talos").steps[1]!, { nowSeconds: NOW }))).toMatch(/Talos saga with key 0x[0-9a-f]{4}…[0-9a-f]{4} rolls back on Base Sepolia/);
     expect(plainText(plainStep(commit("s-1", 0n, "talos").steps[1]!, { nowSeconds: NOW }))).toMatch(/ends \(recovered or rolled back\)/);
     expect(plainText(plainStep(commit("x", 0n, "cleara", OTHER).steps[1]!, { me: ME, nowSeconds: NOW }))).toMatch(/^Lock 1\.00 test USDC for 0x0000…a110\. /);
   });
@@ -68,10 +68,10 @@ describe("plain review sentences (problem 2)", () => {
   it("release, reclaim, claim, mint, watch and gate top-ups", () => {
     const gate = D.live.baseSepolia.gate;
     const id = `0x${"ab".repeat(32)}` as Hex;
-    const commitment = { amount: 2_500_000n, token: D.live.baseSepolia.talosTestUsdc, beneficiary: OTHER, reclaimAfter: BigInt(NOW - 60) };
+    const commitment = { amount: 2_500_000n, token: D.live.baseSepolia.testUsd, beneficiary: OTHER, reclaimAfter: BigInt(NOW - 60) };
     expect(plainText(plainStep(sdk.prepareRelease(gate, id, id), { me: ME, commitment }))).toBe("Release 2.50 test USDC to 0x0000…a110. The proof is on the gate, so anyone may send this; it can only pay the beneficiary.");
     expect(plainText(plainStep(sdk.prepareReclaim(gate, id), { me: ME, commitment, nowSeconds: NOW }))).toBe(`Take back 2.50 test USDC you locked. Allowed because the reclaim time (${localTime(NOW - 60, undefined, NOW)}) has passed and no proof has landed.`);
-    expect(plainText(plainStep(sdk.prepareClaim(gate, D.live.baseSepolia.talosTestUsdc), { amount: 1_000_000n }))).toBe("Claim 1.00 test USDC the gate is holding for you. It was released to you but could not be sent directly.");
+    expect(plainText(plainStep(sdk.prepareClaim(gate, D.live.baseSepolia.testUsd), { amount: 1_000_000n }))).toBe("Claim 1.00 test USDC the gate is holding for you. It was released to you but could not be sent directly.");
     expect(plainText(plainStep(prepareMintTestUsdc(ME, 100_000_000n), { me: ME }))).toBe("Mint 100.00 test USDC to 0x1d77…1239 (you). Free testnet tokens with no value.");
     const watch = plainStep(sdk.prepareDepositToWatch(D.live.lasna.watch, parseEther("0.5")));
     expect(plainText(watch)).toMatch(/^Add 0\.50 REACT to the gas balance of the release watch 0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4} on Reactive Lasna\. It pays off any debt first\./);

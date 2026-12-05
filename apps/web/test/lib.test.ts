@@ -63,7 +63,7 @@ describe("harness rules", () => {
 
   it("adds exactly the two demo writes and the two handover propose steps, and keeps approve on the test token", () => {
     const names = (r: { selectors: Map<unknown, { name: string }> }) => [...r.selectors.values()].map((f) => f.name).sort();
-    expect(names(find("baseSepolia", DEPLOYMENTS.live.baseSepolia.talosTestUsdc))).toEqual(["approve", "mint"]);
+    expect(names(find("baseSepolia", DEPLOYMENTS.live.baseSepolia.testUsd))).toEqual(["approve", "mint"]);
     expect(names(find("sepolia", DEPLOYMENTS.detection.sepolia.metricEmitter))).toEqual(["emitWithdrawal"]);
     expect(names(find("sepolia", DEPLOYMENTS.breaker.sepolia.controller))).toEqual(["acceptOwnership", "transferOwnership", "trip"]);
     for (const r of [DEPLOYMENTS.breaker.baseSepolia.receiver, DEPLOYMENTS.detection.baseSepolia.receiver]) {
@@ -84,8 +84,8 @@ describe("harness rules", () => {
   });
 
   it("never allows a transfer on the test token, even in the web policy", async () => {
-    const data = encodeFunctionData({ abi: abis.talosTestUsdcAbi, functionName: "transfer", args: [ME, 1n] });
-    const sim = await simulateTransaction({} as Clients, { chain: "baseSepolia", from: ME, to: DEPLOYMENTS.live.baseSepolia.talosTestUsdc, data }, rules);
+    const data = encodeFunctionData({ abi: abis.testUsdAbi, functionName: "transfer", args: [ME, 1n] });
+    const sim = await simulateTransaction({} as Clients, { chain: "baseSepolia", from: ME, to: DEPLOYMENTS.live.baseSepolia.testUsd, data }, rules);
     expect(sim.allowed).toBe(false);
   });
 

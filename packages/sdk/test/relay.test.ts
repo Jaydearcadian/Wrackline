@@ -8,13 +8,13 @@ import {
 
 const acct = privateKeyToAccount(generatePrivateKey());
 const GATE = DEPLOYMENTS.live.baseSepolia.gate;
-const TOKEN = DEPLOYMENTS.live.baseSepolia.talosTestUsdc;
+const TOKEN = DEPLOYMENTS.live.baseSepolia.testUsd;
 const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n, type: "eip1559" as const };
 
 const sign = (o: { chainId: number; to?: `0x${string}`; data?: Hex; value?: bigint; nonce?: number }) =>
   acct.signTransaction({ ...fee, nonce: o.nonce ?? 0, chainId: o.chainId, to: o.to, data: o.data ?? "0x", value: o.value ?? 0n } as never);
 
-const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, key: clearaObligationKey("r"), sponsor: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
+const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.settlementDesk, key: clearaObligationKey("r"), sponsor: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
 
 describe("inspectSignedTransaction: what the relay will and will not broadcast", () => {
   it("accepts a signed commit to the gate, and reports who signed it and what it does", async () => {
@@ -71,7 +71,7 @@ describe("inspectSignedTransaction: what the relay will and will not broadcast",
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: transfer }));
     expect(i.ok).toBe(false);
     expect(i.reasons.join()).toMatch(/is not allowed on Talos demo USDC/);
-    const mint = encodeFunctionData({ abi: abis.talosTestUsdcAbi, functionName: "mint", args: [acct.address, 1n] });
+    const mint = encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [acct.address, 1n] });
     expect((await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: mint }))).ok).toBe(false);
   });
   it("refuses a gate function outside the allowlist (route is for the callback proxy only)", async () => {

@@ -91,7 +91,7 @@ export function missingSection(section: string): WracklineError {
 const UINT256_MAX = 2n ** 256n - 1n;
 
 /**
- * A topic0 as the gate stores it (uint256). Accepts a bigint or 32 bytes of 0x-hex (for example `TOPICS.talosSagaRecovered`).
+ * A topic0 as the gate stores it (uint256). Accepts a bigint or 32 bytes of 0x-hex (for example `TOPICS.sagaRecovered`).
  * `0n` means "any watched event for the key".
  *
  * @throws {@link WracklineError} `INVALID_ARGUMENT` for anything else.

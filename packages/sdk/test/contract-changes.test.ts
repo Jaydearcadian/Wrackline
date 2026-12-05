@@ -14,17 +14,17 @@ const addr = (n: number) => getAddress(`0x${n.toString(16).padStart(40, "0")}`);
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 const GATE = D.live.baseSepolia.gate;
 const LEDGER = D.clearing.baseSepolia.ledger, VAULT = D.clearing.baseSepolia.vault, ENGINE = D.clearing.lasna.engine;
-const TOKEN = D.live.baseSepolia.talosTestUsdc;
+const TOKEN = D.live.baseSepolia.testUsd;
 const ME = addr(0xa11ce), BOB = addr(0xb0b);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Release: getProof, findProof
 // ---------------------------------------------------------------------------------------------------------------
 describe("findProof picks a Proven event that can release the commitment", () => {
-  const origin = D.live.baseSepolia.talosSagaVault;
+  const origin = D.live.baseSepolia.sagaDesk;
   const key = keccak256(toHex("saga"));
   const keyId = keyIdOf(84532, origin, key);
-  const id = commitmentIdOf(84532, origin, key, ME, TOPICS.talosSagaRecovered);
+  const id = commitmentIdOf(84532, origin, key, ME, TOPICS.sagaRecovered);
   const ev = (n: number) => keccak256(toHex(`event-${n}`));
   /** proofs: eventId -> [seq, topic0, originAmount, block]. The commitment was created at seq 10. */
   function chain(proofs: Record<string, [bigint, Hex, bigint, bigint]>, o: { head?: bigint; createdSeq?: bigint; status?: number; min?: bigint } = {}) {
@@ -41,7 +41,7 @@ describe("findProof picks a Proven event that can release the commitment", () =>
       },
       readContract: async ({ functionName, args }: { functionName: string; args: [Hex] }) => {
         if (functionName === "commitmentOf") {
-          return { sponsor: ME, beneficiary: BOB, token: TOKEN, amount: 5n, minOriginAmount: o.min ?? 0n, reclaimAfter: 2_000n, status: o.status ?? 1, createdSeq: o.createdSeq ?? 10n, keyId, requiredTopic0: BigInt(TOPICS.talosSagaRecovered) };
+          return { sponsor: ME, beneficiary: BOB, token: TOKEN, amount: 5n, minOriginAmount: o.min ?? 0n, reclaimAfter: 2_000n, status: o.status ?? 1, createdSeq: o.createdSeq ?? 10n, keyId, requiredTopic0: BigInt(TOPICS.sagaRecovered) };
         }
         if (functionName === "proofOf") {
           const p = proofs[args[0]];
@@ -54,7 +54,7 @@ describe("findProof picks a Proven event that can release the commitment", () =>
   }
 
   it("R-01: uses the gate's releasingProofOf when it names a proof, with no log scan", async () => {
-    const { clients, getLogsCalls } = chain({ [ev(3)]: [12n, TOPICS.talosSagaRecovered, 7n, 9_500n] });
+    const { clients, getLogsCalls } = chain({ [ev(3)]: [12n, TOPICS.sagaRecovered, 7n, 9_500n] });
     const base = (clients as unknown as { baseSepolia: { readContract: (a: { functionName: string; args: [Hex] }) => Promise<unknown> } }).baseSepolia;
     const read = base.readContract;
     base.readContract = async (a) => (a.functionName === "releasingProofOf" ? ev(3) : read(a));
@@ -69,24 +69,24 @@ describe("findProof picks a Proven event that can release the commitment", () =>
   });
   it("getCommitmentById decodes the new fields (createdSeq, keyId, requiredTopic0)", async () => {
     const c = await getCommitmentById(chain({}).clients, GATE, id);
-    expect(c).toMatchObject({ status: "Funded", createdSeq: 10n, keyId, requiredTopic0: TOPICS.talosSagaRecovered, reclaimable: false });
+    expect(c).toMatchObject({ status: "Funded", createdSeq: 10n, keyId, requiredTopic0: TOPICS.sagaRecovered, reclaimable: false });
   });
   it("getProof decodes proofOf; seq 0 is no proof", async () => {
-    const { clients } = chain({ [ev(1)]: [11n, TOPICS.talosSagaRecovered, 7n, 9_000n] });
-    expect(await getProof(clients, GATE, ev(1))).toMatchObject({ exists: true, seq: 11n, topic0: TOPICS.talosSagaRecovered, originAmount: 7n, keyId });
+    const { clients } = chain({ [ev(1)]: [11n, TOPICS.sagaRecovered, 7n, 9_000n] });
+    expect(await getProof(clients, GATE, ev(1))).toMatchObject({ exists: true, seq: 11n, topic0: TOPICS.sagaRecovered, originAmount: 7n, keyId });
     expect((await getProof(clients, GATE, ev(2))).exists).toBe(false);
   });
   it("filters getLogs by keyId and the required outcome, and returns the proof recorded after the commit", async () => {
-    const { clients, getLogsCalls } = chain({ [ev(1)]: [11n, TOPICS.talosSagaRecovered, 7n, 9_950n] });
+    const { clients, getLogsCalls } = chain({ [ev(1)]: [11n, TOPICS.sagaRecovered, 7n, 9_950n] });
     const r = await findProof(clients, GATE, id);
     expect(r.match?.proof.eventId).toBe(ev(1));
     expect(r.match?.blockers).toEqual([]);
     expect(r.complete).toBe(true);
-    expect(getLogsCalls[0]!.args).toEqual({ keyId, topic0: BigInt(TOPICS.talosSagaRecovered) });
+    expect(getLogsCalls[0]!.args).toEqual({ keyId, topic0: BigInt(TOPICS.sagaRecovered) });
     expect(getLogsCalls[0]!.toBlock - getLogsCalls[0]!.fromBlock).toBe(199n);
   });
   it("a proof from before the commit never matches, and ends the scan (seq only grows)", async () => {
-    const { clients, getLogsCalls } = chain({ [ev(1)]: [9n, TOPICS.talosSagaRecovered, 7n, 9_950n] });
+    const { clients, getLogsCalls } = chain({ [ev(1)]: [9n, TOPICS.sagaRecovered, 7n, 9_950n] });
     const r = await findProof(clients, GATE, id);
     expect(r.match).toBeUndefined();
     expect(r.candidates[0]!.blockers.map((b) => b.code)).toEqual(["ProvenBeforeCommit"]);
@@ -94,7 +94,7 @@ describe("findProof picks a Proven event that can release the commitment", () =>
     expect(getLogsCalls).toHaveLength(1);
   });
   it("a proof below the minimum is skipped and an older, large-enough one after the commit is found", async () => {
-    const { clients } = chain({ [ev(1)]: [12n, TOPICS.talosSagaRecovered, 1n, 9_990n], [ev(2)]: [11n, TOPICS.talosSagaRecovered, 50n, 9_700n] }, { min: 10n });
+    const { clients } = chain({ [ev(1)]: [12n, TOPICS.sagaRecovered, 1n, 9_990n], [ev(2)]: [11n, TOPICS.sagaRecovered, 50n, 9_700n] }, { min: 10n });
     const r = await findProof(clients, GATE, id);
     expect(r.candidates[0]!.blockers.map((b) => b.code)).toEqual(["BelowMinimum"]);
     expect(r.match?.proof.eventId).toBe(ev(2));

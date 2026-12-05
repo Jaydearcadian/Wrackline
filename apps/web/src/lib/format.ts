@@ -22,7 +22,7 @@ export const txUrl = (chain: ChainKey, h: string) => `${EXPLORERS[chain]}/tx/${h
  */
 export function chainOfRole(role: string): ChainKey {
   if (/watch|engine|detector/i.test(role)) return "lasna";
-  if (/controller|metric|adapter|cleara/i.test(role)) return "sepolia";
+  if (/controller|metric|settlement|desk-sepolia/i.test(role)) return "sepolia";
   return "baseSepolia";
 }
 

@@ -47,9 +47,9 @@ const watchDiag = () => ({
     watch: D.live.lasna.watch, active: true, hasCode: true, gate: D.live.baseSepolia.gate, balance: 0n, reserves: 0n, debt: 0n, originCount: 3n, originsTruncated: false,
     counters: { seen: 3n, requested: 2n, skippedUnrecognised: 0n, skippedMalformed: 0n, skippedDust: 0n, skippedNoGate: 0n, skippedPaused: 0n },
     origins: [
-      { chainId: 11155111n, emitter: D.live.sepolia.clearaSettlementAdapter, kind: 1, topic0: sdk.TOPICS.clearaSettlementExecuted, minOriginAmount: 0n },
-      { chainId: 84532n, emitter: D.live.baseSepolia.talosSagaVault, kind: 2, topic0: sdk.TOPICS.talosSagaRecovered, minOriginAmount: 0n },
-      { chainId: 84532n, emitter: D.live.baseSepolia.talosSagaVault, kind: 3, topic0: sdk.TOPICS.talosSagaRolledBack, minOriginAmount: 0n },
+      { chainId: 11155111n, emitter: D.live.sepolia.settlementDesk, kind: 1, topic0: sdk.TOPICS.settlementExecuted, minOriginAmount: 0n },
+      { chainId: 84532n, emitter: D.live.baseSepolia.sagaDesk, kind: 2, topic0: sdk.TOPICS.sagaRecovered, minOriginAmount: 0n },
+      { chainId: 84532n, emitter: D.live.baseSepolia.sagaDesk, kind: 3, topic0: sdk.TOPICS.sagaRolledBack, minOriginAmount: 0n },
     ],
   },
   gate: { releasedCount: 1n, minReclaimDelaySeconds: 600n },
@@ -62,14 +62,14 @@ describe("Lock a payout", () => {
     const label = await screen.findByLabelText("Label");
     expect(screen.queryByRole("combobox", { name: /Only if/ })).toBeNull();
     fireEvent.change(label, { target: { value: "run-42" } });
-    const id = sdk.commitmentIdOf(11155111n, D.live.sepolia.clearaSettlementAdapter, sdk.clearaObligationKey("run-42"), ME, 0n);
+    const id = sdk.commitmentIdOf(11155111n, D.live.sepolia.settlementDesk, sdk.clearaObligationKey("run-42"), ME, 0n);
     await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(id));
 
     fireEvent.click(screen.getByRole("radio", { name: /A Talos saga/ }));
     const outcome = screen.getByRole("combobox", { name: /Only if/ });
     expect([...(outcome as HTMLSelectElement).options].map((o) => o.text)).toEqual(["Any watched event for the key", "Only if it recovers (SagaRecovered)", "Only if it rolls back (SagaRolledBack)"]);
     fireEvent.change(outcome, { target: { value: "recovered" } });
-    const talosId = sdk.commitmentIdOf(84532n, D.live.baseSepolia.talosSagaVault, sdk.talosSagaKey("run-42"), ME, sdk.TOPICS.talosSagaRecovered);
+    const talosId = sdk.commitmentIdOf(84532n, D.live.baseSepolia.sagaDesk, sdk.talosSagaKey("run-42"), ME, sdk.TOPICS.sagaRecovered);
     await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(talosId));
   });
 
@@ -109,7 +109,7 @@ describe("Lock a payout", () => {
 
 describe("Net page (read-only, Soon)", () => {
   const ledger = {
-    ledger: D.clearing.baseSepolia.ledger, token: D.live.baseSepolia.talosTestUsdc, clearer: ME, vault: D.clearing.baseSepolia.vault, vaultBound: true,
+    ledger: D.clearing.baseSepolia.ledger, token: D.live.baseSepolia.testUsd, clearer: ME, vault: D.clearing.baseSepolia.vault, vaultBound: true,
     maxObligationsPerEpoch: 16n, maxParticipants: 8n, minAmount: 1_000_000n, currentEpoch: 3n, currentEpochCount: 2n, currentEpochParticipants: 3n, openClosableAt: 1_800_000_000n,
   };
   function setup(o: { bound?: boolean } = {}) {
@@ -146,7 +146,7 @@ describe("Freeze page", () => {
       receivers: [{ receiver: D.breaker.baseSepolia.receiver, hasCode: true, callbackSender: D.breaker.lasna.watch, serviceProvider: ZERO, guardian, pendingGuardian: BOB, unfreezeDelaySeconds: 3600n, tripsReceived: 0n, globalFrozen: false, ethBalance: 1n, proxyDebt: 0n, proxyReserves: 0n }],
     } as never);
     m.breaker.getScopeState.mockResolvedValue({ receiver: D.breaker.baseSepolia.receiver, scope: D.breaker.scope, frozen: false, frozenDirectly: false, since: 0n, originChainId: 0n, originController: ZERO, originTxHash: `0x${"00".repeat(32)}`, unfreezeReadyAt: 0n, unfreezeExecutable: false, chainTime: 1n } as never);
-    m.breaker.getGuardedVault.mockResolvedValue({ vault: D.breaker.baseSepolia.vault, frozen: false, scope: D.breaker.scope, breaker: D.breaker.baseSepolia.receiver, token: D.live.baseSepolia.talosTestUsdc, balance: 0n });
+    m.breaker.getGuardedVault.mockResolvedValue({ vault: D.breaker.baseSepolia.vault, frozen: false, scope: D.breaker.scope, breaker: D.breaker.baseSepolia.receiver, token: D.live.baseSepolia.testUsd, balance: 0n });
     m.breaker.getControllerState.mockResolvedValue({ controller: D.breaker.sepolia.controller, owner: guardian, pendingOwner: ZERO });
   }
 

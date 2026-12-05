@@ -30,8 +30,8 @@ export interface Deployment {
   /** A Wrackline release stack and the origin contracts it watches. */
   live?: {
     independent?: boolean;
-    sepolia?: { clearaMockToken?: Address; clearaSettlementAdapter?: Address };
-    baseSepolia?: { talosTestUsdc?: Address; talosSagaVault?: Address; gate?: Address };
+    sepolia?: { testUsd?: Address; settlementDesk?: Address };
+    baseSepolia?: { testUsd?: Address; sagaDesk?: Address; gate?: Address };
     lasna?: { watch?: Address };
   };
   /**
@@ -47,7 +47,6 @@ export interface Deployment {
   /** A clearing stack. `ledgerDeployedAtBlock` bounds log walks. */
   clearing?: { baseSepolia: { ledger: Address; vault: Address }; lasna: { engine: Address }; ledgerDeployedAtBlock?: bigint };
   /** Older origin contracts that still count as recorded origins for `verifyRun`. */
-  preExisting?: { sepolia?: { clearaSettlementAdapter?: Address }; baseSepolia?: { talosSagaVault?: Address; talosTestUsdc?: Address } };
   /** The callback gas limit the watch requests. */
   callbackGasLimit?: number;
 }

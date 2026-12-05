@@ -61,14 +61,14 @@ describe("flowOf: the release state machine", () => {
 
 describe("lockParams: what the Lock form commits", () => {
   const origins: WatchOriginInfo[] = [
-    { chainId: 11155111n, emitter: D.live.sepolia.clearaSettlementAdapter, kind: 1, topic0: sdk.TOPICS.clearaSettlementExecuted, minOriginAmount: 0n },
-    { chainId: 84532n, emitter: D.live.baseSepolia.talosSagaVault, kind: 2, topic0: sdk.TOPICS.talosSagaRecovered, minOriginAmount: 0n },
+    { chainId: 11155111n, emitter: D.live.sepolia.settlementDesk, kind: 1, topic0: sdk.TOPICS.settlementExecuted, minOriginAmount: 0n },
+    { chainId: 84532n, emitter: D.live.baseSepolia.sagaDesk, kind: 2, topic0: sdk.TOPICS.sagaRecovered, minOriginAmount: 0n },
   ];
   const form = { source: "talos" as const, keyMode: "label" as const, key: "run-7", toMe: true, beneficiary: "", amount: "1.5", outcome: "recovered" as const, minutes: "" };
   const ctx = { origins, account: ME, minDelay: 600n, decimals: 6, nowSeconds: 1_800_000_000 };
   it("derives the key the way origins.sh does, binds the sponsor, defaults the beneficiary to me", () => {
     const p = lockParams(form, ctx);
-    expect(p).toMatchObject({ originChainId: 84532n, originContract: D.live.baseSepolia.talosSagaVault, key: sdk.talosSagaKey("run-7"), sponsor: ME, beneficiary: ME, token: D.live.baseSepolia.talosTestUsdc, amount: 1_500_000n, requiredTopic0: sdk.TOPICS.talosSagaRecovered });
+    expect(p).toMatchObject({ originChainId: 84532n, originContract: D.live.baseSepolia.sagaDesk, key: sdk.talosSagaKey("run-7"), sponsor: ME, beneficiary: ME, token: D.live.baseSepolia.testUsd, amount: 1_500_000n, requiredTopic0: sdk.TOPICS.sagaRecovered });
     expect(p.reclaimAfter).toBe(BigInt(1_800_000_000 + 15 * 60));
     expect(lockParams({ ...form, source: "cleara" }, ctx)).toMatchObject({ key: sdk.clearaObligationKey("run-7"), requiredTopic0: sdk.ANY_OUTCOME });
   });
@@ -89,7 +89,7 @@ describe("lockParams: what the Lock form commits", () => {
 
 describe("CommitmentCard: the next action from the gate's reads", () => {
   const commitment = (o: Partial<Commitment>): Commitment => ({
-    commitmentId: ID, exists: true, status: "Funded", sponsor: ME, beneficiary: BOB, token: D.live.baseSepolia.talosTestUsdc, amount: 2_000_000n, minOriginAmount: 0n,
+    commitmentId: ID, exists: true, status: "Funded", sponsor: ME, beneficiary: BOB, token: D.live.baseSepolia.testUsd, amount: 2_000_000n, minOriginAmount: 0n,
     reclaimAfter: 1_700_000_000n, createdSeq: 3n, keyId: keccak256(toHex("k")), requiredTopic0: sdk.ANY_OUTCOME, chainTime: 1_800_000_000n, reclaimable: false, ...o,
   });
   const escrowClients = (escrowed: bigint) => ({ baseSepolia: { readContract: vi.fn().mockResolvedValue(escrowed) } } as unknown as Clients);

@@ -74,10 +74,10 @@ describe("S-11: a failed read is never reported as absence", () => {
   it("cleara.getAuthorization: UnknownAuthorization is NONE; an RPC failure or another revert throws READ_FAILED", async () => {
     const revert = (errorName: string) => named("ContractFunctionExecutionError", { cause: named("ContractFunctionRevertedError", { data: { errorName, args: [] } }) });
     const never = allChains({ readContract: async () => { throw revert("UnknownAuthorization"); } });
-    expect((await cleara.getAuthorization(never, D.live.sepolia.clearaSettlementAdapter, ("0x" + "33".repeat(32)) as Hex)).status).toBe("NONE");
+    expect((await cleara.getAuthorization(never, D.live.sepolia.settlementDesk, ("0x" + "33".repeat(32)) as Hex)).status).toBe("NONE");
     for (const e of [httpError(), revert("SomethingElse"), named("ContractFunctionZeroDataError")]) {
       const c = allChains({ readContract: async () => { throw e; } });
-      await expect(cleara.getAuthorization(c, D.live.sepolia.clearaSettlementAdapter, ("0x" + "33".repeat(32)) as Hex)).rejects.toMatchObject({ code: "READ_FAILED" });
+      await expect(cleara.getAuthorization(c, D.live.sepolia.settlementDesk, ("0x" + "33".repeat(32)) as Hex)).rejects.toMatchObject({ code: "READ_FAILED" });
     }
   });
 });
@@ -147,7 +147,7 @@ describe("S-14: decodeRevert covers every contract's errors and the OpenZeppelin
 describe("S-15: descriptions name every value-moving parameter", () => {
   const contains = (text: string, ...xs: (string | bigint)[]) => { for (const x of xs) expect(text.toLowerCase(), String(x)).toContain(String(x).toLowerCase()); };
   it("commit: approve names token and spender; commit names gate, token, beneficiary, amount, key and origin", () => {
-    const p = { originChainId: 11155111, originContract: D.live.sepolia.clearaSettlementAdapter, key: ("0x" + "44".repeat(32)) as Hex, sponsor: addr(0x5905), beneficiary: addr(0xbe), token: D.live.baseSepolia.talosTestUsdc, amount: 1_500_000n, reclaimAfter: 1_800_000_000n };
+    const p = { originChainId: 11155111, originContract: D.live.sepolia.settlementDesk, key: ("0x" + "44".repeat(32)) as Hex, sponsor: addr(0x5905), beneficiary: addr(0xbe), token: D.live.baseSepolia.testUsd, amount: 1_500_000n, reclaimAfter: 1_800_000_000n };
     const [approve, commit] = prepareCommit(GATE, p);
     contains(approve!.description, GATE, p.token, p.amount, p.sponsor);
     contains(commit!.description, GATE, p.token, p.beneficiary, p.amount, p.key, p.originContract, p.reclaimAfter, p.sponsor);
@@ -157,12 +157,12 @@ describe("S-15: descriptions name every value-moving parameter", () => {
     contains(prepareDepositToGate(GATE, 5n * 10n ** 15n).description, "5000000000000000 wei", "0.005 ETH", GATE, D.infrastructure.callbackProxy.baseSepolia);
   });
   it("talos initiate names the token and all three recipients; vault and settlement approvals name the spender", () => {
-    const t = talos.prepareInitiateSaga(D.live.baseSepolia.talosSagaVault, { sagaId: ("0x" + "55".repeat(32)) as Hex, covenantId: ("0x" + "66".repeat(32)) as Hex, token: D.live.baseSepolia.talosTestUsdc, amount: 7n, timeoutSeconds: 60n, settlementRecipient: addr(1), forwardRecipient: addr(2), feeRecipient: addr(3) });
-    contains(t.description, D.live.baseSepolia.talosTestUsdc, addr(1), addr(2), addr(3), "7");
-    const [gApprove] = breaker.prepareGuardedDeposit(D.breaker.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, 9n);
-    contains(gApprove!.description, D.breaker.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, "9");
-    const [sApprove] = clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, 11n);
-    contains(sApprove!.description, D.clearing.baseSepolia.vault, D.live.baseSepolia.talosTestUsdc, "11");
+    const t = talos.prepareInitiateSaga(D.live.baseSepolia.sagaDesk, { sagaId: ("0x" + "55".repeat(32)) as Hex, covenantId: ("0x" + "66".repeat(32)) as Hex, token: D.live.baseSepolia.testUsd, amount: 7n, timeoutSeconds: 60n, settlementRecipient: addr(1), forwardRecipient: addr(2), feeRecipient: addr(3) });
+    contains(t.description, D.live.baseSepolia.testUsd, addr(1), addr(2), addr(3), "7");
+    const [gApprove] = breaker.prepareGuardedDeposit(D.breaker.baseSepolia.vault, D.live.baseSepolia.testUsd, 9n);
+    contains(gApprove!.description, D.breaker.baseSepolia.vault, D.live.baseSepolia.testUsd, "9");
+    const [sApprove] = clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.testUsd, 11n);
+    contains(sApprove!.description, D.clearing.baseSepolia.vault, D.live.baseSepolia.testUsd, "11");
   });
 });
 
@@ -222,7 +222,7 @@ function run(o: { originLogs: { address: Address; logIndex: number }[]; matchInd
 }
 
 describe("S-19: verifyRun matches the origin log the receipt names, and checks the callback request's topics", () => {
-  const C = D.live.sepolia.clearaSettlementAdapter;
+  const C = D.live.sepolia.settlementDesk;
   it("with two origin events in one tx, the one whose eventId the proof carries is used", async () => {
     const { clients, args } = run({ originLogs: [{ address: C, logIndex: 1 }, { address: C, logIndex: 7 }], matchIndex: 1 });
     const v = await verifyRun(clients, args);
@@ -279,7 +279,7 @@ describe("S-26: bring your own deployment", () => {
     expect(m.overall).toBe("unknown");
   });
   it("checkPreparedTarget flags a target or an approval spender outside the deployment", () => {
-    const [approve, commit] = prepareCommit(addr(0xbad), { originChainId: 1, originContract: addr(2), key: ("0x" + "00".repeat(32)) as Hex, sponsor: addr(4), beneficiary: addr(3), token: D.live.baseSepolia.talosTestUsdc, amount: 1n, reclaimAfter: 1n });
+    const [approve, commit] = prepareCommit(addr(0xbad), { originChainId: 1, originContract: addr(2), key: ("0x" + "00".repeat(32)) as Hex, sponsor: addr(4), beneficiary: addr(3), token: D.live.baseSepolia.testUsd, amount: 1n, reclaimAfter: 1n });
     const a = checkPreparedTarget(approve!);
     expect(a).toMatchObject({ known: true, label: expect.stringMatching(/Talos demo USDC/), spender: { address: addr(0xbad), known: false } });
     expect(a.warnings.join()).toMatch(/approves .* not a known Wrackline deployment/);

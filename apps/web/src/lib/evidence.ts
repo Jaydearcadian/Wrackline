@@ -13,20 +13,20 @@ export interface RecordedRun {
 
 export const RUNS: RecordedRun[] = [
   {
-    id: "1b", title: "A real Cleara settlement, its proof, then the release through the API", use: "release",
+    id: "1b", title: "A real settlement, its proof, then the release through the API", use: "release",
     legs: [
       { label: "commit", chain: "baseSepolia", tx: "0xdaefddcf0185fc6f08a9322ce97a0863ee50fe3b901bf4ebf63887e97209d173" },
-      { label: "Cleara executeSettlement", chain: "sepolia", tx: "0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998" },
+      { label: "SettlementExecuted", chain: "sepolia", tx: "0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998" },
       { label: "reactive tx", chain: "lasna", tx: "0x0b30e69db0651fb1300209a3b486de157e688d07957cdb285f552b41e530cb0f" },
       { label: "callback (Proven)", chain: "baseSepolia", tx: "0xd487359920b4f0602f68f921ba2f1090037cece15a99faa3cd13c61f645813fb" },
       { label: "release (Wracklined)", chain: "baseSepolia", tx: "0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9" },
     ],
   },
   {
-    id: "2b", title: "A real Talos recovery, with outcome-specific commitments", use: "release",
+    id: "2b", title: "A real saga recovery, with outcome-specific commitments", use: "release",
     legs: [
       { label: "commit, recovered only", chain: "baseSepolia", tx: "0x4aefddcb5c6e0e6708853e536a1cf58c423aa82890c8dde320fae5562f4902a6" },
-      { label: "Talos SagaRecovered", chain: "baseSepolia", tx: "0xb6fee351b80e0cf660eae1298f0316e881977a6e0097551d7460220a6fec2853" },
+      { label: "SagaRecovered", chain: "baseSepolia", tx: "0xb6fee351b80e0cf660eae1298f0316e881977a6e0097551d7460220a6fec2853" },
       { label: "reactive tx", chain: "lasna", tx: "0xf890958f283e033a3de64e6bd932623510a3bf567a280e3988f94e2855ac3be3" },
       { label: "callback (Proven)", chain: "baseSepolia", tx: "0xffda8ee055aaeb2496b61ad12c8c98e9cbdd3a2694c838f57d923d5b6eee36b8" },
       { label: "release", chain: "baseSepolia", tx: "0xc9515bf02c046dd86e9c924b58c15664dc1ed6c7c4c03b47af2c6d7699d574be" },
