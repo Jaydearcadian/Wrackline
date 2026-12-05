@@ -43,7 +43,7 @@ Severity counts: High 2 (F-01, F-02), Medium 12, Low 19, Info 2 (F-14, F-35).
 | "<15 s", "Under 15 seconds" (nav, tile, Uses card, Run G; moodboard hero, slide, post) | EVIDENCE: "within the first 15-second poll". Block timestamps: Run G trip at 22:38:00, frozen at 22:38:02 UTC; Run H 04:01:24 → 04:01:26; Run 1 19:40:24 → 19:40:26 | Correct and conservative. The blocks are about 2 s apart |
 | "240 owed, 40 moved", "40/240", A→B 20 and A→C 20, ring 100/80/60 | EVIDENCE Run I | Correct |
 | `EpochCleared(0, 3, 2)` | `ClearingEngine.sol:26`, EVIDENCE Run I | Correct |
-| SettlementExecuted, Seen/Requested, Wracklined, BreakerTripped, Withdrawal, FreezeRequested, Frozen, ObligationRegistered, ClearingRequested, Settled, `trip()` | `WracklineWatch.sol:68,71`, `WracklineGate.sol:94`, `GuardianController.sol:33,55`, `MetricEmitter.sol:8`, `BreakerWatch.sol:35`, `DetectionWatch.sol:53`, `BreakerReceiver.sol:54`, `ObligationLedger.sol:28,31`, `SettlementVault.sol:39`. SettlementExecuted is Cleara's event (EVIDENCE) | Correct |
+| SettlementExecuted, Seen/Requested, Wracklined, BreakerTripped, Withdrawal, FreezeRequested, Frozen, ObligationRegistered, ClearingRequested, Settled, `trip()` | `WracklineWatch.sol:68,71`, `WracklineGate.sol:94`, `GuardianController.sol:33,55`, `MetricEmitter.sol:8`, `BreakerWatch.sol:35`, `DetectionWatch.sol:53`, `BreakerReceiver.sol:54`, `ObligationLedger.sol:28,31`, `SettlementVault.sol:39`. SettlementExecuted is the settlement origin's event (EVIDENCE) | Correct |
 | "checks the origin and the minimum amount", "came from the proxy and the right watch", "recorded shortfall, not a revert" | `WracklineWatch.sol:178`, `WracklineGate.sol:248` (modifiers), `SettlementVault.sol:15,100-102` | Correct |
 | "30 read and prepare tools. The send tool stays hidden unless you enable it" / "30 tools" | `devtools-webapp` `packages/mcp/src/tools.ts`: 31 tools, of which `wrackline_send_signed_transaction` is gated by `WRACKLINE_ENABLE_WRITE` (`server.ts:24`). **`main`: 17 tools** | True on `devtools-webapp` only. The link goes to `main` (F-02) |
 | "33 routes with an OpenAPI spec" | `devtools-webapp` `openapi.json`: 33 operations (31 tool routes plus `/healthz` and `/v1/limits`). **`main`: 19** | Same as above |
@@ -269,7 +269,7 @@ These pass:
 - **Clearing card:** It shows OK with "? epochs cleared" when that read fails (`landing.js:335`). Treat a failed `epochsCleared` read as Unverified for that card, or omit the number.
 
 ### F-31 · Low · smaller copy inaccuracies
-- **Release diagram:** It shows Sepolia and Cleara only, but says "Recorded as Runs 1 and 2" (`landing.js:483`). Run 2 was Talos `SagaRecovered` on Base Sepolia.
+- **Release diagram:** It shows Sepolia and the settlement origin only, but says "Recorded as Runs 1 and 2" (`landing.js:483`). Run 2 was a saga-origin `SagaRecovered` on Base Sepolia.
 - **Guardable:** "Anything inheriting Guardable refuses withdrawals" (`:490`). It refuses only functions marked `whenNotFrozen` (`Guardable.sol:30-33`).
 - **Run H cap:** "the 1,000,000 cap" (`:42`) has no unit. It is 1,000,000 units, which is 1 tUSDC.
 - **FAQ "not seen yet":** This state isn't implemented in `apps/web`. Say "will show", or build it.
