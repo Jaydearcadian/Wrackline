@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { encodeFunctionData } from "viem";
 import { CHAINS, DEPLOYMENTS, abis, compileRules, simulateTransaction, type Clients, type PreparedTx } from "@wrackline/sdk";
 import { amountSummary, chainOfRole, fmtAmount, InputError, parseAddress, parseAmount, parseBytes32 } from "../src/lib/format";
 import { WEB_RULES, prepareEmitMetric, prepareMintTestUsdc } from "../src/lib/harness";
-import { addChainParams, ensureChain, sendPrepared, sentTxMismatches, walletErrorText, type Eip1193 } from "../src/lib/wallet";
+import { connect, getConnection } from "wagmi/actions";
+import { ensureChain, sendPrepared, sentTxMismatches, walletErrorText } from "../src/wallet/ops";
+import { CHAIN_HEX, fakeWallet, testConfig } from "./providers";
 import { parseScratch } from "../src/pages/Net";
 import { clearing } from "@wrackline/sdk";
 
@@ -43,8 +45,9 @@ describe("format", () => {
     expect(() => parseAddress(`${good}00`)).toThrow(/not a valid address/);
   });
   it("summarises amounts in token units for review", () => {
-    expect(amountSummary("1.5", 6, "tUSDC")).toBe("1.5 tUSDC (1500000 base units)");
-    expect(amountSummary("0.000001", 6, "tUSDC")).toBe("0.000001 tUSDC (1 base units)");
+    expect(amountSummary("1.5", 6, "tUSDC")).toBe("1.50 tUSDC");
+    expect(amountSummary("0.000001", 6, "tUSDC")).toBe("0.000001 tUSDC");
+    expect(amountSummary("12", 6, "tUSDC")).toBe("12.00 tUSDC");
     expect(amountSummary("x", 6, "tUSDC")).toBeUndefined();
   });
   it("checks bytes32", () => {
@@ -93,78 +96,60 @@ describe("harness rules", () => {
   });
 });
 
-function fakeWallet(opts: { chainId: number; knows?: number[]; account?: string }) {
-  let chain = opts.chainId;
-  let account = opts.account ?? ME;
-  const known = new Set([chain, ...(opts.knows ?? [])]);
-  const calls: { method: string; params?: unknown[] }[] = [];
-  const p: Eip1193 = {
-    request: vi.fn(async (a: { method: string; params?: unknown[] }) => {
-      calls.push(a);
-      if (a.method === "eth_chainId") return `0x${chain.toString(16)}`;
-      if (a.method === "eth_accounts") return [account];
-      if (a.method === "wallet_switchEthereumChain") {
-        const id = Number((a.params![0] as { chainId: string }).chainId);
-        if (!known.has(id)) throw Object.assign(new Error("Unrecognized chain"), { code: 4902 });
-        chain = id;
-        return null;
-      }
-      if (a.method === "wallet_addEthereumChain") {
-        known.add(Number((a.params![0] as { chainId: string }).chainId));
-        return null;
-      }
-      if (a.method === "eth_sendTransaction") return `0x${"ab".repeat(32)}`;
-      throw new Error(`unexpected ${a.method}`);
-    }),
-  };
-  return { p, calls, chain: () => chain, setChain: (id: number) => { chain = id; }, setAccount: (a: string) => { account = a; } };
+async function setup(account: string = ME, opts: Parameters<typeof fakeWallet>[1] = {}) {
+  const w = fakeWallet(account as `0x${string}`, opts);
+  const config = testConfig(w.p);
+  await connect(config, { connector: config.connectors[0]! });
+  const connector = getConnection(config).connector!;
+  w.calls.length = 0;
+  return { w, config, connector };
 }
 
-describe("wallet", () => {
-  it("adds Reactive Lasna when the wallet does not know it, then switches", async () => {
-    const w = fakeWallet({ chainId: CHAINS.sepolia.chain.id });
-    await ensureChain(w.p, "lasna");
+describe("wallet (wagmi)", () => {
+  it("adds Reactive Lasna with its RPC and explorer when the wallet does not know it, then switches", async () => {
+    const { w, config, connector } = await setup(ME, { chain: "sepolia" });
+    await ensureChain(config, connector, "lasna");
     expect(w.chain()).toBe(5_318_007);
     const add = w.calls.find((c) => c.method === "wallet_addEthereumChain")!;
-    expect(add.params![0]).toEqual(addChainParams("lasna"));
-    expect((add.params![0] as { chainId: string }).chainId).toBe("0x512577");
+    expect(add.params![0]).toMatchObject({ chainId: "0x512577", chainName: "Reactive Lasna", nativeCurrency: { name: "REACT", symbol: "REACT", decimals: 18 }, rpcUrls: ["https://lasna-rpc.rnk.dev/"], blockExplorerUrls: ["https://lasna.reactscan.net"] });
   });
 
   it("does nothing when already on the right chain", async () => {
-    const w = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id });
-    await ensureChain(w.p, "baseSepolia");
+    const { w, config, connector } = await setup();
+    await ensureChain(config, connector, "baseSepolia");
     expect(w.calls.map((c) => c.method)).toEqual(["eth_chainId"]);
   });
 
   it("sends the prepared transaction as-is, with value and chain id in hex", async () => {
-    const w = fakeWallet({ chainId: CHAINS.lasna.chain.id });
+    const { w, config, connector } = await setup(ME, { chain: "lasna", known: [CHAIN_HEX.lasna] });
     const tx: PreparedTx = { chain: "lasna", chainId: 5_318_007, to: DEPLOYMENTS.infrastructure.system, data: "0x1234", value: 10n ** 18n, description: "", requires: [] };
-    await sendPrepared(w.p, ME, tx);
-    expect(w.calls.at(-1)!.params![0]).toEqual({ from: ME, to: tx.to, data: "0x1234", value: "0xde0b6b3a7640000", chainId: "0x512577" });
+    await sendPrepared(config, connector, ME, tx);
+    expect(w.sent).toEqual([{ from: ME, to: tx.to, data: "0x1234", value: "0xde0b6b3a7640000", chainId: "0x512577" }]);
   });
 
   it("re-reads the account and chain right before sending, and refuses a switch (W-03)", async () => {
     const tx: PreparedTx = { chain: "baseSepolia", chainId: 84532, to: DEPLOYMENTS.breaker.baseSepolia.vault, data: "0x1234", value: 0n, description: "", requires: [] };
-    const w = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id });
-    w.setAccount("0x2e882Fd939866A5Af5e4812758778F2F28162340");
-    await expect(sendPrepared(w.p, ME, tx)).rejects.toThrow(/account is now 0x2e882fd939866a5af5e4812758778f2f28162340.*simulated as 0x1d77.*Nothing was sent/i);
-    expect(w.calls.map((c) => c.method)).not.toContain("eth_sendTransaction");
+    const a = await setup();
+    a.w.switchAccount("0x2e882Fd939866A5Af5e4812758778F2F28162340");
+    await expect(sendPrepared(a.config, a.connector, ME, tx)).rejects.toThrow(/account is now 0x2E882fD939866A5Af5e4812758778f2f28162340.*simulated as 0x1d77.*Nothing was sent/i);
+    expect(a.w.sent).toHaveLength(0);
 
-    const v = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id });
-    v.setChain(CHAINS.sepolia.chain.id);
-    await expect(sendPrepared(v.p, ME, tx)).rejects.toThrow(/switched to Sepolia.*for Base Sepolia\. Nothing was sent/);
-    expect(v.calls.map((c) => c.method)).not.toContain("eth_sendTransaction");
+    const v = await setup();
+    v.w.switchChainSilently(CHAIN_HEX.sepolia);
+    await expect(sendPrepared(v.config, v.connector, ME, tx)).rejects.toThrow(/switched to Sepolia.*for Base Sepolia\. Nothing was sent/);
+    expect(v.w.sent).toHaveLength(0);
 
     // The account check is case-insensitive: a wallet may report lowercase.
-    const u = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id, account: ME.toLowerCase() });
-    await sendPrepared(u.p, ME, tx);
-    expect(u.calls.map((c) => c.method)).toEqual(["eth_accounts", "eth_chainId", "eth_sendTransaction"]);
+    const u = await setup(ME.toLowerCase());
+    await sendPrepared(u.config, u.connector, ME, tx);
+    expect(u.w.sent).toHaveLength(1);
   });
 
   it("refuses a step whose chain id does not match its chain", async () => {
-    const w = fakeWallet({ chainId: CHAINS.baseSepolia.chain.id });
+    const { config, connector, w } = await setup();
     const tx: PreparedTx = { chain: "baseSepolia", chainId: 11155111, to: DEPLOYMENTS.breaker.baseSepolia.vault, data: "0x1234", value: 0n, description: "", requires: [] };
-    await expect(sendPrepared(w.p, ME, tx)).rejects.toThrow(/says chain 11155111/);
+    await expect(sendPrepared(config, connector, ME, tx)).rejects.toThrow(/says chain 11155111/);
+    expect(w.sent).toHaveLength(0);
   });
 
   it("compares the transaction the chain holds with the reviewed step (W-04)", () => {
@@ -177,8 +162,10 @@ describe("wallet", () => {
     expect(bad.join("; ")).toMatch(/sent from .* sent to .* calldata .* value 0 wei, reviewed 5 wei; chain id 5318007, reviewed 84532/);
   });
 
-  it("explains a rejection in plain words", () => {
+  it("explains a rejection in plain words, also when viem or wagmi wrapped it", () => {
     expect(walletErrorText({ code: 4001, message: "User rejected" })).toMatch(/rejected.*Nothing was sent/);
+    expect(walletErrorText({ name: "UserRejectedRequestError", shortMessage: "User rejected the request.", cause: { code: 4001 } })).toMatch(/rejected.*Nothing was sent/);
+    expect(walletErrorText({ shortMessage: "Chain not configured.", message: "long text with details" })).toBe("Chain not configured.");
   });
 });
 

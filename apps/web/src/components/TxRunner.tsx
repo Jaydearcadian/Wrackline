@@ -1,13 +1,16 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { formatEther, type Address, type Hex } from "viem";
-import { CHAINS, getTransactionStatus, simulateTransaction, type ChainKey, type PreparedTx } from "@wrackline/sdk";
+import type { Connector } from "wagmi";
+import { CHAINS, getTransactionStatus, simulateTransaction, type ChainKey, type Clients, type PreparedTx } from "@wrackline/sdk";
 import { useApp } from "../lib/context";
-import { CHAIN_LABEL, errorText, InputError } from "../lib/format";
+import { CHAIN_LABEL, errorText, fmtAmount, InputError } from "../lib/format";
 import { harnessPolicyReasons } from "../lib/harness";
-import { ensureChain, sendPrepared, sentTxMismatches, walletErrorText } from "../lib/wallet";
-import { TxLink } from "./ui";
+import { plainStep, type PlainCtx, type PlainStep, type Seg } from "../lib/plain";
+import { ensureChain, sendPrepared, sentTxMismatches, walletErrorText } from "../wallet/ops";
+import { GetTestEth } from "./GetTestEth";
+import { Advanced, AddrChip, KV, TxLink } from "./ui";
 
-type Phase = "waiting" | "simulating" | "switching" | "wallet" | "pending" | "success" | "failed";
+type Phase = "waiting" | "simulating" | "funds" | "switching" | "wallet" | "pending" | "success" | "failed";
 interface StepState {
   phase: Phase;
   hash?: Hex;
@@ -24,10 +27,12 @@ interface StepState {
 /** Passed to `build`. Builders that depend on the time use `nowSeconds` so a rebuild of the same inputs is identical. */
 export interface BuildContext { nowSeconds: number }
 
-interface Reviewed { steps: PreparedTx[]; key: string; confirm?: string; summary?: string; nowSeconds: number }
+interface Reviewed { steps: PreparedTx[]; plain: PlainStep[]; key: string; confirm?: string; summary?: string; nowSeconds: number }
 
 const POLL_MS = 3000;
 const POLL_LIMIT_MS = 180_000;
+/** Headroom on the gas estimate when checking the balance: fees move between the check and inclusion. */
+const GAS_HEADROOM_PCT = 130n;
 
 export const INPUTS_CHANGED = "Inputs changed since review. Review again. Nothing was sent.";
 
@@ -49,19 +54,45 @@ function liveKey(build: (ctx: BuildContext) => PreparedTx[], ctx: BuildContext, 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * What the account is short of to pay for one step on its chain: the value plus the gas estimate at the current fee,
+ * with headroom. Undefined when the balance covers it, or when it cannot be read (the wallet then shows the cost and
+ * refuses on its own). Embedded wallets start empty, so this is usually the first thing a new user meets.
+ */
+export async function fundsShortfall(clients: Clients, tx: PreparedTx, from: Address, gasEstimate?: bigint): Promise<{ need: bigint; have: bigint; estimated: boolean } | undefined> {
+  const c = clients[tx.chain];
+  if (!c || typeof c.getBalance !== "function") return undefined;
+  const balance = () => c.getBalance({ address: from });
+  const have = await balance().catch(() => balance()).catch(() => undefined); // one retry: public RPCs rate-limit
+  if (have === undefined) return undefined;
+  let gasCost: bigint | undefined;
+  if (gasEstimate !== undefined) {
+    const fees = await c.estimateFeesPerGas().catch(() => undefined);
+    const price = fees?.maxFeePerGas ?? (await c.getGasPrice().catch(() => undefined));
+    if (price !== undefined) gasCost = (gasEstimate * price * GAS_HEADROOM_PCT) / 100n;
+  }
+  // Without a cost estimate, only an account that cannot cover the value plus one wei is known to be short.
+  const need = tx.value + (gasCost ?? 1n);
+  return have < need ? { need, have, estimated: gasCost !== undefined } : undefined;
+}
+
+/**
  * Runs prepared transactions through the user's wallet, one at a time and in order:
  *
  *   1. Review   the steps are built from the form and shown (what each does, what must be true) before anything is signed.
  *               The steps, the confirmation text and the summary are frozen at review time. If the form later builds
  *               anything different, the review is stale: sending is disabled, and the run re-checks before every send.
- *   2. Simulate each step against the chain as the connected account. A revert is decoded and the run stops there, so
- *               the wallet is never asked to sign something that would fail. The step must also be on the allowlist.
- *   3. Send     the wallet switches chain (adding Reactive Lasna if it does not know it). Immediately before sending, the
+ *   2. Simulate each step against the chain as the connected account, in the browser, with a viem public client. A revert
+ *               is decoded and the run stops there, so the wallet is never asked to sign something that would fail. The
+ *               step must also be on the allowlist (the SDK's relay rules plus the app's harness rules).
+ *   3. Fund     the account's balance on the step's chain must cover the value and the estimated gas. If it does not,
+ *               the run stops with "Get test ETH" and the faucets, and nothing reaches the wallet.
+ *   4. Send     the wallet switches chain (adding Reactive Lasna if it does not know it). Immediately before sending, the
  *               wallet's account and network are re-read and must still be the simulated account and the step's chain.
- *               The wallet shows the transaction, signs and sends it. The app never holds a key.
- *   4. Confirm  the receipt is polled until it succeeds or reverts, and the transaction the chain holds under the hash is
+ *               The wallet (a browser wallet, or Privy's confirmation screen for an embedded wallet) shows the
+ *               transaction, signs and sends it. The app never holds a key.
+ *   5. Confirm  the receipt is polled until it succeeds or reverts, and the transaction the chain holds under the hash is
  *               compared with the reviewed step. The next step simulates only after the previous one is mined, so
- *               approve-then-deposit works. A step that timed out is checked again on a re-run before anything is resent.
+ *               approve-then-commit works. A step that timed out is checked again on a re-run before anything is resent.
  */
 export function TxRunner(props: {
   label: string;
@@ -71,19 +102,27 @@ export function TxRunner(props: {
   /** Optional one-line, human-readable summary shown above the steps (for example the amount in token units). */
   summary?: string;
   danger?: boolean;
+  /**
+   * What the plain summary of each step needs beyond its calldata: the label the user typed for a key, the
+   * commitment's amount and beneficiary, a vault's token (src/lib/plain.ts). The connected account is added here.
+   */
+  plain?: PlainCtx;
+  /** Extra developer details for the same steps (ids, an SDK snippet), inside the runner's "Developer details". */
+  details?: (steps: PreparedTx[]) => ReactNode;
   onDone?: () => void;
 }) {
-  const { clients, rules, provider, account, connect } = useApp();
+  const { clients, rules, config, connector, account, connect } = useApp();
   const [reviewed, setReviewed] = useState<Reviewed>();
   const [state, setState] = useState<StepState[]>([]);
   const [buildError, setBuildError] = useState<string>();
   const [notice, setNotice] = useState<string>();
   const [confirmed, setConfirmed] = useState(false);
   const [running, setRunning] = useState(false);
+  const [shortOn, setShortOn] = useState<ChainKey>();
 
-  // A run is async and outlives the render that started it; it reads the current form and account through this ref.
-  const latest = useRef({ props, account });
-  latest.current = { props, account };
+  // A run is async and outlives the render that started it; it reads the current form and wallet through this ref.
+  const latest = useRef({ props, account, connector });
+  latest.current = { props, account, connector };
 
   const live = reviewed ? liveKey(props.build, { nowSeconds: reviewed.nowSeconds }, props.confirm, props.summary) : undefined;
   const stale = !!reviewed && live !== reviewed.key;
@@ -112,12 +151,16 @@ export function TxRunner(props: {
     setBuildError(undefined);
     setNotice(undefined);
     setConfirmed(false);
+    setShortOn(undefined);
     try {
       const nowSeconds = Math.floor(Date.now() / 1000);
       const steps = props.build({ nowSeconds });
       const before = reviewed?.steps;
       focusSteps.current = true;
-      setReviewed({ steps, key: reviewKey(steps, props.confirm, props.summary), confirm: props.confirm, summary: props.summary, nowSeconds });
+      // The plain sentences are read from the steps' calldata now and frozen with them, like the steps themselves.
+      const ctx: PlainCtx = { ...props.plain, me: account, nowSeconds };
+      const plain = steps.map((tx) => plainStep(tx, ctx));
+      setReviewed({ steps, plain, key: reviewKey(steps, props.confirm, props.summary), confirm: props.confirm, summary: props.summary, nowSeconds });
       // An identical step whose earlier send is unresolved keeps its hash, so re-reviewing cannot cause a blind resend.
       setState((prev) => steps.map((tx, i) => {
         const p = prev[i];
@@ -198,9 +241,11 @@ export function TxRunner(props: {
 
   const run = async () => {
     const r = reviewed;
-    if (!r || !provider || !account) return;
+    if (!r || !connector || !account) return;
     const from = account;
+    const wallet: Connector = connector;
     setNotice(undefined);
+    setShortOn(undefined);
     setRunning(true);
     try {
       for (let i = 0; i < r.steps.length; i++) {
@@ -214,7 +259,7 @@ export function TxRunner(props: {
           setConfirmed(false);
           return;
         }
-        if (latest.current.account?.toLowerCase() !== from.toLowerCase()) {
+        if (latest.current.account?.toLowerCase() !== from.toLowerCase() || latest.current.connector?.uid !== wallet.uid) {
           set(i, { ...keep, phase: "failed", message: "The connected account changed during the run. Nothing was sent. Review and run again." });
           return;
         }
@@ -236,12 +281,22 @@ export function TxRunner(props: {
         if (!sim.allowed) { set(i, { phase: "failed", message: `Refused by the allowlist: ${sim.reasons.join("; ")}` }); return; }
         const policy = harnessPolicyReasons(tx, from);
         if (policy.length) { set(i, { phase: "failed", message: `Refused by the app's demo-harness policy: ${policy.join("; ")}. Nothing was sent.` }); return; }
-        if (!sim.ok) { set(i, { phase: "failed", message: `Would revert: ${sim.revert?.message ?? sim.reasons.join("; ")}. Nothing was sent.` }); return; }
+        if (!sim.ok) { set(i, { phase: "failed", message: `This would fail: ${sim.revert?.message ?? sim.reasons.join("; ")}. Nothing was sent.` }); return; }
+
+        const short = await fundsShortfall(clients, tx, from, sim.gasEstimate);
+        if (short) {
+          const sym = CHAINS[tx.chain].chain.nativeCurrency.symbol;
+          set(i, { phase: "funds", message: short.estimated
+            ? `Not enough ${sym} on ${CHAIN_LABEL[tx.chain]} to pay for this step: it needs about ${fmtAmount(short.need, 18, 12)} ${sym} and the account has ${fmtAmount(short.have, 18, 12)}. Get test ${sym}, then run again. Nothing was sent.`
+            : `Not enough ${sym} on ${CHAIN_LABEL[tx.chain]} to pay for this step: the account has ${fmtAmount(short.have, 18, 12)} ${sym}. Get test ${sym}, then run again. Nothing was sent.` });
+          setShortOn(tx.chain);
+          return;
+        }
 
         let hash: Hex;
         try {
           set(i, { phase: "switching" });
-          await ensureChain(provider, tx.chain);
+          await ensureChain(config, wallet, tx.chain);
           if (!stillReviewed(r)) {
             set(i, { phase: "failed", message: INPUTS_CHANGED });
             setNotice(INPUTS_CHANGED);
@@ -249,7 +304,7 @@ export function TxRunner(props: {
             return;
           }
           set(i, { phase: "wallet" });
-          hash = await sendPrepared(provider, from, tx);
+          hash = await sendPrepared(config, wallet, from, tx);
         } catch (e) {
           set(i, { phase: "failed", message: walletErrorText(e) });
           return;
@@ -269,7 +324,7 @@ export function TxRunner(props: {
   return (
     <div className={`txrunner${props.danger ? " danger" : ""}`}>
       <div className="txrunner-bar">
-        <button onClick={review} disabled={running} aria-describedby={buildError ? buildErrorId : undefined}>
+        <button className="btn" onClick={review} disabled={running} aria-describedby={buildError ? buildErrorId : undefined}>
           {steps ? (stale ? "Review again" : "Re-check inputs") : `Review: ${props.label}`}
         </button>
         {buildError && <span className="error" role="alert" id={buildErrorId}>{buildError}</span>}
@@ -281,14 +336,13 @@ export function TxRunner(props: {
             {steps.map((tx, i) => (
               <li key={i} className={`step step-${state[i]?.phase}`}>
                 <div className="step-head">
-                  <strong>{CHAIN_LABEL[tx.chain]}</strong> · {tx.description}
-                  {tx.value > 0n && <span className="mono"> · value {formatEther(tx.value)} {CHAINS[tx.chain].chain.nativeCurrency.symbol} ({tx.value.toString()} wei)</span>}
+                  <span className="step-n" aria-hidden="true">{i + 1}</span>
+                  <div className="step-body">
+                    <p className="step-chain">{steps.length > 1 ? `Step ${i + 1} of ${steps.length} · ` : ""}{CHAIN_LABEL[tx.chain]}</p>
+                    <p className="step-plain"><PlainText segs={reviewed.plain[i]?.text ?? [tx.description]} /></p>
+                    {reviewed.plain[i]?.note && <p className="step-note">{reviewed.plain[i]!.note}</p>}
+                  </div>
                 </div>
-                {tx.requires.length > 0 && (
-                  <ul className="requires">
-                    {tx.requires.map((r) => <li key={r}>{r}</li>)}
-                  </ul>
-                )}
                 {/* A live region: "Simulating…", "Confirm in your wallet…" and failures are announced (W-11). */}
                 <div className="step-status" role="status" aria-live="polite" aria-atomic="true">
                   <PhaseText s={state[i]} />
@@ -297,6 +351,28 @@ export function TxRunner(props: {
               </li>
             ))}
           </ol>
+          {shortOn && <GetTestEth chain={shortOn} account={account} />}
+          <Advanced>
+            {steps.map((tx, i) => (
+              <div key={i} className="dev-step">
+                <p className="dev-step-h">Step {i + 1}: what the SDK says</p>
+                <p className="small">{tx.description}</p>
+                {tx.requires.length > 0 && (
+                  <>
+                    <p className="dev-step-h">Checks before it can succeed</p>
+                    <ul className="requires">{tx.requires.map((r) => <li key={r}>{r}</li>)}</ul>
+                  </>
+                )}
+                <KV rows={[
+                  ["Chain", `${CHAIN_LABEL[tx.chain]} (chain id ${tx.chainId})`],
+                  ["To", <span className="mono small break">{tx.to}</span>],
+                  ["Value", `${formatEther(tx.value)} ${CHAINS[tx.chain].chain.nativeCurrency.symbol} (${tx.value} wei)`],
+                  ["Calldata", <span className="mono small break">{tx.data}</span>],
+                ]} />
+              </div>
+            ))}
+            {props.details?.(steps)}
+          </Advanced>
           {stale && !running && <p className="error" role="alert">The form changed since this review, so these steps are no longer what it would send. Review again before sending.</p>}
           {notice && !stale && <p className="error" role="alert">{notice}</p>}
           {reviewed.confirm && !allDone && (
@@ -305,11 +381,11 @@ export function TxRunner(props: {
             </label>
           )}
           {!account ? (
-            <button onClick={() => void connect()}>Connect a wallet to send</button>
+            <button className="btn" onClick={() => connect()}>Sign in or connect a wallet to send</button>
           ) : allDone ? (
             <p className="yes">Done. Every step is mined.</p>
           ) : (
-            <button className={props.danger ? "btn-danger" : "btn-primary"} onClick={() => void run()} disabled={running || stale || (!!reviewed.confirm && !confirmed)}>
+            <button className={props.danger ? "btn btn-danger" : "btn btn-primary"} onClick={() => void run()} disabled={running || stale || (!!reviewed.confirm && !confirmed)}>
               {running ? "Running…" : `Simulate and send ${steps.length > 1 ? `${steps.length} transactions` : "1 transaction"}`}
             </button>
           )}
@@ -319,6 +395,11 @@ export function TxRunner(props: {
   );
 }
 
+/** A plain sentence with its addresses as short, linked, copyable chips. */
+function PlainText({ segs }: { segs: Seg[] }) {
+  return <>{segs.map((g, i) => (typeof g === "string" ? g : <AddrChip key={i} chain={g.chain} address={g.addr} />))}</>;
+}
+
 function PhaseText({ s }: { s?: StepState }) {
   switch (s?.phase) {
     case "simulating": return <span className="muted">Simulating…</span>;
@@ -326,6 +407,7 @@ function PhaseText({ s }: { s?: StepState }) {
     case "wallet": return <span className="muted">Confirm in your wallet…</span>;
     case "pending": return <span className="muted">Sent. Waiting for the receipt…</span>;
     case "success": return <span className="yes">Mined, succeeded.</span>;
+    case "funds": return <span className="warn">{s.message}</span>;
     case "failed": return <span className="error">{s.message}</span>;
     default: return <span className="muted">Not sent.</span>;
   }

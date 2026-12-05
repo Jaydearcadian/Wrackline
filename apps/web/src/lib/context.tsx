@@ -1,26 +1,25 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { createPublicClient, getAddress, http, type Address, type PublicClient } from "viem";
+import { useConfig, useConnection, type Config, type Connector } from "wagmi";
 import { CHAINS, type ChainKey, type Clients, type CompiledRule } from "@wrackline/sdk";
+import { useAuth, type Auth } from "../wallet/auth";
 import { WEB_RULES } from "./harness";
 import { rpcUrls } from "./rpc";
-import {
-  discoverWallets, getInjectedProvider, readAccount, readChainId, requestAccount, walletChoices, walletErrorText,
-  type DiscoveredWallet, type Eip1193,
-} from "./wallet";
 
 export interface AppCtx {
   clients: Clients;
   rules: CompiledRule[];
-  provider?: Eip1193;
+  /** wagmi's config: the transaction runner switches chains and sends through it. */
+  config: Config;
+  /** The active wallet's connector, account and network (wagmi). */
+  connector?: Connector;
   account?: Address;
   chainId?: number;
-  walletError?: string;
-  /** Every wallet found in the page (EIP-6963), or the legacy window.ethereum. Empty when there is none. */
-  wallets: { id: string; name: string }[];
-  /** The wallet in use. */
-  walletId?: string;
-  selectWallet: (id: string) => void;
-  connect: () => Promise<void>;
+  auth: Auth;
+  /** Ask the visitor to sign in or connect a wallet. Privy: opens Privy's modal. Plain: opens the wallet list. */
+  connect: () => void;
+  /** Increments each time `connect` asks the account area to open its wallet list. */
+  connectRequests: number;
 }
 
 const Ctx = createContext<AppCtx | null>(null);
@@ -48,94 +47,32 @@ export function defaultClients(): Clients {
   return { sepolia: make("sepolia"), baseSepolia: make("baseSepolia"), lasna: make("lasna") };
 }
 
-const REMEMBER_KEY = "wrackline.wallet.rdns";
-const remembered = (): string | undefined => {
-  try {
-    return window.localStorage.getItem(REMEMBER_KEY) ?? undefined;
-  } catch {
-    return undefined;
-  }
-};
-const remember = (rdns?: string) => {
-  try {
-    if (rdns) window.localStorage.setItem(REMEMBER_KEY, rdns);
-  } catch {
-    // storage unavailable (private mode, blocked): the choice is just not remembered
-  }
-};
-
-/** Discovered wallets (W-12): EIP-6963 announcements, falling back to window.ethereum when nothing announces. */
-function useWallets(enabled: boolean): DiscoveredWallet[] {
-  const [announced, setAnnounced] = useState<DiscoveredWallet[]>([]);
-  useEffect(() => {
-    if (!enabled || typeof window === "undefined") return;
-    return discoverWallets(setAnnounced);
-  }, [enabled]);
-  return useMemo(() => (enabled ? walletChoices(announced, getInjectedProvider()) : []), [enabled, announced]);
-}
-
 /**
- * `provider`: pass one to use exactly that wallet (tests), or `null` for none. Omit it to discover the page's wallets.
+ * The app's context: read clients and allowlist, plus the active wallet from wagmi. Must sit inside one of the wallet
+ * roots (src/wallet/plain.tsx or privy.tsx), which provide wagmi and the sign-in state.
  */
-export function AppProvider(props: { children: ReactNode; clients?: Clients; provider?: Eip1193 | null; rules?: CompiledRule[] }) {
+export function AppProvider(props: { children: ReactNode; clients?: Clients; rules?: CompiledRule[] }) {
   const clients = useMemo(() => props.clients ?? defaultClients(), [props.clients]);
   const rules = useMemo(() => props.rules ?? WEB_RULES(), [props.rules]);
-  const fixed = props.provider !== undefined;
-  const found = useWallets(!fixed);
-  const [chosen, setChosen] = useState<string>();
-  const active = fixed
-    ? undefined
-    : (found.find((w) => w.id === chosen) ?? found.find((w) => w.rdns && w.rdns === remembered()) ?? found[0]);
-  const provider = fixed ? (props.provider ?? undefined) : active?.provider;
-  const [account, setAccount] = useState<Address>();
-  const [chainId, setChainId] = useState<number>();
-  const [walletError, setWalletError] = useState<string>();
+  const config = useConfig();
+  const conn = useConnection();
+  const auth = useAuth();
+  const [connectRequests, setConnectRequests] = useState(0);
 
-  useEffect(() => {
-    // A different wallet starts from nothing: never show or use the previous wallet's account or chain.
-    setAccount(undefined);
-    setChainId(undefined);
-    if (!provider) return;
-    let live = true;
-    // Read silently: eth_accounts never opens a prompt. The user connects explicitly.
-    readAccount(provider).then((a) => live && setAccount(a), () => undefined);
-    readChainId(provider).then((c) => live && setChainId(c), () => undefined);
-    const onAccounts = (a: string[]) => setAccount(a?.[0] ? getAddress(a[0]) : undefined);
-    const onChain = (id: string) => setChainId(Number(BigInt(id)));
-    provider.on?.("accountsChanged", onAccounts);
-    provider.on?.("chainChanged", onChain);
-    return () => {
-      live = false;
-      provider.removeListener?.("accountsChanged", onAccounts);
-      provider.removeListener?.("chainChanged", onChain);
-    };
-  }, [provider]);
+  // Only a connected wallet has an account here: "connecting" and "reconnecting" states show none.
+  const connected = conn.status === "connected" && !!conn.address;
+  const account = connected ? getAddress(conn.address!) : undefined;
+  const chainId = connected ? conn.chainId : undefined;
+  const connector = connected ? conn.connector : undefined;
 
-  const selectWallet = useCallback((id: string) => {
-    setWalletError(undefined);
-    setChosen(id);
-    remember(found.find((w) => w.id === id)?.rdns);
-  }, [found]);
+  const connect = useCallback(() => {
+    if (auth.signInWithGitHub) auth.signInWithGitHub();
+    else setConnectRequests((n) => n + 1);
+  }, [auth]);
 
-  const connect = useCallback(async () => {
-    if (!provider) {
-      setWalletError("No browser wallet found. Reading works without one; writing needs an EIP-1193 wallet such as MetaMask.");
-      return;
-    }
-    try {
-      setWalletError(undefined);
-      setAccount(await requestAccount(provider));
-      setChainId(await readChainId(provider));
-    } catch (e) {
-      setWalletError(walletErrorText(e));
-    }
-  }, [provider]);
-
-  const wallets = useMemo(() => found.map((w) => ({ id: w.id, name: w.name })), [found]);
-  const walletId = active?.id;
   const value = useMemo<AppCtx>(
-    () => ({ clients, rules, provider, account, chainId, walletError, wallets, walletId, selectWallet, connect }),
-    [clients, rules, provider, account, chainId, walletError, wallets, walletId, selectWallet, connect],
+    () => ({ clients, rules, config, connector, account, chainId, auth, connect, connectRequests }),
+    [clients, rules, config, connector, account, chainId, auth, connect, connectRequests],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

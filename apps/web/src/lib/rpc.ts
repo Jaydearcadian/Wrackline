@@ -65,18 +65,48 @@ export function looksKeyed(raw: string): boolean {
 export function contentSecurityPolicy(env: Record<string, string | undefined>): string {
   const urls = rpcUrls(env);
   const origins = [...new Set((Object.keys(urls) as RpcChain[]).map((k) => checkRpcUrl(RPC_ENV[k], urls[k]).origin))];
+  const privy = privyEnabled(env);
   return [
     "default-src 'none'",
-    "script-src 'self'",
-    "style-src 'self'",
-    "img-src 'self' data:",
+    `script-src 'self'${privy ? ` ${PRIVY_CSP.script.join(" ")}` : ""}`,
+    `style-src 'self'${privy ? ` ${PRIVY_CSP.style.join(" ")}` : ""}`,
+    `img-src 'self' data:${privy ? ` ${PRIVY_CSP.img.join(" ")}` : ""}`,
     "font-src 'self'",
-    `connect-src ${origins.join(" ")}`,
+    `connect-src ${[...origins, ...(privy ? PRIVY_CSP.connect : [])].join(" ")}`,
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
-    "frame-src 'none'",
+    privy ? `child-src ${PRIVY_CSP.child.join(" ")}` : "",
+    `frame-src ${privy ? PRIVY_CSP.frame.join(" ") : "'none'"}`,
     "worker-src 'none'",
-  ].join("; ");
+  ].filter(Boolean).join("; ");
 }
+
+/** True when the build has a Privy app id (VITE_PRIVY_APP_ID). Without one the Privy code is not in the bundle. */
+export function privyEnabled(env: Record<string, string | undefined>): boolean {
+  return !!env.VITE_PRIVY_APP_ID?.trim();
+}
+
+/**
+ * What Privy needs, and only that, from Privy's CSP guide
+ * (https://docs.privy.io/security/implementation-guide/content-security-policy, read 2026-12-04): the "required
+ * domains" plus the items of its base policy. Added only to builds with a Privy app id; the no-Privy build keeps the
+ * strict policy above. `frame-ancestors 'none'` stays in public/_headers (a <meta> policy cannot carry it).
+ *  - script/frame challenges.cloudflare.com: Cloudflare Turnstile, used when bot protection is on in the Privy dashboard.
+ *  - style 'unsafe-inline': Privy's modal injects its styles at runtime (styled-components).
+ *  - img blob:: in Privy's base policy. avatars.githubusercontent.com: the signed-in user's GitHub avatar in the
+ *    account card (the app's own use, not Privy's; the plain build has no avatar and no such origin).
+ *  - child/frame auth.privy.io: the Privy iframe that holds the embedded wallet; verify.walletconnect.com/.org: the
+ *    WalletConnect verify iframe and its fallback.
+ *  - connect auth.privy.io: the Privy API; *.rpc.privy.systems: Privy's RPC for embedded wallets; relay.walletconnect
+ *    .com/.org and explorer-api.walletconnect.com: WalletConnect; www.walletlink.org: Coinbase Wallet.
+ */
+export const PRIVY_CSP = {
+  script: ["https://challenges.cloudflare.com"],
+  style: ["'unsafe-inline'"],
+  img: ["blob:", "https://avatars.githubusercontent.com"],
+  child: ["https://auth.privy.io", "https://verify.walletconnect.com", "https://verify.walletconnect.org"],
+  frame: ["https://auth.privy.io", "https://verify.walletconnect.com", "https://verify.walletconnect.org", "https://challenges.cloudflare.com"],
+  connect: ["https://auth.privy.io", "wss://relay.walletconnect.com", "wss://relay.walletconnect.org", "wss://www.walletlink.org", "https://*.rpc.privy.systems", "https://explorer-api.walletconnect.com"],
+} as const;

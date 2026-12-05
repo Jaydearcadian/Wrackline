@@ -1,16 +1,16 @@
-// TxRunner safety: the review cannot go stale (W-01), the wallet must still be on the simulated account and chain at
-// send time (W-03), the mined transaction is compared with the review (W-04), and a retry after a timeout checks the
-// earlier hash before sending anything (W-05). Same pattern as components.test.tsx: the SDK's network calls are mocked
-// and the wallet is a fake EIP-1193 provider.
+// TxRunner safety on the wagmi wallet layer: the review cannot go stale (W-01), the wallet must still be on the
+// simulated account and chain at send time (W-03), the mined transaction is compared with the review (W-04), and a
+// retry after a timeout checks the earlier hash before sending anything (W-05). The SDK's network calls are mocked; the
+// wallet is a fake EIP-1193 provider behind wagmi's real injected connector (test/providers.tsx).
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Clients, PreparedTx } from "@wrackline/sdk";
 import * as sdk from "@wrackline/sdk";
 import { INPUTS_CHANGED, TxRunner } from "../src/components/TxRunner";
-import { AppProvider, useApp } from "../src/lib/context";
+import { useApp } from "../src/lib/context";
 import { parseUint } from "../src/lib/format";
-import type { Eip1193 } from "../src/lib/wallet";
+import { AppProvider, CHAIN_HEX, fakeWallet } from "./providers";
 
 vi.mock("@wrackline/sdk", async (orig) => {
   const real = await orig<typeof import("@wrackline/sdk")>();
@@ -24,27 +24,7 @@ const m = vi.mocked(sdk);
 const A = "0x1d771Ec828755949f4D3701647667F1F17051239";
 const OTHER = "0x0000000000000000000000000000000000000B0b";
 const HASH = `0x${"cd".repeat(32)}` as const;
-const CHAIN_HEX = { baseSepolia: "0x14a34", sepolia: "0xaa36a7" } as const;
-
-function wallet(chain: keyof typeof CHAIN_HEX = "baseSepolia") {
-  const sent: Record<string, unknown>[] = [];
-  const listeners: Record<string, ((...a: unknown[]) => void)[]> = {};
-  let current = A;
-  let chainHex: string = CHAIN_HEX[chain];
-  const p: Eip1193 = {
-    request: vi.fn(async ({ method, params }: { method: string; params?: unknown[] }) => {
-      if (method === "eth_accounts" || method === "eth_requestAccounts") return [current];
-      if (method === "eth_chainId") return chainHex;
-      if (method === "eth_sendTransaction") { sent.push(params![0] as Record<string, unknown>); return HASH; }
-      throw new Error(`unexpected ${method}`);
-    }),
-    on: (e, l) => { (listeners[e] ??= []).push(l); },
-    removeListener: () => undefined,
-  };
-  const switchAccount = (a: string) => { current = a; listeners.accountsChanged?.forEach((l) => l([a])); };
-  const switchChainSilently = (hex: string) => { chainHex = hex; };
-  return { p, sent, switchAccount, switchChainSilently };
-}
+const wallet = (chain: "baseSepolia" | "sepolia" = "baseSepolia") => fakeWallet(A, { chain });
 
 const withdraw = (n: bigint): PreparedTx => ({
   chain: "baseSepolia", chainId: 84532, to: sdk.DEPLOYMENTS.breaker.baseSepolia.vault,
@@ -64,9 +44,8 @@ function Form(props: { confirm?: (v: string) => string }) {
 
 async function mount(ui: React.ReactNode, w: ReturnType<typeof wallet>, clients: Clients = {} as Clients) {
   render(<AppProvider clients={clients} provider={w.p} rules={[]}>{ui}</AppProvider>);
-  await waitFor(() => expect(w.p.request).toHaveBeenCalledWith({ method: "eth_accounts" }));
-  // Wait until the context has the account, so the runner shows a send button rather than "Connect".
-  await act(async () => { await Promise.resolve(); });
+  // Wait until wagmi has connected the fake wallet and the context has the account.
+  await screen.findByTestId("connected", undefined, { timeout: 5000 });
 }
 
 const sendButton = () => screen.findByRole("button", { name: /Simulate and send/ }) as Promise<HTMLButtonElement>;
@@ -272,8 +251,9 @@ describe("W-05: a retry after a timeout checks the earlier hash first", () => {
     const w = wallet();
     await mount(<TxRunner label="top up" build={() => [{ ...withdraw(1n), value: 10n ** 17n }]} />, w);
     fireEvent.click(screen.getByRole("button", { name: /Review: top up/ }));
-    // W-07: value is shown in ether units next to wei.
-    expect(screen.getByText(/value 0\.1 ETH \(100000000000000000 wei\)/)).toBeTruthy();
+    // W-07: the plain sentence says what the step sends, and Developer details has ether units next to wei.
+    expect(screen.getByText(/Sends 0\.10 ETH with it\./)).toBeTruthy();
+    expect(screen.getByText("0.1 ETH (100000000000000000 wei)")).toBeTruthy();
     fireEvent.click(await sendButton());
     expect(await screen.findByText(/Still not mined after 3 minutes.*does not send a new one while it is pending/, undefined, { timeout: 8000 })).toBeTruthy();
     expect(w.sent).toHaveLength(1);
@@ -322,5 +302,82 @@ describe("W-05: a retry after a timeout checks the earlier hash first", () => {
     fireEvent.click(await sendButton());
     expect(await screen.findByText(/Done\. Every step is mined\./)).toBeTruthy();
     expect(w.sent).toHaveLength(2);
+  });
+});
+
+describe("simulate before the wallet sees anything, and fund before sending", () => {
+  it("simulates first: a revert stops the run before any chain switch or send reaches the wallet", async () => {
+    const w = fakeWallet(A, { chain: "sepolia" });
+    m.simulateTransaction.mockImplementation(async () => {
+      // At simulation time the wallet has been asked for nothing but its account and chain.
+      expect(w.calls.map((c) => c.method).filter((x) => !["eth_accounts", "eth_requestAccounts", "eth_chainId", "wallet_requestPermissions"].includes(x))).toEqual([]);
+      return { ok: false, allowed: true, reasons: [], revert: { raw: "0x", name: "Frozen", message: "Frozen(0x6206…)" } };
+    });
+    await mount(<TxRunner label="withdraw" build={() => [withdraw(1n)]} />, w);
+    fireEvent.click(screen.getByRole("button", { name: /Review: withdraw/ }));
+    fireEvent.click(await sendButton());
+    expect(await screen.findByText(/This would fail: Frozen\(0x6206…\)\. Nothing was sent\./)).toBeTruthy();
+    expect(w.calls.map((c) => c.method)).not.toContain("wallet_switchEthereumChain");
+    expect(w.sent).toHaveLength(0);
+  });
+
+  it("an empty account gets 'Get test ETH' with the Base Sepolia faucets instead of a wallet prompt", async () => {
+    const w = wallet();
+    const c = { getBalance: vi.fn().mockResolvedValue(0n), estimateFeesPerGas: vi.fn().mockResolvedValue({ maxFeePerGas: 2_000_000n }), getGasPrice: vi.fn() };
+    m.simulateTransaction.mockResolvedValue({ ok: true, allowed: true, reasons: [], gasEstimate: 60_000n, nonce: 0 });
+    await mount(<TxRunner label="withdraw" build={() => [withdraw(1n)]} />, w, { baseSepolia: c } as unknown as Clients);
+    fireEvent.click(screen.getByRole("button", { name: /Review: withdraw/ }));
+    fireEvent.click(await sendButton());
+    expect(await screen.findByText(/Not enough ETH on Base Sepolia to pay for this step: it needs about 0\.000000156 ETH and the account has 0\. Get test ETH, then run again\. Nothing was sent\./)).toBeTruthy();
+    const note = screen.getByRole("note", { name: /Get test gas for Base Sepolia/ });
+    expect((note.querySelector("a") as HTMLAnchorElement).href).toBe("https://docs.base.org/base-chain/tools/network-faucets");
+    expect(c.getBalance).toHaveBeenCalledWith({ address: A });
+    expect(w.sent).toHaveLength(0);
+  });
+
+  it("an empty account is stopped even when the fee read fails", async () => {
+    const w = wallet();
+    const c = { getBalance: vi.fn().mockResolvedValue(0n), estimateFeesPerGas: vi.fn().mockRejectedValue(new Error("HTTP 429")), getGasPrice: vi.fn().mockRejectedValue(new Error("HTTP 429")) };
+    m.simulateTransaction.mockResolvedValue({ ok: true, allowed: true, reasons: [], gasEstimate: 60_000n, nonce: 0 });
+    await mount(<TxRunner label="withdraw" build={() => [withdraw(1n)]} />, w, { baseSepolia: c } as unknown as Clients);
+    fireEvent.click(screen.getByRole("button", { name: /Review: withdraw/ }));
+    fireEvent.click(await sendButton());
+    expect(await screen.findByText(/Not enough ETH on Base Sepolia to pay for this step: the account has 0 ETH\. Get test ETH, then run again\. Nothing was sent\./)).toBeTruthy();
+    expect(w.sent).toHaveLength(0);
+  });
+
+  it("a funded account goes on to the wallet, with exactly the reviewed fields", async () => {
+    const w = wallet();
+    const tx = withdraw(3n);
+    const c = { getBalance: vi.fn().mockResolvedValue(10n ** 16n), estimateFeesPerGas: vi.fn().mockResolvedValue({ maxFeePerGas: 2_000_000n }), getGasPrice: vi.fn(),
+      getTransaction: vi.fn().mockResolvedValue({ from: A, to: tx.to, input: tx.data, value: 0n, chainId: 84532 }) };
+    m.simulateTransaction.mockResolvedValue({ ok: true, allowed: true, reasons: [], gasEstimate: 60_000n, nonce: 0 });
+    await mount(<TxRunner label="withdraw" build={() => [tx]} />, w, { baseSepolia: c } as unknown as Clients);
+    fireEvent.click(screen.getByRole("button", { name: /Review: withdraw/ }));
+    fireEvent.click(await sendButton());
+    expect(await screen.findByText(/Done\. Every step is mined\./)).toBeTruthy();
+    expect(w.sent).toEqual([{ from: A, to: tx.to, data: tx.data, value: "0x0", chainId: CHAIN_HEX.baseSepolia }]);
+  });
+
+  it("switches the wallet to the step's chain through wagmi before sending", async () => {
+    const w = fakeWallet(A, { chain: "sepolia" });
+    await mount(<TxRunner label="withdraw" build={() => [withdraw(1n)]} />, w);
+    fireEvent.click(screen.getByRole("button", { name: /Review: withdraw/ }));
+    fireEvent.click(await sendButton());
+    expect(await screen.findByText(/Done\. Every step is mined\./)).toBeTruthy();
+    const methods = w.calls.map((c) => c.method);
+    expect(methods.indexOf("wallet_switchEthereumChain")).toBeGreaterThan(-1);
+    expect(methods.indexOf("wallet_switchEthereumChain")).toBeLessThan(methods.indexOf("eth_sendTransaction"));
+    expect(w.sent[0]!.chainId).toBe(CHAIN_HEX.baseSepolia);
+  });
+
+  it("a wallet rejection is explained and nothing is retried on its own", async () => {
+    const w = fakeWallet(A, { refuseSend: true });
+    await mount(<TxRunner label="withdraw" build={() => [withdraw(1n)]} />, w);
+    fireEvent.click(screen.getByRole("button", { name: /Review: withdraw/ }));
+    fireEvent.click(await sendButton());
+    expect(await screen.findByText(/You rejected the request in your wallet\. Nothing was sent\./)).toBeTruthy();
+    expect(w.sent).toHaveLength(1);
+    expect(m.getTransactionStatus).not.toHaveBeenCalled();
   });
 });

@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Address } from "viem";
 import type { Clients } from "@wrackline/sdk";
 import * as sdk from "@wrackline/sdk";
-import { AppProvider } from "../src/lib/context";
 import { useAsync } from "../src/lib/useAsync";
 import { FreezePage } from "../src/pages/Freeze";
-import { ReleasePage } from "../src/pages/Release";
+import { FindProofPage, LockPage } from "../src/pages/release";
+import { AppProvider, fakeWallet } from "./providers";
 
 vi.mock("@wrackline/sdk", async (orig) => {
   const real = await orig<typeof import("@wrackline/sdk")>();
@@ -100,24 +100,33 @@ function mockBreakerReads(opts: { failDetection?: boolean } = {}) {
   m.breaker.getScopeState.mockImplementation(async (_c, receiver, scope) => ({ receiver, scope, frozen: false, frozenDirectly: false, since: 0n, originChainId: 0n, originController: ZERO, originTxHash: `0x${"00".repeat(32)}`, unfreezeReadyAt: 0n, unfreezeExecutable: false, chainTime: 1n }) as never);
   m.breaker.getGuardedVault.mockImplementation(async (_c, vault) => ({ vault, frozen: false, scope: D.breaker.scope, breaker: D.breaker.baseSepolia.receiver, token: D.live.baseSepolia.talosTestUsdc, balance: 0n }) as never);
   m.breaker.getControllerState.mockResolvedValue({ controller: D.breaker.sepolia.controller, owner: ZERO, pendingOwner: ZERO });
-  m.breaker.getEmitterOwner.mockResolvedValue(ZERO);
+  // The connected account is the decision stack's guardian and the detection emitter's owner, so both stacks show
+  // their (role-gated) forms.
+  m.breaker.isGuardian.mockResolvedValue(true);
+  m.breaker.getEmitterOwner.mockResolvedValue(ME);
+}
+const ME = "0x1d771Ec828755949f4D3701647667F1F17051239" as Address;
+async function mountFreeze() {
+  const w = fakeWallet(ME);
+  render(<AppProvider clients={clients()} provider={w.p} rules={[]}><FreezePage /></AppProvider>);
+  await screen.findByTestId("connected");
 }
 const REASON = "e.g. suspected exploit on the bridge";
-const switchTo = (v: "decision" | "detection") => fireEvent.change(screen.getByRole("combobox", { name: "stack" }), { target: { value: v } });
+const switchTo = (v: "decision" | "detection") => fireEvent.change(screen.getByRole("combobox", { name: "Breaker" }), { target: { value: v } });
 
 describe("W-02: Freeze page after a stack switch", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("shows none of the decision stack's data or forms when the detection read fails", async () => {
     mockBreakerReads({ failDetection: true });
-    render(<AppProvider clients={clients()} provider={null} rules={[]}><FreezePage /></AppProvider>);
+    await mountFreeze();
     expect(await screen.findByText("Trip (the decision)")).toBeTruthy();
     expect(screen.getByText("7 / 6")).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText(REASON), { target: { value: "typed for decision" } });
 
     switchTo("detection");
-    expect(await screen.findByText(/Could not read: HTTP 429/)).toBeTruthy();
-    expect(screen.getByText(/Could not read the breaker/)).toBeTruthy();
+    expect(await screen.findByText(/Couldn't read: HTTP 429/)).toBeTruthy();
+    expect(screen.getByText(/Couldn't read the breaker/)).toBeTruthy();
     // Nothing from the decision stack: no counters, no trip form, nothing typed.
     expect(screen.queryByText("7 / 6")).toBeNull();
     expect(screen.queryByText("Trip (the decision)")).toBeNull();
@@ -129,7 +138,7 @@ describe("W-02: Freeze page after a stack switch", () => {
 
   it("shows the new stack's data and clears typed inputs when switching back", async () => {
     mockBreakerReads();
-    render(<AppProvider clients={clients()} provider={null} rules={[]}><FreezePage /></AppProvider>);
+    await mountFreeze();
     fireEvent.change(await screen.findByPlaceholderText(REASON), { target: { value: "typed for decision" } });
 
     switchTo("detection");
@@ -144,25 +153,22 @@ describe("W-02: Freeze page after a stack switch", () => {
   });
 });
 
-describe("Release page has a single stack", () => {
+describe("Release has a single stack", () => {
   beforeEach(() => vi.clearAllMocks());
   it("offers no stack selector and reads only the live watch and gate", async () => {
     m.diagnoseWatch.mockResolvedValue(diag(LIVE_EMITTER, 1) as never);
-    render(<AppProvider clients={clients()} provider={null} rules={[]}><ReleasePage /></AppProvider>);
-    await screen.findAllByText(/Cleara settlement on Sepolia/);
-    expect(screen.queryByRole("combobox", { name: "stack" })).toBeNull();
+    render(<AppProvider clients={clients()} provider={null} rules={[]}><LockPage /></AppProvider>);
+    await screen.findByText(/SettlementExecuted on Ethereum Sepolia · 0x52Ee/);
+    expect(screen.queryByRole("combobox", { name: "Breaker" })).toBeNull();
     expect(m.diagnoseWatch).toHaveBeenCalledTimes(1);
     expect(m.diagnoseWatch).toHaveBeenCalledWith(expect.anything(), D.live.lasna.watch, D.live.baseSepolia.gate);
   });
 });
 
 describe("W-13: commitment lookup errors", () => {
-  it("a malformed commitment id says so, instead of 'origin: pick one'", async () => {
+  it("a malformed commitment id says so, and nothing is read", async () => {
     m.diagnoseWatch.mockResolvedValue(diag(LIVE_EMITTER, 1) as never);
-    render(<AppProvider clients={clients()} provider={null} rules={[]}><ReleasePage /></AppProvider>);
-    await screen.findAllByText(/Cleara settlement on Sepolia/);
-    const origin = screen.getAllByRole("combobox").find((s) => [...(s as HTMLSelectElement).options].some((o) => o.value === "id"))!;
-    fireEvent.change(origin, { target: { value: "id" } });
+    render(<AppProvider clients={clients()} provider={null} rules={[]}><FindProofPage /></AppProvider>);
     fireEvent.change(screen.getByLabelText("Commitment id"), { target: { value: "0x1234" } });
     fireEvent.click(screen.getByRole("button", { name: "Look up" }));
     expect(await screen.findByText("commitment id: expected 0x followed by 64 hex characters")).toBeTruthy();

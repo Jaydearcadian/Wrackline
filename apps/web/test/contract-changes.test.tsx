@@ -3,36 +3,26 @@
  * Release button (Release page), deposit-before-register and unwind (Net page), the two-step handover and the
  * MetricEmitter-owner note (Freeze page). Offline: the wallet is a stub and no page reads a chain.
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { decodeFunctionData, getAddress, keccak256, toHex, type Address, type Hex } from "viem";
 import { DEPLOYMENTS, TOPICS, abis, clearing, keyIdOf, type Clients, type Commitment, type ProofSearch, type WatchOriginInfo } from "@wrackline/sdk";
-import { AppProvider } from "../src/lib/context";
 import { InputError } from "../src/lib/format";
 import { prepareEmitMetric } from "../src/lib/harness";
-import type { Eip1193 } from "../src/lib/wallet";
 import { Handover } from "../src/pages/Freeze";
 import { refusalText, registerSteps } from "../src/pages/Net";
-import { OUTCOMES, ProofResult, outcomeFor } from "../src/pages/Release";
+import { OUTCOMES, ProofResult, outcomeFor } from "../src/pages/release";
+import { AppProvider, fakeWallet } from "./providers";
 
 const ME = getAddress("0x1d771Ec828755949f4D3701647667F1F17051239");
 const BOB = getAddress("0x000000000000000000000000000000000000b0b0");
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 const GATE = DEPLOYMENTS.live.baseSepolia.gate;
 
-function wallet(account: Address = ME): Eip1193 {
-  return {
-    request: vi.fn(async ({ method }: { method: string }) => {
-      if (method === "eth_accounts" || method === "eth_requestAccounts") return [account];
-      if (method === "eth_chainId") return "0x14a34";
-      throw new Error(`unexpected ${method}`);
-    }),
-  };
-}
 async function mount(ui: React.ReactNode, account: Address = ME) {
-  const p = wallet(account);
-  render(<AppProvider clients={{} as Clients} provider={p} rules={[]}>{ui}</AppProvider>);
-  await waitFor(() => expect(p.request).toHaveBeenCalledWith({ method: "eth_accounts" }));
+  const w = fakeWallet(account);
+  render(<AppProvider clients={{} as Clients} provider={w.p} rules={[]}>{ui}</AppProvider>);
+  await screen.findByTestId("connected");
 }
 
 describe("Release: only this outcome", () => {
@@ -94,7 +84,7 @@ describe("Net: deposit before register, unwind, failed epochs", () => {
     expect(decodeFunctionData({ abi: abis.settlementVaultAbi, data: steps[1]!.data })).toMatchObject({ functionName: "deposit", args: [25n] });
     expect(registerSteps(ledger, BOB, 40n, 40n)).toHaveLength(1);
   });
-  it("refuses what the ledger would revert: below the minimum, an unbound vault, no wallet", () => {
+  it("refuses what the ledger would revert: below the minimum, an unbound vault, no wallet (kept for the coming write flow)", () => {
     expect(() => registerSteps(ledger, BOB, 9n, 100n)).toThrow(/minimum/);
     expect(() => registerSteps({ ...ledger, vaultBound: false }, BOB, 40n, 100n)).toThrow(/bindVault/);
     expect(() => registerSteps(ledger, BOB, 40n, undefined)).toThrow(/Connect a wallet/);

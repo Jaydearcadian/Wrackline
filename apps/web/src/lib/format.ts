@@ -2,6 +2,9 @@ import { formatUnits, getAddress, isAddress, isHex, parseUnits, type Address, ty
 import type { ChainKey } from "@wrackline/sdk";
 
 export const CHAIN_LABEL: Record<ChainKey, string> = { sepolia: "Ethereum Sepolia", baseSepolia: "Base Sepolia", lasna: "Reactive Lasna" };
+const CHAIN_IDS: Record<number, ChainKey> = { 11155111: "sepolia", 84532: "baseSepolia", 5318007: "lasna" };
+/** The app's name for a chain id ("Ethereum Sepolia"), or undefined for a chain the app does not use. */
+export const chainLabelOf = (id: bigint | number): string | undefined => { const k = CHAIN_IDS[Number(id)]; return k ? CHAIN_LABEL[k] : undefined; };
 
 /** Explorer roots. Each was checked to resolve `/address/<a>` and `/tx/<h>` pages. */
 export const EXPLORERS: Record<ChainKey, string> = {
@@ -66,11 +69,15 @@ export function parseAddress(s: string, what = "address"): Address {
 /** `${verb} ${amount}` when the amount is known, otherwise undefined. */
 export const withAmount = (verb: string, amount: string | undefined) => (amount ? `${verb} ${amount}` : undefined);
 
-/** "1.5 tUSDC (1500000 base units)" for a valid amount input, otherwise undefined. For review summaries only. */
+/**
+ * "1.50 tUSDC" for a valid amount input, otherwise undefined. For review summaries: people read token amounts, so the
+ * base units are left to Developer details (the calldata).
+ */
 export function amountSummary(s: string, decimals: number, symbol: string): string | undefined {
   try {
     const v = parseAmount(s, decimals);
-    return `${fmtAmount(v, decimals, decimals)} ${symbol} (${v} base units)`;
+    const [whole, frac = ""] = fmtAmount(v, decimals, decimals).split(".");
+    return `${whole}.${frac.padEnd(2, "0")} ${symbol}`;
   } catch {
     return undefined;
   }

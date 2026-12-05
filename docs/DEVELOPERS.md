@@ -741,7 +741,9 @@ with `cast` and `forge` replaced by stubs in `test/scripts/fakes/`.
 ## Web app: `apps/web`
 
 A static React app that runs entirely in the browser. Reads go straight to the public RPCs through the SDK. Writes go
-through **your own browser wallet** (any EIP-1193 provider, such as MetaMask). There is no server and no key.
+through **your own wallet**: sign in with GitHub to get a Privy embedded wallet (builds with `VITE_PRIVY_APP_ID`; Privy
+manages the key and describes its wallets as self-custodial), or use any browser wallet (EIP-1193, found through
+EIP-6963). The wallet layer is wagmi. There is no server and Wrackline holds no key. Setup: `apps/web/README.md`.
 
 ```bash
 npm install && npm run build -w @wrackline/sdk
@@ -751,16 +753,20 @@ npm run build -w @wrackline/web     # static site in apps/web/dist (relative pat
 
 | Page | Reads | Writes (each through your wallet) |
 |---|---|---|
-| **Monitor** | `monitorAll` every 30 s: an overall banner and one tile per component, with findings, fixes and explorer links | none |
-| **Release** | the watch and gate diagnosis, the origins it watches, any commitment by key, label (with its sponsor and outcome) or id, and the `Proven` proof that can release it | commit (approve + commit, with an "only this outcome" selector: any, Talos SagaRecovered or SagaRolledBack), release against the proof, reclaim, claim escrow, fund the watch or gate |
-| **Freeze** | scope state, receiver guardian, pending guardian and delay, watch or detector state (active or paused), the controller's owner, the metric emitter's owner, the guarded vault and your balance | trip (behind a confirm, with a GLOBAL warning), request/execute/cancel unfreeze, re-arm, the two-step owner and guardian handovers, vault deposit/withdraw, fund the watch |
-| **Net** | ledger (vault bound, limits, participants, when anyone may close), engine (cleared and failed epochs), one epoch's obligations, status, expected netting and each participant's free and locked collateral; your free balance and locks; an offline netting scratchpad with the ledger's limits | deposit, register (depositing the shortfall first), close the epoch, unwind an epoch past its deadline, withdraw, fund the engine |
+| **Overview** | `monitorAll` and the live watch every 30 s (payouts released, REACT fuel, events seen, epochs cleared, with a change only against an earlier read this session); the gate's Proven and Wracklined events per hour since its deploy block; the four watchers, worst first, Unverified when a read fails; commitment states (all, or yours) | none |
+| **Release** | Lock a payout (the watched origins, the key from a label as `origins.sh` derives it, the sponsor-bound commitment id before committing), My commitments (from the gate's events, each with its stage and the gate's `releasingProofOf`), Find a proof (by id, or rebuilt from origin, key, sponsor and outcome) | commit (approve + commit, optional "only if it recovers / rolls back"), mint test USDC to yourself, release against the proof, reclaim (sponsor, after the reclaim time, while no releasing proof), claim escrow, fund the watch or gate |
+| **Freeze** | scope state, who can act (guardians, owner, local guardian, pending handover), watch or detector state, the guarded demo vault | only for the accounts that hold the role on-chain: trip, request/execute/cancel unfreeze, re-arm, the two-step handovers. Anyone: the demo vault's deposit/withdraw, fund the watch |
+| **Net** (Soon) | ledger, engine, one epoch's obligations and status, the offline netting scratchpad | none yet |
+| **Evidence** | the recorded post-audit runs, each leg linked to its explorer | none |
 
 Every write follows the same path. The form builds the SDK's prepared transactions and shows what each does and what must
 be true. **Simulate and send** then simulates each step as your account (allowlist plus `eth_call`, revert decoded) and
-stops if it would fail, so the wallet is never asked to sign a failing transaction. When the simulation passes, the app
-switches the wallet's network (adding Reactive Lasna if the wallet does not know it), the wallet signs and sends, and the
-app polls the receipt before simulating the next step.
+stops if it would fail, so the wallet is never asked to sign a failing transaction. It checks the account can pay the
+value and the estimated gas on that chain, and if not shows "Get test ETH" with Base's faucet list instead of a prompt
+(embedded wallets start empty). Then it switches the wallet's network through wagmi (adding Reactive Lasna if the wallet
+does not know it), re-reads the wallet's account and network, and sends exactly the reviewed `to`, `data`, `value` and
+`chainId`; the wallet (or Privy's confirmation screen) signs. The app polls the receipt, compares the mined transaction
+with the review, and only then simulates the next step.
 
 The app adds writes to the SDK's allowlist, for this app only: two **demo-harness** writes, `mint` on Talos' open-mint
 test USDC (to get tokens to deposit) and `emitWithdrawal` on the detection demo's metric emitter (owner-only since the
@@ -776,8 +782,9 @@ these three origins, with scripts, styles and fonts from the app's own origin on
 (`src/lib/rpc.ts`, `vite.config.ts`). A meta tag cannot carry `frame-ancestors`, so `public/_headers` sets
 `frame-ancestors 'none'`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` for hosts that read it (Netlify,
 Cloudflare Pages; set the same headers elsewhere), and the app refuses to render inside a frame. Read clients are created
-with viem's CCIP-read off. With several wallet extensions installed, the app lists each one by name through EIP-6963
-and falls back to `window.ethereum` when none announces. Switching stack on Freeze (guardian decision or automatic
+with viem's CCIP-read off. With several wallet extensions installed, wagmi lists each one by name through EIP-6963
+and the app falls back to `window.ethereum` when none announces. A build with a Privy app id adds only the origins
+Privy's CSP guide lists (`PRIVY_CSP` in `src/lib/rpc.ts`). Switching stack on Freeze (guardian decision or automatic
 detection) discards the previous stack's data and remounts its forms, so nothing read for one stack is shown or used for
 another. Release has a single stack (the live watch and gate) and no selector. ETH and REACT amounts
 are parsed exactly (no exponent, sign or hex, at most 18 decimals, an upper bound per top-up), and the demo mint goes only

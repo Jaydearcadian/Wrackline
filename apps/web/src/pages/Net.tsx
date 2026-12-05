@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
 import type { Address } from "viem";
-import { DEPLOYMENTS, abis, clearing, type PreparedTx } from "@wrackline/sdk";
-import { ReactiveFunding } from "../components/Funding";
-import { TxRunner } from "../components/TxRunner";
+import { DEPLOYMENTS, clearing, type PreparedTx } from "@wrackline/sdk";
 import { Addr, Badge, Card, Field, Findings, KV, ReadState, yes } from "../components/ui";
+import { PageHead } from "./common";
 import { useApp } from "../lib/context";
-import { amountSummary, errorText, fmtAmount, fmtTime, InputError, parseAddress, parseAmount, parseUint, short, withAmount } from "../lib/format";
-import { prepareMintTestUsdc } from "../lib/harness";
+import { errorText, fmtAmount, fmtTime, InputError, parseAmount, parseUint, short } from "../lib/format";
 import { readToken } from "../lib/token";
 import { useAsync } from "../lib/useAsync";
 
@@ -65,18 +63,12 @@ export function NetPage() {
 
   return (
     <div>
-      <div className="page-head">
-        <h2>Net: reactive multilateral clearing</h2>
+      <PageHead kicker="Net" title="Reactive multilateral clearing"
+        lede={<>Debtors lock collateral and register what they owe on Base Sepolia. When the epoch closes, the engine on Reactive Lasna nets every obligation and the vault moves only the net. <span className="soon">Soon</span> Writing from this app comes later: this page reads the live ledger and engine.</>}>
         <ReadState loading={r.loading} error={r.error} updatedAt={r.updatedAt} onRefresh={r.refresh} />
-      </div>
-      <p className="lede">
-        Debtors deposit collateral into the settlement vault, then register what they owe on Base Sepolia: registering locks the
-        amount for the epoch. The clearer closes the epoch. The engine on Reactive Lasna nets every obligation and the vault moves
-        only the net, then returns every remaining lock. If the settlement never lands, anyone can unwind the epoch after its
-        deadline and every lock is returned. One token, one chain per ledger.
-      </p>
+      </PageHead>
       {d ? (
-        <div className="grid">
+        <div className="grid-two">
           <Card title="Ledger (Base Sepolia)">
             <KV rows={[
               ["Ledger", <Addr chain="baseSepolia" address={LEDGER} />],
@@ -87,44 +79,29 @@ export function NetPage() {
               ["Smallest obligation", `${fmtAmount(d.ledger.minAmount, dec)} ${d.token.symbol}`],
               ["Clearer (may close)", <Addr chain="baseSepolia" address={d.ledger.clearer} />],
               ["Anyone may close from", d.ledger.openClosableAt === 0n ? "- (empty epoch)" : fmtTime(d.ledger.openClosableAt)],
-              ["You are the clearer", account ? yes(account.toLowerCase() === d.ledger.clearer.toLowerCase()) : "connect a wallet"],
               ["Token", <><Addr chain="baseSepolia" address={d.ledger.token} /> {d.token.symbol}</>],
             ]} />
           </Card>
 
-          <Card title={<>Engine (Lasna) <Badge status={d.diag.severity} /></>}>
+          <Card title="Engine (Lasna)" actions={<Badge status={d.diag.severity} />}>
             <KV rows={[
               ["Engine", <Addr chain="lasna" address={ENGINE} />],
               ["Settles into", <Addr chain="baseSepolia" address={d.diag.engine.vault} />],
               ["Events seen", String(d.diag.engine.seen)],
               ["Epochs cleared / failed", `${d.diag.engine.epochsCleared} / ${d.diag.engine.epochsFailed}`],
               ["Participant cap", d.diag.engine.maxParticipants === null ? "?" : String(d.diag.engine.maxParticipants)],
+              ["REACT debt", d.diag.engine.health.debt > 0n ? <span className="error">{fmtAmount(d.diag.engine.health.debt, 18)}: hears nothing until repaid</span> : "0"],
+              ["Events it can pay for (estimate)", String(d.diag.engine.health.estimatedEventsRemaining)],
             ]} />
             <Findings findings={d.diag.findings} />
           </Card>
 
           <EpochView currentEpoch={d.ledger.currentEpoch} ledger={d.ledger} decimals={dec} symbol={d.token.symbol} />
 
-          <Card title="Register and close">
-            <RegisterForm ledger={d.ledger} decimals={dec} symbol={d.token.symbol} onDone={r.refresh} />
-            <h4>Close the open epoch</h4>
-            <p className="small muted">
-              The clearer may close at any time{d.ledger.openClosableAt !== 0n ? `; anyone may close from ${fmtTime(d.ledger.openClosableAt)}` : ""}. The engine
-              clears once it has seen every obligation the close announces, in any order.
-            </p>
-            <TxRunner label={`close epoch ${d.ledger.currentEpoch}`} build={() => [clearing.prepareRequestClearing(LEDGER)]} onDone={r.refresh} />
-          </Card>
-
-          <Card title="Settlement vault: your collateral">
-            <VaultForm ledger={d.ledger} decimals={dec} symbol={d.token.symbol} walletBalance={d.token.balance} onDone={r.refresh} />
-          </Card>
-
-          <Card title="Engine funding (REACT)"><ReactiveFunding health={d.diag.engine.health} role="clearing engine" onDone={r.refresh} /></Card>
-
           <Scratchpad decimals={dec} ledger={d.ledger} engineMax={d.diag.engine.maxParticipants} />
         </div>
       ) : (
-        <p className="muted">{r.error ? "Could not read the clearing stack. Treat it as unverified." : "Reading…"}</p>
+        <p className="muted">{r.error ? "Couldn't read the clearing stack. We won't call it healthy." : "Reading…"}</p>
       )}
     </div>
   );
@@ -195,9 +172,6 @@ function EpochView({ currentEpoch, ledger, decimals, symbol }: { currentEpoch: b
             ["Moved after netting", `${fmtAmount(preview.moved, decimals)} ${symbol}`],
           ]} />
           {refusalText(preview) && <p className="error small">{refusalText(preview)}</p>}
-          {st.unwindable && (
-            <TxRunner label={`unwind epoch ${loaded.epoch}`} summary="Return every participant's lock without netting" build={() => [clearing.prepareUnwind(VAULT, loaded.epoch)]} onDone={() => void load()} />
-          )}
           {loaded.obs.obligations.length > 0 && (
             <table className="table">
               <thead><tr><th>#</th><th>Debtor</th><th>Creditor</th><th>Amount</th></tr></thead>
@@ -240,65 +214,6 @@ export function registerSteps(ledger: clearing.LedgerState, creditor: Address, a
   if (freeBalance === undefined) throw new InputError("Connect a wallet first: registering locks collateral from your free balance in the vault.");
   const short = amount > freeBalance ? amount - freeBalance : 0n;
   return [...(short > 0n ? clearing.prepareSettlementDeposit(ledger.vault, ledger.token, short) : []), clearing.prepareRegisterObligation(LEDGER, creditor, amount)];
-}
-
-function RegisterForm({ ledger, decimals, symbol, onDone }: { ledger: clearing.LedgerState; decimals: number; symbol: string; onDone: () => void }) {
-  const { clients, account } = useApp();
-  const free = useAsync(() => (account && ledger.vaultBound ? clients.baseSepolia.readContract({ address: ledger.vault, abi: abis.settlementVaultAbi, functionName: "balanceOf", args: [account] }) : Promise.resolve(undefined)), [clients, account, ledger.vault]);
-  const [creditor, setCreditor] = useState("");
-  const [amount, setAmount] = useState("10");
-  const owed = (() => { try { return parseAmount(amount, decimals); } catch { return undefined; } })();
-  const short = owed !== undefined && free.data !== undefined && owed > free.data ? owed - free.data : 0n;
-  return (
-    <div>
-      <p className="small muted">
-        You register what YOU owe; nobody can register a debt in someone else's name. Registering locks the amount from your
-        FREE balance in the settlement vault until the epoch settles or is unwound, so deposit first.
-      </p>
-      <KV rows={[["Your free vault balance", free.data === undefined ? "connect a wallet" : `${fmtAmount(free.data, decimals)} ${symbol}`]]} />
-      <Field label="Creditor" value={creditor} onChange={setCreditor} placeholder="0x…" />
-      <Field label="Amount you owe" value={amount} onChange={setAmount} hint={short > 0n ? `Your free balance is short by ${fmtAmount(short, decimals)} ${symbol}: the steps deposit that first (approve, deposit), then register.` : undefined} />
-      <TxRunner label={short > 0n ? "deposit, then register" : "register an obligation"} summary={withAmount("You owe", amountSummary(amount, decimals, symbol))}
-        build={() => registerSteps(ledger, parseAddress(creditor, "creditor"), parseAmount(amount, decimals), free.data)} onDone={() => { free.refresh(); onDone(); }} />
-    </div>
-  );
-}
-
-function VaultForm({ ledger, decimals, symbol, walletBalance, onDone }: { ledger: clearing.LedgerState; decimals: number; symbol: string; walletBalance?: bigint; onDone: () => void }) {
-  const { clients, account } = useApp();
-  const col = useAsync(() => (account ? clearing.getCollateral(clients, VAULT, account, ledger.currentEpoch) : Promise.resolve(undefined)), [clients, account, ledger.currentEpoch]);
-  const [mint, setMint] = useState("100");
-  const [dep, setDep] = useState("10");
-  const [wd, setWd] = useState("1");
-  const refresh = () => { col.refresh(); onDone(); };
-  const c = col.data;
-  return (
-    <div>
-      <KV rows={[
-        ["Vault", <Addr chain="baseSepolia" address={VAULT} />],
-        ["Free (withdrawable, used by register)", c ? `${fmtAmount(c.free, decimals)} ${symbol}` : "connect a wallet"],
-        ["Locked in epochs " + (c ? `${c.fromEpoch}-${c.toEpoch}` : ""), c ? `${fmtAmount(c.lockedTotal, decimals)} ${symbol}` : "connect a wallet"],
-        ["Your wallet balance", walletBalance === undefined ? "connect a wallet" : `${fmtAmount(walletBalance, decimals)} ${symbol}`],
-      ]} />
-      {c && c.locks.length > 0 && (
-        <ul className="plain">
-          {c.locks.map((l) => (
-            <li key={String(l.epoch)}>
-              Epoch {String(l.epoch)}: <span className="mono">{fmtAmount(l.amount, decimals)}</span> locked{" "}
-              {l.closedAt === 0n ? "(epoch open)" : l.unwindable ? "(settlement deadline passed)" : `(unwindable from ${fmtTime(l.unwindableAt)})`}
-              {l.unwindable && <TxRunner label={`unwind epoch ${l.epoch}`} build={() => [clearing.prepareUnwind(VAULT, l.epoch)]} onDone={refresh} />}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Field label={`Mint ${symbol} (demo harness)`} value={mint} onChange={setMint} />
-      <TxRunner label={`mint ${symbol}`} summary={withAmount("Mint", amountSummary(mint, decimals, symbol))} build={() => { if (!account) throw new InputError("Connect a wallet first."); return [prepareMintTestUsdc(account, parseAmount(mint, decimals))]; }} onDone={refresh} />
-      <Field label="Deposit collateral" value={dep} onChange={setDep} hint="Deposit before registering: an obligation locks its amount from your free balance." />
-      <TxRunner label="deposit (approve, then deposit)" summary={withAmount("Deposit", amountSummary(dep, decimals, symbol))} build={() => clearing.prepareSettlementDeposit(VAULT, ledger.token, parseAmount(dep, decimals))} onDone={refresh} />
-      <Field label="Withdraw (free balance only)" value={wd} onChange={setWd} />
-      <TxRunner label="withdraw" summary={withAmount("Withdraw", amountSummary(wd, decimals, symbol))} build={() => [clearing.prepareSettlementWithdraw(VAULT, parseAmount(wd, decimals))]} onDone={refresh} />
-    </div>
-  );
 }
 
 const RING = "# debtor, creditor, amount. Any labels; nothing is sent.\nA, B, 100\nB, C, 80\nC, A, 60";

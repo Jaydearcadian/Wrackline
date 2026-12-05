@@ -1,16 +1,19 @@
-// W-08 amount parsing, W-09 CSP and CCIP-read, W-10 harness policy, W-12 wallet discovery.
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+// W-08 amount parsing, W-09 CSP and CCIP-read (plus Privy's documented origins), W-10 harness policy, W-12 wallet
+// discovery (now wagmi's EIP-6963 multi-injected discovery).
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { encodeFunctionData, parseEther } from "viem";
 import { describe, expect, it, vi } from "vitest";
 import { abis, CHAINS, DEPLOYMENTS, simulateTransaction, type Clients } from "@wrackline/sdk";
-import { WalletBar } from "../src/components/Chrome";
+import { AccountCard } from "../src/components/Account";
 import { MAX_REACT_TOP_UP } from "../src/components/Funding";
 import { AppProvider, defaultClients, useApp } from "../src/lib/context";
 import { InputError, parseAmount, parseNativeAmount } from "../src/lib/format";
 import { harnessPolicyReasons, MAX_HARNESS_MINT, prepareMintTestUsdc, WEB_RULES } from "../src/lib/harness";
-import { checkRpcUrl, contentSecurityPolicy, DEFAULT_RPC, looksKeyed, rpcUrls } from "../src/lib/rpc";
-import { discoverWallets, parseAnnouncement, walletChoices, type Eip1193 } from "../src/lib/wallet";
-import { MAX_GATE_TOP_UP } from "../src/pages/Release";
+import { checkRpcUrl, contentSecurityPolicy, DEFAULT_RPC, looksKeyed, PRIVY_CSP, rpcUrls } from "../src/lib/rpc";
+import { MAX_GATE_TOP_UP } from "../src/pages/release";
+import { WALLET_CHAINS } from "../src/wallet/chains";
+import { createPlainConfig, PlainWalletRoot } from "../src/wallet/plain";
+import { NO_NETWORK, type Eip1193 } from "./providers";
 
 const ME = "0x1d771Ec828755949f4D3701647667F1F17051239" as const;
 const OTHER = "0x2E882fD939866A5Af5e4812758778f2f28162340" as const;
@@ -65,6 +68,24 @@ describe("W-09: CSP, RPC endpoints and CCIP-read", () => {
     expect(looksKeyed("https://eth-sepolia.g.alchemy.com/v2/abc")).toBe(true);
     expect(looksKeyed("https://sepolia.base.org")).toBe(false);
   });
+  it("with a Privy app id, adds exactly the origins Privy's CSP guide lists, and nothing to the no-Privy build", () => {
+    const plain = contentSecurityPolicy({});
+    expect(plain).not.toMatch(/privy|walletconnect|walletlink|cloudflare|unsafe-inline|blob:|child-src/);
+    const csp = contentSecurityPolicy({ VITE_PRIVY_APP_ID: "clxxxxxxxxxxxxxxxxxxxxxxx" });
+    const dir = Object.fromEntries(csp.split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1)]));
+    expect(dir["connect-src"]).toEqual(["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.base.org", "https://lasna-rpc.rnk.dev", ...PRIVY_CSP.connect]);
+    expect(dir["frame-src"]).toEqual([...PRIVY_CSP.frame]);
+    expect(dir["child-src"]).toEqual([...PRIVY_CSP.child]);
+    expect(dir["script-src"]).toEqual(["'self'", "https://challenges.cloudflare.com"]);
+    expect(dir["style-src"]).toEqual(["'self'", "'unsafe-inline'"]);
+    // blob: from Privy's guide; the GitHub avatar origin for the signed-in user's picture (the app's own use).
+    expect(dir["img-src"]).toEqual(["'self'", "data:", "blob:", "https://avatars.githubusercontent.com"]);
+    for (const d of ["default-src", "object-src", "base-uri", "form-action", "worker-src"]) expect(dir[d]).toEqual(["'none'"]);
+    expect(csp).not.toMatch(/unsafe-eval/);
+    expect(PRIVY_CSP.connect).toContain("https://auth.privy.io");
+    expect(PRIVY_CSP.frame).toContain("https://auth.privy.io");
+  });
+
   it("creates every read client with CCIP-read off", () => {
     const c = defaultClients();
     for (const k of ["sepolia", "baseSepolia", "lasna"] as const) {
@@ -104,61 +125,55 @@ function fakeProvider(account: string) {
     request: vi.fn(async ({ method }: { method: string }) => {
       if (method === "eth_accounts" || method === "eth_requestAccounts") return [account];
       if (method === "eth_chainId") return "0x14a34";
+      if (method === "wallet_requestPermissions") throw Object.assign(new Error("no"), { code: -32601 });
       throw new Error(`unexpected ${method}`);
     }),
+    on: () => undefined,
+    removeListener: () => undefined,
   };
   return p;
 }
 
-/** Make `target` answer eip6963:requestProvider with the given announcements, like installed extensions do. */
-function announceOn(target: EventTarget, wallets: { uuid: string; name: string; rdns?: string; provider: unknown }[]) {
+/** Make window answer eip6963:requestProvider with the given announcements, like installed extensions do. */
+function announceOn(target: EventTarget, wallets: { uuid: string; name: string; rdns: string; provider: unknown }[]) {
   const answer = () => wallets.forEach((w) => target.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: Object.freeze({ info: { uuid: w.uuid, name: w.name, rdns: w.rdns, icon: "data:image/svg+xml,<svg/>" }, provider: w.provider }) })));
   target.addEventListener("eip6963:requestProvider", answer);
+  answer();
   return () => target.removeEventListener("eip6963:requestProvider", answer);
 }
 
-describe("W-12: EIP-6963 wallet discovery", () => {
-  it("validates announcements and keeps the first provider per uuid", () => {
-    const p = fakeProvider(ME);
-    expect(parseAnnouncement({ info: { uuid: "u1", name: " MetaMask ", rdns: "io.metamask" }, provider: p })).toEqual({ id: "u1", name: "MetaMask", rdns: "io.metamask", provider: p });
-    expect(parseAnnouncement({ info: { uuid: "u1", name: "x" }, provider: {} })).toBeUndefined();
-    expect(parseAnnouncement({ info: { uuid: "", name: "x" }, provider: p })).toBeUndefined();
-    expect(parseAnnouncement({ info: { uuid: "injected", name: "x" }, provider: p })).toBeUndefined();
-    expect(parseAnnouncement({ info: { uuid: "u", name: "x".repeat(100) }, provider: p })!.name).toHaveLength(64);
-    expect(parseAnnouncement(null)).toBeUndefined();
+const memory = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
 
-    const t = new EventTarget();
-    const second = fakeProvider(OTHER);
-    const stop = announceOn(t, [{ uuid: "a", name: "A", provider: p }, { uuid: "b", name: "B", provider: second }, { uuid: "a", name: "A again", provider: second }]);
-    const seen: string[][] = [];
-    const off = discoverWallets((ws) => seen.push(ws.map((w) => w.name)), t);
-    expect(seen.at(-1)).toEqual(["A", "B"]);
-    off(); stop();
-  });
-
-  it("falls back to window.ethereum only when nothing announces", () => {
-    const injected = fakeProvider(ME);
-    expect(walletChoices([], injected).map((w) => w.id)).toEqual(["injected"]);
-    expect(walletChoices([], undefined)).toEqual([]);
-    const a = parseAnnouncement({ info: { uuid: "a", name: "A" }, provider: fakeProvider(ME) })!;
-    expect(walletChoices([a], injected)).toEqual([a]);
-  });
-
-  it("offers a picker when several wallets announce, and switching wallet drops the previous account", async () => {
+describe("W-12: wallet discovery through wagmi (EIP-6963)", () => {
+  it("lists every announced wallet by name, connects the one picked, and switching drops the previous account", async () => {
     const first = fakeProvider(ME);
     const second = fakeProvider(OTHER);
-    const stop = announceOn(window, [{ uuid: "a", name: "First wallet", provider: first }, { uuid: "b", name: "Second wallet", provider: second }]);
+    const stop = announceOn(window, [{ uuid: "a", name: "First wallet", rdns: "dev.test.first", provider: first }, { uuid: "b", name: "Second wallet", rdns: "dev.test.second", provider: second }]);
     function Who() { const { account } = useApp(); return <span data-testid="who">{account ?? "none"}</span>; }
     try {
-      render(<AppProvider clients={{} as Clients} rules={[]}><WalletBar /><Who /></AppProvider>);
-      const picker = (await screen.findByRole("combobox", { name: "wallet" })) as HTMLSelectElement;
-      expect([...picker.options].map((o) => o.text)).toEqual(["First wallet", "Second wallet"]);
+      const config = createPlainConfig({ discovery: true, transports: Object.fromEntries(WALLET_CHAINS.map((c) => [c.id, NO_NETWORK])), storage: memory() });
+      render(<PlainWalletRoot config={config}><AppProvider clients={{} as Clients} rules={[]}><AccountCard collapsed={false} /><Who /></AppProvider></PlainWalletRoot>);
+      // No Privy app id in this build: the account area says so, calmly, and offers browser wallets.
+
+      // A wallet that already authorised the site (eth_accounts answers) is reconnected silently, as before: no prompt.
       await waitFor(() => expect(screen.getByTestId("who").textContent).toBe(ME));
-      await act(async () => { fireEvent.change(picker, { target: { value: "b" } }); });
+      expect(first.request).not.toHaveBeenCalledWith({ method: "eth_requestAccounts" });
+      fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
+      fireEvent.click(await screen.findByRole("menuitem", { name: /Use another wallet/ }));
+      const list = await screen.findByRole("group", { name: "Browser wallets" });
+      expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual(["First wallet", "Second wallet"]);
+      await act(async () => { fireEvent.click(within(list).getByRole("button", { name: "Second wallet" })); });
       await waitFor(() => expect(screen.getByTestId("who").textContent).toBe(OTHER));
-      expect(second.request).toHaveBeenCalledWith({ method: "eth_accounts" });
+      expect(screen.queryByText(ME)).toBeNull();
     } finally {
       stop();
     }
+  });
+
+  it("with no announcement and no window.ethereum there is no wallet to offer, and reading still works", async () => {
+    const config = createPlainConfig({ discovery: true, transports: Object.fromEntries(WALLET_CHAINS.map((c) => [c.id, NO_NETWORK])), storage: memory() });
+    render(<PlainWalletRoot config={config}><AppProvider clients={{} as Clients} rules={[]}><AccountCard collapsed={false} /></AppProvider></PlainWalletRoot>);
+    fireEvent.click(screen.getByRole("button", { name: "Use a browser wallet" }));
+    expect(await screen.findByText(/No browser wallet found\. Reading works without one\./)).toBeTruthy();
   });
 });

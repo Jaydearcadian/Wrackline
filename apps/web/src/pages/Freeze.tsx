@@ -3,9 +3,11 @@ import type { Address, Hex } from "viem";
 import { DEPLOYMENTS, breaker, type PreparedTx } from "@wrackline/sdk";
 import { ReactiveFunding } from "../components/Funding";
 import { TxRunner } from "../components/TxRunner";
-import { Addr, Badge, Card, Field, Findings, KV, ReadState, TxLink, yes } from "../components/ui";
+import { StatusPill } from "../components/art";
+import { Addr, Badge, Card, Field, Findings, KV, ReadState, Select, TxLink, yes } from "../components/ui";
+import { PageHead } from "./common";
 import { useApp } from "../lib/context";
-import { amountSummary, fmtAmount, fmtDuration, fmtTime, InputError, parseAddress, parseAmount, parseBytes32, parseUint, short, withAmount } from "../lib/format";
+import { fmtAmount, fmtDuration, fmtTime, InputError, parseAddress, parseAmount, parseBytes32, parseUint, short } from "../lib/format";
 import { prepareEmitMetric } from "../lib/harness";
 import { readToken } from "../lib/token";
 import { useAsync } from "../lib/useAsync";
@@ -49,45 +51,59 @@ export function FreezePage() {
   const d = r.data;
   const receiver = d?.diag.receivers.find((x) => x.receiver.toLowerCase() === s.receiver.toLowerCase());
   const dec = d?.token.decimals ?? 6;
+  const is = (a?: Address) => !!a && !!account && a.toLowerCase() === account.toLowerCase();
+  // The write flows are restricted on-chain to these accounts; anyone else only watches.
+  const roles = d ? {
+    tripper: s.kind === "decision" && d.guardian === true,
+    owner: is(d.controller?.owner) || is(d.controller?.pendingOwner),
+    localGuardian: is(receiver?.guardian) || (!!receiver && receiver.pendingGuardian !== ZERO && is(receiver.pendingGuardian)),
+    metricOwner: s.kind === "detection" && is(d.metricOwner),
+  } : undefined;
+  const anyRole = !!roles && Object.values(roles).some(Boolean);
 
   return (
     <div>
-      <div className="page-head">
-        <h2>Freeze: a cross-chain circuit breaker</h2>
-        <div className="row">
-          <select value={stack} onChange={(e) => setStack(e.target.value as StackKey)} aria-label="stack">
-            {Object.entries(FREEZE_STACKS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-          </select>
-          <ReadState loading={r.loading} error={r.error} updatedAt={r.updatedAt} onRefresh={r.refresh} />
-        </div>
-      </div>
-      <p className="lede">
-        {stack === "decision"
-          ? "A guardian trips a scope on Ethereum Sepolia. The watch on Reactive Lasna freezes it on Base Sepolia, where guarded contracts refuse withdrawals."
-          : "A detector on Reactive Lasna watches a metric event on Ethereum Sepolia. A breach of its rule freezes the scope on Base Sepolia, with no human in the loop."}{" "}
-        Freezing is fast and cross-chain. Unfreezing is local, guardian-only and timelocked. It contains damage; it does not prevent the event that caused it.
-      </p>
+      <PageHead kicker="Freeze" title="A cross-chain circuit breaker"
+        lede={stack === "decision"
+          ? "A guardian trips a scope on Ethereum Sepolia. The watch on Reactive Lasna freezes it on Base Sepolia, where guarded contracts refuse withdrawals. Unfreezing is local, guardian-only and timelocked."
+          : "A detector on Reactive Lasna watches a metric event on Ethereum Sepolia. A breach of its rule freezes the scope on Base Sepolia, with no human in the loop. Unfreezing is local, guardian-only and timelocked."}>
+        <Select label="Breaker" value={stack} onChange={(v) => setStack(v as StackKey)} options={Object.entries(FREEZE_STACKS).map(([k, v]) => ({ value: k as StackKey, label: v.label }))} />
+        <ReadState loading={r.loading} error={r.error} updatedAt={r.updatedAt} onRefresh={r.refresh} />
+      </PageHead>
 
       {d ? (
         // Keyed by stack (W-02): a switch remounts every form, so nothing typed for one stack carries over.
-        <div className="grid" key={stack}>
-          <Card title={<>Scope on Base Sepolia {d.scope.frozen ? <span className="badge badge-critical">Frozen</span> : <span className="badge badge-ok">Open</span>}</>}>
+        <div className="grid-two" key={stack}>
+          <Card title="Scope on Base Sepolia" actions={d.scope.frozen ? <StatusPill status="critical">Frozen</StatusPill> : <StatusPill status="ok">Open</StatusPill>}>
+            <p className="flow-note">{d.scope.frozen ? `Frozen on Base Sepolia${d.scope.frozenDirectly ? "" : " by the global scope"}. Withdrawals are blocked until a guardian unfreezes it there.` : "Open. Guarded contracts accept withdrawals."}</p>
             <KV rows={[
               ["Scope", <span className="mono small" title={s.scope}>{short(s.scope)}</span>],
-              ["Frozen (what guarded contracts see)", yes(d.scope.frozen, "yes", "no")],
-              ["Frozen by", d.scope.frozen ? (d.scope.frozenDirectly ? "this scope" : "the GLOBAL scope") : "-"],
               ["Since", d.scope.frozenDirectly ? fmtTime(d.scope.since) : "-"],
               ["Origin transaction", d.scope.frozenDirectly && /[1-9a-f]/.test(d.scope.originTxHash.slice(2)) ? <TxLink chain="sepolia" hash={d.scope.originTxHash} /> : "-"],
               ["Unfreeze", d.scope.unfreezeReadyAt === 0n ? "none pending" : d.scope.unfreezeExecutable ? "ready to execute" : `pending, ready in ${fmtDuration(d.scope.unfreezeReadyAt - d.scope.chainTime)}`],
               ["Receiver", <Addr chain="baseSepolia" address={s.receiver} />],
-              ["Local guardian", receiver ? <Addr chain="baseSepolia" address={receiver.guardian} /> : "?"],
-              ["Guardian handover", !receiver ? "?" : receiver.pendingGuardian === ZERO ? "none pending" : <>pending to <Addr chain="baseSepolia" address={receiver.pendingGuardian} /> (not yet accepted)</>],
               ["Unfreeze delay", receiver ? fmtDuration(receiver.unfreezeDelaySeconds) : "?"],
               ["Trips received", receiver ? String(receiver.tripsReceived) : "?"],
             ]} />
           </Card>
 
-          <Card title={<>Watch on Lasna <Badge status={d.diag.severity} /></>}>
+          <Card title="Who can act" actions={account ? (anyRole ? <StatusPill status="info">You have a role</StatusPill> : <StatusPill status="unknown">Watching</StatusPill>) : null}>
+            <KV rows={[
+              ...(s.kind === "decision" ? ([
+                ["Trips (Sepolia)", <>a guardian of the controller <Addr chain="sepolia" address={s.controller!} /></>],
+                ["Controller owner", d.controller ? <Addr chain="sepolia" address={d.controller.owner} /> : "?"],
+                ["You are a guardian", d.guardian === undefined ? "sign in to check" : yes(d.guardian)],
+              ] as [string, ReactNode][]) : ([
+                ["Trips", "the detector, automatically, when its rule is breached"],
+                ["Metric source owner (the only emitter)", d.metricOwner ? <Addr chain="sepolia" address={d.metricOwner} /> : "?"],
+              ] as [string, ReactNode][])),
+              ["Unfreezes (Base Sepolia)", receiver ? <>the local guardian <Addr chain="baseSepolia" address={receiver.guardian} /></> : "?"],
+              ["Guardian handover", !receiver ? "?" : receiver.pendingGuardian === ZERO ? "none pending" : <>pending to <Addr chain="baseSepolia" address={receiver.pendingGuardian} /> (not yet accepted)</>],
+            ]} />
+            {!anyRole && <p className="small muted">Tripping and unfreezing are restricted on-chain to these accounts. {account ? "Your account holds none of these roles, so" : "As a visitor"} you can watch the status here; nothing on this page asks you to sign.</p>}
+          </Card>
+
+          <Card title="Watch on Lasna" actions={<Badge status={d.diag.severity} />}>
             <KV rows={[
               ["Watch", <Addr chain="lasna" address={s.watch} />],
               ["Subscriptions", d.diag.watch.active ? yes(true, "active") : <span className="error">PAUSED: reacts to nothing until its owner resumes it</span>],
@@ -100,19 +116,13 @@ export function FreezePage() {
                 ["Rule: cumulative cap / window", `${d.diag.watch.rule?.cumulativeCap ?? "?"} / ${d.diag.watch.rule ? fmtDuration(d.diag.watch.rule.windowSeconds) : "?"}`],
                 ["Window sum", String(d.diag.watch.windowSum ?? "?")],
                 ["Metric source (Sepolia)", <Addr chain="sepolia" address={s.metric!} />],
-                ["Metric source owner (the only emitter)", d.metricOwner ? <Addr chain="sepolia" address={d.metricOwner} /> : "?"],
-              ] as [string, ReactNode][]) : ([
-                ["Controller (Sepolia)", <Addr chain="sepolia" address={s.controller!} />],
-                ["Controller owner", d.controller ? <Addr chain="sepolia" address={d.controller.owner} /> : "?"],
-                ["You are a guardian", d.guardian === undefined ? "connect a wallet" : yes(d.guardian)],
-              ] as [string, ReactNode][])),
+              ] as [string, ReactNode][]) : []),
             ]} />
             <Findings findings={d.diag.findings} />
           </Card>
 
-          {s.kind === "decision" ? (
-            <Card title="Trip (the decision)"><TripForm controller={s.controller!} vaultScope={s.scope} onDone={r.refresh} /></Card>
-          ) : (
+          {roles?.tripper && s.kind === "decision" && <Card title="Trip (the decision)"><TripForm controller={s.controller!} vaultScope={s.scope} onDone={r.refresh} /></Card>}
+          {roles?.metricOwner && (
             <Card title="Exercise the detector">
               <MetricForm owner={d.metricOwner} defaultAmount={(d.diag.watch.rule?.perEventCap ?? 0n) + 1n} onDone={r.refresh} />
               <h4>Re-arm</h4>
@@ -120,49 +130,55 @@ export function FreezePage() {
               <TxRunner label="re-arm the detector" build={() => [breaker.prepareRearmDetector(s.watch)]} onDone={r.refresh} />
             </Card>
           )}
+          {roles?.localGuardian && (
+            <Card title="Unfreeze (local, guardian only, timelocked)">
+              <p className="small muted">Each chain unfreezes on its own. There is no cross-chain unfreeze, and a fresh trip cancels a pending unfreeze.</p>
+              <TxRunner label="request unfreeze" build={() => [breaker.prepareRequestUnfreeze(s.receiver, s.scope)]} onDone={r.refresh} />
+              <TxRunner label="execute unfreeze" build={() => [breaker.prepareExecuteUnfreeze(s.receiver, s.scope)]} onDone={r.refresh} />
+              <TxRunner label="cancel a pending unfreeze" build={() => [breaker.prepareCancelUnfreeze(s.receiver, s.scope)]} onDone={r.refresh} />
+            </Card>
+          )}
+          {(roles?.owner || roles?.localGuardian) && (
+            <Card title="Handover (two steps: propose, then accept)">
+              <p className="small muted">
+                Authority never moves in one transaction. The current holder proposes the next account; nothing changes until that
+                account accepts from its own wallet.
+              </p>
+              {s.controller && d.controller && roles.owner && (
+                <Handover
+                  title="Guardian controller ownership (Sepolia)"
+                  holderLabel="Owner" holder={d.controller.owner} pending={d.controller.pendingOwner} chain="sepolia"
+                  note="Accepting also revokes the previous owner's guardian role and makes the new owner a guardian."
+                  propose={(next) => breaker.prepareTransferOwnership(s.controller!, next)}
+                  accept={() => breaker.prepareAcceptOwnership(s.controller!)}
+                  onDone={r.refresh}
+                />
+              )}
+              {receiver && roles.localGuardian && (
+                <Handover
+                  title="Receiver guardian (Base Sepolia)"
+                  holderLabel="Guardian" holder={receiver.guardian} pending={receiver.pendingGuardian} chain="baseSepolia"
+                  note="The guardian alone requests, executes and cancels unfreezes on this chain."
+                  propose={(next) => breaker.prepareProposeGuardian(s.receiver, next)}
+                  accept={() => breaker.prepareAcceptGuardian(s.receiver)}
+                  onDone={r.refresh}
+                />
+              )}
+            </Card>
+          )}
 
-          <Card title="Unfreeze (local, guardian only, timelocked)">
-            <p className="small muted">Each chain unfreezes on its own. There is no cross-chain unfreeze, and a fresh trip cancels a pending unfreeze.</p>
-            <TxRunner label="request unfreeze" build={() => [breaker.prepareRequestUnfreeze(s.receiver, s.scope)]} onDone={r.refresh} />
-            <TxRunner label="execute unfreeze" build={() => [breaker.prepareExecuteUnfreeze(s.receiver, s.scope)]} onDone={r.refresh} />
-            <TxRunner label="cancel a pending unfreeze" build={() => [breaker.prepareCancelUnfreeze(s.receiver, s.scope)]} onDone={r.refresh} />
-          </Card>
-
-          <Card title={<>Guarded vault {d.vault.frozen ? <span className="badge badge-critical">Withdrawals blocked</span> : <span className="badge badge-ok">Open</span>}</>}>
+          <details className="card advanced-card">
+            <summary><h2 className="inline-h">Try the guarded vault</h2> {d.vault.frozen ? <StatusPill status="critical">Withdrawals blocked</StatusPill> : <StatusPill status="ok">Open</StatusPill>}</summary>
+            <p className="small muted">A demo contract that obeys the breaker. Anyone may deposit test USDC; withdrawals are refused while the scope is frozen.</p>
             <VaultForm vault={s.vault} token={d.vault.token} decimals={dec} symbol={d.token.symbol} balance={d.vault.balance} walletBalance={d.token.balance} onDone={r.refresh} />
-          </Card>
-
-          <Card title="Handover (two steps: propose, then accept)">
-            <p className="small muted">
-              Authority never moves in one transaction. The current holder proposes the next account; nothing changes until that
-              account accepts from its own wallet.
-            </p>
-            {s.controller && d.controller && (
-              <Handover
-                title="Guardian controller ownership (Sepolia)"
-                holderLabel="Owner" holder={d.controller.owner} pending={d.controller.pendingOwner} chain="sepolia"
-                note="Accepting also revokes the previous owner's guardian role and makes the new owner a guardian."
-                propose={(next) => breaker.prepareTransferOwnership(s.controller!, next)}
-                accept={() => breaker.prepareAcceptOwnership(s.controller!)}
-                onDone={r.refresh}
-              />
-            )}
-            {receiver && (
-              <Handover
-                title="Receiver guardian (Base Sepolia)"
-                holderLabel="Guardian" holder={receiver.guardian} pending={receiver.pendingGuardian} chain="baseSepolia"
-                note="The guardian alone requests, executes and cancels unfreezes on this chain."
-                propose={(next) => breaker.prepareProposeGuardian(s.receiver, next)}
-                accept={() => breaker.prepareAcceptGuardian(s.receiver)}
-                onDone={r.refresh}
-              />
-            )}
-          </Card>
-
-          <Card title="Watch funding (REACT)"><ReactiveFunding health={d.diag.watch.health} role={s.kind === "decision" ? "breaker watch" : "detector"} onDone={r.refresh} /></Card>
+          </details>
+          <details className="card advanced-card">
+            <summary><h2 className="inline-h">Watch funding (REACT)</h2></summary>
+            <ReactiveFunding health={d.diag.watch.health} role={s.kind === "decision" ? "breaker watch" : "detector"} onDone={r.refresh} />
+          </details>
         </div>
       ) : (
-        <p className="muted">{r.error ? "Could not read the breaker. Treat it as unverified." : "Reading…"}</p>
+        <p className="muted">{r.error ? "Couldn't read the breaker. We won't call it healthy." : "Reading…"}</p>
       )}
     </div>
   );
@@ -261,6 +277,8 @@ function MetricForm({ owner, defaultAmount, onDone }: { owner?: Address; default
 function VaultForm(props: { vault: Address; token: Address; decimals: number; symbol: string; balance?: bigint; walletBalance?: bigint; onDone: () => void }) {
   const [dep, setDep] = useState("10");
   const [wd, setWd] = useState("1");
+  // The vault's calldata carries only an amount: name its token for the plain review sentence.
+  const tokenCtx = { vaultToken: props.token, tokens: { [props.token.toLowerCase()]: { name: props.symbol, decimals: props.decimals } } };
   return (
     <div>
       <KV rows={[
@@ -269,9 +287,9 @@ function VaultForm(props: { vault: Address; token: Address; decimals: number; sy
         ["Your wallet balance", props.walletBalance === undefined ? "connect a wallet" : `${fmtAmount(props.walletBalance, props.decimals)} ${props.symbol}`],
       ]} />
       <Field label="Deposit (always open, even while frozen)" value={dep} onChange={setDep} />
-      <TxRunner label="deposit (approve, then deposit)" summary={withAmount("Deposit", amountSummary(dep, props.decimals, props.symbol))} build={() => breaker.prepareGuardedDeposit(props.vault, props.token, parseAmount(dep, props.decimals))} onDone={props.onDone} />
+      <TxRunner label="deposit (approve, then deposit)" plain={tokenCtx} build={() => breaker.prepareGuardedDeposit(props.vault, props.token, parseAmount(dep, props.decimals))} onDone={props.onDone} />
       <Field label="Withdraw (refused while frozen)" value={wd} onChange={setWd} />
-      <TxRunner label="withdraw" summary={withAmount("Withdraw", amountSummary(wd, props.decimals, props.symbol))} build={() => [breaker.prepareGuardedWithdraw(props.vault, parseAmount(wd, props.decimals))]} onDone={props.onDone} />
+      <TxRunner label="withdraw" plain={tokenCtx} build={() => [breaker.prepareGuardedWithdraw(props.vault, parseAmount(wd, props.decimals))]} onDone={props.onDone} />
     </div>
   );
 }
