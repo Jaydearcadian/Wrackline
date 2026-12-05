@@ -3,7 +3,7 @@ import { encodeFunctionData } from "viem";
 import { CHAINS, DEPLOYMENTS, abis, compileRules, simulateTransaction, type Clients, type PreparedTx } from "@wrackline/sdk";
 import { amountSummary, chainOfRole, fmtAmount, InputError, parseAddress, parseAmount, parseBytes32 } from "../src/lib/format";
 import { WEB_RULES, prepareEmitMetric, prepareMintTestUsdc } from "../src/lib/harness";
-import { connect, getConnection } from "wagmi/actions";
+import { connect, getAccount } from "wagmi/actions";
 import { ensureChain, sendPrepared, sentTxMismatches, walletErrorText } from "../src/wallet/ops";
 import { CHAIN_HEX, fakeWallet, testConfig } from "./providers";
 import { parseScratch } from "../src/pages/Net";
@@ -100,7 +100,7 @@ async function setup(account: string = ME, opts: Parameters<typeof fakeWallet>[1
   const w = fakeWallet(account as `0x${string}`, opts);
   const config = testConfig(w.p);
   await connect(config, { connector: config.connectors[0]! });
-  const connector = getConnection(config).connector!;
+  const connector = getAccount(config).connector!;
   w.calls.length = 0;
   return { w, config, connector };
 }

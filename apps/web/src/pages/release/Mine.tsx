@@ -33,8 +33,8 @@ export function MinePage() {
       <PageHead kicker="Release" title="My commitments" lede="Payouts you locked, and payouts locked for you. Each one shows where it is and what you can do next." />
       {!account ? (
         <section className="card wide empty-card">
-          <p>Sign in or connect a wallet to see your commitments.</p>
-          <button className="btn btn-primary" onClick={connect}>Sign in</button>
+          <p>Connect a wallet to see your commitments.</p>
+          <button className="btn btn-primary" onClick={connect}>Connect wallet</button>
         </section>
       ) : (
         <>

@@ -4,9 +4,10 @@ import { getConnectorClient, switchChain } from "wagmi/actions";
 import { CHAINS, CHAIN_BY_ID, type ChainKey, type PreparedTx } from "@wrackline/sdk";
 
 /**
- * The wallet operations the transaction runner uses, on top of wagmi. The signer is always the user's own wallet: a
- * browser wallet (EIP-1193, found through EIP-6963) or, with Privy, the user's embedded wallet. This app never sees a
- * key: it asks the wallet to send a transaction the SDK prepared, and the wallet shows it before signing.
+ * The wallet operations the transaction runner uses, on top of wagmi 2. The signer is always the user's own wallet,
+ * connected through RainbowKit: a browser wallet (EIP-1193, found through EIP-6963), Coinbase Smart Wallet (a passkey
+ * wallet in Coinbase's popup), or a WalletConnect wallet. This app never sees a key: it asks the wallet to send a
+ * transaction the SDK prepared, and the wallet shows it before signing.
  *
  * Every check reads the connector directly (`getAccounts`, `getChainId` go to the wallet's provider), not wagmi's
  * cached state, so a switch the wallet made a moment ago is seen.

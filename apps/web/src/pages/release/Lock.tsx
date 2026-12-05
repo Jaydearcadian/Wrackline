@@ -37,7 +37,7 @@ export interface LockForm {
 export function lockParams(f: LockForm, ctx: { origins: WatchOriginInfo[]; account?: Address; minDelay: bigint; decimals: number; nowSeconds: number }): CommitParams {
   const o = originFor(ctx.origins, f.source);
   if (!o) throw new InputError("what to watch: the watch reports no such origin right now");
-  if (!ctx.account) throw new InputError("Sign in or connect a wallet first: the commitment id is bound to the account that commits.");
+  if (!ctx.account) throw new InputError("Connect a wallet first: the commitment id is bound to the account that commits.");
   if (f.keyMode === "raw" && !/^0x/i.test(f.key.trim())) throw new InputError("key: paste 0x followed by 64 hex characters");
   const minMinutes = minReclaimMinutes(ctx.minDelay);
   const mins = f.minutes.trim() ? Number(parseUint(f.minutes, "reclaim time")) : minMinutes;
@@ -75,7 +75,7 @@ export function LockPage() {
   const preview = useMemo(() => {
     if (!origin) return { error: "Reading the watch's origins…" };
     if (!f.key.trim()) return { error: "Enter a label or a key to see the id." };
-    if (!account) return { error: "Sign in to see your commitment id: it includes your address." };
+    if (!account) return { error: "Connect a wallet to see your commitment id: it includes your address." };
     try {
       const key = keyFor(origin, f.key);
       const topic0 = outcomeFor(origin, f.source === "cleara" ? "any" : f.outcome);
@@ -140,7 +140,7 @@ export function LockPage() {
             <p className="small muted">The test token lets anyone mint. The app mints only to your own address, at most 1,000,000 per mint.</p>
             <Field label={`Mint ${sym} to yourself`} value={mint} onChange={setMint} inputMode="decimal" />
             <TxRunner label={`mint ${sym}`} build={() => {
-              if (!account) throw new InputError("Sign in or connect a wallet first.");
+              if (!account) throw new InputError("Connect a wallet first.");
               return [prepareMintTestUsdc(account, parseAmount(mint, dec))];
             }} onDone={token.refresh} />
           </Advanced>

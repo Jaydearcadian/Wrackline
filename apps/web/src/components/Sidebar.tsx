@@ -3,7 +3,6 @@ import { LINKS, WHATS_NEW } from "../config";
 import { useApp } from "../lib/context";
 import { useGateData } from "../lib/data";
 import { href, ROUTES, type RouteInfo } from "../routes";
-import { AccountCard } from "./Account";
 import { Badge, ExtMark, Icon, type IconName } from "./art";
 import { PaletteShortcut } from "./Shortcut";
 
@@ -15,7 +14,9 @@ const GROUPS: { id: "release" | "freeze" | "net"; label: string; icon: IconName 
 
 /**
  * The sidebar, expanded or as an icon rail. Sections: General (Overview), Uses (Release, Freeze, Net, each expandable),
- * Other (Evidence). Below: a search field that opens the command palette, Docs, What's new and the account card.
+ * Other (Evidence). At the top: the logo and the collapse toggle (a square panel icon, at the top right; in the rail it
+ * sits under the mark). Below: a search field that opens the command palette, then Docs and What's new. The wallet is in
+ * the main panel's top bar, not here.
  */
 export function Sidebar(props: { route: RouteInfo; collapsed: boolean; onToggle: () => void; onSearch: () => void; mobileOpen: boolean; onNavigate: () => void }) {
   const { route, collapsed } = props;
@@ -52,6 +53,9 @@ export function Sidebar(props: { route: RouteInfo; collapsed: boolean; onToggle:
             </span>
           )}
         </a>
+        <button type="button" className="icon-btn collapse-btn" onClick={props.onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+          <Icon name={collapsed ? "expand" : "collapse"} />
+        </button>
       </div>
 
       <button className={`search-field${collapsed ? " icon-only" : ""}`} onClick={props.onSearch} aria-label={collapsed ? "Search and actions" : undefined} aria-keyshortcuts="Control+K Meta+K /">
@@ -111,11 +115,6 @@ export function Sidebar(props: { route: RouteInfo; collapsed: boolean; onToggle:
             <ul>{WHATS_NEW.map((w) => <li key={w}>{w}</li>)}</ul>
           </section>
         )}
-        <AccountCard collapsed={collapsed} />
-        <button className="nav-item collapse-btn" onClick={props.onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
-          <Icon name={collapsed ? "expand" : "collapse"} />
-          {!collapsed && <span className="nav-label">Collapse</span>}
-        </button>
       </div>
     </aside>
   );

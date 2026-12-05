@@ -54,9 +54,16 @@ export function looksKeyed(raw: string): boolean {
 }
 
 /**
- * The policy for the static build. `connect-src` lists only the RPC origins in use. Scripts, styles and fonts come from
- * the app's own origin; nothing inline, no eval. Wallet extensions talk to the page through their own injected
- * scripts and window events, which `connect-src` does not govern.
+ * The policy for the static build. `connect-src` lists only the RPC origins in use, plus the page's own origin
+ * (`'self'`): the Coinbase Smart Wallet SDK sends one HEAD request to the page's own URL to read its
+ * Cross-Origin-Opener-Policy before it opens its popup. Scripts, styles and fonts come from the app's own origin;
+ * nothing inline, no eval. Wallet extensions talk to the page through their own injected scripts and window events,
+ * which `connect-src` does not govern; Coinbase Smart Wallet is a popup window at keys.coinbase.com that talks to the
+ * page with postMessage, which no CSP directive governs either. RainbowKit's wallet and chain icons are bundled data:
+ * URIs, so `img-src 'self' data:` covers them.
+ *
+ * Only a build with a WalletConnect project id adds WalletConnect's origins (WALLETCONNECT_CSP); the build without
+ * one stays as strict as above.
  *
  * `frame-ancestors` is ignored in a <meta> policy, so framing is refused in two other ways: the hosting headers in
  * public/_headers (frame-ancestors 'none', X-Frame-Options DENY), and a check in main.tsx that refuses to render
@@ -65,48 +72,39 @@ export function looksKeyed(raw: string): boolean {
 export function contentSecurityPolicy(env: Record<string, string | undefined>): string {
   const urls = rpcUrls(env);
   const origins = [...new Set((Object.keys(urls) as RpcChain[]).map((k) => checkRpcUrl(RPC_ENV[k], urls[k]).origin))];
-  const privy = privyEnabled(env);
+  const wc = walletConnectEnabled(env);
   return [
     "default-src 'none'",
-    `script-src 'self'${privy ? ` ${PRIVY_CSP.script.join(" ")}` : ""}`,
-    `style-src 'self'${privy ? ` ${PRIVY_CSP.style.join(" ")}` : ""}`,
-    `img-src 'self' data:${privy ? ` ${PRIVY_CSP.img.join(" ")}` : ""}`,
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src ${[...origins, ...(privy ? PRIVY_CSP.connect : [])].join(" ")}`,
+    `connect-src 'self' ${[...origins, ...(wc ? WALLETCONNECT_CSP.connect : [])].join(" ")}`,
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
-    privy ? `child-src ${PRIVY_CSP.child.join(" ")}` : "",
-    `frame-src ${privy ? PRIVY_CSP.frame.join(" ") : "'none'"}`,
+    `frame-src ${wc ? WALLETCONNECT_CSP.frame.join(" ") : "'none'"}`,
     "worker-src 'none'",
-  ].filter(Boolean).join("; ");
+  ].join("; ");
 }
 
-/** True when the build has a Privy app id (VITE_PRIVY_APP_ID). Without one the Privy code is not in the bundle. */
-export function privyEnabled(env: Record<string, string | undefined>): boolean {
-  return !!env.VITE_PRIVY_APP_ID?.trim();
+/** True when the build has a WalletConnect (Reown) project id (VITE_WALLETCONNECT_PROJECT_ID). */
+export function walletConnectEnabled(env: Record<string, string | undefined>): boolean {
+  return !!env.VITE_WALLETCONNECT_PROJECT_ID?.trim();
 }
 
 /**
- * What Privy needs, and only that, from Privy's CSP guide
- * (https://docs.privy.io/security/implementation-guide/content-security-policy, read 2026-12-04): the "required
- * domains" plus the items of its base policy. Added only to builds with a Privy app id; the no-Privy build keeps the
- * strict policy above. `frame-ancestors 'none'` stays in public/_headers (a <meta> policy cannot carry it).
- *  - script/frame challenges.cloudflare.com: Cloudflare Turnstile, used when bot protection is on in the Privy dashboard.
- *  - style 'unsafe-inline': Privy's modal injects its styles at runtime (styled-components).
- *  - img blob:: in Privy's base policy. avatars.githubusercontent.com: the signed-in user's GitHub avatar in the
- *    account card (the app's own use, not Privy's; the plain build has no avatar and no such origin).
- *  - child/frame auth.privy.io: the Privy iframe that holds the embedded wallet; verify.walletconnect.com/.org: the
- *    WalletConnect verify iframe and its fallback.
- *  - connect auth.privy.io: the Privy API; *.rpc.privy.systems: Privy's RPC for embedded wallets; relay.walletconnect
- *    .com/.org and explorer-api.walletconnect.com: WalletConnect; www.walletlink.org: Coinbase Wallet.
+ * What WalletConnect needs, and only that, for the wallets RainbowKit connects through it (WalletConnect, MetaMask
+ * mobile, Rainbow). From Reown's CSP guide (https://docs.reown.com/advanced/security/content-security-policy, read
+ * 2026-12-05), limited to the services the WalletConnect provider in this bundle calls (no AppKit modal, no social
+ * login, no Notify/Push):
+ *  - connect wss://relay.walletconnect.org (and .com): the relay that carries the encrypted session;
+ *    rpc.walletconnect.org: the provider's RPC proxy; pulse.walletconnect.org: the SDK's event reporting;
+ *    verify.walletconnect.org: the Verify API's public key.
+ *  - frame verify.walletconnect.org (and .com): the Verify iframe that attests the page's origin to the wallet.
  */
-export const PRIVY_CSP = {
-  script: ["https://challenges.cloudflare.com"],
-  style: ["'unsafe-inline'"],
-  img: ["blob:", "https://avatars.githubusercontent.com"],
-  child: ["https://auth.privy.io", "https://verify.walletconnect.com", "https://verify.walletconnect.org"],
-  frame: ["https://auth.privy.io", "https://verify.walletconnect.com", "https://verify.walletconnect.org", "https://challenges.cloudflare.com"],
-  connect: ["https://auth.privy.io", "wss://relay.walletconnect.com", "wss://relay.walletconnect.org", "wss://www.walletlink.org", "https://*.rpc.privy.systems", "https://explorer-api.walletconnect.com"],
+export const WALLETCONNECT_CSP = {
+  connect: ["wss://relay.walletconnect.org", "wss://relay.walletconnect.com", "https://rpc.walletconnect.org", "https://pulse.walletconnect.org", "https://verify.walletconnect.org"],
+  frame: ["https://verify.walletconnect.org", "https://verify.walletconnect.com"],
 } as const;

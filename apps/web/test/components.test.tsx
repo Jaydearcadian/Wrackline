@@ -92,7 +92,7 @@ describe("TxRunner", () => {
     render(<AppProvider clients={{} as Clients} provider={null} rules={[]}><TxRunner label="withdraw" build={() => [TX]} /></AppProvider>);
     fireEvent.click(screen.getByRole("button", { name: /Review: withdraw/ }));
     expect(screen.getByText(/Withdraw 1\./)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Sign in or connect a wallet to send" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Connect a wallet to send" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Simulate and send/ })).toBeNull();
   });
 });
@@ -183,6 +183,6 @@ describe("Overview dashboard", () => {
     const about = screen.getByRole("region", { name: "About this app" });
     expect(within(about).getAllByRole("listitem").length).toBeGreaterThanOrEqual(sdk.LIMITS.length + 4);
     expect(within(about).getByText(/Wrackline holds no keys and signs nothing on a server/)).toBeTruthy();
-    expect(within(about).getByText(/Privy manages its key and describes it as self-custodial/)).toBeTruthy();
+    expect(within(about).getByText(/your key is a passkey on your device/)).toBeTruthy();
   });
 });

@@ -56,7 +56,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /**
  * What the account is short of to pay for one step on its chain: the value plus the gas estimate at the current fee,
  * with headroom. Undefined when the balance covers it, or when it cannot be read (the wallet then shows the cost and
- * refuses on its own). Embedded wallets start empty, so this is usually the first thing a new user meets.
+ * refuses on its own). A new wallet (a fresh Coinbase Smart Wallet) starts empty, so this is usually the first thing a
+ * new user meets.
  */
 export async function fundsShortfall(clients: Clients, tx: PreparedTx, from: Address, gasEstimate?: bigint): Promise<{ need: bigint; have: bigint; estimated: boolean } | undefined> {
   const c = clients[tx.chain];
@@ -88,7 +89,7 @@ export async function fundsShortfall(clients: Clients, tx: PreparedTx, from: Add
  *               the run stops with "Get test ETH" and the faucets, and nothing reaches the wallet.
  *   4. Send     the wallet switches chain (adding Reactive Lasna if it does not know it). Immediately before sending, the
  *               wallet's account and network are re-read and must still be the simulated account and the step's chain.
- *               The wallet (a browser wallet, or Privy's confirmation screen for an embedded wallet) shows the
+ *               The wallet (a browser extension, Coinbase Smart Wallet's popup, or a WalletConnect wallet) shows the
  *               transaction, signs and sends it. The app never holds a key.
  *   5. Confirm  the receipt is polled until it succeeds or reverts, and the transaction the chain holds under the hash is
  *               compared with the reviewed step. The next step simulates only after the previous one is mined, so
@@ -381,7 +382,7 @@ export function TxRunner(props: {
             </label>
           )}
           {!account ? (
-            <button className="btn" onClick={() => connect()}>Sign in or connect a wallet to send</button>
+            <button className="btn" onClick={() => connect()}>Connect a wallet to send</button>
           ) : allDone ? (
             <p className="yes">Done. Every step is mined.</p>
           ) : (

@@ -1,24 +1,16 @@
 /**
- * Test harness: the real wagmi stack (plain mode, wagmi's own createConfig and the injected connector) over a FAKE
+ * Test harness: the real wallet stack (wagmi 2's createConfig, RainbowKitProvider, the injected connector) over a FAKE
  * EIP-1193 wallet, with no network. wagmi's own transports refuse every request, so a test that reaches the network
- * fails loudly. Privy is never loaded here (its module is mocked where a test needs it).
+ * fails loudly.
  */
 import { useEffect, type ReactNode } from "react";
 import { custom, type Address } from "viem";
-import { useConfig, useConnect } from "wagmi";
-import { injected } from "wagmi/connectors/injected";
+import { injected, useConfig, useConnect } from "wagmi";
 import { vi } from "vitest";
 import type { Clients, CompiledRule } from "@wrackline/sdk";
 import { AppProvider as RealAppProvider, useApp } from "../src/lib/context";
 import { WALLET_CHAINS } from "../src/wallet/chains";
-import { createPlainConfig, PlainWalletRoot } from "../src/wallet/plain";
-import { AuthProvider, useAuth, type Auth } from "../src/wallet/auth";
-
-/** Override parts of the sign-in state (for example a Privy GitHub session) over the plain wagmi root. */
-function AuthOverride({ value, children }: { value?: Partial<Auth>; children: ReactNode }) {
-  const auth = useAuth();
-  return value ? <AuthProvider value={{ ...auth, ...value }}>{children}</AuthProvider> : <>{children}</>;
-}
+import { createWalletConfig, WalletRoot } from "../src/wallet/root";
 
 export interface Eip1193 {
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
@@ -35,7 +27,7 @@ const memory = () => {
 
 /** A wagmi config whose only connector is `provider` (if any), with no EIP-6963 discovery and no network. */
 export function testConfig(provider?: Eip1193 | null, opts: { discovery?: boolean } = {}) {
-  const cfg = createPlainConfig({
+  const cfg = createWalletConfig({
     connectors: provider ? [injected({ target: () => ({ id: "test-wallet", name: "Test wallet", provider: provider as never }) })] : [],
     discovery: opts.discovery ?? false,
     transports: Object.fromEntries(WALLET_CHAINS.map((c) => [c.id, NO_NETWORK])),
@@ -62,18 +54,16 @@ function Probe() {
 /**
  * Same props as the app's old AppProvider: `provider` is the fake wallet (connected on mount), or null for none.
  */
-export function AppProvider(props: { children: ReactNode; clients?: Clients; provider?: Eip1193 | null; rules?: CompiledRule[]; connect?: boolean; config?: ReturnType<typeof testConfig>; auth?: Partial<Auth> }) {
+export function AppProvider(props: { children: ReactNode; clients?: Clients; provider?: Eip1193 | null; rules?: CompiledRule[]; connect?: boolean; config?: ReturnType<typeof testConfig> }) {
   const config = props.config ?? testConfig(props.provider);
   return (
-    <PlainWalletRoot config={config}>
+    <WalletRoot config={config}>
       <AutoConnect on={!!props.provider && props.connect !== false} />
-      <AuthOverride value={props.auth}>
-        <RealAppProvider clients={props.clients} rules={props.rules}>
-          <Probe />
-          {props.children}
-        </RealAppProvider>
-      </AuthOverride>
-    </PlainWalletRoot>
+      <RealAppProvider clients={props.clients} rules={props.rules}>
+        <Probe />
+        {props.children}
+      </RealAppProvider>
+    </WalletRoot>
   );
 }
 

@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { useConnectModal } from "@rainbow-me/rainbowkit";
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { createPublicClient, getAddress, http, type Address, type PublicClient } from "viem";
-import { useConfig, useConnection, type Config, type Connector } from "wagmi";
+import { useAccount, useConfig, useDisconnect, type Config, type Connector } from "wagmi";
 import { CHAINS, type ChainKey, type Clients, type CompiledRule } from "@wrackline/sdk";
-import { useAuth, type Auth } from "../wallet/auth";
 import { WEB_RULES } from "./harness";
 import { rpcUrls } from "./rpc";
 
@@ -15,11 +15,10 @@ export interface AppCtx {
   connector?: Connector;
   account?: Address;
   chainId?: number;
-  auth: Auth;
-  /** Ask the visitor to sign in or connect a wallet. Privy: opens Privy's modal. Plain: opens the wallet list. */
+  /** Open RainbowKit's wallet list (Coinbase Smart Wallet, installed wallets, WalletConnect wallets if configured). */
   connect: () => void;
-  /** Increments each time `connect` asks the account area to open its wallet list. */
-  connectRequests: number;
+  /** Disconnect the active wallet. */
+  disconnect: () => Promise<void>;
 }
 
 const Ctx = createContext<AppCtx | null>(null);
@@ -48,16 +47,16 @@ export function defaultClients(): Clients {
 }
 
 /**
- * The app's context: read clients and allowlist, plus the active wallet from wagmi. Must sit inside one of the wallet
- * roots (src/wallet/plain.tsx or privy.tsx), which provide wagmi and the sign-in state.
+ * The app's context: read clients and allowlist, plus the active wallet from wagmi. Must sit inside the wallet root
+ * (src/wallet/root.tsx), which provides wagmi and RainbowKit.
  */
 export function AppProvider(props: { children: ReactNode; clients?: Clients; rules?: CompiledRule[] }) {
   const clients = useMemo(() => props.clients ?? defaultClients(), [props.clients]);
   const rules = useMemo(() => props.rules ?? WEB_RULES(), [props.rules]);
   const config = useConfig();
-  const conn = useConnection();
-  const auth = useAuth();
-  const [connectRequests, setConnectRequests] = useState(0);
+  const conn = useAccount();
+  const { openConnectModal } = useConnectModal();
+  const { disconnectAsync } = useDisconnect();
 
   // Only a connected wallet has an account here: "connecting" and "reconnecting" states show none.
   const connected = conn.status === "connected" && !!conn.address;
@@ -65,14 +64,12 @@ export function AppProvider(props: { children: ReactNode; clients?: Clients; rul
   const chainId = connected ? conn.chainId : undefined;
   const connector = connected ? conn.connector : undefined;
 
-  const connect = useCallback(() => {
-    if (auth.signInWithGitHub) auth.signInWithGitHub();
-    else setConnectRequests((n) => n + 1);
-  }, [auth]);
+  const connect = useCallback(() => openConnectModal?.(), [openConnectModal]);
+  const disconnect = useCallback(async () => { await disconnectAsync().catch(() => undefined); }, [disconnectAsync]);
 
   const value = useMemo<AppCtx>(
-    () => ({ clients, rules, config, connector, account, chainId, auth, connect, connectRequests }),
-    [clients, rules, config, connector, account, chainId, auth, connect, connectRequests],
+    () => ({ clients, rules, config, connector, account, chainId, connect, disconnect }),
+    [clients, rules, config, connector, account, chainId, connect, disconnect],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

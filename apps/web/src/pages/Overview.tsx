@@ -110,17 +110,16 @@ function Metric(props: { label: string; value?: string; unit?: string; sub: stri
 
 /** "Get started": three steps that tick from real state (signed in, a Base Sepolia balance, a commitment). */
 function GetStarted() {
-  const { clients, account, auth, connect } = useApp();
+  const { clients, account, connect } = useApp();
   const gate = useGateData();
   const bal = useAsync(() => (account ? clients.baseSepolia.getBalance({ address: account }) : Promise.resolve(undefined)), [clients, account], { intervalMs: 60_000 });
   const hasCommit = !!account && gate.mine(account).some((c) => c.sponsor.toLowerCase() === account.toLowerCase());
   const steps: { done: boolean; title: string; body: ReactNode }[] = [
     {
       done: !!account,
-      title: auth.signInWithGitHub ? "Sign in with GitHub" : "Connect a browser wallet",
-      body: account ? (auth.github ? `Signed in as @${auth.github}.` : "Wallet connected.")
-        : auth.signInWithGitHub ? <>You get your own test wallet. <button className="link" onClick={connect}>Sign in</button></>
-        : <>{auth.note}. <button className="link" onClick={connect}>Use a browser wallet</button></>,
+      title: "Connect a wallet",
+      body: account ? "Wallet connected."
+        : <>No wallet yet? Create one with a passkey, or use a browser wallet. <button className="link" onClick={connect}>Connect wallet</button></>,
     },
     {
       done: !!bal.data && bal.data > 0n,
@@ -272,7 +271,7 @@ function CommitmentStates() {
         {!gate.index ? (
           gate.error ? <p className="error small">Couldn't read the gate's events.</p> : <Progress progress={gate.progress} what="Reading the gate's events" />
         ) : tab === "mine" && !account ? (
-          <p className="muted">Sign in or connect a wallet to see your commitments.</p>
+          <p className="muted">Connect a wallet to see your commitments.</p>
         ) : (
           <>
             <div className="segbar" role="img" aria-label={STATES.map((s) => `${STATE_LABEL[s]} ${n[s]}`).join(", ")}>
@@ -301,7 +300,7 @@ function About() {
           <h3>Who holds the keys</h3>
           <ul className="plain">
             <li>Wrackline holds no keys and signs nothing on a server. This is a static page: it reads public RPCs and asks your wallet to sign.</li>
-            <li>Signed in with GitHub, your wallet is a Privy embedded wallet: Privy manages its key and describes it as self-custodial.</li>
+            <li>With Coinbase Smart Wallet, your key is a passkey on your device and Coinbase's popup shows every transaction.</li>
             <li>With a browser wallet nothing changes: your extension holds the key and shows every transaction.</li>
             <li>Every write is simulated in your browser first, and you review it before your wallet sees it.</li>
           </ul>

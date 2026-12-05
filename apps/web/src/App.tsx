@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge, Icon } from "./components/art";
 import { Backdrop } from "./components/Backdrop";
 import { CommandPalette, typingIn } from "./components/CommandPalette";
-import { Footer } from "./components/Footer";
 import { Sidebar } from "./components/Sidebar";
+import { WalletWidget } from "./components/WalletWidget";
 import { GateDataProvider } from "./lib/data";
+import { useTheme } from "./lib/theme";
 import { EvidencePage } from "./pages/Evidence";
 import { FreezePage } from "./pages/Freeze";
 import { NetPage } from "./pages/Net";
@@ -42,7 +43,22 @@ export function useHashRoute() {
   return routeOf(hash);
 }
 
-/** The app shell: sidebar (or icon rail), the main panel over the night-beach backdrop, the footer, the palette. */
+/** The theme toggle in the top bar: dark (default) or light, shared with the site (src/lib/theme.ts). */
+function ThemeToggle() {
+  const [theme, toggle] = useTheme();
+  const next = theme === "dark" ? "light" : "dark";
+  return (
+    <button type="button" className="icon-btn theme-btn" onClick={toggle} aria-label={`Switch to the ${next} theme`} title={`Switch to the ${next} theme`}>
+      <Icon name={theme === "dark" ? "sun" : "moon"} />
+    </button>
+  );
+}
+
+/**
+ * The app shell: sidebar (or icon rail), the main panel over the night-beach backdrop with its top bar (theme toggle
+ * and the connect-wallet widget at the top right; on phones also the logo, search and the menu), the palette. The app
+ * has no footer: the landing and the docs keep theirs.
+ */
 export function App({ gateData = true }: { gateData?: boolean }) {
   const route = useHashRoute();
   const Page = PAGES[route.path];
@@ -73,24 +89,29 @@ export function App({ gateData = true }: { gateData?: boolean }) {
     <GateDataProvider enabled={gateData}>
       <div className={`shell${collapsed ? " rail" : ""}`}>
         <a className="skip" href="#main">Skip to content</a>
-        <header className="topbar">
-          <a className="brand" href={href("overview")} aria-label="Wrackline, overview"><Badge size={32} /><span className="brand-name">Wrackline</span></a>
-          <button className="icon-btn" onClick={() => setPalette(true)} aria-label="Search and actions"><Icon name="search" /></button>
-          <button className="icon-btn" onClick={() => setMobileOpen((o) => !o)} aria-expanded={mobileOpen} aria-controls="sidebar" aria-label={mobileOpen ? "Close the menu" : "Open the menu"}>
-            <Icon name={mobileOpen ? "close" : "menu"} />
-          </button>
-        </header>
         <div id="sidebar" className="sidebar-slot">
           <Sidebar route={route} collapsed={collapsed && !mobileOpen} onToggle={toggle} onSearch={() => setPalette(true)} mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} />
         </div>
         {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
         <div className="panel">
           <Backdrop />
+          <header className="appbar">
+            <div className="appbar-phone">
+              <button type="button" className="icon-btn" onClick={() => setMobileOpen((o) => !o)} aria-expanded={mobileOpen} aria-controls="sidebar" aria-label={mobileOpen ? "Close the menu" : "Open the menu"}>
+                <Icon name={mobileOpen ? "close" : "menu"} />
+              </button>
+              <a className="brand" href={href("overview")} aria-label="Wrackline, overview"><Badge size={30} /></a>
+              <button type="button" className="icon-btn" onClick={() => setPalette(true)} aria-label="Search and actions"><Icon name="search" /></button>
+            </div>
+            <div className="appbar-end">
+              <ThemeToggle />
+              <WalletWidget />
+            </div>
+          </header>
           <div className="panel-scroll" id="scroller">
             <main id="main" className="page" tabIndex={-1} aria-labelledby="page-title">
               <Page />
             </main>
-            <Footer />
           </div>
         </div>
         <CommandPalette open={palette} onClose={() => setPalette(false)} onToggleSidebar={toggle} />

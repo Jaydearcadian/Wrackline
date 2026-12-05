@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LINKS } from "../config";
 import { useApp } from "../lib/context";
+import { useTheme } from "../lib/theme";
 import { href, ROUTES } from "../routes";
 import { Icon, type IconName } from "./art";
 
@@ -19,7 +20,8 @@ export function typingIn(el: EventTarget | null): boolean {
  * runs it, Escape closes and returns focus to whatever had it.
  */
 export function CommandPalette(props: { open: boolean; onClose: () => void; onToggleSidebar: () => void }) {
-  const { account, auth, connect } = useApp();
+  const { account, connect, disconnect } = useApp();
+  const [theme, toggleTheme] = useTheme();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,17 +32,17 @@ export function CommandPalette(props: { open: boolean; onClose: () => void; onTo
     const go = (p: (typeof ROUTES)[number]["path"]) => () => { window.location.hash = href(p); };
     const list: Command[] = ROUTES.map((r) => ({ id: `go-${r.path}`, label: r.title, hint: "Go to", icon: r.icon, run: go(r.path) }));
     if (!account) {
-      if (auth.signInWithGitHub) list.push({ id: "signin", label: "Sign in with GitHub", hint: "Account", icon: "github", run: auth.signInWithGitHub });
-      list.push({ id: "wallet", label: "Use a browser wallet", hint: "Account", icon: "wallet", run: () => (auth.mode === "privy" ? void auth.connectBrowserWallet() : connect()) });
+      list.push({ id: "wallet", label: "Connect a wallet", hint: "Account", icon: "wallet", run: connect });
     } else {
       list.push({ id: "copy", label: "Copy my address", hint: "Account", icon: "copy", run: () => void navigator.clipboard?.writeText(account).catch(() => undefined) });
-      list.push({ id: "signout", label: auth.signedIn ? "Sign out" : "Disconnect the wallet", hint: "Account", icon: "signout", run: () => void auth.signOut() });
+      list.push({ id: "signout", label: "Disconnect the wallet", hint: "Account", icon: "signout", run: () => void disconnect() });
     }
     list.push({ id: "sidebar", label: "Collapse or expand the sidebar", hint: "View", icon: "collapse", run: props.onToggleSidebar });
+    list.push({ id: "theme", label: theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme", hint: "View", icon: theme === "dark" ? "sun" : "moon", run: toggleTheme });
     list.push({ id: "docs", label: "Open the docs", hint: "Link", icon: "docs", run: () => window.open(LINKS.docs, "_blank", "noopener,noreferrer") });
     list.push({ id: "landing", label: "Open the landing page", hint: "Link", icon: "external", run: () => { window.location.href = LINKS.landing; } });
     return list;
-  }, [account, auth, connect, props.onToggleSidebar]);
+  }, [account, connect, disconnect, props.onToggleSidebar, theme, toggleTheme]);
 
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);

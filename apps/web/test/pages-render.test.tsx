@@ -101,9 +101,9 @@ describe("Lock a payout", () => {
     m.diagnoseWatch.mockResolvedValue(watchDiag() as never);
     await mount(<LockPage />, null);
     fireEvent.change(await screen.findByLabelText("Label"), { target: { value: "x" } });
-    expect(screen.getByText(/Sign in to see your commitment id: it includes your address\./)).toBeTruthy();
+    expect(screen.getByText(/Connect a wallet to see your commitment id: it includes your address\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Review: lock the payout/ }));
-    expect(await screen.findByText(/Sign in or connect a wallet first: the commitment id is bound to the account that commits\./)).toBeTruthy();
+    expect(await screen.findByText(/Connect a wallet first: the commitment id is bound to the account that commits\./)).toBeTruthy();
   });
 });
 

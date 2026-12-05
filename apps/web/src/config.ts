@@ -36,24 +36,17 @@ export const LINKS = {
   security: docsUrl("learn/security.html"),
 } as const;
 
-/** The chains the footer's "Built on" column names, with each project's own site. */
-export const BUILT_ON = [
-  { key: "lasna", name: "Reactive Network", url: "https://reactive.network" },
-  { key: "base", name: "Base", url: "https://base.org" },
-  { key: "sepolia", name: "Ethereum", url: "https://ethereum.org" },
-] as const;
-
 /** Base Sepolia faucets, as listed by Base. The app links to the list rather than to one faucet. */
 export const FAUCETS = {
   baseSepolia: { label: "Base Sepolia faucets (list by Base)", url: "https://docs.base.org/base-chain/tools/network-faucets" },
 } as const;
 
 /**
- * Privy app id and optional client id, compiled in at build time (VITE_PRIVY_APP_ID, VITE_PRIVY_CLIENT_ID). Both are
- * public identifiers, not secrets. Without an app id the build uses plain browser wallets (see src/wallet/).
+ * WalletConnect (Reown) project id, compiled in at build time (VITE_WALLETCONNECT_PROJECT_ID). A public identifier,
+ * not a secret: free from dashboard.reown.com. Without one the WalletConnect wallets are not offered (src/wallet/
+ * wallets.ts) and the CSP stays without WalletConnect's origins.
  */
-export const PRIVY_APP_ID: string = (import.meta.env.VITE_PRIVY_APP_ID ?? "").trim();
-export const PRIVY_CLIENT_ID: string = (import.meta.env.VITE_PRIVY_CLIENT_ID ?? "").trim();
+export const WALLETCONNECT_PROJECT_ID: string = (import.meta.env.VITE_WALLETCONNECT_PROJECT_ID ?? "").trim();
 
 /**
  * First Base Sepolia block with the live gate's code: the receipt of its deploy transaction
@@ -74,6 +67,6 @@ export const MONITOR_INTERVAL_MS = 30_000;
 /** What changed recently, for the sidebar card. Plain facts, newest first. */
 export const WHATS_NEW = [
   "Every contract was redeployed after the internal audit (2026-12-04).",
-  "Sign in with GitHub to get your own test wallet.",
+  "No wallet yet? Create one with a passkey (Coinbase Smart Wallet).",
   "The docs site is up: guides, reference and the recorded runs.",
 ] as const;

@@ -1,7 +1,7 @@
 /**
  * The finishing pass: plain review sentences (src/lib/plain.ts), the board's retry after a rate-limited read
  * (src/lib/monitor.ts), the over-time chart (columns, local time with the zone, the tooltip inside the plot), the
- * palette shortcut per platform, the account card signed in with GitHub, and Get started in both builds.
+ * palette shortcut per platform, the wallet widget's account menu, and Get started.
  * No network: chain reads are mocked.
  */
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -11,9 +11,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { encodeFunctionData, erc20Abi, parseEther, type Address, type Hex } from "viem";
 import * as sdk from "@wrackline/sdk";
 import type { Clients, ComponentReport, MonitorReport, PreparedTx } from "@wrackline/sdk";
-import { AccountCard } from "../src/components/Account";
 import { bucketLabel, OverTimeChart, zoneName } from "../src/components/Chart";
 import { isApplePlatform, PaletteShortcut } from "../src/components/Shortcut";
+import { WalletWidget } from "../src/components/WalletWidget";
 import { hourlySeries, type GateEvent, type GateIndex } from "../src/lib/gateLog";
 import { prepareMintTestUsdc } from "../src/lib/harness";
 import { monitorWithRetry, onlySections, retryOnce } from "../src/lib/monitor";
@@ -195,65 +195,65 @@ describe("the palette shortcut per platform (problem 1)", () => {
   });
 });
 
-describe("account card and Get started (problem 6 and the DoD)", () => {
+describe("wallet widget and Get started", () => {
   const clients = () => ({ baseSepolia: { getBalance: vi.fn().mockResolvedValue(parseEther("0.002")) } }) as unknown as Clients;
 
-  it("signed in with GitHub: avatar, @handle, short address; menu has copy, explorer, Get test ETH, sign out", async () => {
-    const signOut = vi.fn().mockResolvedValue(undefined);
-    render(
-      <AppProvider clients={clients()} provider={fakeWallet(ME).p} auth={{ mode: "privy", signedIn: true, github: "octocat", githubAvatar: "https://avatars.githubusercontent.com/u/583231?s=64&v=4", embedded: true, signOut }}>
-        <AccountCard collapsed={false} />
-      </AppProvider>,
-    );
-    expect(await screen.findByText("@octocat")).toBeTruthy();
-    expect(screen.getByText(/0x1d77…1239/)).toBeTruthy();
-    expect(document.querySelector("img.avatar-img")?.getAttribute("src")).toBe("https://avatars.githubusercontent.com/u/583231?s=64&v=4");
-    fireEvent.click(screen.getByRole("button", { name: /Account menu for @octocat/ }));
+  it("connected: the chain chip with its mark, the short address; the menu has copy, explorer, Get test ETH, disconnect", async () => {
+    const w = fakeWallet(ME);
+    render(<AppProvider clients={clients()} provider={w.p}><WalletWidget /></AppProvider>);
+    const chip = await screen.findByRole("button", { name: /Account menu for 0x1d77/ });
+    expect(chip.textContent).toMatch(/0x1d77…1239/);
+    const chain = screen.getByRole("button", { name: "Network: Base Sepolia. Switch network" });
+    expect(chain.querySelector(".cmark img")).toBeTruthy();
+    // A drawn avatar, no remote image beyond the bundled chain mark.
+    expect(document.querySelector(".avatar")).toBeTruthy();
+    fireEvent.click(chip);
     const menu = screen.getByRole("menu", { name: "Account" });
-    expect(within(menu).getAllByRole("menuitem").map((m) => m.textContent?.trim())).toEqual(["Copy address", "View on explorer", "Get test ETH", "Sign out"]);
+    expect(within(menu).getAllByRole("menuitem").map((m) => m.textContent?.replace(/\s*\(.*\)$/, "").trim())).toEqual(["Copy address", "View on explorer", "Get test ETH", "Disconnect"]);
     expect(within(menu).getByRole("menuitem", { name: /View on explorer/ }).getAttribute("href")).toBe(`https://sepolia.basescan.org/address/${ME}`);
     fireEvent.click(within(menu).getByRole("menuitem", { name: /Get test ETH/ }));
     expect(await screen.findByText("You have 0.002 ETH on Base Sepolia.")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Base Sepolia faucets/ }).getAttribute("href")).toBe("https://docs.base.org/base-chain/tools/network-faucets");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /Sign out/ }));
-    expect(signOut).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Disconnect/ }));
+    expect(await screen.findByRole("button", { name: "Connect wallet" })).toBeTruthy();
   });
 
-  it("a browser wallet: the drawn avatar and 'Browser wallet', no remote image", async () => {
-    render(<AppProvider clients={clients()} provider={fakeWallet(ME).p}><AccountCard collapsed={false} /></AppProvider>);
-    expect(await screen.findByText("Browser wallet")).toBeTruthy();
-    expect(document.querySelector("img")).toBeNull();
-    expect(document.querySelector(".avatar")).toBeTruthy();
+  it("the menu works from the keyboard: arrows move, Escape closes and returns focus", async () => {
+    render(<AppProvider clients={clients()} provider={fakeWallet(ME).p}><WalletWidget /></AppProvider>);
+    const chip = await screen.findByRole("button", { name: /Account menu/ });
+    fireEvent.click(chip);
+    const menu = screen.getByRole("menu", { name: "Account" });
+    const items = within(menu).getAllByRole("menuitem");
+    await waitFor(() => expect(document.activeElement).toBe(items[0]));
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(items[1]);
+    fireEvent.keyDown(menu, { key: "End" });
+    expect(document.activeElement).toBe(items.at(-1));
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(chip);
   });
 
-  describe("Get started step 1 follows the build", () => {
+  describe("Get started step 1", () => {
     beforeEach(() => {
       m.monitorAll.mockResolvedValue({ checkedAt: "t", network: "testnet", overall: "ok", components: [], limits: sdk.LIMITS });
       m.diagnoseWatch.mockRejectedValue(new Error("offline"));
     });
     const step1 = () => within(screen.getByRole("region", { name: "Get started" })).getAllByRole("heading", { level: 3 })[0]!;
 
-    it("no Privy app id: Connect a browser wallet, with the reason GitHub is off", async () => {
+    it("not connected: Connect a wallet, with the passkey option named", async () => {
       render(<AppProvider clients={clients()} provider={null}><OverviewPage /></AppProvider>);
-      await waitFor(() => expect(step1().textContent).toMatch(/^Connect a browser wallet/));
-      expect(screen.getByText(/GitHub sign-in is off in this build \(no Privy app id\)\./)).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Use a browser wallet" })).toBeTruthy();
+      await waitFor(() => expect(step1().textContent).toMatch(/^Connect a wallet/));
+      expect(screen.getByText(/Create one with a passkey, or use a browser wallet\./)).toBeTruthy();
+      expect(within(screen.getByRole("region", { name: "Get started" })).getByRole("button", { name: "Connect wallet" })).toBeTruthy();
     });
 
-    it("Privy build: Sign in with GitHub, and the button opens Privy's login", async () => {
-      const signInWithGitHub = vi.fn();
-      render(<AppProvider clients={clients()} provider={null} auth={{ mode: "privy", note: undefined, signInWithGitHub }}><OverviewPage /></AppProvider>);
-      await waitFor(() => expect(step1().textContent).toMatch(/^Sign in with GitHub/));
-      expect(screen.queryByText(/Connect a browser wallet/)).toBeNull();
-      fireEvent.click(within(screen.getByRole("region", { name: "Get started" })).getByRole("button", { name: "Sign in" }));
-      expect(signInWithGitHub).toHaveBeenCalledOnce();
-    });
-
-    it("Privy build, signed in: done, with the GitHub handle", async () => {
-      render(<AppProvider clients={clients()} provider={fakeWallet(ME).p} auth={{ mode: "privy", signedIn: true, github: "octocat", signInWithGitHub: vi.fn() }}><OverviewPage /></AppProvider>);
-      expect(await screen.findByText("Signed in as @octocat.")).toBeTruthy();
-      expect(step1().textContent).toMatch(/^Sign in with GitHub \(done\)/);
+    it("connected: done", async () => {
+      render(<AppProvider clients={clients()} provider={fakeWallet(ME).p}><OverviewPage /></AppProvider>);
+      expect(await screen.findByText("Wallet connected.")).toBeTruthy();
+      expect(step1().textContent).toMatch(/^Connect a wallet \(done\)/);
     });
   });
 });

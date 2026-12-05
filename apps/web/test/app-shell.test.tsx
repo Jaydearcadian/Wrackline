@@ -1,7 +1,8 @@
 /**
- * The app shell without Privy (the build has no VITE_PRIVY_APP_ID): it renders with plain wagmi, the account area says
- * GitHub sign-in is off, the sidebar collapses to an icon rail and remembers it, and the command palette works from the
- * keyboard (Cmd/Ctrl+K and "/", arrows, Enter, Escape with focus returned). Chain reads are mocked; no network.
+ * The app shell: wagmi 2 + RainbowKit, the top bar with the theme toggle and the connect-wallet widget at the top right,
+ * no footer, the sidebar's collapse toggle at the top (remembered), the theme toggle (remembered under "wl-theme"),
+ * and the command palette from the keyboard (Cmd/Ctrl+K and "/", arrows, Enter, Escape with focus returned). Chain
+ * reads are mocked; no network.
  */
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,7 +11,9 @@ import * as sdk from "@wrackline/sdk";
 import { App } from "../src/App";
 import * as gateLog from "../src/lib/gateLog";
 import { routeOf } from "../src/routes";
-import { AppProvider } from "./providers";
+import { WALLET_CHAINS } from "../src/wallet/chains";
+import { createWalletConfig } from "../src/wallet/root";
+import { AppProvider, NO_NETWORK } from "./providers";
 
 vi.mock("@wrackline/sdk", async (orig) => {
   const real = await orig<typeof import("@wrackline/sdk")>();
@@ -39,50 +42,56 @@ beforeEach(() => {
 });
 afterEach(() => { window.location.hash = ""; });
 
-describe("no Privy app id: the plain wagmi fallback", () => {
-  it("renders the whole shell, says GitHub sign-in is off, and offers browser wallets", async () => {
+describe("the shell", () => {
+  it("renders the sidebar, the top bar with one Connect wallet pill, and no footer", async () => {
     renderApp();
     expect(await screen.findByRole("heading", { level: 1, name: /Overview/ })).toBeTruthy();
     const side = screen.getByRole("complementary", { name: "Sidebar" });
-    expect(within(side).getByText("GitHub sign-in is off in this build (no Privy app id)")).toBeTruthy();
-    expect(within(side).queryByRole("button", { name: /Sign in with GitHub/ })).toBeNull();
-    expect(within(side).getByRole("button", { name: "Use a browser wallet" })).toBeTruthy();
     expect(within(side).getByText("When it happens there, it happens here.")).toBeTruthy();
-    // Get started follows the same mode: step 1 is a browser wallet here.
-    expect(screen.getByRole("heading", { name: /Connect a browser wallet/ })).toBeTruthy();
+    // The wallet lives in the top bar only: no account card, no sign-in button in the sidebar.
+    expect(within(side).queryByRole("button", { name: /Connect wallet|Sign in|browser wallet/i })).toBeNull();
+    const bar = document.querySelector<HTMLElement>("header.appbar")!;
+    expect(within(bar).getAllByRole("button", { name: "Connect wallet" })).toHaveLength(1);
+    expect(within(bar).getByRole("button", { name: "Switch to the light theme" })).toBeTruthy();
+    // The app has no footer (the landing and the docs keep theirs).
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+    expect(document.querySelector(".ft, #site-foot")).toBeNull();
+    // Get started: step 1 is connecting a wallet (create one with a passkey, or a browser wallet).
+    expect(screen.getByRole("heading", { name: /Connect a wallet/ })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/GitHub sign-in|Sign in with GitHub|Privy/);
     // The palette shortcut: "Ctrl K" off Apple platforms (jsdom is Linux), never a glyph Geist lacks.
     const search = within(side).getByRole("button", { name: /Search/ });
     expect(search.querySelector("kbd")?.textContent).toBe("CtrlK");
     expect(search.querySelector("kbd")?.getAttribute("data-platform")).toBe("other");
   });
 
-  it("has the site footer: brand, Project, Built on, the two pills, Quick links and the chips, with relative links", async () => {
+  it("Connect wallet opens RainbowKit's wallet list with Coinbase Smart Wallet", async () => {
+    // The app's real wallet list (src/wallet/wallets.ts), with no network and no EIP-6963 discovery.
+    const config = createWalletConfig({ discovery: false, transports: Object.fromEntries(WALLET_CHAINS.map((c) => [c.id, NO_NETWORK])) });
+    window.location.hash = "#/overview";
+    render(<AppProvider clients={{ baseSepolia: { getBalance: vi.fn() } } as unknown as Clients} config={config} rules={[]}><App /></AppProvider>);
+    fireEvent.click(await within(document.querySelector<HTMLElement>("header.appbar")!).findByRole("button", { name: "Connect wallet" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText("Coinbase Smart Wallet")).toBeTruthy();
+    expect(within(dialog).getByText("Create a wallet")).toBeTruthy();
+    // No WalletConnect project id in tests: no WalletConnect wallets.
+    expect(within(dialog).queryByText("WalletConnect")).toBeNull();
+  });
+
+  it("the theme toggle switches <html data-theme>, remembers it under wl-theme, and follows the stored value", async () => {
+    document.documentElement.setAttribute("data-theme", "dark");
     renderApp();
-    const footer = await screen.findByRole("contentinfo");
-    for (const t of ["Project", "Built on", "Quick links"]) expect(within(footer).getByRole("heading", { level: 2, name: t })).toBeTruthy();
-    for (const t of ["Testnet only", "Not independently audited", "© 2026 Wrackline"]) expect(within(footer).getByText(t)).toBeTruthy();
-    expect(within(footer).getByText("When it happens there, it happens here.")).toBeTruthy();
-    const href = (name: RegExp | string) => within(footer).getByRole("link", { name }).getAttribute("href");
-    // The app lives at docs/moodboard/app/: the landing and the docs are its siblings, so these are relative.
-    expect(href(/Open the landing page/)).toBe("../landing/index.html");
-    expect(href(/Read the docs/)).toBe("../docs/index.html");
-    expect(href("Docs")).toBe("../docs/index.html");
-    expect(href("Evidence")).toBe("../docs/evidence/post-audit.html");
-    expect(href("Release")).toBe("../docs/learn/release.html");
-    expect(href("Board")).toBe("../landing/index.html#board");
-    expect(href("Limits")).toBe("../docs/learn/limits.html");
-    expect(href("Not independently audited")).toBe("../docs/learn/security.html");
-    // GitHub stays absolute.
-    expect(href(/GitHub repo/)).toBe("https://github.com/Jaydearcadian/Wrackline");
-    expect(href(/Audit/)).toBe("https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md");
-    for (const [name, url] of [["Reactive Network", "https://reactive.network"], ["Base", "https://base.org"], ["Ethereum", "https://ethereum.org"]]) {
-      const a = within(footer).getByRole("link", { name });
-      expect(a.getAttribute("href")).toBe(url);
-      expect(a.querySelector("img")?.getAttribute("alt")).toBe("");
-    }
-    expect(within(footer).queryByText("Open the board")).toBeNull();
-    // No glyphs the vendored Geist subsets lack: the arrows are SVG.
-    expect(footer.textContent).not.toMatch(/[\u2192\u2197\u2318\u2713]/);
+    await screen.findByRole("heading", { level: 1 });
+    const bar = document.querySelector<HTMLElement>("header.appbar")!;
+    fireEvent.click(within(bar).getByRole("button", { name: "Switch to the light theme" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(window.localStorage.getItem("wl-theme")).toBe("light");
+    // RainbowKit's light variables are on <html> (CSSOM, not an inline <style>: the CSP forbids that).
+    expect(document.documentElement.style.getPropertyValue("--rk-colors-accentColor")).toBe("var(--blue)");
+    expect(document.querySelector("style")).toBeNull();
+    fireEvent.click(within(bar).getByRole("button", { name: "Switch to the dark theme" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(window.localStorage.getItem("wl-theme")).toBe("dark");
   });
 
   it("keeps the old hash routes working", () => {
@@ -98,6 +107,9 @@ describe("sidebar", () => {
     const { unmount } = renderApp();
     const side = await screen.findByRole("complementary", { name: "Sidebar" });
     expect(within(side).getByText("Lock a payout")).toBeTruthy();
+    // The toggle is at the top, next to the logo, in both states.
+    const top = side.querySelector(".side-top")!;
+    expect(within(top as HTMLElement).getByRole("button", { name: "Collapse sidebar" })).toBeTruthy();
     fireEvent.click(within(side).getByRole("button", { name: "Collapse sidebar" }));
     expect(window.localStorage.getItem("wrackline.sidebar.collapsed")).toBe("1");
     expect(within(side).queryByText("Lock a payout")).toBeNull();
@@ -108,7 +120,7 @@ describe("sidebar", () => {
 
     renderApp();
     const again = await screen.findByRole("complementary", { name: "Sidebar" });
-    expect(within(again).getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
+    expect(within(again.querySelector(".side-top") as HTMLElement).getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
     fireEvent.click(within(again).getByRole("button", { name: "Expand sidebar" }));
     expect(window.localStorage.getItem("wrackline.sidebar.collapsed")).toBe("0");
     expect(within(again).getByText("Lock a payout")).toBeTruthy();
@@ -184,12 +196,13 @@ describe("command palette", () => {
     expect(document.activeElement).toBe(docsLink);
   });
 
-  it("offers the sign-in actions that exist in this build", async () => {
+  it("offers Connect a wallet and the theme switch, and no GitHub sign-in", async () => {
     renderApp();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     await screen.findByRole("combobox", { name: "Search pages and actions" });
     const labels = screen.getAllByRole("option").map((o) => o.textContent ?? "");
-    expect(labels.some((l) => /Use a browser wallet/.test(l))).toBe(true);
-    expect(labels.some((l) => /Sign in with GitHub/.test(l))).toBe(false);
+    expect(labels.some((l) => /Connect a wallet/.test(l))).toBe(true);
+    expect(labels.some((l) => /Switch to the light theme/.test(l))).toBe(true);
+    expect(labels.some((l) => /GitHub/.test(l))).toBe(false);
   });
 });
