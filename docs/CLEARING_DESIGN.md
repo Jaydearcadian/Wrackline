@@ -1,18 +1,20 @@
-# Reactive-native clearing (EXPERIMENT: built and run live)
+# Reactive-native clearing
 
-**Status: built, offline-tested (fuzzed netting invariants in `test/clearing/`, audit regressions in `test/audit_poc/`), and run live once on
-testnet (`docs/EVIDENCE.md` Run I, on the pre-audit deployment: a 3-party ring, 240 gross netted to 40 moved). Merged into `main` via PR #1. Not
-audited.** Tooling: the SDK's `clearing` slice, the `clearing_*` MCP tools and `/v1/clearing/*` routes, `script/deploy.sh
-clearing`, and the web app's Net page (`docs/DEVELOPERS.md`). The design choices below still stand; this header replaces the
-earlier "nothing is built yet" note. Contracts: `src/clearing/ClearingMath.sol`, `ObligationLedger.sol`,
-`ClearingEngine.sol`, `SettlementVault.sol`.
+**Status: built, offline-tested (fuzzed netting invariants in `test/clearing/`, audit regressions in `test/audit_poc/`),
+and run live on testnet. Not independently audited.** On 2026-12-05 the current stack cleared three epochs in TestUSD:
+240 gross netted to 40 moved, 70 to 30, and 60 to 50, each settled 1 s after the close
+([EVIDENCE.md](EVIDENCE.md#clearing-epochs)). The first live run was Run I on the pre-audit contracts (240 to 40).
+Tooling: the SDK's `clearing` slice, the `clearing_*` MCP tools and `/v1/clearing/*` routes, `script/deploy.sh
+clearing`, and the web app's Net page ([DEVELOPERS.md](DEVELOPERS.md)). Contracts: `src/clearing/ClearingMath.sol`,
+`ObligationLedger.sol`, `ClearingEngine.sol`, `SettlementVault.sol`.
 
 **Audit changes (2026-12, findings C-01 to C-04, C-11, C-12, C-15).** Registering an obligation now locks the debtor's
 collateral in the vault, the ledger enforces the participant cap and an amount range, the engine de-duplicates by
 sequence number and survives any failure of the clearing math, and an epoch whose settlement never lands can be unwound by
-anyone after a deadline. The live Run I used the pre-audit contracts. The fixed stack was redeployed on 2026-12-04
-(`deployments/clearing.env`, `DEPLOYMENTS.clearing` in the SDK), with the same `MAX_PARTICIPANTS` (8) on the ledger and
-the engine, both read back (audit R-05). Constructor, function and event changes are listed in
+anyone after a deadline. The current stack was deployed on 2026-12-05 (`deployments/clearing.env`, `DEPLOYMENTS.clearing` in the SDK), with
+the same `MAX_PARTICIPANTS` (8) on the ledger and the engine, both read back (audit R-05). In the 2026-12-05 runs a
+`register` from an address with no deposit reverted `InsufficientBalance` on-chain, and an oversized one reverted
+`AmountTooLarge`. Constructor, function and event changes are listed in
 `docs/audit/CONTRACT_CHANGES.md`.
 
 **Epoch griefing (audit R-02, open).** The ledger's participant cap means sybils holding one token unit each can fill an
@@ -22,13 +24,10 @@ epoch bills the engine and the vault. Mitigations: a member allowlist on the led
 
 ## What this is
 
-Clearing, in the sense Cleara uses the word, reduces a set of reciprocal obligations to the smaller set of payments that
-actually has to move. If A owes B 100 and B owes A 60, the gross is 160 but only 40 has to cross. With many parties the
+Clearing reduces a set of reciprocal obligations to the smaller set of payments that actually has to move. If A owes B 100 and B owes A 60, the gross is 160 but only 40 has to cross. With many parties the
 saving is larger. The remainder is the **net residual**, and only that is settled.
 
-The existing Cleara does this on Creditcoin, with the settlement adapter we wrapped living on Sepolia. This design puts the
-**clearing logic itself on Reactive Network**: the reactive contract is the clearing engine. Nothing here reuses Cleara's
-code. It borrows only the idea.
+This design puts the **clearing logic itself on Reactive Network**: the reactive contract is the clearing engine.
 
 ## Why it fits the primitive
 
@@ -79,7 +78,7 @@ that asks a payer for more than it locked is rejected whole (`NettingRejected`).
 `SETTLEMENT_TIMEOUT` of the close, anyone can `unwind(epoch)`, which returns every lock and makes a late callback a no-op.
 Receivers withdraw their free balance whenever they choose.
 
-## The decisions I made, and why you may want to change them
+## Design decisions
 
 | # | Decision | Why | The alternative |
 |---|---|---|---|
@@ -106,9 +105,8 @@ Receivers withdraw their free balance whenever they choose.
   Raise `MIN_AMOUNT`, close epochs often, or restrict registration to members if this matters.
 - **It is exposed to the silent-debt failure.** An engine with no REACT stops receiving events with no error. Clearing then
   never happens and nothing says so. This is the failure Run E demonstrated, and it matters more here because a missed
-  `ClearingRequested` means an epoch never clears. The detector (`diagnoseWatch`) would be extended to cover the engine.
-- **It is not Cleara.** It does not reproduce Cleara's financing, facility, encumbrance or attestation layers. It is a
-  netting engine and a settlement vault.
+  `ClearingRequested` means an epoch never clears. `clearing.diagnoseClearing` and `monitorAll` read the engine's funding and debt.
+- **It is a netting engine and a settlement vault, nothing more.** It has no financing, credit or attestation layer.
 - **It is not audited, it is testnet, and the same operator would control every contract**, as with the rest of this stack.
 
 ## Invariants to test (the acceptance criteria)
@@ -133,26 +131,3 @@ Receivers withdraw their free balance whenever they choose.
     or destroys value.
 11. **Nothing stays locked forever.** A closed epoch either settles (locks paid out and the rest returned) or, after
     `SETTLEMENT_TIMEOUT`, can be unwound by anyone. An open epoch can be closed by anyone after the same timeout.
-
-## What I would build, in order, and what I would verify live
-
-1. Contracts and offline tests for the ten invariants above, including fuzzing and mutation checks, as for the gate.
-2. A fork test against the real Lasna system contract.
-3. A live run: two ledgers on two chains, several participants, one epoch each, and the engine on Lasna clearing both.
-   Evidence read back from the chains with a verifier in the same style as `evidence.sh`.
-4. A live failure run: an unfunded engine, as in Run E, to show the epoch that never clears.
-
-**Cost and time, honestly.** This is a new product, not a tweak. A tested first version is on the order of a day of focused
-work, and a live multi-chain run adds to that. With about 42 hours to the cutoff it competes with everything else for time. I
-would not let it put the working, verified Wrackline submission at risk. I would build it on a branch, and it enters the
-submission only if it is finished, tested and run live in time.
-
-## Questions only you can answer
-
-1. **Is this the right reading?** Specifically: the engine nets obligations on Reactive and releases only the residual, rather
-   than, say, a different mechanism you have in mind.
-2. **The name.** I have called the slice `clearing`. If it is to be called Cleara, that is your brand decision, and it should be
-   made knowing the existing Cleara (Creditcoin) is a different codebase.
-3. **Decisions 1 to 9 above.** Which would you change?
-4. **Priority against the submission.** Should this go in before the Dec 5 cutoff, or is it the roadmap the submission
-   describes?
