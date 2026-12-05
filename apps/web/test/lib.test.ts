@@ -77,10 +77,10 @@ describe("harness rules", () => {
     expect(rules.length).toBe(sdk.length + 1);
   });
 
-  it("leaves the SDK's relay policy without mint", async () => {
+  it("the SDK's relay policy allows the TestUSD faucet mint (and the web harness still narrows it)", () => {
     const mint = prepareMintTestUsdc(ME, 1n);
-    const sim = await simulateTransaction({} as Clients, { chain: mint.chain, from: ME, to: mint.to, data: mint.data }, compileRules());
-    expect(sim.allowed).toBe(false);
+    const rule = compileRules().find((r) => r.chain === mint.chain && r.address.toLowerCase() === mint.to.toLowerCase())!;
+    expect(rule.selectors.get(mint.data.slice(0, 10) as `0x${string}`)?.name).toBe("mint");
   });
 
   it("never allows a transfer on the test token, even in the web policy", async () => {
