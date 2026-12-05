@@ -12,7 +12,7 @@ on 2026-12-04. Transcribed from the History section of [`docs/EVIDENCE.md`](http
 > current evidence is [Native runs](native.md). The contracts on this page are kept in the SDK as
 > `RETIRED_DEPLOYMENTS.postAudit` so these transactions stay checkable; the current SDK's ABIs do not fit them. One
 > operator deployed and drove Wrackline and both first origins, and the same deployer key played several roles. No run
-> used the mock emitter. Testnet, test tokens, not independently audited.
+> used the mock emitter. Testnet and test tokens only.
 
 | Run | Use | What it shows |
 |---|---|---|

@@ -55,7 +55,7 @@ transaction for your own wallet. The SDK is installed from the repository for no
   (TestUSD, tUSD, 6 decimals, no value).
 - **Internal review only.** An AI-run internal review found a Critical and a High in clearing, among others. They are
   fixed in the contracts deployed since 2026-12-04. Every stack was redeployed again on 2026-12-05 on Wrackline's own
-  origins. Nothing here has had an independent audit. See [Security](../learn/security.md).
+  origins. What the review covered and found: [Security](../learn/security.md).
 - **One operator** deployed and controls every contract, including the origins.
 - **Live runs** on the current contracts are recorded with every transaction hash on
   [Native runs](../evidence/native.md).

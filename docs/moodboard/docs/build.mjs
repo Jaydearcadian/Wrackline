@@ -38,7 +38,7 @@ const REPO = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: HERE, 
 
 // ================================================================ Sources
 /** The developer branch the generated pages come from. Change `commit` to rebuild against a newer one. */
-const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "623e692ad4aafb62aadfead41bb7ac7e9f67974a" };
+const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "4cf41867ad36a004b363285269637ba11d7997ee" };
 /** Every "source" link points here. On devtools-webapp until PR #2 merges, then main (skill decision A4). */
 export const SOURCE_BASE = `https://github.com/${SOURCE.repo}/blob/${SOURCE.branch}/`;
 const COMMIT_URL = `https://github.com/${SOURCE.repo}/tree/${SOURCE.commit}`;
@@ -427,7 +427,7 @@ function genDeployments() {
   return [
     srcNote(["packages/sdk/src/deployments.ts"]),
     "",
-    `\`DEPLOYMENTS.recordedAt\` is \`${D.recordedAt}\` and \`network\` is \`${D.network}\`. Every address below is a testnet contract. None has had an independent audit. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.`,
+    `\`DEPLOYMENTS.recordedAt\` is \`${D.recordedAt}\` and \`network\` is \`${D.network}\`. Every address below is a testnet contract. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.`,
     "",
     sec("Release stack", "live", `The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so \`DEPLOYMENTS.live.independent\` is \`${D.live.independent}\`. \`gateDeployedAtBlock\` is \`${D.live.gateDeployedAtBlock}\` (no gate log can be older).`),
     sec("Breaker: guardian decision", "breaker", `A guardian trips the scope on Sepolia; the watch on Lasna freezes it on Base Sepolia. Scope \`${D.breaker.scope}\`.`),
@@ -588,7 +588,7 @@ const GEN = {
 // ================================================================ The site map (sidebar order = prev/next order)
 const G = (slug, gen, meta) => ({ slug, gen, ...meta });
 const NAV = [
-  { title: "Get started", pages: ["get-started/what-is-wrackline", "get-started/quickstart", "get-started/try-it", "get-started/run-it-yourself"] },
+  { title: "Get started", pages: ["get-started/what-is-wrackline", "get-started/app-guide", "get-started/quickstart", "get-started/try-it", "get-started/run-it-yourself"] },
   { title: "Learn", pages: ["learn/release", "learn/freeze", "learn/net", "learn/reactive-network", "learn/limits", "learn/security"] },
   { title: "Build", pages: ["build/sdk", "build/mcp", "build/api", "build/agent-skill", "build/deploy", "build/monitoring"] },
   { title: "Reference", pages: [
@@ -849,7 +849,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <a class="gh" href="${GITHUB}" aria-label="Wrackline on GitHub">${GH_ICON}</a>
       ${themeButton()}
       <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
-      <a class="cta" href="${mb}landing/index.html#board">Open the board <span data-arrow></span></a>
+      <a class="cta" href="${mb}app/index.html#/home">Open the app <span data-arrow></span></a>
     </div>
     <div class="nav-panels" id="nav-panels">
       ${Object.entries(MENUS).map(([id, m]) => panel(id, m)).join("\n      ")}

@@ -2,7 +2,7 @@
 
 > What Wrackline does not guarantee. All nine limits, word for word from the SDK, then what each means in practice.
 
-These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 623e692. The SDK
+These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 4cf4186. The SDK
 exports them, every MCP tool result and every API response carries them, and `GET /v1/limits` lists them. Each is
 observed or enforced, not hypothetical. Repeat them in your own product.
 
@@ -15,7 +15,7 @@ observed or enforced, not hypothetical. Repeat them in your own product.
 5. **`release-race`**. Leave time for delivery before reclaimAfter. Once a proof that would release a commitment is on the gate, the sponsor can no longer reclaim it (the gate reverts ReleasableByProof). Until that proof lands, from reclaimAfter the sponsor can still reclaim a funded commitment, even if the origin event has already happened.
 6. **`debt-is-silent`**. A watch or gate that owes money stops receiving events with no error. Observed live: the first event can still arrive, then debt accrues and later events are lost. Funding restores delivery for new events only. Missed events are not replayed.
 7. **`payout-not-origin-amount`**. The payout is the committed amount in the committed token. The origin's reported amount is in the origin's own units (both origins settle in TestUSD, 6 decimals, but a payout may be in any token) and is never the payout.
-8. **`testnet-unaudited`**. Testnet only. Not audited. Not for real funds.
+8. **`testnet-unaudited`**. Testnet only, with test tokens. Reviewed internally. Not for real funds.
 9. **`not-independent`**. The live origins (SettlementDesk and SagaDesk) are Wrackline's own demo contracts, deployed and driven by the same operator who runs Wrackline. Runs against them show the pieces working together, not an unrelated party's event releasing a payout.
 
 ## What each means in practice
@@ -29,7 +29,7 @@ observed or enforced, not hypothetical. Repeat them in your own product.
 | `release-race` | Leave the delivery latency between the expected event and `reclaimAfter`. Once the proof is on the gate, `reclaim` reverts `ReleasableByProof` | [reclaim-after-proof-r3](../evidence/native.md#reclaim-after-proof) sent that reclaim on-chain and it reverted |
 | `debt-is-silent` | Fund every reactive contract and destination, then keep reading them. A failed read is `unknown`, never healthy | [Run E](../evidence/pre-audit.md#run-e): one event lost with no error, never replayed |
 | `payout-not-origin-amount` | Commit the amount you mean to pay, in the token's units. In the native settlement runs the origin reported 2,500,000 (2.5 tUSD) and the payout was 1,000,000 (1 tUSD) | The receipt shows both |
-| `testnet-unaudited` | Ethereum Sepolia, Base Sepolia and Reactive Lasna, test tokens only. An internal review found and fixed issues; none of it is an independent audit | [Security](security.md) |
+| `testnet-unaudited` | Ethereum Sepolia, Base Sepolia and Reactive Lasna, test tokens only. An internal review found and fixed issues before the current deployment | [Security](security.md) |
 | `not-independent` | The origins, `SettlementDesk` and `SagaDesk`, are Wrackline's own demo contracts. One operator deployed and drives every contract here. The runs show the pieces working together | [Native runs](../evidence/native.md) |
 
 ## Limits of the other two uses

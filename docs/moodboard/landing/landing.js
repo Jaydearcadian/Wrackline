@@ -9,7 +9,7 @@ import { sandY, wrackZ } from "./scene.js";
 const root = document.documentElement;
 // The site footer (footer() in shared.js), before Lenis starts so its in-page links are smooth too.
 mountFooter($("#site-foot"), { base: "../", landing: true,
-  note: 'Your browser reads Lasna and Base Sepolia directly from their public RPCs; nothing goes through a Wrackline server. <a href="../index.html">Moodboard</a>' });
+  note: 'Your browser reads Lasna and Base Sepolia directly from their public RPCs; nothing goes through a Wrackline server.' });
 paintArrows();
 paint();
 pauseOffscreen();

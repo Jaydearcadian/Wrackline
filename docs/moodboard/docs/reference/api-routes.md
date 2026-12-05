@@ -2,7 +2,7 @@
 
 > All 42 operations of @wrackline/api, from its OpenAPI document.
 
-Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 42 operations, OpenAPI 3.0.3, `Wrackline API` 0.1.0. Default server: `http://127.0.0.1:8787` (Default local bind). Every `200` is `{ "result": …, "limits": […] }`; every error is `{ "error": { "code", "message" }, "limits": […] }`.
 

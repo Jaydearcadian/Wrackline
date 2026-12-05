@@ -16,7 +16,7 @@ On 2026-12-05 every stack was redeployed again on Wrackline's own `SettlementDes
 current evidence is [Native runs](page:evidence/native). The contracts on this page are kept in the SDK as
 `RETIRED_DEPLOYMENTS.postAudit` so these transactions stay checkable; the current SDK's ABIs do not fit them. One
 operator deployed and drove Wrackline and both first origins, and the same deployer key played several roles. No run
-used the mock emitter. Testnet, test tokens, not independently audited.
+used the mock emitter. Testnet and test tokens only.
 :::
 
 | Run | Use | What it shows |

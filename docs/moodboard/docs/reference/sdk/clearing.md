@@ -4,7 +4,7 @@
 
 The `clearing` namespace, or the subpath `@wrackline/sdk/clearing`.
 
-36 documented exports. Generated from [`packages/sdk/src/clearing.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+36 documented exports. Generated from [`packages/sdk/src/clearing.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## clearing.ts
 

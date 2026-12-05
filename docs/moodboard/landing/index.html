@@ -38,7 +38,7 @@
       <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" target="_blank" rel="noreferrer" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       <button type="button" class="theme" id="theme" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme"></button><!-- themeToggle() in shared.js draws the icon -->
       <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
-      <a class="cta" href="#board">Open the board <span data-arrow></span></a>
+      <a class="cta" href="../app/index.html#/home">Open the app <span data-arrow></span></a>
     </div>
 
     <div class="nav-panels" id="nav-panels">
@@ -118,7 +118,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
         <div class="bx"><span class="bi" data-art="icon:Wallet"></span><b id="p-debt">–</b><small>debt</small></div>
       </div>
       <p class="small muted" id="p-read" style="margin:auto 0 0">Reading Lasna and Base Sepolia…</p>
-      <a class="btn dark wide" href="#board" id="p-go">Open the board</a>
+      <a class="btn dark wide" href="../app/index.html#/home" id="p-go">Open the app</a>
       <a class="btn wide" href="#evidence" id="p-alt">See the receipts</a>
     </section>
   </div>
@@ -247,21 +247,26 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
 </section>
 <section class="story" id="story" aria-label="Run E, told in four steps">
   <div class="story-pin">
-    <div class="story-copy">
+    <div class="story-side">
+      <div class="story-copy">
       <div class="cap"><span class="tag">Run E · 1</span><h3><span class="g">A watcher</span>on the coast.</h3><p>A reactive watch on Lasna listens for events on another chain. Its fuel is REACT.</p></div>
       <div class="cap"><span class="tag">2</span><h3><span class="g">It was deployed with no REACT.</span>Nothing says so.</h3><p>Run E's watch started with 0 REACT. No warning on-chain, no error in any log.</p></div>
       <div class="cap"><span class="tag">3</span><h3><span class="g">The first event still lands.</span>Now it owes.</h3><p>Observed live: it ran once, then owed 0.0188 REACT.</p></div>
       <div class="cap"><span class="tag">4</span><h3><span class="g">Then it</span>stops hearing.</h3><p>The next event was lost. No error, no alert, and it was never replayed. A 1 REACT top-up brought back new events only.</p></div>
       <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, and the SDK prepares the top-up (<span class="mono small">prepareDepositToWatch</span>) for your wallet to sign. Silence is the failure, so we look for it.</p></div>
     </div>
-    <div class="story-stage" data-art="story"></div><!-- art.js storyStage(), shared with the moodboard -->
+      <ol class="story-steps" aria-label="Run E, step by step">
+        <li class="on"><span>Watching</span></li><li><span>No fuel</span></li><li><span>Owes</span></li><li><span>Deaf</span></li><li><span>Caught</span></li>
+      </ol>
+    </div>
+    <div class="story-stage" data-art="story"></div><!-- art.js storyStage() -->
   </div>
 </section>
 
 <!-- BOARD -->
 <section class="box" id="board">
   <span class="tag">The board</span>
-  <div class="head-row"><h2 class="h2"><span class="g">Five watchers.</span>Read right now.</h2>
+  <div class="head-row"><h2 class="h2"><span class="g">Four watchers.</span>Read right now.</h2>
     <p>Each card below is read in your browser from Reactive Lasna and Base Sepolia's public RPCs. A card that can't be read says so. It never shows as healthy.</p></div>
   <div class="board-l" id="board-grid"></div>
   <p class="sr-only" id="board-live" role="status"></p><!-- the board's one polite live region: status changes only (shared.js statusAnnouncer) -->
@@ -276,7 +281,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <div class="feats">
     <div class="card dark f-big lift-d"><span data-art="status:ok" data-text="No bot"></span><h3>No bot to run</h3><p>Reactive Network runs the trigger. You deploy contracts once, fund them, and there's no server of yours to keep alive.</p>
       <div class="f-art" aria-hidden="true"><svg viewBox="0 0 260 90"><path d="M10 60 C 60 30, 110 30, 150 60 S 220 80, 250 50" fill="none" stroke="#F2F2F2" stroke-width="2"/><circle class="f-dot" cx="10" cy="60" r="6" fill="#2BD566"/><circle cx="250" cy="50" r="5" fill="#FF4A2B"/></svg></div></div>
-    <div class="card lift"><span data-art="icon:Wallet" class="f-ic"></span><h3>No keys, anywhere</h3><p>The SDK, API and MCP never sign. Every write comes back unsigned for your own wallet.</p></div>
+    <div class="card lift"><span data-art="icon:Wallet" class="f-ic"></span><h3>No key on any server</h3><p>The SDK, API and MCP build every write unsigned, and you sign it in your own wallet. The API only broadcasts what you already signed.</p></div>
     <div class="card lift"><span data-art="icon:Limits" class="f-ic"></span><h3>Simulate before you sign</h3><p>Each step is run against the chain first. A revert comes back decoded, and your wallet is never asked to sign it.</p></div>
     <div class="card lift"><span data-art="icon:Receipt" class="f-ic"></span><h3>Receipts you can verify</h3><p>Every result is an on-chain event. <span class="mono small">verifyRun</span> checks a whole run from three hashes.</p></div>
     <div class="card lift"><span data-art="icon:Gauge" class="f-ic"></span><h3>Silence gets caught</h3><p>The board reads the fuel and debt of every reactive contract. A failed read shows as unverified, never as healthy.</p></div>
@@ -289,7 +294,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       <thead><tr><td></td><th scope="col">Your own keeper bot</th><th scope="col" class="us"><span data-art="badge:28"></span> Wrackline</th></tr></thead>
       <tbody>
         <tr><td>Who runs the trigger</td><td>Your server, watching one chain and sending on another</td><td>Reactive Network executes a contract you deployed</td></tr>
-        <tr><td>Keys</td><td>A hot key on that server, able to move funds</td><td>None held. Users sign in their own wallets</td></tr>
+        <tr><td>Keys</td><td>A hot key on that server, able to move funds</td><td>No server key. Users sign in their own wallets</td></tr>
         <tr><td>When it stops</td><td>Nothing tells you. You build monitoring yourself</td><td>The board flags debt, low fuel and unreadable state</td></tr>
         <tr><td>Proof it happened</td><td>Your logs</td><td>An on-chain receipt, verifiable from hashes</td></tr>
         <tr><td>What it can't do</td><td>Whatever your code can't</td><td>See an event that never happens, or confirm delivery. <a href="#limits">The limits</a></td></tr>
@@ -342,7 +347,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <div class="card"><span data-art="status:warning" data-text="Race"></span><b>Leave time before the reclaim</b><p>Once a proof that would release a commitment is on the gate, the sponsor can't reclaim it. Until then, from the reclaim time, the sponsor still can.</p></div>
     <div class="card"><span data-art="status:critical" data-text="Silent"></span><b>Debt is silent</b><p>A contract that owes REACT stops hearing events, with no error. Missed events are never replayed.</p></div>
     <div class="card"><span data-art="status:warning" data-text="Amount"></span><b>The payout is what was committed</b><p>The gate pays the committed amount in the committed token. The origin reports its own amount, which can be checked against a minimum but is never the payout.</p></div>
-    <div class="card"><span data-art="status:unknown" data-text="Testnet"></span><b>Testnet, not independently audited</b><p>An internal review found and fixed a Critical and a High in clearing before the contracts were redeployed. Not for real funds.</p></div>
+    <div class="card"><span data-art="status:unknown" data-text="Testnet"></span><b>Testnet only</b><p>Test networks and test tokens. An internal review found and fixed issues, including a fake-settlement hole, before the current deployment. Not for real funds.</p></div>
     <div class="card"><span data-art="status:unknown" data-text="One operator"></span><b>Not independent</b><p>One operator deployed and controls every contract here, including the settlement and saga origins.</p></div>
   </div>
 </section>
@@ -353,13 +358,13 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <div class="head-row"><h2 class="h2"><span class="g">The questions</span>judges ask first.</h2><p>Short answers. The long ones are in the docs and in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md" target="_blank" rel="noreferrer">EVIDENCE.md</a>.</p></div>
   <div class="faq" id="faq-list">
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1"><span>Is it on mainnet?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
-      <div class="ans" id="faq-a1" hidden><div><p>No. It runs on Ethereum Sepolia, Base Sepolia and Reactive Lasna testnets, and it is not audited. Don't use it with real funds.</p></div></div></div>
+      <div class="ans" id="faq-a1" hidden><div><p>No. It runs on Ethereum Sepolia, Base Sepolia and Reactive Lasna testnets, with test tokens. Don't use it with real funds.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>Who runs it?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a2" hidden><div><p>Reactive Network executes the reactive contracts. One operator deployed every contract here, including the SettlementDesk and SagaDesk origins. The runs show the pieces working together, not an unrelated party's event releasing a payout.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>What does it cost?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a3" hidden><div><p>A reactive contract pays REACT for each event it handles. We measured about 0.02 REACT per event. Each destination contract pays ETH at the callback proxy for its callbacks, and every user pays their own gas.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>What if a callback never arrives?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
-      <div class="ans" id="faq-a4" hidden><div><p>Reactive Network gives no delivery acknowledgement, so the receipt is the only proof. A payout that isn't released can be reclaimed by its sponsor after a timelock. The web app doesn't show this yet. It is planned to show a freeze that hasn't been read back as "not seen yet", never as done. A netting epoch waits until every obligation has arrived.</p></div></div></div>
+      <div class="ans" id="faq-a4" hidden><div><p>Reactive Network gives no delivery acknowledgement, so the receipt is the only proof. A payout that isn't released can be reclaimed by its sponsor after a timelock. The app shows each payout's story and keeps a step as "on its way" until the chain shows it, never as done. A netting round waits until every debt has arrived.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>Can Wrackline move my funds?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a5" hidden><div><p>Nothing in Wrackline holds a key. Funds move only by the contracts' own rules: a release pays exactly what a sponsor committed, settlement moves only the net, and a guardian can freeze a guarded contract. Every transaction you send, you sign.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span>Can I use it with my own contracts?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
@@ -373,7 +378,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
 <section class="box close">
   <div class="pipc" data-art="pip:bead" data-label="Pip holding a bead"></div>
   <h2><span class="g">When it happens there,</span>it happens here.</h2>
-  <div class="ctas"><a class="btn dark" href="#board">Open the board <span class="ic" data-arrow></span></a><a class="btn" href="https://github.com/Jaydearcadian/Wrackline">Read the code</a></div>
+  <div class="ctas"><a class="btn dark" href="../app/index.html#/home">Open the app <span class="ic" data-arrow></span></a><a class="btn" href="../docs/get-started/try-it.html">Read the guide</a><a class="btn" href="https://github.com/Jaydearcadian/Wrackline">Read the code</a></div>
 </section>
 </main>
 

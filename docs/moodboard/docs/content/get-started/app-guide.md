@@ -1,0 +1,69 @@
+---
+title: Use the app, end to end
+kicker: Get started
+description: Every use of Wrackline from the browser, step by step, with what you will see at each step. The same tracks as the app's own Guide page.
+sources: apps/web/src/pages/Guide.tsx, apps/web/src/pages/payouts/NewPayout.tsx, apps/web/src/pages/Playground.tsx
+---
+
+The app runs everything on testnets with free test money. Open it from the landing page's **Open the app** button, or
+at [`app/index.html`](../../app/index.html#/guide). Its **Guide** page has the same tracks as this page, and the steps
+the chains can confirm tick themselves.
+
+## 0. Get set up {#setup}
+
+About 2 minutes.
+
+:::steps
+1. **Connect a wallet.** Top right. Without a wallet, create one with a passkey (Coinbase Smart Wallet). MetaMask, Rabby, Brave and other browser wallets appear under "Installed".
+2. **Get a little test ETH** on Base Sepolia and on Ethereum Sepolia: a few thousandths of an ETH each. Home links to the faucets.
+3. **Get tUSD on both chains.** One click each on Home mints 100 tUSD, a test dollar with no value. Any later step that needs more mints what you're short first.
+:::
+
+## 1. A payout that waits for a bill {#bill}
+
+About 5 minutes. You lock tUSD on Base Sepolia that pays out when a bill is settled on Ethereum Sepolia, and you play
+both sides.
+
+:::steps
+1. **Create the payout.** Payouts, then Create a payout. Choose **When a bill is settled**, leave the debtor empty (you), keep the demo creditor, review, and sign: allow the gate to take the tUSD, then lock it.
+2. **Settle the bill.** The page now shows the payout's timeline and a **Make it happen** panel. Settle the bill there: your wallet switches to Ethereum Sepolia and signs approve, then settle.
+3. **Watch the proof land.** The timeline's third step turns green, usually seconds after the settlement's block. Reactive Network carried the event; nobody ran a bot.
+4. **Release it.** Press Release under the timeline. Any account may send it, and it can only pay the recipient. The receipt is in that transaction.
+:::
+
+If you never settle, you can take the payout back after the time you chose, from My payouts.
+
+## 2. A payout that waits for a job {#job}
+
+About 5 minutes. The same, on a job (a saga) that ends one of three ways.
+
+:::steps
+1. **Create the payout.** Choose **When a job ends** and **is recovered**. Review and lock.
+2. **Start the job.** In Make it happen, start it: 1 tUSD goes into escrow on Base Sepolia for up to an hour.
+3. **End it as recovered.** Before you sign, the page says whether the ending releases the payout. "Completed" never does.
+4. **Release it**, as for a bill.
+:::
+
+## 3. Freeze a vault on another chain {#freeze}
+
+About 12 minutes, 10 of them waiting. The playground breaker is public.
+
+:::steps
+1. **Put 1 tUSD in the playground vault.** Freeze, then **Feel the freeze**: deposit, and withdraw once to see it works.
+2. **Trip the breaker** with a reason, on Ethereum Sepolia. One trip every 5 minutes, for everyone. The vault on Base Sepolia freezes within seconds.
+3. **Try to withdraw.** The app simulates it and shows "Frozen"; your wallet is never asked to sign a failing step.
+4. **Unfreeze it.** Start the 10-minute timer, wait, then lift the freeze. Anyone may do both.
+:::
+
+## 4. Net debts {#net}
+
+:::steps
+1. **Add a debt you owe** on the Net page: a creditor (a second wallet of yours works) and an amount. The app deposits your collateral first if needed, then registers the debt.
+2. **Close the round.** The clearer closes rounds, and anyone may once a round has been open an hour. Reactive Network then nets it.
+3. **See what moved** in the Epoch card: the debts, the netting and each payment.
+:::
+
+## 5. Check it yourself {#check}
+
+Every result is an on-chain event. **Proofs** lists the recorded runs with every leg's explorer link, and **Help** lists
+what Wrackline does not guarantee. The same flows from code: [Try the live stack](page:get-started/try-it).

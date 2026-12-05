@@ -444,6 +444,9 @@ export function statusAnnouncer(region) {
 export function storyTimeline(story) {
   const q = (s) => story.querySelector(s), awake = q("#s-awake"), asleep = q("#s-asleep"), tube = q("#s-tube"), debt = q("#s-debt"), card = q("#s-card");
   const caps = [...story.querySelectorAll(".cap")], ev = [...story.querySelectorAll("#ev .e")];
+  // The step rail under the captions follows the scrub: the step whose caption is showing is "on", earlier ones "done".
+  const steps = [...story.querySelectorAll(".story-steps li")], AT = [0, 1.15, 3.35, 4.95, 8.35];
+  const mark = (t) => { const i = AT.reduce((n, at, k) => (t >= at ? k : n), 0); steps.forEach((li, k) => { li.classList.toggle("on", k === i); li.classList.toggle("done", k < i); }); };
   awake.innerHTML = inner(pip("one", { dark: true })); asleep.innerHTML = inner(pip("sleep", { dark: true }));
   let tl = null;
   const toStatic = (live) => {
@@ -458,7 +461,8 @@ export function storyTimeline(story) {
     gsap.set(caps, { clearProps: "opacity,transform" });
     gsap.set(awake, { opacity: 1 }); gsap.set(asleep, { opacity: 0 }); gsap.set([debt, card], { opacity: 0 });
     gsap.set(tube, { attr: { stroke: C.onDark } }); gsap.set(ev, { attr: { cx: -20, r: 7 }, fill: C.blue, opacity: 1 });
-    tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: story, start: "top top+=90", end: "bottom bottom", scrub: 0.6 } });
+    tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: () => mark(tl.time()), scrollTrigger: { trigger: story, start: "top top+=90", end: "bottom bottom", scrub: 0.6 } });
+    mark(0);
     const swap = (i, at) => tl.to(caps[i - 1], { opacity: 0, y: -12, duration: 0.3 }, at).fromTo(caps[i], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.15);
     tl.to({}, { duration: 1 }); swap(1, 1);
     // Run E's watch never had fuel: the tube starts empty, and its outline turns amber as the caption says so.
@@ -542,7 +546,7 @@ export function footer({ base = "../", landing = false, note = "" } = {}) {
     const px = Math.round(28 * CHAIN_MARK[key].scale);
     return li(`<a class="ft-chain" href="${href}"><span class="cmark">${chainImgs(key, px, { src: (f) => `${base}assets/logos/${f}` })}</span>${name}${EXT}</a>`);
   };
-  const quick = [["Release", docs("learn/release")], ["Freeze", docs("learn/freeze")], ["Net", docs("learn/net")], ["Board", land("board")],
+  const quick = [["Release", docs("learn/release")], ["Freeze", docs("learn/freeze")], ["Net", docs("learn/net")], ["App", `${base}app/index.html#/home`], ["Board", land("board")],
     ["SDK", docs("build/sdk")], ["MCP", docs("build/mcp")], ["API", docs("build/api")], ["Limits", docs("learn/limits")]];
   return `<footer class="ft" id="site-foot">
 <div class="ft-panel">
@@ -555,11 +559,10 @@ export function footer({ base = "../", landing = false, note = "" } = {}) {
   <div class="ft-grid">
     <div class="ft-side">
       <div class="ft-col"><h2 class="ft-h">Project</h2><ul>${[ext(REPO_URL, "GitHub repo"), `<a href="${docs("index")}">Docs</a>`,
-        `<a href="${docs("evidence/post-audit")}">Evidence</a>`, ext(`${DEV_BLOB}docs/AUDIT.md`, "Audit")].map(li).join("")}</ul></div>
+        `<a href="${docs("evidence/native")}">Evidence</a>`, `<a href="${docs("get-started/try-it")}">Guide</a>`, ext(`${DEV_BLOB}docs/AUDIT.md`, "Audit")].map(li).join("")}</ul></div>
       <div class="ft-col"><h2 class="ft-h">Built on</h2><ul class="ft-chains">${chain("lasna", "Reactive Network", "https://reactive.network")}${chain("base", "Base", "https://base.org")}${chain("sepolia", "Ethereum", "https://ethereum.org")}</ul></div>
     </div>
     <div class="ft-ctas">
-      <!-- The app is published at docs/moodboard/app/index.html. Until it is, this link 404s; that is expected. -->
       <a class="btn ft-go" href="${base}app/index.html">Open the app <span class="ic">${ARROW}</span></a>
       <a class="btn ft-docs" href="${docs("index")}">Read the docs <span class="ic">${ARROW}</span></a>
     </div>
@@ -569,7 +572,7 @@ export function footer({ base = "../", landing = false, note = "" } = {}) {
     <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser.${note ? ` ${note}` : ""}</p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
-      <li><a class="ft-chip" href="${docs("learn/security")}">Not independently audited</a></li>
+      <li><a class="ft-chip" href="${docs("learn/security")}">Security review</a></li>
       <li><span class="ft-chip">© 2026 Wrackline</span></li>
     </ul>
   </div>

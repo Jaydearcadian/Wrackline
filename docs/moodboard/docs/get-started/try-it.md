@@ -106,7 +106,7 @@ shows whether it cleared. MCP: `clearing_prepare_register`, and `clearing_get_ep
 
 ## In the app
 
-The [app](../../app/index.html#/home) does each of these without code. **Home** checks your setup and mints tUSD on either chain in one
+The [app](../../app/index.html#/home) does each of these without code; [Use the app, end to end](app-guide.md) walks through it. **Home** checks your setup and mints tUSD on either chain in one
 click. **Create a payout** takes three steps, then shows the payout's story live (locked, the trigger, the proof on
 Base, paid) with a **Make it happen** panel where you settle the bill or end the job yourself. **Freeze** starts with
 the playground breaker, and **Net** lets you add a debt you owe and close the round.

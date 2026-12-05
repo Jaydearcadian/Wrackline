@@ -12,7 +12,7 @@ that ledger. Transcribed from [`docs/EVIDENCE.md`](https://github.com/Jaydearcad
 > **What these runs are, and are not.** **One operator controls everything.** The same person deployed and drove Wrackline, both desks, TestUSD, the breaker
 > guardian, the metric emitter and all three clearing participants. The runs show the pieces working together on real
 > networks. They do not show an unrelated party's event releasing a payout. No run used the `WracklineEmitter` mock.
-> Testnet only, TestUSD has no value, and nothing here has had an independent audit.
+> Testnet only, and TestUSD has no value.
 
 ## Release stack v2 and the playground (after audit O-01)
 

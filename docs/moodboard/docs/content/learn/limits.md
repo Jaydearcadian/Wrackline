@@ -24,7 +24,7 @@ observed or enforced, not hypothetical. Repeat them in your own product.
 | `release-race` | Leave the delivery latency between the expected event and `reclaimAfter`. Once the proof is on the gate, `reclaim` reverts `ReleasableByProof` | [reclaim-after-proof-r3](page:evidence/native#reclaim-after-proof) sent that reclaim on-chain and it reverted |
 | `debt-is-silent` | Fund every reactive contract and destination, then keep reading them. A failed read is `unknown`, never healthy | [Run E](page:evidence/pre-audit#run-e): one event lost with no error, never replayed |
 | `payout-not-origin-amount` | Commit the amount you mean to pay, in the token's units. In the native settlement runs the origin reported 2,500,000 (2.5 tUSD) and the payout was 1,000,000 (1 tUSD) | The receipt shows both |
-| `testnet-unaudited` | Ethereum Sepolia, Base Sepolia and Reactive Lasna, test tokens only. An internal review found and fixed issues; none of it is an independent audit | [Security](page:learn/security) |
+| `testnet-unaudited` | Ethereum Sepolia, Base Sepolia and Reactive Lasna, test tokens only. An internal review found and fixed issues before the current deployment | [Security](page:learn/security) |
 | `not-independent` | The origins, `SettlementDesk` and `SagaDesk`, are Wrackline's own demo contracts. One operator deployed and drives every contract here. The runs show the pieces working together | [Native runs](page:evidence/native) |
 
 ## Limits of the other two uses {#other-uses}

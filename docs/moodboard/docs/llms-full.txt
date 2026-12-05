@@ -1,6 +1,6 @@
 # Wrackline docs, full text
 
-> Every page of the Wrackline docs as Markdown, in site order. Built from devtools-webapp 623e692.
+> Every page of the Wrackline docs as Markdown, in site order. Built from devtools-webapp 4cf4186.
 
 <!-- index.md -->
 # Wrackline docs
@@ -76,7 +76,7 @@ Every result from the SDK, the MCP server and the API carries these. [All 9, in 
 - Leave time for delivery before `reclaimAfter`: until the proof lands, the sponsor can still reclaim.
 - Debt is silent. A reactive contract that owes REACT hears nothing, and missed events are never replayed.
 - The payout is the committed amount in the committed token, never the origin's own amount.
-- Testnet only, and not independently audited. Not for real funds.
+- Testnet only, with test tokens. Not for real funds.
 - Not independent: the origins, `SettlementDesk` and `SagaDesk`, are Wrackline's own demo contracts, and one operator deployed and drives every contract.
 
 <!-- get-started/what-is-wrackline.md -->
@@ -137,12 +137,70 @@ transaction for your own wallet. The SDK is installed from the repository for no
   (TestUSD, tUSD, 6 decimals, no value).
 - **Internal review only.** An AI-run internal review found a Critical and a High in clearing, among others. They are
   fixed in the contracts deployed since 2026-12-04. Every stack was redeployed again on 2026-12-05 on Wrackline's own
-  origins. Nothing here has had an independent audit. See [Security](../learn/security.md).
+  origins. What the review covered and found: [Security](../learn/security.md).
 - **One operator** deployed and controls every contract, including the origins.
 - **Live runs** on the current contracts are recorded with every transaction hash on
   [Native runs](../evidence/native.md).
 
 Next: [read the live deployments in five minutes](quickstart.md).
+
+<!-- get-started/app-guide.md -->
+# Use the app, end to end
+
+> Every use of Wrackline from the browser, step by step, with what you will see at each step. The same tracks as the app's own Guide page.
+
+The app runs everything on testnets with free test money. Open it from the landing page's **Open the app** button, or
+at [`app/index.html`](../../app/index.html#/guide). Its **Guide** page has the same tracks as this page, and the steps
+the chains can confirm tick themselves.
+
+## 0. Get set up
+
+About 2 minutes.
+
+1. **Connect a wallet.** Top right. Without a wallet, create one with a passkey (Coinbase Smart Wallet). MetaMask, Rabby, Brave and other browser wallets appear under "Installed".
+2. **Get a little test ETH** on Base Sepolia and on Ethereum Sepolia: a few thousandths of an ETH each. Home links to the faucets.
+3. **Get tUSD on both chains.** One click each on Home mints 100 tUSD, a test dollar with no value. Any later step that needs more mints what you're short first.
+
+## 1. A payout that waits for a bill
+
+About 5 minutes. You lock tUSD on Base Sepolia that pays out when a bill is settled on Ethereum Sepolia, and you play
+both sides.
+
+1. **Create the payout.** Payouts, then Create a payout. Choose **When a bill is settled**, leave the debtor empty (you), keep the demo creditor, review, and sign: allow the gate to take the tUSD, then lock it.
+2. **Settle the bill.** The page now shows the payout's timeline and a **Make it happen** panel. Settle the bill there: your wallet switches to Ethereum Sepolia and signs approve, then settle.
+3. **Watch the proof land.** The timeline's third step turns green, usually seconds after the settlement's block. Reactive Network carried the event; nobody ran a bot.
+4. **Release it.** Press Release under the timeline. Any account may send it, and it can only pay the recipient. The receipt is in that transaction.
+
+If you never settle, you can take the payout back after the time you chose, from My payouts.
+
+## 2. A payout that waits for a job
+
+About 5 minutes. The same, on a job (a saga) that ends one of three ways.
+
+1. **Create the payout.** Choose **When a job ends** and **is recovered**. Review and lock.
+2. **Start the job.** In Make it happen, start it: 1 tUSD goes into escrow on Base Sepolia for up to an hour.
+3. **End it as recovered.** Before you sign, the page says whether the ending releases the payout. "Completed" never does.
+4. **Release it**, as for a bill.
+
+## 3. Freeze a vault on another chain
+
+About 12 minutes, 10 of them waiting. The playground breaker is public.
+
+1. **Put 1 tUSD in the playground vault.** Freeze, then **Feel the freeze**: deposit, and withdraw once to see it works.
+2. **Trip the breaker** with a reason, on Ethereum Sepolia. One trip every 5 minutes, for everyone. The vault on Base Sepolia freezes within seconds.
+3. **Try to withdraw.** The app simulates it and shows "Frozen"; your wallet is never asked to sign a failing step.
+4. **Unfreeze it.** Start the 10-minute timer, wait, then lift the freeze. Anyone may do both.
+
+## 4. Net debts
+
+1. **Add a debt you owe** on the Net page: a creditor (a second wallet of yours works) and an amount. The app deposits your collateral first if needed, then registers the debt.
+2. **Close the round.** The clearer closes rounds, and anyone may once a round has been open an hour. Reactive Network then nets it.
+3. **See what moved** in the Epoch card: the debts, the netting and each payment.
+
+## 5. Check it yourself
+
+Every result is an on-chain event. **Proofs** lists the recorded runs with every leg's explorer link, and **Help** lists
+what Wrackline does not guarantee. The same flows from code: [Try the live stack](try-it.md).
 
 <!-- get-started/quickstart.md -->
 # Quickstart
@@ -375,7 +433,7 @@ shows whether it cleared. MCP: `clearing_prepare_register`, and `clearing_get_ep
 
 ## In the app
 
-The [app](../../app/index.html#/home) does each of these without code. **Home** checks your setup and mints tUSD on either chain in one
+The [app](../../app/index.html#/home) does each of these without code; [Use the app, end to end](app-guide.md) walks through it. **Home** checks your setup and mints tUSD on either chain in one
 click. **Create a payout** takes three steps, then shows the payout's story live (locked, the trigger, the proof on
 Base, paid) with a **Make it happen** panel where you settle the bill or end the job yourself. **Freeze** starts with
 the playground breaker, and **Net** lets you add a debt you owe and close the round.
@@ -931,7 +989,7 @@ balance, reserves and debt, and every diagnosis reports `reactive-in-debt` or `w
 
 > What Wrackline does not guarantee. All nine limits, word for word from the SDK, then what each means in practice.
 
-These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 623e692. The SDK
+These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 4cf4186. The SDK
 exports them, every MCP tool result and every API response carries them, and `GET /v1/limits` lists them. Each is
 observed or enforced, not hypothetical. Repeat them in your own product.
 
@@ -944,7 +1002,7 @@ observed or enforced, not hypothetical. Repeat them in your own product.
 5. **`release-race`**. Leave time for delivery before reclaimAfter. Once a proof that would release a commitment is on the gate, the sponsor can no longer reclaim it (the gate reverts ReleasableByProof). Until that proof lands, from reclaimAfter the sponsor can still reclaim a funded commitment, even if the origin event has already happened.
 6. **`debt-is-silent`**. A watch or gate that owes money stops receiving events with no error. Observed live: the first event can still arrive, then debt accrues and later events are lost. Funding restores delivery for new events only. Missed events are not replayed.
 7. **`payout-not-origin-amount`**. The payout is the committed amount in the committed token. The origin's reported amount is in the origin's own units (both origins settle in TestUSD, 6 decimals, but a payout may be in any token) and is never the payout.
-8. **`testnet-unaudited`**. Testnet only. Not audited. Not for real funds.
+8. **`testnet-unaudited`**. Testnet only, with test tokens. Reviewed internally. Not for real funds.
 9. **`not-independent`**. The live origins (SettlementDesk and SagaDesk) are Wrackline's own demo contracts, deployed and driven by the same operator who runs Wrackline. Runs against them show the pieces working together, not an unrelated party's event releasing a payout.
 
 ## What each means in practice
@@ -958,7 +1016,7 @@ observed or enforced, not hypothetical. Repeat them in your own product.
 | `release-race` | Leave the delivery latency between the expected event and `reclaimAfter`. Once the proof is on the gate, `reclaim` reverts `ReleasableByProof` | [reclaim-after-proof-r3](../evidence/native.md#reclaim-after-proof) sent that reclaim on-chain and it reverted |
 | `debt-is-silent` | Fund every reactive contract and destination, then keep reading them. A failed read is `unknown`, never healthy | [Run E](../evidence/pre-audit.md#run-e): one event lost with no error, never replayed |
 | `payout-not-origin-amount` | Commit the amount you mean to pay, in the token's units. In the native settlement runs the origin reported 2,500,000 (2.5 tUSD) and the payout was 1,000,000 (1 tUSD) | The receipt shows both |
-| `testnet-unaudited` | Ethereum Sepolia, Base Sepolia and Reactive Lasna, test tokens only. An internal review found and fixed issues; none of it is an independent audit | [Security](security.md) |
+| `testnet-unaudited` | Ethereum Sepolia, Base Sepolia and Reactive Lasna, test tokens only. An internal review found and fixed issues before the current deployment | [Security](security.md) |
 | `not-independent` | The origins, `SettlementDesk` and `SagaDesk`, are Wrackline's own demo contracts. One operator deployed and drives every contract here. The runs show the pieces working together | [Native runs](../evidence/native.md) |
 
 ## Limits of the other two uses
@@ -1803,7 +1861,7 @@ will be delivered.
 | `reactive-funded` | ok | `fundingFindings` (inside the breaker and clearing diagnoses) |
 | `watch-funded` | ok | `diagnoseWatch` |
 
-Read from the SDK source at 623e692. The codes that matter most:
+Read from the SDK source at 4cf4186. The codes that matter most:
 
 - **`watch-in-debt`, `reactive-in-debt`:** owes REACT and receives no further events, with no error. Missed events are
   not replayed. Fix: `depositTo(address)` on the system contract (`prepareDepositToWatch` works for any reactive contract).
@@ -1975,7 +2033,7 @@ receipt. No owner, no pause, no rescue: the external surface is exactly 22 funct
 Gas: `route` about 166,000 for a fresh proof and about 33,000 for a duplicate; `release` up to about 202,000 with a token
 that burns its whole 100,000 allowance. The watch requests 400,000 for the callback.
 
-Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(address callbackProxy_, address callbackSender_, uint64 minReclaimDelay_)` payable. Accepts plain ETH (`receive`).
 
@@ -2063,7 +2121,7 @@ callback to the gate per accepted event. `react()` never reverts.
 - Callback payload: `route(address(0), chainId, emitter, key, log.topic0, amount, txHash, logIndex)`. Reactive Network
   overwrites the first slot with the watch's address.
 
-Generated from `wracklineWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `wracklineWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(Origin[] origins_, uint256 destinationChainId_, uint64 callbackGasLimit_)` payable. Accepts plain ETH (`receive`).
 
@@ -2141,7 +2199,7 @@ Sepolia. A guardian calls `trip(scope, reason)`, which emits `BreakerTripped`. O
 previous owner's guardian role and makes the new owner a guardian. Other guardians are managed with
 `setGuardian(g, bool)`.
 
-Generated from `guardianControllerAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `guardianControllerAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(address owner_)`.
 
@@ -2182,7 +2240,7 @@ Generated from `guardianControllerAbi` in [`packages/sdk/src/abis.ts`](https://g
 Lasna. Reacts to `BreakerTripped` from its controller and requests one freeze callback per destination.
 `setDestinations` is called once. Owner-only `pause()` and `resume()`; while paused, nothing trips through it.
 
-Generated from `breakerWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `breakerWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(uint256 originChainId, address controller, uint64 callbackGasLimit)` payable. Accepts plain ETH (`receive`).
 
@@ -2249,7 +2307,7 @@ Lasna. Watches a metric event and trips on a per-event cap or a cumulative cap o
 The rule is fixed at construction. After a trip it latches until the owner calls `rearm()`. Owner-only `pause()` and
 `resume()`.
 
-Generated from `detectionWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `detectionWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(uint256 originChainId, address metricEmitter, uint256 metricTopic0, bytes32 scope, Rule rule_, uint64 callbackGasLimit)` payable. Accepts plain ETH (`receive`).
 
@@ -2326,7 +2384,7 @@ Base Sepolia (one per destination). Holds `frozen[scope]`; `bytes32(0)` is GLOBA
 (callback-proxy only). Unfreezing is local: `requestUnfreeze`, then `executeUnfreeze` after the delay (600 seconds to 30
 days), or `cancelUnfreeze`. The guardian moves in two steps: `setGuardian(next)`, then `acceptGuardian()`.
 
-Generated from `breakerReceiverAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `breakerReceiverAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(address callbackProxy_, address callbackSender_, address guardian_, uint64 unfreezeDelay_)` payable. Accepts plain ETH (`receive`).
 
@@ -2395,7 +2453,7 @@ Base Sepolia. The demo `Guardable` contract: `deposit` stays open while frozen, 
 breaker passed to its constructor must be a deployed contract, and the token must have code. Deposit and withdraw share a
 reentrancy lock.
 
-Generated from `freezableVaultAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `freezableVaultAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(address breaker_, bytes32 scope_, address token_)`.
 
@@ -2445,7 +2503,7 @@ vault balance; it enforces `MIN_AMOUNT <= amount <= 2^128 − 1`, `MAX_OBLIGATIO
 `requestClearing()` closes the epoch: the clearer, or anyone once `openClosableAt()` has passed. `bindVault(vault)` is
 one-shot and deployer-only, and checks `vault.LEDGER()` and `vault.TOKEN()`.
 
-Generated from `obligationLedgerAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `obligationLedgerAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(address token, address clearer, uint256 maxObligationsPerEpoch, uint256 maxParticipants, uint256 minAmount)`.
 
@@ -2507,7 +2565,7 @@ the announced count is present, in an external self-call (`computePayments`) und
 `failed`, emits `EpochFailed`, and requests an empty settlement. Every finalised epoch requests exactly one callback.
 `cleared(epoch)` means finalised; `failed(epoch)` tells a failed one apart.
 
-Generated from `clearingEngineAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `clearingEngineAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(uint256 originChainId, address ledger, uint256 destinationChainId, address vault, uint64 callbackGasLimit, uint256 maxParticipants)` payable. Accepts plain ETH (`receive`).
 
@@ -2578,7 +2636,7 @@ Base Sepolia. Free balances (`deposit`, `withdraw`, `balanceOf`) and per-epoch l
 asks a payer for more than it locked is rejected whole (`NettingRejected`). `unwind(epoch)` is open to anyone once
 `unwindableAt(epoch)` has passed, and returns every lock. The settlement timeout is 600 seconds to 30 days.
 
-Generated from `settlementVaultAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `settlementVaultAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Constructor:** `constructor(address callbackProxy_, address engine_, address token_, address ledger_, uint64 settlementTimeout_)` payable. Accepts plain ETH (`receive`).
 
@@ -2698,7 +2756,7 @@ Ethereum Sepolia. A debtor settles an obligation by paying its creditor through 
   reverts `InvalidSettlement`. Fee-on-transfer tokens revert `TransferFailed`.
 - Views: `obligationIdOf(debtor, creditor, token, label)`, `settledAt(obligationId)`, `settlements`.
 
-Generated from `settlementDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `settlementDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Functions (4)**
 
@@ -2739,7 +2797,7 @@ escrow cannot be stuck. A reason longer than 256 bytes reverts `ReasonTooLong`. 
 `sagaOf(sagaId)`, which returns the agent, token, amount, deadline and status (None, Open, Completed, Recovered,
 RolledBack).
 
-Generated from `sagaDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `sagaDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Functions (7)**
 
@@ -2786,7 +2844,7 @@ mint, up to 10,000 tUSD per call (`MintTooLarge` above that). It has no owner an
 what settlements pay in. The Base Sepolia copy pays every Wrackline payout, holds the breaker and detection vault
 deposits, and settles clearing epochs.
 
-Generated from `testUsdAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
+Generated from `testUsdAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
 
 **Functions (11)**
 
@@ -2840,9 +2898,9 @@ Their runs: [Post-audit runs](../../evidence/post-audit.md) and [Pre-audit runs]
 
 > Every address the SDK records, with explorer links, and the retired contracts.
 
-Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
-`DEPLOYMENTS.recordedAt` is `2026-12-05` and `network` is `testnet`. Every address below is a testnet contract. None has had an independent audit. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.
+`DEPLOYMENTS.recordedAt` is `2026-12-05` and `network` is `testnet`. Every address below is a testnet contract. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.
 
 ## Release stack
 
@@ -2970,7 +3028,7 @@ Not Wrackline contracts. The watches request callbacks with `callbackGasLimit` `
 
 > Every documented export of @wrackline/sdk, grouped by module, from its TSDoc.
 
-Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts), [`packages/sdk/package.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/package.json) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts), [`packages/sdk/package.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/package.json) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## Entry points
 
@@ -3006,7 +3064,7 @@ The `abis` namespace holds 15 ABIs: `wracklineGateAbi`, `wracklineWatchAbi`, `se
 
 Exported at the root (`import { prepareCommit } from "@wrackline/sdk"`) and as the `wrackline` namespace.
 
-39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## wrackline.ts
 
@@ -3557,7 +3615,7 @@ own balance. Note the argument order: chain first, unlike the other `prepare*` f
 
 Exported at the root.
 
-9 documented exports. Generated from [`packages/sdk/src/evidence.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+9 documented exports. Generated from [`packages/sdk/src/evidence.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## evidence.ts
 
@@ -3720,7 +3778,7 @@ is true only if the requested floor was reached, and `truncated` says why not.
 
 Exported at the root.
 
-22 documented exports. Generated from [`packages/sdk/src/relay.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+22 documented exports. Generated from [`packages/sdk/src/relay.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## relay.ts
 
@@ -4049,7 +4107,7 @@ The relay rules for a deployment, compiled. Shorthand for `compileRules(defaultR
 
 Exported at the root.
 
-7 documented exports. Generated from [`packages/sdk/src/monitor.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts), [`packages/sdk/src/reactive.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+7 documented exports. Generated from [`packages/sdk/src/monitor.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/monitor.ts), [`packages/sdk/src/reactive.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/reactive.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## monitor.ts
 
@@ -4170,7 +4228,7 @@ this particular contract ("a trip that never freezes", "an epoch that never clea
 
 The `breaker` namespace (`import { breaker } from "@wrackline/sdk"`, then `breaker.diagnoseBreaker`), or the subpath `@wrackline/sdk/breaker`.
 
-34 documented exports. Generated from [`packages/sdk/src/breaker.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+34 documented exports. Generated from [`packages/sdk/src/breaker.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## breaker.ts
 
@@ -4615,7 +4673,7 @@ An unsigned playground unfreeze step on Base Sepolia: `request` starts the timel
 
 The `clearing` namespace, or the subpath `@wrackline/sdk/clearing`.
 
-36 documented exports. Generated from [`packages/sdk/src/clearing.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+36 documented exports. Generated from [`packages/sdk/src/clearing.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clearing.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## clearing.ts
 
@@ -5160,7 +5218,7 @@ callback that arrives later is ignored.
 
 The `settlement` and `saga` namespaces, or the subpaths `@wrackline/sdk/settlement` and `@wrackline/sdk/saga`. The TestUSD faucet and balance helpers are exported at the root.
 
-21 documented exports. Generated from [`packages/sdk/src/settlement.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts), [`packages/sdk/src/saga.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts), [`packages/sdk/src/testusd.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+21 documented exports. Generated from [`packages/sdk/src/settlement.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts), [`packages/sdk/src/saga.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts), [`packages/sdk/src/testusd.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## settlement.ts
 
@@ -5401,7 +5459,7 @@ Base units to a decimal string with 2 to 6 places: 1500000n is "1.50", 1234567n 
 
 Exported at the root.
 
-12 documented exports. Generated from [`packages/sdk/src/clients.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts), [`packages/sdk/src/chains.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+12 documented exports. Generated from [`packages/sdk/src/clients.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/clients.ts), [`packages/sdk/src/chains.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/chains.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## clients.ts
 
@@ -5576,7 +5634,7 @@ Throw unless `key` is a supported chain key.
 
 Exported at the root.
 
-12 documented exports. Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts), [`packages/sdk/src/config.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts), [`packages/sdk/src/targets.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+12 documented exports. Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts), [`packages/sdk/src/config.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts), [`packages/sdk/src/targets.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## deployments.ts
 
@@ -5781,7 +5839,7 @@ It never throws and never reads a chain.
 
 Exported at the root.
 
-9 documented exports. Generated from [`packages/sdk/src/events.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts), [`packages/sdk/src/ids.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+9 documented exports. Generated from [`packages/sdk/src/events.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/events.ts), [`packages/sdk/src/ids.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/ids.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## events.ts
 
@@ -5896,7 +5954,7 @@ The tx hash is taken as a uint256, as Reactive delivers it.
 
 Exported at the root. The errors are also the subpath `@wrackline/sdk/errors`.
 
-26 documented exports. Generated from [`packages/sdk/src/types.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts), [`packages/sdk/src/prepared.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts), [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+26 documented exports. Generated from [`packages/sdk/src/types.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/types.ts), [`packages/sdk/src/prepared.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/prepared.ts), [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## types.ts
 
@@ -6300,7 +6358,7 @@ Used only for the "events remaining" estimate. It is an estimate, not a quote.
 
 > All 40 tool definitions of @wrackline/mcp, with their inputs.
 
-Generated from [`packages/mcp/src/tools.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`packages/mcp/src/tools.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 40 tool definitions: 19 read, 20 prepare and 1 write. The write tool is not listed unless the operator sets `WRACKLINE_ENABLE_WRITE=1`. Inputs come from the OpenAPI document, which is generated from the same strict schemas the tools validate with: an unknown argument is an error.
 
@@ -6851,7 +6909,7 @@ Build the UNSIGNED depositTo transaction that funds a gate at the Base Sepolia c
 
 > All 42 operations of @wrackline/api, from its OpenAPI document.
 
-Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 42 operations, OpenAPI 3.0.3, `Wrackline API` 0.1.0. Default server: `http://127.0.0.1:8787` (Default local bind). Every `200` is `{ "result": …, "limits": […] }`; every error is `{ "error": { "code", "message" }, "limits": […] }`.
 
@@ -7927,7 +7985,7 @@ No inputs.
 
 > SDK error codes, safe error classes, API error codes and every contract custom error.
 
-Generated from [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json), [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json), [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 ## WracklineError codes
 
@@ -8041,7 +8099,7 @@ that ledger. Transcribed from [`docs/EVIDENCE.md`](https://github.com/Jaydearcad
 > **What these runs are, and are not.** **One operator controls everything.** The same person deployed and drove Wrackline, both desks, TestUSD, the breaker
 > guardian, the metric emitter and all three clearing participants. The runs show the pieces working together on real
 > networks. They do not show an unrelated party's event releasing a payout. No run used the `WracklineEmitter` mock.
-> Testnet only, TestUSD has no value, and nothing here has had an independent audit.
+> Testnet only, and TestUSD has no value.
 
 ## Release stack v2 and the playground (after audit O-01)
 
@@ -8362,7 +8420,7 @@ on 2026-12-04. Transcribed from the History section of [`docs/EVIDENCE.md`](http
 > current evidence is [Native runs](native.md). The contracts on this page are kept in the SDK as
 > `RETIRED_DEPLOYMENTS.postAudit` so these transactions stay checkable; the current SDK's ABIs do not fit them. One
 > operator deployed and drove Wrackline and both first origins, and the same deployer key played several roles. No run
-> used the mock emitter. Testnet, test tokens, not independently audited.
+> used the mock emitter. Testnet and test tokens only.
 
 | Run | Use | What it shows |
 |---|---|---|
@@ -8697,7 +8755,7 @@ Final balances A 460, B 520, C 520 (from 500 each): the sum is unchanged at 1,50
 
 > The unedited readback of every settlement, saga and reclaim run, native and earlier.
 
-Generated from [`docs/evidence/native/fake-settlement-f1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/fake-settlement-f1.txt), [`docs/evidence/native/reclaim-after-proof-r3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/reclaim-after-proof-r3.txt), [`docs/evidence/native/saga-s1-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s1-recovered.txt), [`docs/evidence/native/saga-s2-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s2-rolledback.txt), [`docs/evidence/native/saga-s3-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s3-recovered.txt), [`docs/evidence/native/saga-s4-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s4-rolledback.txt), [`docs/evidence/native/saga-s5-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s5-recovered.txt), [`docs/evidence/native/saga-s6-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s6-recovered.txt), [`docs/evidence/native/settle-n1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n1.txt), [`docs/evidence/native/settle-n3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n3.txt), [`docs/evidence/native/settle-n4.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n4.txt), [`docs/evidence/native/settle-n5.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n5.txt), [`docs/evidence/native/settle-n6.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n6.txt), [`docs/evidence/native/settle-n7.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n7.txt), [`docs/evidence/post-audit/run-1b-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-settlement.txt), [`docs/evidence/post-audit/run-2b-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-saga.txt) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`docs/evidence/native/fake-settlement-f1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/fake-settlement-f1.txt), [`docs/evidence/native/reclaim-after-proof-r3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/reclaim-after-proof-r3.txt), [`docs/evidence/native/saga-s1-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s1-recovered.txt), [`docs/evidence/native/saga-s2-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s2-rolledback.txt), [`docs/evidence/native/saga-s3-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s3-recovered.txt), [`docs/evidence/native/saga-s4-rolledback.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s4-rolledback.txt), [`docs/evidence/native/saga-s5-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s5-recovered.txt), [`docs/evidence/native/saga-s6-recovered.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s6-recovered.txt), [`docs/evidence/native/settle-n1.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n1.txt), [`docs/evidence/native/settle-n3.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n3.txt), [`docs/evidence/native/settle-n4.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n4.txt), [`docs/evidence/native/settle-n5.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n5.txt), [`docs/evidence/native/settle-n6.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n6.txt), [`docs/evidence/native/settle-n7.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n7.txt), [`docs/evidence/post-audit/run-1b-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-settlement.txt), [`docs/evidence/post-audit/run-2b-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-saga.txt) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 The unedited output of `script/evidence.sh`. The script reads every hop back from the chains and exits 0 only if every gating row verifies. `NOTE` rows never gate.
 
@@ -9516,7 +9574,7 @@ The same tool's output for the pre-audit runs, on GitHub:
 
 > What changed in @wrackline/sdk, from its CHANGELOG.md.
 
-Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
 
 All notable changes to `@wrackline/sdk`. Semver within 0.x: a minor version may change the API, a patch version does
 not. The recorded deployment addresses (`DEPLOYMENTS`) are data: a redeploy ships as a minor version, and its entry

@@ -2,11 +2,12 @@
 
 > Wrackline is one reactive stack on Reactive Network used three ways: an event proven on one chain releases a pre-funded payout on another, a decision or a detector freezes guarded contracts cross-chain, and obligations are netted on Lasna so only the difference moves. Testnet only (Ethereum Sepolia, Base Sepolia, Reactive Lasna), not independently audited, and one operator controls every contract.
 
-These docs are built from the `devtools-webapp` branch at 623e692. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
+These docs are built from the `devtools-webapp` branch at 4cf4186. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
 
 ## Get started
 
 - [What Wrackline is](get-started/what-is-wrackline.md): One reactive stack, used three ways. An event on one chain releases a payout, freezes a contract or nets a set of debts on another, with no bot in between.
+- [Use the app, end to end](get-started/app-guide.md): Every use of Wrackline from the browser, step by step, with what you will see at each step. The same tracks as the app's own Guide page.
 - [Quickstart](get-started/quickstart.md): Read the live testnet deployments with the SDK in about five minutes. Nothing here signs, sends or needs a key.
 - [Try the live stack](get-started/try-it.md): Use the deployed contracts yourself, with no deployment of your own. Get test tUSD, then lock a payout on a settlement or a saga, watch a guarded vault, and register a debt for netting.
 - [Run it yourself](get-started/run-it-yourself.md): Deploy your own stack on the three testnets and drive a live end-to-end run. The runbook has every command; this page is the map.

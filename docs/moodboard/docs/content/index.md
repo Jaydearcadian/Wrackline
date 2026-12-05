@@ -80,6 +80,6 @@ Every result from the SDK, the MCP server and the API carries these. [All {{limi
 - Leave time for delivery before `reclaimAfter`: until the proof lands, the sponsor can still reclaim.
 - Debt is silent. A reactive contract that owes REACT hears nothing, and missed events are never replayed.
 - The payout is the committed amount in the committed token, never the origin's own amount.
-- Testnet only, and not independently audited. Not for real funds.
+- Testnet only, with test tokens. Not for real funds.
 - Not independent: the origins, `SettlementDesk` and `SagaDesk`, are Wrackline's own demo contracts, and one operator deployed and drives every contract.
 :::
