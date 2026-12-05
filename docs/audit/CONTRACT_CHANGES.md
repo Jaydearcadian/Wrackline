@@ -311,7 +311,7 @@ room for the proxy's withheld overhead if budget allows.
 
 - `Config.realPlusMock` removed. `DeployWatch` accepts `ORIGIN_MODE=real|mock` only; `both` reverts with an explanation
   (C-06). A mock run needs its own watch and gate.
-- `DeployWatch` checks `CLEARA_DUST`/`TALOS_DUST` fit uint128; `DeployGate` checks `RECLAIM_DELAY` in 600..2^64-1;
+- `DeployWatch` checks the two per-origin dust floors (settlement and saga) fit uint128; `DeployGate` checks `RECLAIM_DELAY` in 600..2^64-1;
   `Commit` checks `AMOUNT`, `MIN_ORIGIN_AMOUNT` and `reclaimAt` before narrowing, and takes `REQUIRED_TOPIC0` (default 0);
   `DeployEmitter` and `EmitMock` require `block.chainid == MOCK_EMITTER_CHAIN_ID` (default Sepolia) (X-12). Tests:
   `test/scripts/ScriptGuards.t.sol`.
@@ -394,7 +394,7 @@ it consumes the predicted nonce).
 
 ### Web app
 
-- Release page: commit form gets an optional "only this outcome" selector (Talos `SagaRecovered` / `SagaRolledBack` topic0,
+- Release page: commit form gets an optional "only this outcome" selector (saga `SagaRecovered` / `SagaRolledBack` topic0,
   or any); after the callback show the `Proven` proof and a **Release** button (`release(id, eventId)`).
 - Net page: show free vs locked balance per epoch; registration needs a prior deposit of at least the amount; replace
   "cover shortfall" with "unwind" after `unwindableAt`; show `failed` epochs.
