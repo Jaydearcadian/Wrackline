@@ -174,3 +174,5 @@
 {"run": "playground-p1", "step": "hops", "at": 1796468629, "originTx": "0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00", "originTime": 1796468616, "callbackTx": "0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f", "callbackTime": 1796468617, "latencySeconds": 1}
 {"run": "playground-p1", "step": "attack-withdraw-while-frozen", "at": 1796468631, "tx": "0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388", "reverted": true}
 {"run": "playground-p1", "step": "request-unfreeze", "at": 1796468633, "tx": "0x03c9866294f94ec29d387d252236e2d020cf02c790418ba801f752e58e2483a3", "ok": true, "by": "0x1d771Ec828755949f4D3701647667F1F17051239"}
+{"run": "playground-p1", "step": "execute-unfreeze", "at": 1796469288, "tx": "0xe1d22b0147598b2f46700a2742f5368478e70ddd50d0c9df472021c043f525f8", "ok": true, "frozenAfter": "false"}
+{"run": "playground-p1", "step": "withdraw-after-unfreeze", "at": 1796469290, "tx": "0x828c9539e067cff52c9014abbbe19c58e4519d4b1dfab415b06f3a1c607545e0", "ok": true}
