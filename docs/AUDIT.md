@@ -24,8 +24,12 @@ The reports describe the code **before** the fixes; this file has the current st
 | Landing page and skill (`docs/moodboard`, `.kiro/skills`) | F-01 to F-35 | 32 | 2 (F-13 inline styles; F-17 first-frame task) | 0 (F-14, F-35 were verified-OK) |
 
 **Every contract was redeployed** after the fixes, and the live runs were repeated on the new contracts: see
-[EVIDENCE.md, "Post-audit redeployment and runs"](EVIDENCE.md). The SDK's `DEPLOYMENTS` points at the new contracts; the
-pre-audit ones are in `PRE_AUDIT_DEPLOYMENTS` for the historical evidence only.
+[EVIDENCE.md, post-audit deployment](EVIDENCE.md#post-audit-deployment-2026-12-04).
+
+**Since 2026-12-05 the origins are native.** Wrackline's own `SettlementDesk`, `SagaDesk` and `TestUSD`
+([ORIGINS.md](ORIGINS.md)) replaced the earlier origin contracts, and every stack was redeployed on them on 2026-12-05.
+The SDK's `DEPLOYMENTS` points at those contracts; the earlier sets are in `RETIRED_DEPLOYMENTS` (`postAudit`,
+`preAudit`) for the historical evidence only. The findings below were not re-reviewed for the new origin contracts.
 
 ## How it was checked
 
@@ -50,10 +54,20 @@ Results after the fixes and the redeploy (2026-12-04):
 | `apps/web` browser smoke test (fake wallet that refuses to sign, axe on every page, CSP) | 17 of 17 pass, 0 axe violations, 0 CSP violations, nothing broadcast |
 | `test/scripts/test-deploy-guard.sh` / `test-script-guards.sh` | 87 / 222 passed, 0 failed |
 | `script/preflight.sh all` on the new release stack | 22 passed, 0 failed |
-| `script/evidence.sh` on the post-audit Cleara and Talos runs | exit 0, every hop verified, REAL ORIGIN |
+| `script/evidence.sh` on the post-audit settlement and saga runs (Runs 1b, 2b) | exit 0, every hop verified, REAL ORIGIN |
 | `npm audit` | 0 vulnerabilities (was 7) |
 | SDK packaging: publint, attw, `npm pack`, install-and-import smoke test | all pass (ESM and CJS) |
 | Landing: axe-core, `check-tokens.mjs`, console, CLS | 0 violations; tokens in sync; no errors; CLS 0.0001 (was 0.0114) |
+
+Re-run on 2026-12-05, after the native-origin redeploy (offline suites only):
+
+| Check | Result |
+|---|---|
+| `forge test` | 249 passed, 0 failed, 11 skipped (fork tests that need an RPC) |
+| `npm test`: root `vitest run` (SDK, API, MCP, skill) | 335 passed, 43 skipped (live tests) |
+| `npm test`: `apps/web` `vitest run` | 136 passed, 5 skipped |
+| `test/scripts/test-deploy-guard.sh` / `test-script-guards.sh` | 87 / 204 passed, 0 failed |
+| `script/evidence.sh` on the 11 native-origin release runs | exit 0 each, REAL ORIGIN ([SUMMARY](evidence/native/SUMMARY.md)) |
 
 ## Contracts
 
@@ -71,7 +85,7 @@ Results after the fixes and the redeploy (2026-12-04):
 | C-10 | Low | The previous owner stayed a guardian after `transferOwnership` | Fixed (two-step ownership and guardian handover; accepting revokes the old owner) |
 | C-11 | Info | A failed settlement callback could not be retried | Fixed (`unwind` after `SETTLEMENT_TIMEOUT` returns every lock; a late callback is ignored) |
 | C-12 | Info | No collateral lock between close and settlement | Fixed by C-03 |
-| C-13 | Info | A commitment could not choose between Talos outcomes | Fixed (`requiredTopic0`; shown live in Run 2b: `WrongOutcome` for the rolled-back-only commitment) |
+| C-13 | Info | A commitment could not choose between saga outcomes | Fixed (`requiredTopic0`; shown live in Run 2b: `WrongOutcome` for the rolled-back-only commitment) |
 | C-14 | Info | Timelock edges (`MIN_RECLAIM_DELAY`, `UNFREEZE_DELAY` accepted 0) | Fixed (600-second floors); the reclaim-versus-release race is documented and narrowed by R-01 |
 | C-15 | Info | Docs claimed guarantees the code did not enforce | Fixed (paused watch skips queued logs; docs reworded) |
 | C-16 | Info | Token-compatibility and robustness nits | Fixed |
