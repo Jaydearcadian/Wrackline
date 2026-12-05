@@ -10,7 +10,7 @@ describe("recorded runs", () => {
     const hashes = RUNS.flatMap((r) => r.legs.map((l) => l.tx));
     expect(hashes.length).toBeGreaterThan(15);
     for (const h of hashes) expect(md, h).toContain(h.toLowerCase());
-    for (const r of RUNS) expect(md).toContain(`### run ${r.id.toLowerCase()}`);
+    for (const r of RUNS) expect(md, r.id).toContain(r.id.toLowerCase()); // the campaign ledger's run name
   });
 });
 

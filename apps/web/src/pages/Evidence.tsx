@@ -11,12 +11,12 @@ const USE: Record<string, { status: "ok" | "critical" | "net"; word: string }> =
   net: { status: "net", word: "Net" },
 };
 
-/** The recorded runs on the current (post-audit) contracts, each leg linked to its explorer. */
+/** The recorded runs on the current contracts, each leg linked to its explorer. */
 export function EvidencePage() {
   return (
     <div>
       <PageHead kicker="Evidence" title="The recorded runs"
-        lede={<>Every run below happened on the current contracts on 2026-12-04, and each transaction is on its chain's explorer. The origins are Wrackline's own SettlementDesk and SagaDesk, run by the same operator, not independent parties. The full record, with what the runs do and do not show, is in the docs.</>} />
+        lede={<>Every run below happened on the current contracts on 2026-12-05, and each transaction is on its chain's explorer. The origins are Wrackline's own SettlementDesk and SagaDesk, run by the same operator, not independent parties. The full record, with what the runs do and do not show, is in the docs.</>} />
       <div className="runs">
         {RUNS.map((r) => (
           <article key={r.id} className="card run">

@@ -458,7 +458,7 @@ body:has([data-rk] [role="dialog"]) { overflow: hidden; }
 .gs-body .txrunner { margin-top: 4px; }
 
 .uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-content: start; }
-.use-card { display: grid; gap: 8px; align-content: start; color: var(--text); text-decoration: none; border: 1px solid var(--hair); transition: border-color 160ms var(--foam-ease), transform 160ms var(--foam-ease); }
+.use-card { display: grid; gap: 8px; align-content: start; color: var(--text); text-decoration: none; border: 1px solid var(--hair); transition: border-color var(--swell) var(--foam-ease), transform var(--swell) var(--foam-ease); }
 .use-card:hover, .use-card:focus-visible { border-color: var(--on-dark2); transform: translateY(-2px); }
 .use-card h2 { font-size: 18px; margin: 0; }
 .use-card p { margin: 0; color: var(--text2); font-size: 13.5px; line-height: 1.5; }
@@ -510,3 +510,4 @@ body:has([data-rk] [role="dialog"]) { overflow: hidden; }
 .tick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .tick input { width: 16px; height: 16px; accent-color: var(--white); }
 .gs-body .row { gap: 10px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .use-card { transition: none; } .use-card:hover, .use-card:focus-visible { transform: none; } }
