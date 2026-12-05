@@ -52,8 +52,8 @@ different chains. They are different contracts.
 | Release: settlement | 5 | 5 | 2 s | 2 s |
 | Release: saga | 5 | 5 | 1 s | 2 s |
 | Release: reclaim refused after proof | 1 | 1 | 2 s | 2 s |
-| Freeze: guardian decision | 1 | read back by the run | 1 s | 1 s |
-| Freeze: detection | 1 | read back by the run | 2 s | 2 s |
+| Freeze: guardian decision | 2 | read back by the run | 1.5 s | 2 s |
+| Freeze: detection | 2, plus 1 under-cap control | read back by the run | 2 s | 2 s |
 | Net: clearing epoch | 3 | read back by the run | 1 s | 1 s |
 
 Latency is the destination block's timestamp minus the origin block's timestamp, as recorded in the ledger. Block
@@ -64,7 +64,7 @@ proof; for settlement runs that includes sending and mining the mint, approve an
 Every release paid the beneficiary 1,000,000 units (1 tUSD). The origin reported 2,500,000 for each settlement and
 3,000,000 for each saga. The payout is the committed amount, not the origin amount.
 
-19 attack transactions were sent on-chain. All 19 were mined and reverted. Three commitments whose origin event was
+21 attack transactions were sent on-chain. All 21 were mined and reverted. Three commitments whose origin event was
 never sent (settle-n2, reclaim-after-proof-r1, reclaim-after-proof-r2) were reclaimed by the sponsor after
 `reclaimAfter`.
 
@@ -119,7 +119,23 @@ on the gate (`releasingProofOf` = 0), and the sponsor reclaimed it after `reclai
 | `withdraw` while frozen (attack, reverted) | Base Sepolia | [`0x51814234…`](https://sepolia.basescan.org/tx/0x5181423488a1d71535c847098cbb529f3792e38940bcb2028af0461ad36f1742) |
 | `requestUnfreeze` (starts the 600 s timelock) | Base Sepolia | [`0x8eea9c8d…`](https://sepolia.basescan.org/tx/0x8eea9c8d1f5f2a9a38b316f6d3da7f3148fed9a05cd86cb8ec9f41a587d43f78) |
 
-Origin block to freeze block: 1 s. The ledger has no `executeUnfreeze` for this run yet.
+| `executeUnfreeze`, 2,819 s after the request (`isFrozen` false) | Base Sepolia | [`0x3cb0022e…`](https://sepolia.basescan.org/tx/0x3cb0022eecfb964d3b5370a9e8075ef6cff24ae5484efbbbcb22ba220c30dad4) |
+
+Origin block to freeze block: 1 s.
+
+**breaker-b2: the same flow on the reopened vault, after a fresh 2 tUSD deposit.**
+
+| Step | Chain | Tx |
+|---|---|---|
+| `trip` from a non-guardian (attack, reverted) | Sepolia | [`0xce9958d5…`](https://sepolia.etherscan.io/tx/0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b) |
+| `deposit` 2 tUSD into the vault | Base Sepolia | [`0x3dd6e7ed…`](https://sepolia.basescan.org/tx/0x3dd6e7eddaabce4d4f8690eb149a70563baf8fe7c402db09471c04e75fa23ffe) |
+| `trip(scope, reason)` by the guardian | Sepolia | [`0x14100430…`](https://sepolia.etherscan.io/tx/0x14100430b1f99ae6e38e4452a381cd9f6acaa3d1a3729f58c4e02d6d34959d79) |
+| freeze callback through the proxy | Base Sepolia | [`0xec214bc5…`](https://sepolia.basescan.org/tx/0xec214bc59c7a0b84aca84bf100cd18c3c0a1e689c50a95b207280db0c741e2bd) |
+| `withdraw` while frozen (attack, reverted) | Base Sepolia | [`0x328f1cec…`](https://sepolia.basescan.org/tx/0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0) |
+| `requestUnfreeze` | Base Sepolia | [`0x29e6b394…`](https://sepolia.basescan.org/tx/0x29e6b394e78251763696a9fd0f9eacd8f82dfb60b544707460e397076bfd5842) |
+| `executeUnfreeze`, 1,035 s after the request | Base Sepolia | [`0x0ba057d0…`](https://sepolia.basescan.org/tx/0x0ba057d09f2a3d821fe4057454436a59c86e71aaf9203d655d9ad9815f47fc24) |
+
+Origin block to freeze block: 2 s.
 
 **detection-d1: a metric event over the cap freezes a vault with no human decision.**
 
@@ -129,8 +145,28 @@ Origin block to freeze block: 1 s. The ledger has no `executeUnfreeze` for this 
 | `emitWithdrawal(…, 2,500,000)` by the owner, over the 1,000,000 cap | Sepolia | [`0xf1b355a0…`](https://sepolia.etherscan.io/tx/0xf1b355a04fe5a0995d58307c1a8d7e8de683bda302b8d1554889e9fca186a06b) |
 | freeze callback | Base Sepolia | [`0xf8811d1b…`](https://sepolia.basescan.org/tx/0xf8811d1b7fa065b6e1e35425244ad7bdaad502255df52e1ce2d3684d16773cde) |
 
-Origin block to freeze block: 2 s. The detector latched (`latched()` true on Lasna). It stays latched until its owner
-calls `rearm`.
+Origin block to freeze callback: 2 s. The detector latched (`latched()` true on Lasna). It stays latched until its
+owner calls `rearm`. The vault was already frozen from a check at deployment, so detection-d2 repeats the run from an
+open vault.
+
+**detection-d2: from an open vault, with a control.** Unfreeze through the timelock, rearm, send a metric under the
+cap (nothing must happen), then one over it.
+
+| Step | Chain | Tx |
+|---|---|---|
+| `requestUnfreeze` | Base Sepolia | [`0xd6a9a9a5…`](https://sepolia.basescan.org/tx/0xd6a9a9a53aa585964f1a3d2abb000456b833ae3df96ed870ddd57b41a65ecb08) |
+| `executeUnfreeze`, 832 s after the request (`isFrozen` false) | Base Sepolia | [`0x4052fcb1…`](https://sepolia.basescan.org/tx/0x4052fcb16e471f4980d6d46d53603553712528eaa915ffd918efb0c73aa4da65) |
+| `rearm` (`latched()` false) | Lasna | [`0x8dc0b119…`](https://lasna.reactscan.net/tx/0x8dc0b1191c18a4a66e32f0cc2cf73425f8a3904ed756e16c494288cabd30baab) |
+| **Control:** `emitWithdrawal(…, 500,000)`, under the cap. 75 s later: `latched()` false, `isFrozen` false | Sepolia | [`0x3eacfa0c…`](https://sepolia.etherscan.io/tx/0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647) |
+| `emitWithdrawal` from a non-owner (attack, reverted) | Sepolia | [`0xcf51dd7e…`](https://sepolia.etherscan.io/tx/0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d) |
+| `emitWithdrawal(…, 3,000,000)` by the owner, over the cap | Sepolia | [`0xb3b32fca…`](https://sepolia.etherscan.io/tx/0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5) |
+| detector trip | Lasna | [`0x7634b9ab…`](https://lasna.reactscan.net/tx/0x7634b9ab729b4c0e7ab7302648876a10d1918ad3c701728d7c7f40e7ec5e069f) |
+| freeze callback (`isFrozen` true) | Base Sepolia | [`0xb65107ee…`](https://sepolia.basescan.org/tx/0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb) |
+| `requestUnfreeze`, then `executeUnfreeze` after the timelock | Base Sepolia | [`0xea34a547…`](https://sepolia.basescan.org/tx/0xea34a54716ef55f31f5806f4a9bdceda740f960cc3d371699761fbc95971028b), [`0x41e91502…`](https://sepolia.basescan.org/tx/0x41e91502921c7da0788da697651b2e58329d2b08eecd0f48fb5b980ee80b249b) |
+| `rearm` after the run | Lasna | [`0x60de746d…`](https://lasna.reactscan.net/tx/0x60de746d0de23f8d903c0bbfe3924a848c41e365e5e8a47eae1954a42e75b711) |
+
+Origin block to freeze callback: 2 s. Both over-cap metrics latched the detector 12 s after the script sent them, so the
+75 s the control waited is six times that: the cap held; delivery was not slow.
 
 ### Clearing epochs
 
@@ -173,6 +209,9 @@ before and matching the 4-byte selector against the compiled contracts' custom e
 | saga-s4-rolledback | release the commitment bound to the other saga outcome | `WrongOutcome(uint256,uint256)` | [`0x5576ccc1`](https://sepolia.basescan.org/tx/0x5576ccc14beb399934300c40b8a7f7944d1c3e82b1541c19ab3a7db3cd117528) |
 | settle-n6 | release the same commitment a second time | `NotFunded(bytes32,uint8)` | [`0xf6ae468a`](https://sepolia.basescan.org/tx/0xf6ae468a5c61948ff40366b21dc26189c6d82862879b5efa5e102d788651b24d) |
 | saga-s5-recovered | release the commitment bound to the other saga outcome | `WrongOutcome(uint256,uint256)` | [`0xa8fa60b3`](https://sepolia.basescan.org/tx/0xa8fa60b36d5baf68b9079f2d39df82ec448135267ce867ec35f05dfe25124e1d) |
+| breaker-b2 | trip the breaker from a non-guardian account | `NotGuardian(address)` | [`0xce9958d5…`](https://sepolia.etherscan.io/tx/0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b) |
+| breaker-b2 | withdraw from the frozen vault | `Frozen(bytes32)` | [`0x328f1cec…`](https://sepolia.basescan.org/tx/0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0) |
+| detection-d2 | emit a metric event from a non-owner account | `NotOwner(address)` | [`0xcf51dd7e…`](https://sepolia.etherscan.io/tx/0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d) |
 
 ### How to re-verify
 
@@ -274,7 +313,7 @@ computed the time at simulation, a few seconds before inclusion. `Commit.s.sol` 
 
 | Step | Tx |
 |---|---|
-| deposit 2 test USDC into the vault | `0x920e0d1a4bc1d8ea2bdf63c02c3bd34c93a74665aadd7c4d8903b0d05b8c175d` |
+| deposit 2 units of the first origins' test token into the vault | `0x920e0d1a4bc1d8ea2bdf63c02c3bd34c93a74665aadd7c4d8903b0d05b8c175d` |
 | `trip` on Sepolia (sent 17:32:05) | `0x9d235eb858d8649d70123d7787556cb64408958d9f1e5fe73cfd01ec7ac58d2f` |
 | `BreakerWatch` react on Lasna | `0xc62ad5ef6b516c4271de6ae79b74d05dd431fde0923cd15bb726e2bcc15aca54` |
 | freeze callback on Base Sepolia (`isFrozen` true at 17:32:23) | `0xa8ae3643e45bbed3bea53a168d7c7046082709f57bfd96cdf7eddf5728ef9481` |
@@ -329,7 +368,7 @@ before a parsing bug in the deploy script lost the output. Nothing uses them.
 
 | Hop | Chain | Tx | Block |
 |---|---|---|---|
-| commit 1.50 test USDC, key = obligation id | Base Sepolia | `0x972a13cdf77ca94a1bcbd5089be4438eede7a3d73f1dc14fb272e4091f2a1e90` | |
+| commit 1.50 of the first origins' test token, key = obligation id | Base Sepolia | `0x972a13cdf77ca94a1bcbd5089be4438eede7a3d73f1dc14fb272e4091f2a1e90` | |
 | `SettlementExecuted` from the first settlement origin | Sepolia | `0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846` | 12264948 |
 | `react()` (`Seen`, `Requested`) | Lasna | `0x16bfade2f68f097956593007c92285660daeb069675d0ad071dd70de7abc2b63` | 9877815 |
 | delivery to the gate, `Wracklined` | Base Sepolia | `0x023c5f8ab3dd4377b285b623115456dad7fd07875863f7ad60ee1862817a627d` | 67024789 |
@@ -346,7 +385,7 @@ then fully unwound the remaining 114, emitting `SagaRecovered`.
 
 | Hop | Chain | Tx | Block |
 |---|---|---|---|
-| commit 2.00 test USDC, key = saga id | Base Sepolia | `0x114c30fd608ef708c517a722e8b1ddd80af557dc9d18a69d41409505eca858bd` | |
+| commit 2.00 of the first origins' test token, key = saga id | Base Sepolia | `0x114c30fd608ef708c517a722e8b1ddd80af557dc9d18a69d41409505eca858bd` | |
 | `SagaRecovered` from the first saga origin | Base Sepolia | `0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2` | 67025591 |
 | `react()` | Lasna | `0x9e0195572fb4a378f3b248401d3cdc11274bfa105bb31c21f8de0f98ccdd2845` | 9877965 |
 | delivery to the gate, `Wracklined` | Base Sepolia | `0x73f2a27bec38d1fdf4231c9831e5c6fbe131cc62c6e5aa5f8bbf4fec056223e5` | 67025598 |
