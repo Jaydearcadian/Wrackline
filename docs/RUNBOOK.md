@@ -1,14 +1,18 @@
-# Runbook: a live end-to-end on Lasna and Base Sepolia
+# Runbook: a live release end to end on Sepolia, Lasna and Base Sepolia
 
-Every step has a check. Do not move on until the check passes. These are the steps that produced the live runs recorded in `docs/EVIDENCE.md` on 2026-12-03, in this order. One
-bug surfaced and was fixed on the way (`origins.sh` mis-parsed `forge create` output and left two stray contracts).
+Every step has a check. Do not move on until the check passes. These are the steps behind the 2026-12-05 runs in
+[`EVIDENCE.md`](EVIDENCE.md), in this order:
 
-**Since the 2026-12 contract audit fixes** (docs/audit/CONTRACT_CHANGES.md) a release takes one more transaction: the
-callback only records a proof (`Proven`), and anyone then sends `release` (step 9). Every Wrackline contract was
-redeployed on 2026-12-04 (records in `deployments/*.env`, addresses in `packages/sdk/src/deployments.ts`); the Cleara and
-Talos origins were not. The runs in `docs/EVIDENCE.md` were made on the pre-audit deployment, whose callback paid
-directly; `script/evidence.sh` still recognises that layout and labels it PRE-AUDIT GATE. The breaker and clearing
-stacks are deployed with `script/deploy.sh` (last two sections).
+1. deploy the origins with `script/drive.sh deploy-origins`;
+2. deploy the watch on Lasna, then the gate on Base Sepolia, then bind them with `SetGate`;
+3. commit a payout with the key from `obligationIdOf` or `sagaIdOf`;
+4. drive the origin: `script/drive.sh settle`, or `saga-open` then `saga-end`;
+5. release with `Release.s.sol` once the proof lands;
+6. read every hop back with `script/evidence.sh`.
+
+The callback only records a proof (`Proven`); a separate `release` pays (audit C-05). The breaker and clearing stacks
+are deployed with `script/deploy.sh` (last sections). `script/campaign.py` automates steps 3 to 6 and records each one
+in `deployments/campaign.jsonl`.
 
 ## 0. Setup
 
@@ -28,8 +32,8 @@ export RPC_LASNA=https://lasna-rpc.rnk.dev/
 export SEPOLIA_RPC=$RPC_SEPOLIA BASE_SEPOLIA_RPC=$RPC_BASE_SEPOLIA LASNA_RPC=$RPC_LASNA
 export ACCOUNT=wrackline
 export ME=$(cast wallet address --account $ACCOUNT)
-
-script/preflight.sh origins                       # CHECK: exit 0
+# The password file lives OUTSIDE the repository with mode 600 (or 400); the scripts refuse anything else.
+export PASSWORD_FILE=~/.wrackline/deployer.pass
 ```
 
 ## 1. Fund the deployer
@@ -40,7 +44,8 @@ script/preflight.sh origins                       # CHECK: exit 0
 | Base Sepolia | ETH | public faucet |
 | Reactive Lasna | REACT | send Sepolia ETH to the Reactive faucet contract `0x9b9BB25f1A81078C544C829c5EB7822d747Cf434` |
 
-**Never send more than 5 ETH to the faucet in one transaction. The excess is lost.** The documented rate is 100 REACT per ETH (5 ETH gives 500 REACT). The watch is funded with 5 REACT at deployment, so you need more than that for deployment gas: 0.1 ETH gives about 10 REACT, which is enough.
+**Never send more than 5 ETH to the faucet in one transaction. The excess is lost.** The documented rate is 100 REACT
+per ETH. 0.1 ETH gives about 10 REACT, enough to deploy and fund a watch.
 
 ```bash
 cast send 0x9b9BB25f1A81078C544C829c5EB7822d747Cf434 --value 0.1ether --rpc-url $SEPOLIA_RPC --account $ACCOUNT
@@ -50,43 +55,37 @@ cast balance $ME --rpc-url $LASNA_RPC             # CHECK: non-zero within a few
 ## 2. Deploy the origins FIRST (the watch's origins are immutable)
 
 ```bash
-# Password files live OUTSIDE the repository with mode 600 (or 400); the scripts refuse anything else.
-export PASSWORD_FILE=~/.wrackline/deployer.pass SIGNER_PASSWORD_FILE=~/.wrackline/signer.pass   # chmod 600 both
-export CREDITOR=<an address that is not the deployer>   # cleara-settle only
-origins/origins.sh deploy-cleara        # Sepolia:      MockERC20 + SettlementAdapterV2
-origins/origins.sh deploy-talos         # Base Sepolia: TestUsdc + TalosSagaVault
+script/drive.sh deploy-origins    # TestUSD + SettlementDesk on Sepolia, TestUSD + SagaDesk on Base Sepolia
+script/drive.sh status            # CHECK: four addresses, each with code
 ```
 
-Before anything is signed, each command checks that its RPC reports the right chain id (Sepolia 11155111, Base Sepolia
-84532) and, for an existing contract, that it has code there. Only the signing commands unlock a keystore: `status` and
-the usage text need no password file.
-
-These deploy the owner's Cleara and Talos code **unmodified**, built by `origins/build.sh` with each project's compiler
-settings, and read admin, signer, token and owner back from the chain before recording anything. Addresses go to
-`origins/deployments/live.env`. Roles: the deployer is Cleara's admin and debtor and Talos' agent, owner and relayer. The
-signer is a second keystore that holds no funds and only signs. The creditor must not be the debtor.
+Before it signs, the script checks that each RPC reports the right chain id (11155111, 84532). It reads each new
+address back and requires code there. Addresses go to `deployments/origins.env` (`SEPOLIA_TEST_USD`,
+`SETTLEMENT_DESK`, `BASE_TEST_USD`, `SAGA_DESK`, `DEPLOYER`). It refuses to overwrite recorded origins unless `FORCE=1`.
+`script/DeployOrigins.s.sol` does the same with `forge script`, one chain per run. The contracts are described in
+[`ORIGINS.md`](ORIGINS.md).
 
 For the **mock** origin instead, deploy `script/DeployEmitter.s.sol` on Sepolia and use `ORIGIN_MODE=mock`, with its
 own watch and gate. A mock origin never shares a watch or gate with the real ones: `ORIGIN_MODE` is `real` or `mock`, and
-anything else stops `DeployWatch`. Only the emitter's deployer can emit (its `OWNER()`), so drive it from that account.
-Label every mock run MOCK.
+anything else stops `DeployWatch`. Only the emitter's deployer can emit (its `OWNER()`). Label every mock run MOCK.
 
 ## 3. Deploy the watch on Lasna
 
 ```bash
-set -a; . origins/deployments/live.env; set +a
-export ORIGIN_MODE=real WATCH_FUNDING=3000000000000000000      # 3 REACT: about 170 events at ~0.017 REACT each
+set -a; . deployments/origins.env; set +a        # SETTLEMENT_DESK, SAGA_DESK, BASE_TEST_USD, ...
+export ORIGIN_MODE=real WATCH_FUNDING=3000000000000000000      # 3 REACT; the default is 5 REACT
 forge script script/DeployWatch.s.sol --rpc-url $LASNA_RPC --account $ACCOUNT --broadcast
 ```
 
-Run it without `--broadcast` first. The simulation lists the three subscribed origins. The watch has no gate yet, so it
-counts events as `skippedNoGate`. Record `WATCH` from the output or the `broadcast/` JSON.
+Run it without `--broadcast` first. The simulation lists the three subscribed origins (`SettlementExecuted` on the
+SettlementDesk, `SagaRecovered` and `SagaRolledBack` on the SagaDesk). The watch has no gate yet, so it counts events
+as `skippedNoGate`. Record `WATCH` from the output or the `broadcast/` JSON. The live watch was funded with 0.6 REACT.
 
 ## 4. Deploy the gate on Base Sepolia
 
 ```bash
-export CALLBACK_SENDER=$WATCH RECLAIM_DELAY=3600 GATE_FUNDING=5000000000000000    # 0.005 ETH pays for callbacks
-# RECLAIM_DELAY must be at least 600 (the gate's MIN_RECLAIM_DELAY_FLOOR); DeployGate refuses less.
+export CALLBACK_SENDER=$WATCH RECLAIM_DELAY=600 GATE_FUNDING=1500000000000000    # 0.0015 ETH pays for callbacks
+# RECLAIM_DELAY must be at least 600 (the gate's MIN_RECLAIM_DELAY_FLOOR); DeployGate refuses less. Default 3600.
 forge script script/DeployGate.s.sol --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT --broadcast
 ```
 
@@ -98,40 +97,48 @@ forge script script/DeployGate.s.sol --rpc-url $BASE_SEPOLIA_RPC --account $ACCO
 ```bash
 export WATCH GATE
 forge script script/SetGate.s.sol --rpc-url $LASNA_RPC --account $ACCOUNT --broadcast
-CLEARA_ADAPTER=... TALOS_VAULT=... WATCH=$WATCH GATE=$GATE script/preflight.sh all    # CHECK: all PASS, debt 0
+WATCH=$WATCH GATE=$GATE script/preflight.sh all    # CHECK: no FAIL, debt 0 (origins are read from deployments/origins.env)
 ```
 
 ## 6. Commit funds BEFORE the event
 
+The key is the origin event's `topic1`: the obligation id for a settlement, the saga id for a saga. Both are bound to
+the account that will drive the origin (here the deployer), so compute them for that account:
+
 ```bash
-cast send $TALOS_TOKEN "mint(address,uint256)" $ME 10000000 --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT
-export TOKEN=$TALOS_TOKEN ORIGIN_CHAIN_ID=11155111 ORIGIN_CONTRACT=$CLEARA_ADAPTER BENEFICIARY=<address> AMOUNT=1500000
-export KEY=$(cast keccak "wrackline-cleara-live-1")     # origins.sh derives the obligationId the same way from its label
+script/drive.sh ids live-1        # prints obligationId and sagaId for the label live-1
+# or: cast call $SETTLEMENT_DESK 'obligationIdOf(address,bytes32)(bytes32)' $ME $(cast format-bytes32-string live-1) --rpc-url $SEPOLIA_RPC
+```
+
+```bash
+cast send $BASE_TEST_USD "mint(address,uint256)" $ME 10000000 --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT   # 10 tUSD
+export TOKEN=$BASE_TEST_USD BENEFICIARY=<address> AMOUNT=1000000          # 1 tUSD payout
+export ORIGIN_CHAIN_ID=11155111 ORIGIN_CONTRACT=$SETTLEMENT_DESK KEY=<obligationId>   # saga: 84532, $SAGA_DESK, <sagaId>
 export REQUIRED_TOPIC0=0     # 0 = any watched event for the key; see below
 forge script script/Commit.s.sol --rpc-url $BASE_SEPOLIA_RPC --account $ACCOUNT --broadcast
 export COMMITMENT_ID=<the commitmentId it prints>  KEY_ID=<the keyId it prints>
 ```
 
-The key must equal the origin event's `topic1`: the Cleara `obligationId`, or the Talos `sagaId`. `origins.sh` derives
-them as `keccak("wrackline-cleara-<label>")` and `keccak("wrackline-talos-<label>")`.
-
-The commitment id is bound to the **sponsor** (the account that sends the commit, here `$ACCOUNT`) and to
-`REQUIRED_TOPIC0`: `keccak256(abi.encode(chain, origin, key, sponsor, requiredTopic0))`. A Talos saga ends either
-recovered or rolled back with the same key, so to pay only on recovery set
+The commitment id is bound to the **sponsor** (the account that sends the commit) and to `REQUIRED_TOPIC0`:
+`keccak256(abi.encode(chain, origin, key, sponsor, requiredTopic0))`. A saga ends either recovered or rolled back with
+the same key, so to pay only on recovery set
 `REQUIRED_TOPIC0=$(cast to-dec $(cast keccak 'SagaRecovered(bytes32,address,uint256,string)'))`. A proof recorded before
-the commit can never release it: commit first.
+the commit can never release it: commit first. `Commit.s.sol` adds a 120 s `RECLAIM_MARGIN` to `RECLAIM_IN`.
 
-## 7. Drive a REAL origin event
+## 7. Drive a real origin event
 
 ```bash
-origins/origins.sh cleara-settle live-1               # Cleara: authorize (signed), mint, approve, executeSettlement
-origins/origins.sh talos-unwind  live-2 recovered     # Talos: initiate, dispatch, forward effect, full unwind
+# Settlement (Sepolia): mint, approve, settle. Emits SettlementExecuted.
+CREDITOR=<an address that is not the deployer> script/drive.sh settle live-1 2500000
+
+# Saga (Base Sepolia): open escrows the tokens; end it after the commit. Emits SagaRecovered or SagaRolledBack.
+script/drive.sh saga-open live-2 3000000          # SAGA_TIMEOUT [86400] seconds until anyone may roll it back
+script/drive.sh saga-end  live-2 recovered        # or rolledback
 ```
 
-`cleara-settle` computes the EIP-712 authorization digest itself (domain "Cleara Settlement Adapter", version 2, chain
-11155111, the adapter address) and requires the adapter's `authorizationDigest()` to return the same value before the
-signer key signs it. It also checks the adapter's `authorizationSigner` and `supportedToken`. A mismatch stops the run
-with nothing signed. Labels are 1 to 64 characters of `A-Z a-z 0-9 . _ -`.
+Each command prints `ORIGIN_TX`, `ORIGIN_CONTRACT` and `ORIGIN_CHAIN_ID` (`saga-open` prints `SAGA_ID` and `OPEN_TX`).
+`settle` refuses an obligation that is already settled. A label becomes a `bytes32`, so it is at most 31 characters,
+from `A-Z a-z 0-9 . _ -`.
 
 Each transaction's hash is printed as soon as it is sent. If a receipt does not arrive in `RECEIPT_TIMEOUT` seconds
 (default 300) the script exits **3**: the transaction may still mine, so look it up before re-running, because a re-run
@@ -184,14 +191,15 @@ latency between the expected event and `reclaimAfter`.
 ## 10. Read it back
 
 ```bash
+# --origin-chain base for a saga
 script/evidence.sh --origin-tx $ORIGIN_TX --origin-chain sepolia \
   --reactive-tx $REACTIVE_TX --dest-tx $DEST_TX --release-tx $RELEASE_TX --gate $GATE --watch $WATCH
 # CHECK: exit 0 and "ORIGIN: REAL ORIGIN". Add --mock only if the origin was the mock emitter.
 ```
 
 The origin label comes from the chain, not from `--mock`. The emitter of the origin log must be one of the watch's own
-origins, and it is labelled REAL only if it equals the real deployment recorded in `origins/deployments/live.env`
-(`CLEARA_ADAPTER` or `TALOS_VAULT`; `--real-origins <file>` reads another record). An emitter whose `NOTICE()` says
+origins, and it is labelled REAL only if it equals the desk recorded in `deployments/origins.env`
+(`SETTLEMENT_DESK` or `SAGA_DESK`; `--real-origins <file>` reads another record). An emitter whose `NOTICE()` says
 "MOCK ORIGIN" is labelled MOCK. A `--mock` flag that disagrees with the chain is a FAIL either way. Each hop is bound to
 the one before it: the Lasna transaction must hold the watch's `Seen` and `Requested` logs for this origin tx, emitter,
 key and log index; the callback's `Proven` must carry the event id and key id derived from them and the origin's
@@ -265,6 +273,8 @@ because `setGate` is one-shot.
 ACCOUNT=wrackline PASSWORD_FILE=~/.wrackline/deployer.pass script/deploy.sh breaker      # or: detection
 ```
 
+The vault token defaults to `BASE_TEST_USD` from `deployments/origins.env` (`TOKEN` overrides it).
+
 `UNFREEZE_DELAY` must be 600 to 2,592,000 seconds (default 3600); the script refuses anything else before signing. It
 reads back that no ownership or guardian handover is pending and that the watch is active. For `detection`, the demo
 `MetricEmitter` is owner-only: the deployer is the only account that can emit, and the script reads its `OWNER()` back.
@@ -314,5 +324,5 @@ anything but a demo, set a large `MIN_AMOUNT` and watch the engine's and vault's
 - Testnet keys only. A throwaway wallet. Never reuse a mainnet key.
 - Never commit `.env`, keystores, password files or private keys. `.gitignore` excludes them (including `*.pass`,
   `*password*` and `secrets/`). Check `git status` before pushing.
-- Keep one password file per keystore (`PASSWORD_FILE`, `SIGNER_PASSWORD_FILE`), outside the repository, mode 600.
+- Keep one password file per keystore, outside the repository, mode 600.
 - The faucet cap is 5 ETH per transaction. Excess is lost.
