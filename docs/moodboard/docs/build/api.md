@@ -2,7 +2,7 @@
 
 > @wrackline/api: the same operations over HTTP, with an OpenAPI 3.0 document. Loopback, closed CORS and no writes by default; the one write route broadcasts only what the caller signed.
 
-39 operations, each the same as an MCP tool where one exists, validated by the same strict schemas. The
+42 operations, each the same as an MCP tool where one exists, validated by the same strict schemas. The
 OpenAPI document ([`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json)) is generated from the route table the
 server uses. Every route: [API routes](../reference/api-routes.md).
 

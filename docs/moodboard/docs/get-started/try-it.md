@@ -31,15 +31,18 @@ MCP: `testusd_prepare_mint`. API: `POST /v1/testusd/prepare/mint`.
 obligation on Ethereum Sepolia. Reactive Network carries the proof between the chains; nobody runs a bot. If the
 settlement never happens, you take the tUSD back after the time you chose.
 
-1. **Name the obligation.** Pick a label (up to 31 bytes) and the debtor. The obligation id is `obligationIdOf({ desk, debtor, label })`. The debtor can be you.
+1. **Name the obligation.** Pick a label (up to 31 bytes), the debtor and the creditor. The obligation id is `obligationIdOf({ desk, debtor, creditor, token: L.sepolia.testUsd, label })`. The debtor can be you.
 2. **Lock the payout first.** `prepareCommit(gate, { originChainId: 11155111, originContract: L.sepolia.settlementDesk, key: obligationId, sponsor: me, beneficiary, token: L.baseSepolia.testUsd, amount: 1_000_000n, reclaimAfter })` returns approve and commit. `reclaimAfter` is unix seconds, at least 600 s from now. A proof recorded before the commit can never release it, so commit before step 3.
 3. **The debtor settles.** `settlement.prepareSettle(desk, { label, creditor, token: L.sepolia.testUsd, amount })`, after `settlement.prepareApproveSettlement`. The creditor must not be the debtor. MCP: `settlement_prepare_settle`.
 4. **Wait for the proof.** About 1 to 2 seconds after the settle block, the watch's callback records a `Proven` event on the gate. `findProof(clients, gate, commitmentId)` finds it.
 5. **Release.** `prepareRelease(gate, commitmentId, search.match.proof.eventId)`. Anyone may send it; it can only pay the beneficiary you named. The `Wracklined` event in that transaction is the receipt.
 6. **Or reclaim.** If no settlement came, `prepareReclaim(gate, commitmentId)` after `reclaimAfter`. Once a releasing proof is on the gate, reclaim is refused.
 
-A settlement payout trusts its debtor: the obligation id does not bind the creditor or the token, so a debtor could
-settle with a token of its own (audit O-01, open). Use a debtor you trust, such as yourself.
+The id binds the debtor, creditor, token and label, so only that exact settlement releases the payout (audit O-01,
+fixed). A `minOriginAmount` on the commit makes it wait for at least that much tUSD. The debtor still decides when, or
+whether, to settle.
+
+The app does all of this on one page: [Create a payout](try-it.md#app), then "Make it happen".
 
 ## A payout that waits for a saga's outcome
 
@@ -54,13 +57,24 @@ back, or on either. A completed saga releases nothing.
 
 The agent alone decides the outcome, so a saga payout trusts its agent.
 
-## Freeze: watch a guarded vault
+## Freeze: the playground breaker
 
 **What it does.** A guardian's decision on Sepolia, or a detector that spots a withdrawal over its cap, freezes guarded
 contracts on other chains within seconds. Lifting a freeze is local and timelocked (600 s here).
 
-You can't trip the live breaker: only its guardian can. You can use the guarded vault it protects and see the freeze
-from the outside:
+Only the guardian trips the live breaker, but the **playground breaker** is public: anyone trips it (once per 5
+minutes) and anyone lifts it again after its 10-minute timelock. It is its own stack, so it never touches the live ones.
+
+```ts
+const P = DEPLOYMENTS.playground;
+(await breaker.getPlaygroundState(clients, { account: me })).next;   // "trip" | "cooling-down" | "request-unfreeze" | ...
+breaker.preparePlaygroundTrip(P.sepolia.tripper, "trying it");       // Sepolia: freezes the playground vault on Base
+breaker.preparePlaygroundUnfreeze(P.baseSepolia.guardian, "request"); // Base: starts the timelock
+breaker.preparePlaygroundUnfreeze(P.baseSepolia.guardian, "execute"); // Base: lifts it, after 600 s
+```
+
+MCP: `playground_get`, `playground_prepare_trip`, `playground_prepare_unfreeze`. The live decision breaker's vault can
+still be used from the outside:
 
 ```ts
 import { breaker } from "@wrackline/sdk";
@@ -89,6 +103,13 @@ plan.transactions;  // [approve, deposit, register] if your free balance is shor
 Only the clearer closes an epoch, except that anyone may close one that has been open for the vault's settlement
 timeout (1 hour), so your collateral is never stuck. `clearing.getEpochObligations` lists an epoch's debts and `clearing.getEngineEpoch`
 shows whether it cleared. MCP: `clearing_prepare_register`, and `clearing_get_epoch` for the whole epoch in one call.
+
+## In the app
+
+The [app](../../app/index.html#/home) does each of these without code. **Home** checks your setup and mints tUSD on either chain in one
+click. **Create a payout** takes three steps, then shows the payout's story live (locked, the trigger, the proof on
+Base, paid) with a **Make it happen** panel where you settle the bill or end the job yourself. **Freeze** starts with
+the playground breaker, and **Net** lets you add a debt you owe and close the round.
 
 ## Check it worked
 

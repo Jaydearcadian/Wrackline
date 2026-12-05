@@ -18,23 +18,24 @@ three of their events:
 ## Ids
 
 ```
-obligationId = keccak256(abi.encode(chainId, desk, debtor, label))   // SettlementDesk.obligationIdOf(debtor, label)
-sagaId       = keccak256(abi.encode(chainId, desk, agent, label))    // SagaDesk.sagaIdOf(agent, label)
+obligationId = keccak256(abi.encode(chainId, desk, debtor, creditor, token, label))  // obligationIdOf(debtor, creditor, token, label)
+sagaId       = keccak256(abi.encode(chainId, desk, agent, label))                    // sagaIdOf(agent, label)
 ```
 
-The desk computes the id from `msg.sender`. Only the debtor can emit a `SettlementExecuted` for its obligation, and only
+The desk computes the id from `msg.sender` and the settlement's creditor and token. Only the debtor can emit a
+`SettlementExecuted` for its obligation, and only by paying that creditor in that token. Only
 the agent can open the saga that later emits `SagaRecovered` or `SagaRolledBack`. Nobody can emit an event for someone
 else's obligation or saga, so nobody can release a payout committed to it.
 
 A sponsor uses the id as the `KEY` of a gate commitment. Compute it before the event with `obligationIdOf` or
 `sagaIdOf`, on the desk or in the SDK ([Origins and TestUSD](../sdk/origins.md)).
 
-**What the binding does not cover.** It stops strangers, not the bound party. The desk accepts any token and any
-creditor except the debtor, and the id covers neither, so a debtor can settle with a worthless token paid to its own
-second account and still release the payouts committed to its obligation. The `minOriginAmount` floor is then met in
-that token's units. This is audit O-01, open. The proposed fix derives the id from
-`(chainId, desk, debtor, creditor, token, label)`, which needs a new desk, watch and gate. Likewise a saga's agent alone
-decides its outcome (O-02, by design).
+**Why the creditor and token are in the id (audit O-01, fixed).** The first native desk derived the id from the
+debtor and the label only, and accepted any token, so a debtor could settle in a worthless token, paid to its own
+second account, and still release the payouts committed to its obligation. Release stack v2 binds both: such a
+settlement now carries another id. Run [fake-settlement-f1](../../evidence/native.md#v2) sent one on-chain; the gate
+recorded its proof and refused the release with `WrongKey`. A saga's agent still decides its outcome alone (O-02, by
+design).
 
 Both saga events carry the same `sagaId`. A commitment that should pay on one outcome only names that event's topic0 as
 its `requiredTopic0`. With 0, either outcome releases it.
@@ -47,15 +48,15 @@ Ethereum Sepolia. A debtor settles an obligation by paying its creditor through 
   `SettlementExecuted(obligationId, debtor, creditor, token, amount)`. The sender must have approved the desk first.
 - Each obligation id settles once (`AlreadySettled`). A zero amount, a zero or self creditor, or a token without code
   reverts `InvalidSettlement`. Fee-on-transfer tokens revert `TransferFailed`.
-- Views: `obligationIdOf(debtor, label)`, `settledAt(obligationId)`, `settlements`.
+- Views: `obligationIdOf(debtor, creditor, token, label)`, `settledAt(obligationId)`, `settlements`.
 
-Generated from `settlementDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb).
+Generated from `settlementDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
 
 **Functions (4)**
 
 | Function | Mutability | Returns |
 |---|---|---|
-| `obligationIdOf(address debtor, bytes32 label)` | view | `bytes32` |
+| `obligationIdOf(address debtor, address creditor, address token, bytes32 label)` | view | `bytes32` |
 | `settle(bytes32 label, address creditor, address token, uint256 amount)` | nonpayable | `bytes32 obligationId` |
 | `settledAt(bytes32 obligationId)` | view | `uint256 settledAt` |
 | `settlements()` | view | `uint256` |
@@ -90,7 +91,7 @@ escrow cannot be stuck. A reason longer than 256 bytes reverts `ReasonTooLong`. 
 `sagaOf(sagaId)`, which returns the agent, token, amount, deadline and status (None, Open, Completed, Recovered,
 RolledBack).
 
-Generated from `sagaDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb).
+Generated from `sagaDeskAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
 
 **Functions (7)**
 
@@ -137,7 +138,7 @@ mint, up to 10,000 tUSD per call (`MintTooLarge` above that). It has no owner an
 what settlements pay in. The Base Sepolia copy pays every Wrackline payout, holds the breaker and detection vault
 deposits, and settles clearing epochs.
 
-Generated from `testUsdAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb).
+Generated from `testUsdAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a).
 
 **Functions (11)**
 

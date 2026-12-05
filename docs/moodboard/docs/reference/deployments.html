@@ -63,11 +63,11 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Reference</li><li><span aria-current="page">Deployments</span></li></ol></nav>
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Reference</span>Deployments</h1><p class="lead">Every address the SDK records, with explorer links, and the retired contracts.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#live">Release stack</a></li><li class="d2"><a href="#breaker">Breaker: guardian decision</a></li><li class="d2"><a href="#detection">Breaker: automatic detection</a></li><li class="d2"><a href="#clearing">Clearing</a></li><li class="d2"><a href="#infrastructure">Reactive infrastructure</a></li><li class="d2"><a href="#post-audit">Retired: first origins</a></li><li class="d2"><a href="#pre-audit">Retired: pre-audit deployments</a></li></ul></nav></details>
-      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts" class="ext"><code>packages/sdk/src/deployments.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb" class="ext"><code>7b35758</code></a> (devtools-webapp, 2026-12-05).</p>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#live">Release stack</a></li><li class="d2"><a href="#breaker">Breaker: guardian decision</a></li><li class="d2"><a href="#detection">Breaker: automatic detection</a></li><li class="d2"><a href="#playground">Playground breaker</a></li><li class="d2"><a href="#clearing">Clearing</a></li><li class="d2"><a href="#infrastructure">Reactive infrastructure</a></li><li class="d2"><a href="#native-v1">Retired: release stack v1</a></li><li class="d2"><a href="#post-audit">Retired: first origins</a></li><li class="d2"><a href="#pre-audit">Retired: pre-audit deployments</a></li></ul></nav></details>
+      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts" class="ext"><code>packages/sdk/src/deployments.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a" class="ext"><code>623e692</code></a> (devtools-webapp, 2026-12-05).</p>
 <p><code>DEPLOYMENTS.recordedAt</code> is <code>2026-12-05</code> and <code>network</code> is <code>testnet</code>. Every address below is a testnet contract. None has had an independent audit. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.</p>
 <h2 id="live">Release stack<a class="anchor" href="#live" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>The origins are Wrackline&#39;s own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so <code>DEPLOYMENTS.live.independent</code> is <code>false</code>. <code>gateDeployedAtBlock</code> is <code>67680558</code> (no gate log can be older).</p>
+<p>The origins are Wrackline&#39;s own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so <code>DEPLOYMENTS.live.independent</code> is <code>false</code>. <code>gateDeployedAtBlock</code> is <code>67730074</code> (no gate log can be older).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -86,7 +86,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <tr>
 <td>SettlementDesk (origin)</td>
 <td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
-<td><a href="https://sepolia.etherscan.io/address/0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637" class="ext"><code>0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637</code></a></td>
+<td><a href="https://sepolia.etherscan.io/address/0x2e8Df9faa9Ba703fa63fCF055c53E36105718376" class="ext"><code>0x2e8Df9faa9Ba703fa63fCF055c53E36105718376</code></a></td>
 <td><code>DEPLOYMENTS.live.sepolia.settlementDesk</code></td>
 </tr>
 <tr>
@@ -104,13 +104,13 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <tr>
 <td>WracklineGate</td>
 <td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
-<td><a href="https://sepolia.basescan.org/address/0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5" class="ext"><code>0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5</code></a></td>
+<td><a href="https://sepolia.basescan.org/address/0x019456E316cEb84FC733570fA567c34fb2E4d183" class="ext"><code>0x019456E316cEb84FC733570fA567c34fb2E4d183</code></a></td>
 <td><code>DEPLOYMENTS.live.baseSepolia.gate</code></td>
 </tr>
 <tr>
 <td>WracklineWatch</td>
 <td><span class="chain"><span class="cmark s18"><img class="cm-l" src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /><img class="cm-d" src="../../assets/logos/reactive-on-dark.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
-<td><a href="https://lasna.reactscan.net/address/0x6E6497DAd942B340807803B5a051812c79116187" class="ext"><code>0x6E6497DAd942B340807803B5a051812c79116187</code></a></td>
+<td><a href="https://lasna.reactscan.net/address/0x1D784B10677e87E3E934a3aa688E86fB536c382d" class="ext"><code>0x1D784B10677e87E3E934a3aa688E86fB536c382d</code></a></td>
 <td><code>DEPLOYMENTS.live.lasna.watch</code></td>
 </tr>
 </tbody></table>
@@ -189,6 +189,55 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tr>
 </tbody></table>
 </div>
+<h2 id="playground">Playground breaker<a class="anchor" href="#playground" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Anyone trips scope <code>0xe9316dcd04f19078075009aada8af63c0ba77ec38af366039bfa18afe9778a1b</code> through the PlaygroundTripper, at most once per 300 s, and anyone lifts it through the PlaygroundGuardian after the receiver&#39;s timelock. Its own stack, so it never touches the breakers above.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Chain</th>
+<th>Address</th>
+<th>SDK path</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GuardianController (playground)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/address/0xdd4C7e050518fE1FBDeb9D70bE0c6eF34b17d8dd" class="ext"><code>0xdd4C7e050518fE1FBDeb9D70bE0c6eF34b17d8dd</code></a></td>
+<td><code>DEPLOYMENTS.playground.sepolia.controller</code></td>
+</tr>
+<tr>
+<td>PlaygroundTripper (anyone trips, cooldown)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/address/0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A" class="ext"><code>0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A</code></a></td>
+<td><code>DEPLOYMENTS.playground.sepolia.tripper</code></td>
+</tr>
+<tr>
+<td>BreakerWatch (playground)</td>
+<td><span class="chain"><span class="cmark s18"><img class="cm-l" src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /><img class="cm-d" src="../../assets/logos/reactive-on-dark.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/address/0x51C6A7cF0D046834ADa682c0812f7218628f49CE" class="ext"><code>0x51C6A7cF0D046834ADa682c0812f7218628f49CE</code></a></td>
+<td><code>DEPLOYMENTS.playground.lasna.watch</code></td>
+</tr>
+<tr>
+<td>BreakerReceiver (playground)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/address/0x5C123A03fa7dA82d642d28788332de85C87e3B2e" class="ext"><code>0x5C123A03fa7dA82d642d28788332de85C87e3B2e</code></a></td>
+<td><code>DEPLOYMENTS.playground.baseSepolia.receiver</code></td>
+</tr>
+<tr>
+<td>FreezableVault (playground)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/address/0x29Bc6a6943C3b40E24a67d63EC8754FcE6818c15" class="ext"><code>0x29Bc6a6943C3b40E24a67d63EC8754FcE6818c15</code></a></td>
+<td><code>DEPLOYMENTS.playground.baseSepolia.vault</code></td>
+</tr>
+<tr>
+<td>PlaygroundGuardian (anyone unfreezes)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/address/0x71BCfe083D0A932B1536d6aeDb418a3533f802c7" class="ext"><code>0x71BCfe083D0A932B1536d6aeDb418a3533f802c7</code></a></td>
+<td><code>DEPLOYMENTS.playground.baseSepolia.guardian</code></td>
+</tr>
+</tbody></table>
+</div>
 <h2 id="clearing">Clearing<a class="anchor" href="#clearing" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Ledger and settlement vault on Base Sepolia, engine on Lasna. <code>ledgerDeployedAtBlock</code> is <code>67681831</code> (no obligation log can be older).</p>
 <div class="table-wrap"><table>
@@ -254,6 +303,37 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
 <td><a href="https://sepolia.etherscan.io/address/0x9b9BB25f1A81078C544C829c5EB7822d747Cf434" class="ext"><code>0x9b9BB25f1A81078C544C829c5EB7822d747Cf434</code></a></td>
 <td><code>DEPLOYMENTS.infrastructure.reactFaucetSepolia</code></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="native-v1">Retired: release stack v1<a class="anchor" href="#native-v1" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>RETIRED_DEPLOYMENTS.nativeV1</code> (recorded <code>2026-12-05</code>): the first SettlementDesk on Wrackline&#39;s own origins, with its watch and gate. Its obligation ids bound only the debtor and the label (audit O-01), so it was replaced. The native runs before the fix used it (<a href="../evidence/native.html">Native runs</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Chain</th>
+<th>Address</th>
+<th>SDK path</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SettlementDesk (origin)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/address/0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637" class="ext"><code>0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637</code></a></td>
+<td><code>RETIRED_DEPLOYMENTS.nativeV1.live.sepolia.settlementDesk</code></td>
+</tr>
+<tr>
+<td>WracklineGate</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/address/0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5" class="ext"><code>0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5</code></a></td>
+<td><code>RETIRED_DEPLOYMENTS.nativeV1.live.baseSepolia.gate</code></td>
+</tr>
+<tr>
+<td>WracklineWatch</td>
+<td><span class="chain"><span class="cmark s18"><img class="cm-l" src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /><img class="cm-d" src="../../assets/logos/reactive-on-dark.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/address/0x6E6497DAd942B340807803B5a051812c79116187" class="ext"><code>0x6E6497DAd942B340807803B5a051812c79116187</code></a></td>
+<td><code>RETIRED_DEPLOYMENTS.nativeV1.live.lasna.watch</code></td>
 </tr>
 </tbody></table>
 </div>
@@ -453,10 +533,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </div>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts">packages/sdk/src/deployments.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">7b35758</a>. · <a href="deployments.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts">packages/sdk/src/deployments.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">623e692</a>. · <a href="deployments.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="contracts/origins.html"><span class="micro muted">Previous</span><b>Origins</b></a><a class="card lift pn-next" href="sdk.html"><span class="micro muted">Next</span><b>SDK API</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#live">Release stack</a></li><li class="d2"><a href="#breaker">Breaker: guardian decision</a></li><li class="d2"><a href="#detection">Breaker: automatic detection</a></li><li class="d2"><a href="#clearing">Clearing</a></li><li class="d2"><a href="#infrastructure">Reactive infrastructure</a></li><li class="d2"><a href="#post-audit">Retired: first origins</a></li><li class="d2"><a href="#pre-audit">Retired: pre-audit deployments</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#live">Release stack</a></li><li class="d2"><a href="#breaker">Breaker: guardian decision</a></li><li class="d2"><a href="#detection">Breaker: automatic detection</a></li><li class="d2"><a href="#playground">Playground breaker</a></li><li class="d2"><a href="#clearing">Clearing</a></li><li class="d2"><a href="#infrastructure">Reactive infrastructure</a></li><li class="d2"><a href="#native-v1">Retired: release stack v1</a></li><li class="d2"><a href="#post-audit">Retired: first origins</a></li><li class="d2"><a href="#pre-audit">Retired: pre-audit deployments</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">
@@ -484,7 +564,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

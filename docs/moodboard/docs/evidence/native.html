@@ -63,7 +63,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Evidence</li><li><span aria-current="page">Native runs</span></li></ol></nav>
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Evidence</span>Native runs</h1><p class="lead">The live campaign of 2026-12-05 on Wrackline&#39;s own origins, SettlementDesk and SagaDesk. Every transaction links to its explorer.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#summary">Summary</a></li><li class="d2"><a href="#deployment">Deployment</a></li><li class="d2"><a href="#release">Release runs</a></li><li class="d3"><a href="#settlement">Settlement</a></li><li class="d3"><a href="#saga">Saga</a></li><li class="d3"><a href="#reclaim-after-proof">Reclaim refused after the proof</a></li><li class="d3"><a href="#reclaim-no-event">Reclaim when no event comes</a></li><li class="d2"><a href="#freeze">Freeze runs</a></li><li class="d3"><a href="#breaker">Guardian decision</a></li><li class="d3"><a href="#detection">Automatic detection</a></li><li class="d2"><a href="#net">Clearing epochs</a></li><li class="d2"><a href="#attacks">Attacks sent on-chain</a></li><li class="d2"><a href="#reproduce">Re-verify</a></li></ul></nav></details>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#v2">Release stack v2 and the playground (after audit O-01)</a></li><li class="d2"><a href="#summary">Summary</a></li><li class="d2"><a href="#deployment">Deployment</a></li><li class="d2"><a href="#release">Release runs</a></li><li class="d3"><a href="#settlement">Settlement</a></li><li class="d3"><a href="#saga">Saga</a></li><li class="d3"><a href="#reclaim-after-proof">Reclaim refused after the proof</a></li><li class="d3"><a href="#reclaim-no-event">Reclaim when no event comes</a></li><li class="d2"><a href="#freeze">Freeze runs</a></li><li class="d3"><a href="#breaker">Guardian decision</a></li><li class="d3"><a href="#detection">Automatic detection</a></li><li class="d2"><a href="#net">Clearing epochs</a></li><li class="d2"><a href="#attacks">Attacks sent on-chain</a></li><li class="d2"><a href="#reproduce">Re-verify</a></li></ul></nav></details>
       <p>On 2026-12-05 every Wrackline stack was redeployed on Wrackline&#39;s own origin contracts: <code>SettlementDesk</code> on</p>
 &lt;!--CHAIN:sepolia--&gt;, `SagaDesk` on &lt;!--CHAIN:base--&gt;, and the `TestUSD` token (tUSD, 6 decimals) on both
 <p>(<a href="../reference/contracts/origins.html">Origin contracts</a>). The runs on this page started at 08:13 UTC that day. The
@@ -74,7 +74,149 @@ that ledger. Transcribed from <a href="https://github.com/Jaydearcadian/Wracklin
 guardian, the metric emitter and all three clearing participants. The runs show the pieces working together on real
 networks. They do not show an unrelated party&#39;s event releasing a payout. No run used the <code>WracklineEmitter</code> mock.
 Testnet only, TestUSD has no value, and nothing here has had an independent audit.</p>
-</div></aside><h2 id="summary">Summary<a class="anchor" href="#summary" aria-hidden="true" tabindex="-1">#</a></h2>
+</div></aside><h2 id="v2">Release stack v2 and the playground (after audit O-01)<a class="anchor" href="#v2" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The origins review found that a settlement&#39;s id bound only the debtor and the label (audit O-01). The fixed
+<code>SettlementDesk</code> binds the creditor and token too, so the desk, the release watch and the gate were redeployed. The
+SagaDesk, both TestUSD copies and the other stacks are unchanged. A public playground breaker was added as its own
+stack. The runs further down this page used release stack v1, now <code>RETIRED_DEPLOYMENTS.nativeV1</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Chain</th>
+<th>Address</th>
+<th>Deploy or binding tx</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SettlementDesk</code> v2</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/address/0x2e8Df9faa9Ba703fa63fCF055c53E36105718376" class="ext"><code>0x2e8Df9fa…8376</code></a></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x346b1ea0e7776129e9e1d6006a08cab56ae85649f454a062bad586336199c721" class="ext"><code>0x346b1ea0…c721</code></a></td>
+</tr>
+<tr>
+<td><code>WracklineWatch</code> v2</td>
+<td><span class="chain"><span class="cmark s18"><img class="cm-l" src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /><img class="cm-d" src="../../assets/logos/reactive-on-dark.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/address/0x1D784B10677e87E3E934a3aa688E86fB536c382d" class="ext"><code>0x1D784B10…382d</code></a></td>
+<td><a href="https://lasna.reactscan.net/tx/0x95200fc4a079b2c5be9410a0362ffe0d7f235e1d4e24390ea7772b342c70d233" class="ext"><code>0x95200fc4…d233</code></a></td>
+</tr>
+<tr>
+<td><code>WracklineGate</code> v2</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/address/0x019456E316cEb84FC733570fA567c34fb2E4d183" class="ext"><code>0x019456E3…d183</code></a></td>
+<td><a href="https://sepolia.basescan.org/tx/0xbf65f34cff2f0ff511f41a6537c7857a6a71dbbb2274bdc9a77008993b5e2aa8" class="ext"><code>0xbf65f34c…2aa8</code></a>, <code>setGate</code> <a href="https://lasna.reactscan.net/tx/0x758954a24c5bc8a69060dea8868161f04eb0004d4b1910dfecbea069a69a64a2" class="ext"><code>0x758954a2…64a2</code></a></td>
+</tr>
+<tr>
+<td><code>PlaygroundTripper</code> (anyone trips, 300 s cooldown)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/address/0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A" class="ext"><code>0x4c377C7f…c09A</code></a></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x8cfeaae1caf70b45972cd29c8ef21b6b1b17b7d6ca979b904485561e1b2284f6" class="ext"><code>0x8cfeaae1…84f6</code></a></td>
+</tr>
+<tr>
+<td>Playground <code>BreakerWatch</code></td>
+<td><span class="chain"><span class="cmark s18"><img class="cm-l" src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /><img class="cm-d" src="../../assets/logos/reactive-on-dark.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
+<td><a href="https://lasna.reactscan.net/address/0x51C6A7cF0D046834ADa682c0812f7218628f49CE" class="ext"><code>0x51C6A7cF…49CE</code></a></td>
+<td><code>deployments/playground.env</code></td>
+</tr>
+<tr>
+<td><code>PlaygroundGuardian</code> (anyone unfreezes, 600 s timelock) / vault</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/address/0x71BCfe083D0A932B1536d6aeDb418a3533f802c7" class="ext"><code>0x71BCfe08…02c7</code></a> / <a href="https://sepolia.basescan.org/address/0x29Bc6a6943C3b40E24a67d63EC8754FcE6818c15" class="ext"><code>0x29Bc6a69…8c15</code></a></td>
+<td><a href="https://sepolia.basescan.org/tx/0xb613587f5633d827ef5e236dfb500f1c68eea25abde727656acfe0dffcc2f5ff" class="ext"><code>0xb613587f…f5ff</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>fake-settlement-f1.</strong> The sponsor committed 1 tUSD to &quot;the deployer pays the creditor in tUSD under f1&quot;. The deployer
+first settled the same label in a junk token, paid to another account. The watch delivered it and the gate recorded its
+proof, but that proof carries another obligation id: the release with it reverted <code>WrongKey</code>. Then the real settlement
+released the payout, 1 s from origin block to callback.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chain</th>
+<th>Tx</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>commit</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x9f56ddf09fd8e47ace51809be85e6483a3085fe361773e557002bab6556d13c7" class="ext"><code>0x9f56ddf0…13c7</code></a></td>
+</tr>
+<tr>
+<td>fake settle (junk token, another account)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x50f8e492118cb487b6f8b6f207106d921d0be005d531dbe54a33038c57badc90" class="ext"><code>0x50f8e492…dc90</code></a></td>
+</tr>
+<tr>
+<td>release with the fake&#39;s proof (attack, reverted <code>WrongKey</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xbf9dc1464b0f2736fde6bc779d4da47891a2ea806daf3925ac05be597cd4dddc" class="ext"><code>0xbf9dc146…dddc</code></a></td>
+</tr>
+<tr>
+<td>real settle</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x806bfb3eed350112d6c127d286dac4fdd5bdbf13282b9c757fb1afef222eebdd" class="ext"><code>0x806bfb3e…ebdd</code></a></td>
+</tr>
+<tr>
+<td>callback (<code>Proven</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x5daf23152741001ed40b5d4492a60016f76e5d10a0974bbe72890429980e1858" class="ext"><code>0x5daf2315…1858</code></a></td>
+</tr>
+<tr>
+<td>release</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x3730fc7dadf3ba3a58d7474923c33578d492439844ae89aa0b5451e6cc3582f1" class="ext"><code>0x3730fc7d…82f1</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>settle-n7 and saga-s6-recovered</strong> ran the usual flow on v2: proof 2 s and 1 s after the origin block, <code>evidence.sh</code>
+exit 0 (<a href="raw-outputs.html#settle-n7">n7</a>, <a href="raw-outputs.html#saga-s6-recovered">s6</a>). Releases:
+<a href="https://sepolia.basescan.org/tx/0xc5cd3d06624db381d4411a4023403f2486d9b12f12b9ee6940c679c2040bdc55" class="ext"><code>0xc5cd3d06…dc55</code></a>, <a href="https://sepolia.basescan.org/tx/0xf9090f91ef4f6304b4157ad8791a637263ea873d24bdd5dbfab730c4604d29c5" class="ext"><code>0xf9090f91…29c5</code></a>.</p>
+<p><strong>playground-p1.</strong> A visitor&#39;s account, with no role anywhere, tripped the playground breaker on Sepolia; the vault on
+Base froze 1 s after the trip block. A second trip inside the cooldown reverted <code>CoolingDown</code>, and a withdrawal while
+frozen reverted <code>Frozen</code>. The visitor requested the unfreeze, executed it after the 600 s timelock, and withdrew.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Chain</th>
+<th>Tx</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>trip</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00" class="ext"><code>0x53c80dc4…da00</code></a></td>
+</tr>
+<tr>
+<td>second trip (attack, reverted <code>CoolingDown</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
+<td><a href="https://sepolia.etherscan.io/tx/0x95e8785bdfa5c35a14e693de9e3aa7db805c352aec06775d8eef2253ca30d3fa" class="ext"><code>0x95e8785b…d3fa</code></a></td>
+</tr>
+<tr>
+<td>freeze callback</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f" class="ext"><code>0x91994149…ac9f</code></a></td>
+</tr>
+<tr>
+<td>withdraw while frozen (attack, reverted <code>Frozen</code>)</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388" class="ext"><code>0xb3f3b532…2388</code></a></td>
+</tr>
+<tr>
+<td>request, then execute the unfreeze</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x03c9866294f94ec29d387d252236e2d020cf02c790418ba801f752e58e2483a3" class="ext"><code>0x03c98662…83a3</code></a>, <a href="https://sepolia.basescan.org/tx/0xe1d22b0147598b2f46700a2742f5368478e70ddd50d0c9df472021c043f525f8" class="ext"><code>0xe1d22b01…25f8</code></a></td>
+</tr>
+<tr>
+<td>withdraw after the unfreeze</td>
+<td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
+<td><a href="https://sepolia.basescan.org/tx/0x828c9539e067cff52c9014abbbe19c58e4519d4b1dfab415b06f3a1c607545e0" class="ext"><code>0x828c9539…45e0</code></a></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="summary">Summary<a class="anchor" href="#summary" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -137,10 +279,10 @@ commit to seeing the proof; for settlement runs that includes sending and mining
 transactions on Sepolia.</p>
 <p><strong>Amounts.</strong> Every release paid the beneficiary 1,000,000 units (1 tUSD). The origin reported 2,500,000 for each
 settlement and 3,000,000 for each saga. The gate pays the committed amount, never the origin amount.</p>
-<p><strong>Attacks.</strong> The campaign sent its 21 attacks as real transactions. Every one was mined and reverted, with the custom
+<p><strong>Attacks.</strong> The campaign sent its 26 attacks as real transactions (21 below, 5 in the v2 and playground runs above). Every one was mined and reverted, with the custom
 error the contract is meant to raise (<a href="#attacks">list</a>).</p>
 <h2 id="deployment">Deployment<a class="anchor" href="#deployment" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>Deployer <code>0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e</code>. The same addresses are <code>DEPLOYMENTS</code> in the SDK
+<p>Deployer <code>0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e</code>. The rows marked v1 are <code>RETIRED_DEPLOYMENTS.nativeV1</code>; the others are still <code>DEPLOYMENTS</code> in the SDK
 (<a href="../reference/deployments.html#live">Deployments</a>).</p>
 <div class="table-wrap"><table>
 <thead>
@@ -158,10 +300,10 @@ error the contract is meant to raise (<a href="#attacks">list</a>).</p>
 <td><code>deployments/origins.env</code></td>
 </tr>
 <tr>
-<td><code>SettlementDesk</code></td>
+<td><code>SettlementDesk</code> v1 (retired)</td>
 <td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/ethereum.svg" alt="" width="12" height="12" /></span>Ethereum Sepolia</span></td>
 <td><a href="https://sepolia.etherscan.io/address/0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637" class="ext"><code>0x77564e49…b637</code></a></td>
-<td><code>deployments/origins.env</code></td>
+<td><code>deployments/v1-origins.env</code></td>
 </tr>
 <tr>
 <td><code>TestUSD</code></td>
@@ -176,13 +318,13 @@ error the contract is meant to raise (<a href="#attacks">list</a>).</p>
 <td><code>deployments/origins.env</code></td>
 </tr>
 <tr>
-<td><code>WracklineWatch</code> (3 origin subscriptions, 0.6 REACT)</td>
+<td><code>WracklineWatch</code> v1 (retired; 3 origin subscriptions, 0.6 REACT)</td>
 <td><span class="chain"><span class="cmark s18"><img class="cm-l" src="../../assets/logos/reactive.svg" alt="" width="13" height="13" /><img class="cm-d" src="../../assets/logos/reactive-on-dark.svg" alt="" width="13" height="13" /></span>Reactive Lasna</span></td>
 <td><a href="https://lasna.reactscan.net/address/0x6E6497DAd942B340807803B5a051812c79116187" class="ext"><code>0x6E6497DA…6187</code></a></td>
 <td><a href="https://lasna.reactscan.net/tx/0xde72d9b0ed3bcb18d6214b3b4bc766cfa5b3f7ae1f83ce572345f008df8bc858" class="ext"><code>0xde72d9b0…c858</code></a></td>
 </tr>
 <tr>
-<td><code>WracklineGate</code> (reclaim delay 600 s, 0.0015 ETH)</td>
+<td><code>WracklineGate</code> v1 (retired; reclaim delay 600 s, 0.0015 ETH)</td>
 <td><span class="chain"><span class="cmark s18"><img src="../../assets/logos/base.svg" alt="" width="8" height="8" /></span>Base Sepolia</span></td>
 <td><a href="https://sepolia.basescan.org/address/0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5" class="ext"><code>0xFebD2ed5…7BC5</code></a></td>
 <td><a href="https://sepolia.basescan.org/tx/0x5b46cf388add249aec29e1a4b28a4812c817b542b783e205c8e6ff5b6263dd38" class="ext"><code>0x5b46cf38…dd38</code></a></td>
@@ -855,8 +997,8 @@ call at the block before and matching the 4-byte selector against the contracts&
 <h2 id="reproduce">Re-verify<a class="anchor" href="#reproduce" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>All read-only. <code>evidence.sh</code> reads historic balances, so it needs an RPC that serves archive state; the public endpoints
 used here did.</p>
-<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash"><span class="c"># One release run, read back hop by hop (settle-n1)</span>
-script/evidence.sh --origin-chain sepolia \
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash"><span class="c"># One release run on v1, read back hop by hop (settle-n1); a v2 run takes the v2 gate and watch, without --real-origins</span>
+script/evidence.sh --origin-chain sepolia --real-origins deployments/v1-origins.env \
   --origin-tx   0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d \
   --reactive-tx 0xcf67a3b43a51fc1a4727b5043d8a28cc196fe58f02100f54820e974ac61a0ffc \
   --dest-tx     0x7d1e09da0b69332fbd826a1753ebc90dbfd13ae84c9b61bd051185e8fdf209c6 \
@@ -878,7 +1020,7 @@ proven by the callback transaction going through the callback proxy.</p>
     <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/evidence/native.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md">docs/EVIDENCE.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/SUMMARY.md">docs/evidence/native/SUMMARY.md</a> · <a href="native.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="../reference/errors.html"><span class="micro muted">Previous</span><b>Errors</b></a><a class="card lift pn-next" href="post-audit.html"><span class="micro muted">Next</span><b>Post-audit runs</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#summary">Summary</a></li><li class="d2"><a href="#deployment">Deployment</a></li><li class="d2"><a href="#release">Release runs</a></li><li class="d3"><a href="#settlement">Settlement</a></li><li class="d3"><a href="#saga">Saga</a></li><li class="d3"><a href="#reclaim-after-proof">Reclaim refused after the proof</a></li><li class="d3"><a href="#reclaim-no-event">Reclaim when no event comes</a></li><li class="d2"><a href="#freeze">Freeze runs</a></li><li class="d3"><a href="#breaker">Guardian decision</a></li><li class="d3"><a href="#detection">Automatic detection</a></li><li class="d2"><a href="#net">Clearing epochs</a></li><li class="d2"><a href="#attacks">Attacks sent on-chain</a></li><li class="d2"><a href="#reproduce">Re-verify</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#v2">Release stack v2 and the playground (after audit O-01)</a></li><li class="d2"><a href="#summary">Summary</a></li><li class="d2"><a href="#deployment">Deployment</a></li><li class="d2"><a href="#release">Release runs</a></li><li class="d3"><a href="#settlement">Settlement</a></li><li class="d3"><a href="#saga">Saga</a></li><li class="d3"><a href="#reclaim-after-proof">Reclaim refused after the proof</a></li><li class="d3"><a href="#reclaim-no-event">Reclaim when no event comes</a></li><li class="d2"><a href="#freeze">Freeze runs</a></li><li class="d3"><a href="#breaker">Guardian decision</a></li><li class="d3"><a href="#detection">Automatic detection</a></li><li class="d2"><a href="#net">Clearing epochs</a></li><li class="d2"><a href="#attacks">Attacks sent on-chain</a></li><li class="d2"><a href="#reproduce">Re-verify</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">
@@ -906,7 +1048,7 @@ proven by the callback transaction going through the callback proxy.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

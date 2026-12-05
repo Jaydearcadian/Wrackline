@@ -130,7 +130,7 @@ d.estimatedEventsRemaining; <span class="c">// an estimate from live measurement
   gate: DEPLOYMENTS.live.baseSepolia.gate,
   originChainId: 11155111,
   originContract: desk,
-  key: obligationIdOf({ desk, debtor, label: <span class="s">&quot;n1&quot;</span> }),  <span class="c">// for a saga: sagaIdOf({ desk: sagaDesk, agent, label })</span>
+  key: obligationIdOf({ desk, debtor, creditor, token: testUsd, label: <span class="s">&quot;n7&quot;</span> }),  <span class="c">// for a saga: sagaIdOf({ desk: sagaDesk, agent, label })</span>
   sponsor,                             <span class="c">// the account that sent commit: ids are sponsor-bound</span>
   requiredTopic0: 0n,                  <span class="c">// what it committed with (0 = any outcome)</span>
 });
@@ -181,7 +181,7 @@ only that account can produce its event. Reference: <a href="../reference/sdk/or
 <span class="k">const</span> L = DEPLOYMENTS.live;
 
 <span class="c">// Settlement (Ethereum Sepolia)</span>
-<span class="k">const</span> obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, label: <span class="s">&quot;n1&quot;</span> });
+<span class="k">const</span> obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, creditor, token: L.sepolia.testUsd, label: <span class="s">&quot;n7&quot;</span> });
 <span class="k">const</span> o = <span class="k">await</span> settlement.getObligation(clients, L.sepolia.settlementDesk, obligationId);   <span class="c">// { settled, settledAt }</span>
 <span class="k">const</span> approve = settlement.prepareApproveSettlement(L.sepolia.testUsd, L.sepolia.settlementDesk, 2_500_000n);
 <span class="k">const</span> settle  = settlement.prepareSettle(L.sepolia.settlementDesk, { label: <span class="s">&quot;n1&quot;</span>, creditor, token: L.sepolia.testUsd, amount: 2_500_000n });
@@ -203,10 +203,9 @@ formatTestUsd(<span class="k">await</span> getTestUsdBalance(clients, <span clas
 <code>obligationIdOf</code>, <code>sagaIdOf</code> and <code>labelBytes</code> are also exported at the root. <code>TOPICS.settlementExecuted</code>,
 <code>TOPICS.sagaRecovered</code> and <code>TOPICS.sagaRolledBack</code> are the three watched topic0 values. After a saga&#39;s deadline anyone
 may roll it back, so an escrow is never stuck.</p>
-<p><strong>What a payout trusts.</strong> A settlement&#39;s id binds the debtor and the label, but not the creditor or the token. A debtor
-can settle with a token it made, paid to an account it owns, and release the payouts committed to its obligation (audit
-O-01, open). Commit to a settlement only if you trust its debtor, as you would trust a saga&#39;s agent to report its
-outcome. <a href="../learn/security.html#open">Security</a>.</p>
+<p><strong>What the id binds.</strong> A settlement&#39;s id binds the debtor, the creditor, the token and the label (audit O-01), so a
+settlement to anyone else, or in another token, releases nothing. <code>obligationIdOf</code> throws <code>INVALID_ARGUMENT</code> without the
+creditor and token. A saga payout still trusts its agent to report the outcome. <a href="../learn/security.html#open">Security</a>.</p>
 <h2 id="write">The write path: simulate, sign, send<a class="anchor" href="#write" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text">prepare  -&gt;  simulate  -&gt;  YOU sign in your own wallet  -&gt;  send the signed bytes  -&gt;  read the transaction</code></pre></div>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">import</span> { prepareReclaim, simulateTransaction, sendSignedTransaction, toTransactionRequest } <span class="k">from</span> <span class="s">&quot;@wrackline/sdk&quot;</span>;
@@ -308,7 +307,7 @@ Every code: <a href="../reference/errors.html">Errors</a>.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

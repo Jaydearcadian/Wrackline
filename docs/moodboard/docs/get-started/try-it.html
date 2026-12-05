@@ -63,7 +63,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Get started</li><li><span aria-current="page">Try the live stack</span></li></ol></nav>
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Get started</span>Try the live stack</h1><p class="lead">Use the deployed contracts yourself, with no deployment of your own. Get test tUSD, then lock a payout on a settlement or a saga, watch a guarded vault, and register a debt for netting.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#needs">What you need</a></li><li class="d2"><a href="#settlement">A payout that waits for a settlement</a></li><li class="d2"><a href="#saga">A payout that waits for a saga&#39;s outcome</a></li><li class="d2"><a href="#freeze">Freeze: watch a guarded vault</a></li><li class="d2"><a href="#net">Net: register a debt</a></li><li class="d2"><a href="#check">Check it worked</a></li></ul></nav></details>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#needs">What you need</a></li><li class="d2"><a href="#settlement">A payout that waits for a settlement</a></li><li class="d2"><a href="#saga">A payout that waits for a saga&#39;s outcome</a></li><li class="d2"><a href="#freeze">Freeze: the playground breaker</a></li><li class="d2"><a href="#net">Net: register a debt</a></li><li class="d2"><a href="#app">In the app</a></li><li class="d2"><a href="#check">Check it worked</a></li></ul></nav></details>
       <p>Everything here runs against the contracts already on the testnets (<a href="../reference/deployments.html">Deployments</a>). The
 SDK builds each transaction unsigned; you sign it in your own wallet (or with a test key in a script) and send it. The
 MCP server and the HTTP API build the same transactions: the tool for each step is named after it.</p>
@@ -87,15 +87,17 @@ every flow below). REACT is not needed: the reactive contracts on Lasna are alre
 obligation on Ethereum Sepolia. Reactive Network carries the proof between the chains; nobody runs a bot. If the
 settlement never happens, you take the tUSD back after the time you chose.</p>
 <div class="steps"><ol>
-<li><strong>Name the obligation.</strong> Pick a label (up to 31 bytes) and the debtor. The obligation id is <code>obligationIdOf({ desk, debtor, label })</code>. The debtor can be you.</li>
+<li><strong>Name the obligation.</strong> Pick a label (up to 31 bytes), the debtor and the creditor. The obligation id is <code>obligationIdOf({ desk, debtor, creditor, token: L.sepolia.testUsd, label })</code>. The debtor can be you.</li>
 <li><strong>Lock the payout first.</strong> <code>prepareCommit(gate, { originChainId: 11155111, originContract: L.sepolia.settlementDesk, key: obligationId, sponsor: me, beneficiary, token: L.baseSepolia.testUsd, amount: 1_000_000n, reclaimAfter })</code> returns approve and commit. <code>reclaimAfter</code> is unix seconds, at least 600 s from now. A proof recorded before the commit can never release it, so commit before step 3.</li>
 <li><strong>The debtor settles.</strong> <code>settlement.prepareSettle(desk, { label, creditor, token: L.sepolia.testUsd, amount })</code>, after <code>settlement.prepareApproveSettlement</code>. The creditor must not be the debtor. MCP: <code>settlement_prepare_settle</code>.</li>
 <li><strong>Wait for the proof.</strong> About 1 to 2 seconds after the settle block, the watch&#39;s callback records a <code>Proven</code> event on the gate. <code>findProof(clients, gate, commitmentId)</code> finds it.</li>
 <li><strong>Release.</strong> <code>prepareRelease(gate, commitmentId, search.match.proof.eventId)</code>. Anyone may send it; it can only pay the beneficiary you named. The <code>Wracklined</code> event in that transaction is the receipt.</li>
 <li><strong>Or reclaim.</strong> If no settlement came, <code>prepareReclaim(gate, commitmentId)</code> after <code>reclaimAfter</code>. Once a releasing proof is on the gate, reclaim is refused.</li>
 </ol>
-</div><p>A settlement payout trusts its debtor: the obligation id does not bind the creditor or the token, so a debtor could
-settle with a token of its own (audit O-01, open). Use a debtor you trust, such as yourself.</p>
+</div><p>The id binds the debtor, creditor, token and label, so only that exact settlement releases the payout (audit O-01,
+fixed). A <code>minOriginAmount</code> on the commit makes it wait for at least that much tUSD. The debtor still decides when, or
+whether, to settle.</p>
+<p>The app does all of this on one page: <a href="try-it.html#app">Create a payout</a>, then &quot;Make it happen&quot;.</p>
 <h2 id="saga">A payout that waits for a saga&#39;s outcome<a class="anchor" href="#saga" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><strong>What it does.</strong> A saga is a multi-step job an agent runs with funds in escrow on Base Sepolia. It ends one of three
 ways: recovered, rolled back or completed. You lock a payout that pays when the saga is recovered, when it is rolled
@@ -107,11 +109,18 @@ back, or on either. A completed saga releases nothing.</p>
 <li><strong>Release</strong> as for a settlement. A payout bound to the other outcome reverts <code>WrongOutcome</code> and stays reclaimable.</li>
 </ol>
 </div><p>The agent alone decides the outcome, so a saga payout trusts its agent.</p>
-<h2 id="freeze">Freeze: watch a guarded vault<a class="anchor" href="#freeze" aria-hidden="true" tabindex="-1">#</a></h2>
+<h2 id="freeze">Freeze: the playground breaker<a class="anchor" href="#freeze" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><strong>What it does.</strong> A guardian&#39;s decision on Sepolia, or a detector that spots a withdrawal over its cap, freezes guarded
 contracts on other chains within seconds. Lifting a freeze is local and timelocked (600 s here).</p>
-<p>You can&#39;t trip the live breaker: only its guardian can. You can use the guarded vault it protects and see the freeze
-from the outside:</p>
+<p>Only the guardian trips the live breaker, but the <strong>playground breaker</strong> is public: anyone trips it (once per 5
+minutes) and anyone lifts it again after its 10-minute timelock. It is its own stack, so it never touches the live ones.</p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> P = DEPLOYMENTS.playground;
+(<span class="k">await</span> breaker.getPlaygroundState(clients, { account: me })).next;   <span class="c">// &quot;trip&quot; | &quot;cooling-down&quot; | &quot;request-unfreeze&quot; | ...</span>
+breaker.preparePlaygroundTrip(P.sepolia.tripper, <span class="s">&quot;trying it&quot;</span>);       <span class="c">// Sepolia: freezes the playground vault on Base</span>
+breaker.preparePlaygroundUnfreeze(P.baseSepolia.guardian, <span class="s">&quot;request&quot;</span>); <span class="c">// Base: starts the timelock</span>
+breaker.preparePlaygroundUnfreeze(P.baseSepolia.guardian, <span class="s">&quot;execute&quot;</span>); <span class="c">// Base: lifts it, after 600 s</span></code></pre></div>
+<p>MCP: <code>playground_get</code>, <code>playground_prepare_trip</code>, <code>playground_prepare_unfreeze</code>. The live decision breaker&#39;s vault can
+still be used from the outside:</p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">import</span> { breaker } <span class="k">from</span> <span class="s">&quot;@wrackline/sdk&quot;</span>;
 <span class="k">const</span> vault = DEPLOYMENTS.breaker.baseSepolia.vault;
 <span class="k">const</span> [approve, deposit] = breaker.prepareGuardedDeposit(vault, L.baseSepolia.testUsd, 1_000_000n);
@@ -130,6 +139,11 @@ plan.transactions;  <span class="c">// [approve, deposit, register] if your free
 <p>Only the clearer closes an epoch, except that anyone may close one that has been open for the vault&#39;s settlement
 timeout (1 hour), so your collateral is never stuck. <code>clearing.getEpochObligations</code> lists an epoch&#39;s debts and <code>clearing.getEngineEpoch</code>
 shows whether it cleared. MCP: <code>clearing_prepare_register</code>, and <code>clearing_get_epoch</code> for the whole epoch in one call.</p>
+<h2 id="app">In the app<a class="anchor" href="#app" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The <a href="../../app/index.html#/home">app</a> does each of these without code. <strong>Home</strong> checks your setup and mints tUSD on either chain in one
+click. <strong>Create a payout</strong> takes three steps, then shows the payout&#39;s story live (locked, the trigger, the proof on
+Base, paid) with a <strong>Make it happen</strong> panel where you settle the bill or end the job yourself. <strong>Freeze</strong> starts with
+the playground breaker, and <strong>Net</strong> lets you add a debt you owe and close the round.</p>
 <h2 id="check">Check it worked<a class="anchor" href="#check" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
 <li><code>monitorAll(clients)</code> reads every component&#39;s health (<a href="quickstart.html#read">Quickstart</a>).</li>
@@ -141,7 +155,7 @@ shows whether it cleared. MCP: <code>clearing_prepare_register</code>, and <code
     <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/get-started/try-it.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts">packages/sdk/src/testusd.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts">packages/sdk/src/settlement.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts">packages/sdk/src/saga.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts">packages/sdk/src/wrackline.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/ORIGINS.md">docs/ORIGINS.md</a> · <a href="try-it.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="quickstart.html"><span class="micro muted">Previous</span><b>Quickstart</b></a><a class="card lift pn-next" href="run-it-yourself.html"><span class="micro muted">Next</span><b>Run it yourself</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#needs">What you need</a></li><li class="d2"><a href="#settlement">A payout that waits for a settlement</a></li><li class="d2"><a href="#saga">A payout that waits for a saga&#39;s outcome</a></li><li class="d2"><a href="#freeze">Freeze: watch a guarded vault</a></li><li class="d2"><a href="#net">Net: register a debt</a></li><li class="d2"><a href="#check">Check it worked</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#needs">What you need</a></li><li class="d2"><a href="#settlement">A payout that waits for a settlement</a></li><li class="d2"><a href="#saga">A payout that waits for a saga&#39;s outcome</a></li><li class="d2"><a href="#freeze">Freeze: the playground breaker</a></li><li class="d2"><a href="#net">Net: register a debt</a></li><li class="d2"><a href="#app">In the app</a></li><li class="d2"><a href="#check">Check it worked</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">
@@ -169,7 +183,7 @@ shows whether it cleared. MCP: <code>clearing_prepare_register</code>, and <code
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

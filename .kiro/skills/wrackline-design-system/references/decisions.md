@@ -11,11 +11,22 @@ Status values:
 - **default:** proposed and not objected to.
 - **open:** waiting for an answer.
 
+## 2026-12-05, afternoon (the app plan approved and built; O-01; the playground)
+
+| # | Decision | Status | Notes |
+|---|---|---|---|
+| P9 | The app plan (`app-plan.md`) is approved and built: Home (setup checklist, three uses, live network), Payouts (Create a payout in three steps, then the live timeline and Make it happen; My payouts), Freeze (playground first), Net (add a debt, close the round), Proofs, Help. P8's UI freeze is lifted for the app. | approved | "Yes to all 1-3" |
+| P10 | Fix audit O-01 before the UI work: the settlement id binds the creditor and token; release stack v2 redeployed. The bill form asks for a creditor (default: a demo account) and a bill amount, which becomes the payout's `minOriginAmount`. | approved | Same reply |
+| P11 | A public playground breaker, its own stack: anyone trips one scope (300 s cooldown) and anyone unfreezes it after the 600 s timelock. The Freeze page opens with it. | approved | Same reply |
+| A43 | One timeline component for every story (payouts, the playground): done, current (pulsing ring, still under reduced motion), to come, skipped. The waiting leg is dashed. | default | Reused from the Stepper's idea, with words under each step |
+| A44 | Writes that need tUSD mint the shortfall as their first step (TestUSD's open mint, to the connected account only, at most 10,000), so a new visitor never hits a dead end. | default | The review says so in plain words |
+| A45 | Plain words in primary text: payout, trigger, bill, job, proof, release, take it back. Ids, topics and calldata only inside "Details". | default | The Help page holds the glossary |
+
 ## 2026-12-05 (themes, the app shell, wallets, native origins, and the UI freeze)
 
 | # | Decision | Status | Notes |
 |---|---|---|---|
-| P8 | The UI is frozen until the owner approves the app plan (`app-plan.md`). Backend, contract and docs work continue. | directed | "finish every backend or contract level work, don't touch the UI and only propose a plan for what the UI should behave" |
+| P8 | The UI is frozen until the owner approves the app plan (`app-plan.md`). Backend, contract and docs work continue. | directed (lifted by P9) | "finish every backend or contract level work, don't touch the UI and only propose a plan for what the UI should behave" |
 | L3 | Later: remove every "not independently audited" mention and every "moodboard" reference from the official site UI. | directed (deferred) | "remove any reference of not independently audited + moodboard references from the official website UI. not now though" |
 | L4 | Later: fix "Why it's different". "No keys, anywhere" is false (users, guardian, clearer and owners hold keys); say "no key on any server". The board heading's "Five watchers" should be four. | directed (deferred) | The owner flagged the section as erroneous and asked "api, SDK, etc can't sign?" They can't, by design: they build unsigned transactions. |
 | L5 | Later: the Run E story's copy column ("A watcher on the coast") should use more of its card. | directed (deferred) | "using too little space in that section/card" |
@@ -140,7 +151,5 @@ they are `default` until the user says otherwise.
   panel).
 - **Hero scene:** waiting for feedback on mood, colour, camera angle and pin density.
 - **App adoption:** when to restyle `apps/web` to this system.
-- **The app plan** (`app-plan.md`): waiting for the owner. Inside it, two calls: a public playground breaker so
-  visitors can try a freeze, and whether to fix audit O-01 (a release-stack redeploy) before the UI work.
 - **About this app:** proposed for removal (its notes move to the connect step and a Help page).
 - **WalletConnect:** needs the owner's Reown project id.

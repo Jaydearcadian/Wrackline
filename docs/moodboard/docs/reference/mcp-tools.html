@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>MCP tools · Wrackline docs</title>
-<meta name="description" content="All 37 tool definitions of @wrackline/mcp, with their inputs." />
+<meta name="description" content="All 40 tool definitions of @wrackline/mcp, with their inputs." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
 <!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
@@ -62,10 +62,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
   <main id="content" class="doc" tabindex="-1">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Reference</li><li><span aria-current="page">MCP tools</span></li></ol></nav>
     <article class="prose">
-      <header class="doc-head"><h1><span class="g">Reference</span>MCP tools</h1><p class="lead">All 37 tool definitions of @wrackline/mcp, with their inputs.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#wrackline_get_deployments">wrackline_get_deployments</a></li><li class="d2"><a href="#wrackline_diagnose_watch">wrackline_diagnose_watch</a></li><li class="d2"><a href="#wrackline_get_watch_state">wrackline_get_watch_state</a></li><li class="d2"><a href="#wrackline_get_gate_state">wrackline_get_gate_state</a></li><li class="d2"><a href="#wrackline_get_commitment">wrackline_get_commitment</a></li><li class="d2"><a href="#wrackline_verify_run">wrackline_verify_run</a></li><li class="d2"><a href="#wrackline_find_receipts">wrackline_find_receipts</a></li><li class="d2"><a href="#saga_get">saga_get</a></li><li class="d2"><a href="#settlement_get_obligation">settlement_get_obligation</a></li><li class="d2"><a href="#testusd_prepare_mint">testusd_prepare_mint</a></li><li class="d2"><a href="#settlement_prepare_settle">settlement_prepare_settle</a></li><li class="d2"><a href="#saga_prepare_open">saga_prepare_open</a></li><li class="d2"><a href="#saga_prepare_end">saga_prepare_end</a></li><li class="d2"><a href="#wrackline_simulate_transaction">wrackline_simulate_transaction</a></li><li class="d2"><a href="#wrackline_get_transaction">wrackline_get_transaction</a></li><li class="d2"><a href="#wrackline_send_signed_transaction">wrackline_send_signed_transaction</a></li><li class="d2"><a href="#wrackline_monitor">wrackline_monitor</a></li><li class="d2"><a href="#breaker_diagnose">breaker_diagnose</a></li><li class="d2"><a href="#breaker_get_scope">breaker_get_scope</a></li><li class="d2"><a href="#breaker_get_vault">breaker_get_vault</a></li><li class="d2"><a href="#breaker_prepare_trip">breaker_prepare_trip</a></li><li class="d2"><a href="#breaker_prepare_unfreeze">breaker_prepare_unfreeze</a></li><li class="d2"><a href="#breaker_prepare_rearm">breaker_prepare_rearm</a></li><li class="d2"><a href="#breaker_prepare_handover">breaker_prepare_handover</a></li><li class="d2"><a href="#clearing_diagnose">clearing_diagnose</a></li><li class="d2"><a href="#clearing_get_epoch">clearing_get_epoch</a></li><li class="d2"><a href="#clearing_preview">clearing_preview</a></li><li class="d2"><a href="#clearing_prepare_register">clearing_prepare_register</a></li><li class="d2"><a href="#clearing_prepare_close">clearing_prepare_close</a></li><li class="d2"><a href="#clearing_prepare_deposit">clearing_prepare_deposit</a></li><li class="d2"><a href="#clearing_prepare_unwind">clearing_prepare_unwind</a></li><li class="d2"><a href="#wrackline_prepare_commit">wrackline_prepare_commit</a></li><li class="d2"><a href="#wrackline_prepare_release">wrackline_prepare_release</a></li><li class="d2"><a href="#wrackline_prepare_reclaim">wrackline_prepare_reclaim</a></li><li class="d2"><a href="#wrackline_prepare_claim">wrackline_prepare_claim</a></li><li class="d2"><a href="#wrackline_prepare_fund_watch">wrackline_prepare_fund_watch</a></li><li class="d2"><a href="#wrackline_prepare_fund_gate">wrackline_prepare_fund_gate</a></li></ul></nav></details>
-      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts" class="ext"><code>packages/mcp/src/tools.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" class="ext"><code>packages/api/openapi.json</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb" class="ext"><code>7b35758</code></a> (devtools-webapp, 2026-12-05).</p>
-<p>37 tool definitions: 18 read, 18 prepare and 1 write. The write tool is not listed unless the operator sets <code>WRACKLINE_ENABLE_WRITE=1</code>. Inputs come from the OpenAPI document, which is generated from the same strict schemas the tools validate with: an unknown argument is an error.</p>
+      <header class="doc-head"><h1><span class="g">Reference</span>MCP tools</h1><p class="lead">All 40 tool definitions of @wrackline/mcp, with their inputs.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#wrackline_get_deployments">wrackline_get_deployments</a></li><li class="d2"><a href="#wrackline_diagnose_watch">wrackline_diagnose_watch</a></li><li class="d2"><a href="#wrackline_get_watch_state">wrackline_get_watch_state</a></li><li class="d2"><a href="#wrackline_get_gate_state">wrackline_get_gate_state</a></li><li class="d2"><a href="#wrackline_get_commitment">wrackline_get_commitment</a></li><li class="d2"><a href="#wrackline_verify_run">wrackline_verify_run</a></li><li class="d2"><a href="#wrackline_find_receipts">wrackline_find_receipts</a></li><li class="d2"><a href="#saga_get">saga_get</a></li><li class="d2"><a href="#settlement_get_obligation">settlement_get_obligation</a></li><li class="d2"><a href="#testusd_prepare_mint">testusd_prepare_mint</a></li><li class="d2"><a href="#settlement_prepare_settle">settlement_prepare_settle</a></li><li class="d2"><a href="#saga_prepare_open">saga_prepare_open</a></li><li class="d2"><a href="#saga_prepare_end">saga_prepare_end</a></li><li class="d2"><a href="#wrackline_simulate_transaction">wrackline_simulate_transaction</a></li><li class="d2"><a href="#wrackline_get_transaction">wrackline_get_transaction</a></li><li class="d2"><a href="#wrackline_send_signed_transaction">wrackline_send_signed_transaction</a></li><li class="d2"><a href="#wrackline_monitor">wrackline_monitor</a></li><li class="d2"><a href="#breaker_diagnose">breaker_diagnose</a></li><li class="d2"><a href="#breaker_get_scope">breaker_get_scope</a></li><li class="d2"><a href="#breaker_get_vault">breaker_get_vault</a></li><li class="d2"><a href="#playground_get">playground_get</a></li><li class="d2"><a href="#playground_prepare_trip">playground_prepare_trip</a></li><li class="d2"><a href="#playground_prepare_unfreeze">playground_prepare_unfreeze</a></li><li class="d2"><a href="#breaker_prepare_trip">breaker_prepare_trip</a></li><li class="d2"><a href="#breaker_prepare_unfreeze">breaker_prepare_unfreeze</a></li><li class="d2"><a href="#breaker_prepare_rearm">breaker_prepare_rearm</a></li><li class="d2"><a href="#breaker_prepare_handover">breaker_prepare_handover</a></li><li class="d2"><a href="#clearing_diagnose">clearing_diagnose</a></li><li class="d2"><a href="#clearing_get_epoch">clearing_get_epoch</a></li><li class="d2"><a href="#clearing_preview">clearing_preview</a></li><li class="d2"><a href="#clearing_prepare_register">clearing_prepare_register</a></li><li class="d2"><a href="#clearing_prepare_close">clearing_prepare_close</a></li><li class="d2"><a href="#clearing_prepare_deposit">clearing_prepare_deposit</a></li><li class="d2"><a href="#clearing_prepare_unwind">clearing_prepare_unwind</a></li><li class="d2"><a href="#wrackline_prepare_commit">wrackline_prepare_commit</a></li><li class="d2"><a href="#wrackline_prepare_release">wrackline_prepare_release</a></li><li class="d2"><a href="#wrackline_prepare_reclaim">wrackline_prepare_reclaim</a></li><li class="d2"><a href="#wrackline_prepare_claim">wrackline_prepare_claim</a></li><li class="d2"><a href="#wrackline_prepare_fund_watch">wrackline_prepare_fund_watch</a></li><li class="d2"><a href="#wrackline_prepare_fund_gate">wrackline_prepare_fund_gate</a></li></ul></nav></details>
+      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts" class="ext"><code>packages/mcp/src/tools.ts</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" class="ext"><code>packages/api/openapi.json</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a" class="ext"><code>623e692</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>40 tool definitions: 19 read, 20 prepare and 1 write. The write tool is not listed unless the operator sets <code>WRACKLINE_ENABLE_WRITE=1</code>. Inputs come from the OpenAPI document, which is generated from the same strict schemas the tools validate with: an unknown argument is an error.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -173,6 +173,21 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <td><a href="#breaker_get_vault"><code>breaker_get_vault</code></a></td>
 <td>Read</td>
 <td><a href="api-routes.html#get-v1-breaker-vault"><code>GET /v1/breaker/vault</code></a></td>
+</tr>
+<tr>
+<td><a href="#playground_get"><code>playground_get</code></a></td>
+<td>Read</td>
+<td><a href="api-routes.html#get-v1-playground"><code>GET /v1/playground</code></a></td>
+</tr>
+<tr>
+<td><a href="#playground_prepare_trip"><code>playground_prepare_trip</code></a></td>
+<td>Prepare (unsigned)</td>
+<td><a href="api-routes.html#post-v1-playground-prepare-trip"><code>POST /v1/playground/prepare/trip</code></a></td>
+</tr>
+<tr>
+<td><a href="#playground_prepare_unfreeze"><code>playground_prepare_unfreeze</code></a></td>
+<td>Prepare (unsigned)</td>
+<td><a href="api-routes.html#post-v1-playground-prepare-unfreeze"><code>POST /v1/playground/prepare/unfreeze</code></a></td>
 </tr>
 <tr>
 <td><a href="#breaker_prepare_trip"><code>breaker_prepare_trip</code></a></td>
@@ -333,7 +348,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </div>
 <h2 id="wrackline_get_commitment">wrackline_get_commitment<a class="anchor" href="#wrackline_get_commitment" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><code>read</code> · <strong>Read a commitment</strong></p>
-<p>Read one commitment on a gate. Identify it by <code>commitmentId</code>, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event&#39;s topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. <code>origin</code>, <code>label</code> and <code>party</code> (the debtor or agent) derive the key the way the desk does. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN&#39;s clock.</p>
+<p>Read one commitment on a gate. Identify it by <code>commitmentId</code>, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event&#39;s topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. <code>origin</code>, <code>label</code> and <code>party</code> (the debtor or agent) derive the key the way the desk does; a settlement key also needs <code>creditor</code> (and <code>token</code>, default TestUSD on Sepolia), because the obligation id binds both. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN&#39;s clock.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -402,6 +417,18 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <td>address</td>
 <td>no</td>
 <td>The debtor (settlement) or agent (saga) that settles or ends it.</td>
+</tr>
+<tr>
+<td><code>creditor</code></td>
+<td>address</td>
+<td>no</td>
+<td>Settlement only: who the debtor pays. Part of the obligation id.</td>
+</tr>
+<tr>
+<td><code>token</code></td>
+<td>address</td>
+<td>no</td>
+<td>Settlement only: the token the debtor pays in. Default: TestUSD on Sepolia.</td>
 </tr>
 </tbody></table>
 </div>
@@ -545,7 +572,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </div>
 <h2 id="settlement_get_obligation">settlement_get_obligation<a class="anchor" href="#settlement_get_obligation" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><code>read</code> · <strong>Read an obligation on the SettlementDesk</strong></p>
-<p>Read whether an obligation on Wrackline&#39;s SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label and debtor (ids are derived from the debtor, so only that debtor can settle it).</p>
+<p>Read whether an obligation on Wrackline&#39;s SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label, debtor and creditor (and token, default TestUSD): the id binds all four, so only that debtor, paying that creditor in that token, can settle it.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -575,6 +602,18 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </tr>
 <tr>
 <td><code>debtor</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>creditor</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>token</code></td>
 <td>address</td>
 <td>no</td>
 <td></td>
@@ -621,7 +660,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </div>
 <h2 id="settlement_prepare_settle">settlement_prepare_settle<a class="anchor" href="#settlement_prepare_settle" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><code>prepare</code> · <strong>Prepare an unsigned settlement (approve + settle)</strong></p>
-<p>Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline&#39;s SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch&#39;s callback lands, someone sends the release). Sign both from <code>debtor</code>: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.</p>
+<p>Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline&#39;s SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, creditor, token, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch&#39;s callback lands, someone sends the release). Sign both from <code>debtor</code>: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -969,6 +1008,66 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <td>address</td>
 <td>no</td>
 <td></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="playground_get">playground_get<a class="anchor" href="#playground_get" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>read</code> · <strong>Read the public playground breaker</strong></p>
+<p>Read the PUBLIC playground breaker, a separate stack anyone can use to try a freeze: whether its scope is frozen and since when, whether an unfreeze is pending and when it can run, when the next trip is allowed (300 s cooldown), how many trips it has had, and optionally an account&#39;s balance in its vault. <code>next</code> says what a visitor can do now: trip, cooling-down, request-unfreeze, wait-for-timelock or unfreeze. Times are the chains&#39; clocks (nowBase, nowSepolia).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>account</code></td>
+<td>address</td>
+<td>no</td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="playground_prepare_trip">playground_prepare_trip<a class="anchor" href="#playground_prepare_trip" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>prepare</code> · <strong>Prepare an unsigned playground trip</strong></p>
+<p>Build the UNSIGNED trip of the PUBLIC playground breaker (Sepolia). Anyone may send it, at most once per 300 s. Reactive Network carries it to Base Sepolia within seconds and freezes the playground vault only: never another scope, never GLOBAL. Anyone may unfreeze it afterwards with playground_prepare_unfreeze (request, then execute after 600 s).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>reason</code></td>
+<td>string (1–120 chars)</td>
+<td>yes</td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="playground_prepare_unfreeze">playground_prepare_unfreeze<a class="anchor" href="#playground_prepare_unfreeze" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>prepare</code> · <strong>Prepare an unsigned playground unfreeze step</strong></p>
+<p>Build one UNSIGNED unfreeze step of the PUBLIC playground breaker (Base Sepolia). <code>request</code> starts the receiver&#39;s 600 s timelock; <code>execute</code> lifts the freeze once it has run. Anyone may send either. Check playground_get first: <code>next</code> must be request-unfreeze or unfreeze.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>step</code></td>
+<td>&quot;request&quot; \</td>
+<td>&quot;execute&quot;</td>
+<td>yes</td>
 </tr>
 </tbody></table>
 </div>
@@ -1554,10 +1653,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 </div>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts">packages/mcp/src/tools.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json">packages/api/openapi.json</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">7b35758</a>. · <a href="mcp-tools.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/mcp/src/tools.ts">packages/mcp/src/tools.ts</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json">packages/api/openapi.json</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">623e692</a>. · <a href="mcp-tools.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="sdk/types-errors.html"><span class="micro muted">Previous</span><b>Types, errors and limits</b></a><a class="card lift pn-next" href="api-routes.html"><span class="micro muted">Next</span><b>API routes</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#wrackline_get_deployments">wrackline_get_deployments</a></li><li class="d2"><a href="#wrackline_diagnose_watch">wrackline_diagnose_watch</a></li><li class="d2"><a href="#wrackline_get_watch_state">wrackline_get_watch_state</a></li><li class="d2"><a href="#wrackline_get_gate_state">wrackline_get_gate_state</a></li><li class="d2"><a href="#wrackline_get_commitment">wrackline_get_commitment</a></li><li class="d2"><a href="#wrackline_verify_run">wrackline_verify_run</a></li><li class="d2"><a href="#wrackline_find_receipts">wrackline_find_receipts</a></li><li class="d2"><a href="#saga_get">saga_get</a></li><li class="d2"><a href="#settlement_get_obligation">settlement_get_obligation</a></li><li class="d2"><a href="#testusd_prepare_mint">testusd_prepare_mint</a></li><li class="d2"><a href="#settlement_prepare_settle">settlement_prepare_settle</a></li><li class="d2"><a href="#saga_prepare_open">saga_prepare_open</a></li><li class="d2"><a href="#saga_prepare_end">saga_prepare_end</a></li><li class="d2"><a href="#wrackline_simulate_transaction">wrackline_simulate_transaction</a></li><li class="d2"><a href="#wrackline_get_transaction">wrackline_get_transaction</a></li><li class="d2"><a href="#wrackline_send_signed_transaction">wrackline_send_signed_transaction</a></li><li class="d2"><a href="#wrackline_monitor">wrackline_monitor</a></li><li class="d2"><a href="#breaker_diagnose">breaker_diagnose</a></li><li class="d2"><a href="#breaker_get_scope">breaker_get_scope</a></li><li class="d2"><a href="#breaker_get_vault">breaker_get_vault</a></li><li class="d2"><a href="#breaker_prepare_trip">breaker_prepare_trip</a></li><li class="d2"><a href="#breaker_prepare_unfreeze">breaker_prepare_unfreeze</a></li><li class="d2"><a href="#breaker_prepare_rearm">breaker_prepare_rearm</a></li><li class="d2"><a href="#breaker_prepare_handover">breaker_prepare_handover</a></li><li class="d2"><a href="#clearing_diagnose">clearing_diagnose</a></li><li class="d2"><a href="#clearing_get_epoch">clearing_get_epoch</a></li><li class="d2"><a href="#clearing_preview">clearing_preview</a></li><li class="d2"><a href="#clearing_prepare_register">clearing_prepare_register</a></li><li class="d2"><a href="#clearing_prepare_close">clearing_prepare_close</a></li><li class="d2"><a href="#clearing_prepare_deposit">clearing_prepare_deposit</a></li><li class="d2"><a href="#clearing_prepare_unwind">clearing_prepare_unwind</a></li><li class="d2"><a href="#wrackline_prepare_commit">wrackline_prepare_commit</a></li><li class="d2"><a href="#wrackline_prepare_release">wrackline_prepare_release</a></li><li class="d2"><a href="#wrackline_prepare_reclaim">wrackline_prepare_reclaim</a></li><li class="d2"><a href="#wrackline_prepare_claim">wrackline_prepare_claim</a></li><li class="d2"><a href="#wrackline_prepare_fund_watch">wrackline_prepare_fund_watch</a></li><li class="d2"><a href="#wrackline_prepare_fund_gate">wrackline_prepare_fund_gate</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#wrackline_get_deployments">wrackline_get_deployments</a></li><li class="d2"><a href="#wrackline_diagnose_watch">wrackline_diagnose_watch</a></li><li class="d2"><a href="#wrackline_get_watch_state">wrackline_get_watch_state</a></li><li class="d2"><a href="#wrackline_get_gate_state">wrackline_get_gate_state</a></li><li class="d2"><a href="#wrackline_get_commitment">wrackline_get_commitment</a></li><li class="d2"><a href="#wrackline_verify_run">wrackline_verify_run</a></li><li class="d2"><a href="#wrackline_find_receipts">wrackline_find_receipts</a></li><li class="d2"><a href="#saga_get">saga_get</a></li><li class="d2"><a href="#settlement_get_obligation">settlement_get_obligation</a></li><li class="d2"><a href="#testusd_prepare_mint">testusd_prepare_mint</a></li><li class="d2"><a href="#settlement_prepare_settle">settlement_prepare_settle</a></li><li class="d2"><a href="#saga_prepare_open">saga_prepare_open</a></li><li class="d2"><a href="#saga_prepare_end">saga_prepare_end</a></li><li class="d2"><a href="#wrackline_simulate_transaction">wrackline_simulate_transaction</a></li><li class="d2"><a href="#wrackline_get_transaction">wrackline_get_transaction</a></li><li class="d2"><a href="#wrackline_send_signed_transaction">wrackline_send_signed_transaction</a></li><li class="d2"><a href="#wrackline_monitor">wrackline_monitor</a></li><li class="d2"><a href="#breaker_diagnose">breaker_diagnose</a></li><li class="d2"><a href="#breaker_get_scope">breaker_get_scope</a></li><li class="d2"><a href="#breaker_get_vault">breaker_get_vault</a></li><li class="d2"><a href="#playground_get">playground_get</a></li><li class="d2"><a href="#playground_prepare_trip">playground_prepare_trip</a></li><li class="d2"><a href="#playground_prepare_unfreeze">playground_prepare_unfreeze</a></li><li class="d2"><a href="#breaker_prepare_trip">breaker_prepare_trip</a></li><li class="d2"><a href="#breaker_prepare_unfreeze">breaker_prepare_unfreeze</a></li><li class="d2"><a href="#breaker_prepare_rearm">breaker_prepare_rearm</a></li><li class="d2"><a href="#breaker_prepare_handover">breaker_prepare_handover</a></li><li class="d2"><a href="#clearing_diagnose">clearing_diagnose</a></li><li class="d2"><a href="#clearing_get_epoch">clearing_get_epoch</a></li><li class="d2"><a href="#clearing_preview">clearing_preview</a></li><li class="d2"><a href="#clearing_prepare_register">clearing_prepare_register</a></li><li class="d2"><a href="#clearing_prepare_close">clearing_prepare_close</a></li><li class="d2"><a href="#clearing_prepare_deposit">clearing_prepare_deposit</a></li><li class="d2"><a href="#clearing_prepare_unwind">clearing_prepare_unwind</a></li><li class="d2"><a href="#wrackline_prepare_commit">wrackline_prepare_commit</a></li><li class="d2"><a href="#wrackline_prepare_release">wrackline_prepare_release</a></li><li class="d2"><a href="#wrackline_prepare_reclaim">wrackline_prepare_reclaim</a></li><li class="d2"><a href="#wrackline_prepare_claim">wrackline_prepare_claim</a></li><li class="d2"><a href="#wrackline_prepare_fund_watch">wrackline_prepare_fund_watch</a></li><li class="d2"><a href="#wrackline_prepare_fund_gate">wrackline_prepare_fund_gate</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">
@@ -1585,7 +1684,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

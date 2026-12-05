@@ -24,23 +24,24 @@ three of their events:
 ## Ids {#ids}
 
 ```
-obligationId = keccak256(abi.encode(chainId, desk, debtor, label))   // SettlementDesk.obligationIdOf(debtor, label)
-sagaId       = keccak256(abi.encode(chainId, desk, agent, label))    // SagaDesk.sagaIdOf(agent, label)
+obligationId = keccak256(abi.encode(chainId, desk, debtor, creditor, token, label))  // obligationIdOf(debtor, creditor, token, label)
+sagaId       = keccak256(abi.encode(chainId, desk, agent, label))                    // sagaIdOf(agent, label)
 ```
 
-The desk computes the id from `msg.sender`. Only the debtor can emit a `SettlementExecuted` for its obligation, and only
+The desk computes the id from `msg.sender` and the settlement's creditor and token. Only the debtor can emit a
+`SettlementExecuted` for its obligation, and only by paying that creditor in that token. Only
 the agent can open the saga that later emits `SagaRecovered` or `SagaRolledBack`. Nobody can emit an event for someone
 else's obligation or saga, so nobody can release a payout committed to it.
 
 A sponsor uses the id as the `KEY` of a gate commitment. Compute it before the event with `obligationIdOf` or
 `sagaIdOf`, on the desk or in the SDK ([Origins and TestUSD](page:reference/sdk/origins)).
 
-**What the binding does not cover.** It stops strangers, not the bound party. The desk accepts any token and any
-creditor except the debtor, and the id covers neither, so a debtor can settle with a worthless token paid to its own
-second account and still release the payouts committed to its obligation. The `minOriginAmount` floor is then met in
-that token's units. This is audit O-01, open. The proposed fix derives the id from
-`(chainId, desk, debtor, creditor, token, label)`, which needs a new desk, watch and gate. Likewise a saga's agent alone
-decides its outcome (O-02, by design).
+**Why the creditor and token are in the id (audit O-01, fixed).** The first native desk derived the id from the
+debtor and the label only, and accepted any token, so a debtor could settle in a worthless token, paid to its own
+second account, and still release the payouts committed to its obligation. Release stack v2 binds both: such a
+settlement now carries another id. Run [fake-settlement-f1](page:evidence/native#v2) sent one on-chain; the gate
+recorded its proof and refused the release with `WrongKey`. A saga's agent still decides its outcome alone (O-02, by
+design).
 
 Both saga events carry the same `sagaId`. A commitment that should pay on one outcome only names that event's topic0 as
 its `requiredTopic0`. With 0, either outcome releases it.
@@ -53,7 +54,7 @@ Ethereum Sepolia. A debtor settles an obligation by paying its creditor through 
   `SettlementExecuted(obligationId, debtor, creditor, token, amount)`. The sender must have approved the desk first.
 - Each obligation id settles once (`AlreadySettled`). A zero amount, a zero or self creditor, or a token without code
   reverts `InvalidSettlement`. Fee-on-transfer tokens revert `TransferFailed`.
-- Views: `obligationIdOf(debtor, label)`, `settledAt(obligationId)`, `settlements`.
+- Views: `obligationIdOf(debtor, creditor, token, label)`, `settledAt(obligationId)`, `settlements`.
 
 <!-- gen:abi settlementDeskAbi -->
 

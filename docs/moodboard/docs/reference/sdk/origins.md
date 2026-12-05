@@ -4,13 +4,13 @@
 
 The `settlement` and `saga` namespaces, or the subpaths `@wrackline/sdk/settlement` and `@wrackline/sdk/saga`. The TestUSD faucet and balance helpers are exported at the root.
 
-21 documented exports. Generated from [`packages/sdk/src/settlement.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts), [`packages/sdk/src/saga.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts), [`packages/sdk/src/testusd.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+21 documented exports. Generated from [`packages/sdk/src/settlement.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts), [`packages/sdk/src/saga.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/saga.ts), [`packages/sdk/src/testusd.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/testusd.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
 ## settlement.ts
 
 ### labelBytes
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L15)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L16)
 
 ```ts
 function labelBytes(label: string): Hex
@@ -20,17 +20,19 @@ A label as the contracts take it: UTF-8, at most 31 bytes, right-padded to bytes
 
 ### obligationIdOf
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L22)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L27)
 
 ```ts
-function obligationIdOf(p: { desk: Address; debtor: Address; label: string; chainId?: number }): Hex
+function obligationIdOf(p: { desk: Address; debtor: Address; creditor: Address; token: Address; label: string; chainId?: number }): Hex
 ```
 
-`SettlementDesk.obligationIdOf(debtor, label)`: keccak256(abi.encode(chainId, desk, debtor, label)).
+`SettlementDesk.obligationIdOf(debtor, creditor, token, label)`:
+keccak256(abi.encode(chainId, desk, debtor, creditor, token, label)). The id a payout is keyed on names who pays whom,
+in which token; a settlement to another creditor or in another token carries another id and releases nothing.
 
 ### getObligation
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L32)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L38)
 
 ```ts
 async function getObligation(clients: Clients, desk: Address, obligationId: Hex): Promise<{ obligationId: Hex; settled: boolean; settledAt: bigint }>
@@ -40,7 +42,7 @@ Whether an obligation is settled, read from the desk. `settledAt` is unix second
 
 ### prepareApproveSettlement
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L47)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L53)
 
 ```ts
 function prepareApproveSettlement(token: Address, desk: Address, amount: bigint): PreparedTx
@@ -50,14 +52,14 @@ An unsigned `TestUSD.approve(desk, amount)` on Ethereum Sepolia: the debtor lets
 
 ### prepareSettle
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L56)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/settlement.ts#L62)
 
 ```ts
 function prepareSettle(desk: Address, p: { label: string; creditor: Address; token: Address; amount: bigint }): PreparedTx
 ```
 
 An unsigned `settle(label, creditor, token, amount)`: pay the creditor and emit `SettlementExecuted` under the
-sender's obligation id `obligationIdOf(sender, label)`. Each obligation settles once.
+sender's obligation id `obligationIdOf({ debtor: sender, creditor, token, label })`. Each obligation settles once.
 
 ## saga.ts
 

@@ -64,7 +64,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Learn</span>Limits</h1><p class="lead">What Wrackline does not guarantee. All nine limits, word for word from the SDK, then what each means in practice.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#list">The 9 limits, word for word</a></li><li class="d2"><a href="#practice">What each means in practice</a></li><li class="d2"><a href="#other-uses">Limits of the other two uses</a></li></ul></nav></details>
-      <p>These come from <code>LIMITS</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts" class="ext"><code>packages/sdk/src/limits.ts</code></a> at 7b35758. The SDK
+      <p>These come from <code>LIMITS</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts" class="ext"><code>packages/sdk/src/limits.ts</code></a> at 623e692. The SDK
 exports them, every MCP tool result and every API response carries them, and <code>GET /v1/limits</code> lists them. Each is
 observed or enforced, not hypothetical. Repeat them in your own product.</p>
 <h2 id="list">The 9 limits, word for word<a class="anchor" href="#list" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -141,8 +141,8 @@ observed or enforced, not hypothetical. Repeat them in your own product.</p>
 <li><strong>Freeze contains; it does not prevent.</strong> An exploit finished in one transaction is over before any message arrives.
 Detection trusts whoever can emit its metric, and its latch leaves a gap until the owner re-arms.
 <a href="freeze.html#limits">How freeze works</a>.</li>
-<li><strong>A release trusts the party that produces its event.</strong> A settlement&#39;s debtor can settle in a token of its own,
-paid to itself (audit O-01, open), and a saga&#39;s agent alone picks the outcome.
+<li><strong>A release trusts the party that produces its event.</strong> A settlement&#39;s debtor decides when, or whether, to settle (its
+id binds the creditor and token, so it can&#39;t fake one: audit O-01, fixed), and a saga&#39;s agent alone picks the outcome.
 <a href="../reference/contracts/origins.html#ids">Origins</a>.</li>
 <li><strong>Net can&#39;t see a debt nobody registers</strong>, and epoch griefing (audit R-02) is still open.
 <a href="net.html#griefing">How net works</a>.</li>
@@ -180,7 +180,7 @@ paid to itself (audit O-01, open), and a saga&#39;s agent alone picks the outcom
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

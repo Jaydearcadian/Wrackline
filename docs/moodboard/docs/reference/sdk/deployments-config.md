@@ -4,7 +4,7 @@
 
 Exported at the root.
 
-12 documented exports. Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts), [`packages/sdk/src/config.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts), [`packages/sdk/src/targets.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+12 documented exports. Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts), [`packages/sdk/src/config.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts), [`packages/sdk/src/targets.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/targets.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
 ## deployments.ts
 
@@ -22,7 +22,7 @@ has had an independent audit. Earlier deployments are in [`RETIRED_DEPLOYMENTS`]
 
 ### Deployments
 
-`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L84)
+`type` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L101)
 
 ```ts
 type Deployments = typeof DEPLOYMENTS
@@ -32,7 +32,7 @@ The exact type of the recorded deployment. For your own deployment use the wider
 
 ### DELIVER_CALLBACK_SELECTOR
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L87)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L104)
 
 ```ts
 const DELIVER_CALLBACK_SELECTOR = "0x8d1f0fa1"
@@ -42,7 +42,7 @@ Selector of the callback proxy's delivery entry point, `deliverCallback(uint8,by
 
 ### RETIRED_DEPLOYMENTS
 
-`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L94)
+`const` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts#L112)
 
 ```ts
 const RETIRED_DEPLOYMENTS = …
@@ -50,7 +50,8 @@ const RETIRED_DEPLOYMENTS = …
 
 Earlier deployments, kept so the evidence of earlier runs stays checkable on an explorer. **Do not use them with this
 SDK**: their ABIs differ, and they carry the bugs listed in docs/AUDIT.md (`preAudit`) or used earlier origin
-contracts and token (`postAudit`, 2026-12-04, before Wrackline's own SettlementDesk, SagaDesk and TestUSD).
+contracts and token (`postAudit`, 2026-12-04, before Wrackline's own SettlementDesk, SagaDesk and TestUSD), or used the
+SettlementDesk whose ids did not bind the creditor and token (`nativeV1`, audit O-01).
 
 ## config.ts
 
@@ -81,13 +82,14 @@ Sepolia and your reactive contracts on Lasna.
 | `live?: { independent?: boolean; sepolia?: { testUsd?: Address; settlementDesk?: Address }; baseSepolia?: { testUsd?: Address; sagaDesk?: Address; gate?: Address }; lasna?: { watch?: Address }; }` | A Wrackline release stack and the origin contracts it watches. |
 | `failureDemo?: { baseSepolia: { gate: Address }; lasna: { watch: Address } }` | A second Wrackline release stack, checked by `monitorAll` and allowlisted by the relay when present. The recorded deployment has none since the post-audit redeploy (the pre-audit failure-demonstration stack is in `RETIRED_DEPLOYMENTS`). |
 | `breaker?: { sepolia: { controller: Address }; lasna: { watch: Address }; baseSepolia: { receiver: Address; vault: Address }; scope: Hex }` | A decision-triggered circuit breaker. |
+| `playground?: { sepolia: { controller: Address; tripper: Address }; lasna: { watch: Address }; baseSepolia: { receiver: Address; vault: Address; guardian: Address }; scope: Hex; cooldownSeconds: number }` | The public playground breaker (anyone trips its one scope, with a cooldown, and anyone unfreezes it). |
 | `detection?: { sepolia: { metricEmitter: Address }; lasna: { watch: Address }; baseSepolia: { receiver: Address; vault: Address }; scope: Hex }` | A detection-triggered circuit breaker. |
 | `clearing?: { baseSepolia: { ledger: Address; vault: Address }; lasna: { engine: Address }; ledgerDeployedAtBlock?: bigint }` | A clearing stack. `ledgerDeployedAtBlock` bounds log walks. |
 | `callbackGasLimit?: number` | The callback gas limit the watch requests. |
 
 ### DeploymentOptions
 
-`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L55)
+`interface` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L57)
 
 ```ts
 interface DeploymentOptions
@@ -101,7 +103,7 @@ The option every deployment-aware SDK function accepts. Omit it to use [`DEPLOYM
 
 ### resolveDeployment
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L61)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L63)
 
 ```ts
 function resolveDeployment(opts?: DeploymentOptions): Deployment
@@ -111,7 +113,7 @@ The deployment to use: the caller's, or the recorded default.
 
 ### defineDeployment
 
-`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L94)
+`function` · [Source](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/config.ts#L96)
 
 ```ts
 function defineDeployment<T extends Deployment>(d: T): Readonly<T>

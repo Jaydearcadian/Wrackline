@@ -2,7 +2,7 @@
 
 > What Wrackline does not guarantee. All nine limits, word for word from the SDK, then what each means in practice.
 
-These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 7b35758. The SDK
+These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 623e692. The SDK
 exports them, every MCP tool result and every API response carries them, and `GET /v1/limits` lists them. Each is
 observed or enforced, not hypothetical. Repeat them in your own product.
 
@@ -39,8 +39,8 @@ The list above is the SDK's. The breaker and clearing pages add their own, state
 - **Freeze contains; it does not prevent.** An exploit finished in one transaction is over before any message arrives.
   Detection trusts whoever can emit its metric, and its latch leaves a gap until the owner re-arms.
   [How freeze works](freeze.md#limits).
-- **A release trusts the party that produces its event.** A settlement's debtor can settle in a token of its own,
-  paid to itself (audit O-01, open), and a saga's agent alone picks the outcome.
+- **A release trusts the party that produces its event.** A settlement's debtor decides when, or whether, to settle (its
+  id binds the creditor and token, so it can't fake one: audit O-01, fixed), and a saga's agent alone picks the outcome.
   [Origins](../reference/contracts/origins.md#ids).
 - **Net can't see a debt nobody registers**, and epoch griefing (audit R-02) is still open.
   [How net works](net.md#griefing).

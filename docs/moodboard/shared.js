@@ -33,7 +33,7 @@ export const SYSTEM = "0x8888888888888888888888888888888888888888";
 /** The four watchers the board reads (native deployment, 2026-12-05). `addr` is the reactive contract on Lasna;
  *  `vault` is its guarded vault on Base Sepolia. Earlier deployments are retired (docs/EVIDENCE.md). */
 export const WATCHERS = [
-  { id: "live", name: "Wrackline (live)", addr: "0x6E6497DAd942B340807803B5a051812c79116187" },
+  { id: "live", name: "Wrackline (live)", addr: "0x1D784B10677e87E3E934a3aa688E86fB536c382d" },
   { id: "decision", name: "Breaker, decision", addr: "0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6", vault: "0xBB546d8626549c93977a046543596835fe311e31" },
   { id: "detection", name: "Breaker, detection", addr: "0xe5327f254394a0BDC40C3E29490387b3549A1Fc4", vault: "0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d" },
   { id: "clearing", name: "Clearing engine", addr: "0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8" },

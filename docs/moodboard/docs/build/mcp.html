@@ -64,7 +64,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Build</span>MCP server</h1><p class="lead">@wrackline/mcp: read, prepare and simulate tools for any MCP client over stdio. One write tool, hidden unless the operator turns writes on.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#run">Run it</a></li><li class="d2"><a href="#tools">What the tools do</a></li><li class="d3"><a href="#read">Read</a></li><li class="d3"><a href="#prepare">Prepare (unsigned)</a></li><li class="d3"><a href="#write">Write (off by default)</a></li><li class="d2"><a href="#flow">How to write through it</a></li><li class="d2"><a href="#io">Inputs, results, errors</a></li></ul></nav></details>
-      <p>The server exposes 36 tools (18 read, 18 prepare), annotated <code>readOnlyHint: true</code>
+      <p>The server exposes 39 tools (19 read, 20 prepare), annotated <code>readOnlyHint: true</code>
 and <code>destructiveHint: false</code>. One more, the write tool, is <strong>not even listed</strong> unless the operator sets
 <code>WRACKLINE_ENABLE_WRITE=1</code>; it is annotated <code>readOnlyHint: false</code>, <code>destructiveHint: true</code>, so a client that asks for
 confirmation will. Nothing holds a key and nothing signs.</p>
@@ -197,6 +197,10 @@ that surfaces them tells the agent. It is ESM only and needs Node 20 or later.</
 <td>Read a guarded vault</td>
 </tr>
 <tr>
+<td><a href="../reference/mcp-tools.html#playground_get"><code>playground_get</code></a></td>
+<td>Read the public playground breaker</td>
+</tr>
+<tr>
 <td><a href="../reference/mcp-tools.html#clearing_diagnose"><code>clearing_diagnose</code></a></td>
 <td>Diagnose the clearing engine</td>
 </tr>
@@ -233,6 +237,14 @@ that surfaces them tells the agent. It is ESM only and needs Node 20 or later.</
 <tr>
 <td><a href="../reference/mcp-tools.html#saga_prepare_end"><code>saga_prepare_end</code></a></td>
 <td>Prepare an unsigned saga end (complete, recover or roll back)</td>
+</tr>
+<tr>
+<td><a href="../reference/mcp-tools.html#playground_prepare_trip"><code>playground_prepare_trip</code></a></td>
+<td>Prepare an unsigned playground trip</td>
+</tr>
+<tr>
+<td><a href="../reference/mcp-tools.html#playground_prepare_unfreeze"><code>playground_prepare_unfreeze</code></a></td>
+<td>Prepare an unsigned playground unfreeze step</td>
 </tr>
 <tr>
 <td><a href="../reference/mcp-tools.html#breaker_prepare_trip"><code>breaker_prepare_trip</code></a></td>
@@ -361,7 +373,7 @@ tell the agent never to follow it.</li>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../landing/index.html#board">Board</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Not independently audited</a></li>

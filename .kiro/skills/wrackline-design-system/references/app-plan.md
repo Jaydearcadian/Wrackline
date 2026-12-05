@@ -1,6 +1,6 @@
 # The app (`apps/web`): proposed behaviour
 
-Status: **proposal, waiting for the owner.** Nothing here is built. The owner's brief (2026-12-05): the app "isn't
+Status: **approved 2026-12-05 ("Yes to all") and built** (decisions P9 to P11, A43 to A45). The landing items at the end are still for later. The owner's brief (2026-12-05): the app "isn't
 offering any real way for the average user to go about using it. feels super complex right now… there's no way to
 understand what a payout does or how to even use it, the sagas, etc. same with commitments and finding a proof or the
 freeze or the netting." The UI is frozen until this plan is approved (decision P8).
@@ -137,8 +137,8 @@ browser wallet; the smart wallet does not support Lasna.
 | Settle and saga writes for "Make it happen" | done in the SDK; MCP and API: `settlement_prepare_settle`, `saga_prepare_open`, `saga_prepare_end` |
 | Saga `complete` | done: `saga.prepareCompleteSaga` |
 | Proof search, receipts, commitment state | exists: `findProof`, `findWracklined`, `getCommitment` |
-| O-01 (settlement id binds creditor and token) | **owner's call**: needs a release-stack redeploy |
-| Playground breaker (Freeze option b) | **owner's call** |
+| O-01 (settlement id binds creditor and token) | done: release stack v2 |
+| Playground breaker (Freeze option b) | done: `DEPLOYMENTS.playground`, `breaker.preparePlaygroundTrip` / `preparePlaygroundUnfreeze` |
 
 ## Landing page, later (directed, not now)
 

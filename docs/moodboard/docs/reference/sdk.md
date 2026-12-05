@@ -2,7 +2,7 @@
 
 > Every documented export of @wrackline/sdk, grouped by module, from its TSDoc.
 
-Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts), [`packages/sdk/package.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/package.json) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts), [`packages/sdk/package.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/package.json) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
 ## Entry points
 
@@ -21,7 +21,7 @@ Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wr
 | [Evidence and receipts](sdk/evidence.md) | `evidence.ts` | 9 |
 | [Simulate and send](sdk/relay.md) | `relay.ts` | 22 |
 | [Monitoring and funding](sdk/monitor.md) | `monitor.ts`, `reactive.ts` | 7 |
-| [Breaker](sdk/breaker.md) | `breaker.ts` | 30 |
+| [Breaker](sdk/breaker.md) | `breaker.ts` | 34 |
 | [Clearing](sdk/clearing.md) | `clearing.ts` | 36 |
 | [Origins and TestUSD](sdk/origins.md) | `settlement.ts`, `saga.ts`, `testusd.ts` | 21 |
 | [Clients and chains](sdk/clients-chains.md) | `clients.ts`, `chains.ts` | 12 |
@@ -29,4 +29,4 @@ Generated from [`packages/sdk/src/index.ts`](https://github.com/Jaydearcadian/Wr
 | [Events and ids](sdk/events-ids.md) | `events.ts`, `ids.ts` | 9 |
 | [Types, errors and limits](sdk/types-errors.md) | `types.ts`, `prepared.ts`, `errors.ts`, `limits.ts` | 26 |
 
-The `abis` namespace holds 13 ABIs: `wracklineGateAbi`, `wracklineWatchAbi`, `settlementDeskAbi`, `sagaDeskAbi`, `testUsdAbi`, `guardianControllerAbi`, `breakerWatchAbi`, `breakerReceiverAbi`, `freezableVaultAbi`, `detectionWatchAbi`, `obligationLedgerAbi`, `clearingEngineAbi`, `settlementVaultAbi`. Their functions, events and errors are listed per contract under [Contracts](contracts.md).
+The `abis` namespace holds 15 ABIs: `wracklineGateAbi`, `wracklineWatchAbi`, `settlementDeskAbi`, `sagaDeskAbi`, `testUsdAbi`, `guardianControllerAbi`, `breakerWatchAbi`, `breakerReceiverAbi`, `freezableVaultAbi`, `detectionWatchAbi`, `playgroundTripperAbi`, `playgroundGuardianAbi`, `obligationLedgerAbi`, `clearingEngineAbi`, `settlementVaultAbi`. Their functions, events and errors are listed per contract under [Contracts](contracts.md).

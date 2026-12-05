@@ -71,7 +71,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 vault balance; it enforces <code>MIN_AMOUNT &lt;= amount &lt;= 2^128 − 1</code>, <code>MAX_OBLIGATIONS</code> per epoch and <code>MAX_PARTICIPANTS</code>.
 <code>requestClearing()</code> closes the epoch: the clearer, or anyone once <code>openClosableAt()</code> has passed. <code>bindVault(vault)</code> is
 one-shot and deployer-only, and checks <code>vault.LEDGER()</code> and <code>vault.TOKEN()</code>.</p>
-<p>Generated from <code>obligationLedgerAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb" class="ext"><code>7b35758</code></a>.</p>
+<p>Generated from <code>obligationLedgerAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a" class="ext"><code>623e692</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(address token, address clearer, uint256 maxObligationsPerEpoch, uint256 maxParticipants, uint256 minAmount)</code>.</p>
 <p><strong>Functions (19)</strong></p>
 <div class="table-wrap"><table>
@@ -251,7 +251,7 @@ one-shot and deployer-only, and checks <code>vault.LEDGER()</code> and <code>vau
 the announced count is present, in an external self-call (<code>computePayments</code>) under try/catch. A failure marks it
 <code>failed</code>, emits <code>EpochFailed</code>, and requests an empty settlement. Every finalised epoch requests exactly one callback.
 <code>cleared(epoch)</code> means finalised; <code>failed(epoch)</code> tells a failed one apart.</p>
-<p>Generated from <code>clearingEngineAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb" class="ext"><code>7b35758</code></a>.</p>
+<p>Generated from <code>clearingEngineAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a" class="ext"><code>623e692</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(uint256 originChainId, address ledger, uint256 destinationChainId, address vault, uint64 callbackGasLimit, uint256 maxParticipants)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
 <p><strong>Functions (22)</strong></p>
 <div class="table-wrap"><table>
@@ -465,7 +465,7 @@ the announced count is present, in an external self-call (<code>computePayments<
 <code>applyNetting</code> (the callback, callback-proxy only) pays from locks and returns every remaining lock; a payload that
 asks a payer for more than it locked is rejected whole (<code>NettingRejected</code>). <code>unwind(epoch)</code> is open to anyone once
 <code>unwindableAt(epoch)</code> has passed, and returns every lock. The settlement timeout is 600 seconds to 30 days.</p>
-<p>Generated from <code>settlementVaultAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb" class="ext"><code>7b35758</code></a>.</p>
+<p>Generated from <code>settlementVaultAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a" class="ext"><code>623e692</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(address callbackProxy_, address engine_, address token_, address ledger_, uint64 settlementTimeout_)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
 <p><strong>Functions (22)</strong></p>
 <div class="table-wrap"><table>
@@ -717,7 +717,7 @@ asks a payer for more than it locked is rejected whole (<code>NettingRejected</c
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../landing/index.html#board">Board</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Not independently audited</a></li>

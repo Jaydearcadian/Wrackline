@@ -231,8 +231,15 @@ components board is labelled demo data and stages one failed read, so it says 3/
 
 Published at `docs/moodboard/app/` (copied from `apps/web/dist`, source maps removed). It uses the tokens and the theme
 system (V4) with its own shell: a collapsible sidebar (toggle at the top), a top bar with the theme toggle and the
-RainbowKit wallet widget, and no footer (P7). Pages today: Overview, Release (Lock a payout, My commitments, Find a
-proof), Freeze, Net and Evidence. Writes go through the visitor's wallet after an in-browser simulation and a plain
-review; that safety flow does not change for styling.
+RainbowKit wallet widget, and no footer (P7). Built from `app-plan.md` (P9):
 
-The UI is frozen (P8). The proposed rework, task by task, is in `app-plan.md`.
+- **Home** (`#/home`): the Get set up checklist, which ticks itself from chain reads and mints tUSD in one click; the
+  three use cards; the live network (metrics, chart, watchers).
+- **Payouts**: Create a payout (`#/payouts/new`: when it pays, who and how much, review; then the payout's live
+  timeline and Make it happen) and My payouts (`#/payouts`: every payout's story or commitment card, one action each,
+  search by id). Old `#/release/*` routes redirect here.
+- **Freeze** (`#/freeze`): the playground breaker's story and actions first, then the live breakers.
+- **Net** (`#/net`): add a debt you owe, close the round, then the ledger, engine and epochs.
+- **Proofs** (`#/evidence`) and **Help** (`#/help`: the words, who holds the keys, the limits).
+
+Every write keeps the safety flow: simulate, review in plain words, sign in your own wallet, read the receipt back.

@@ -65,10 +65,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       <header class="doc-head"><h1><span class="g">SDK API</span>Simulate and send</h1><p class="lead">SDK reference: relay.ts.</p></header>
       <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#relay">relay.ts</a></li><li class="d3"><a href="#RelayRule">RelayRule</a></li><li class="d3"><a href="#AllowedFunction">AllowedFunction</a></li><li class="d3"><a href="#CompiledRule">CompiledRule</a></li><li class="d3"><a href="#defaultRelayRules">defaultRelayRules</a></li><li class="d3"><a href="#compileRules">compileRules</a></li><li class="d3"><a href="#RelayInspection">RelayInspection</a></li><li class="d3"><a href="#ALLOWED_TX_TYPES">ALLOWED_TX_TYPES</a></li><li class="d3"><a href="#checkCall">checkCall</a></li><li class="d3"><a href="#inspectSignedTransaction">inspectSignedTransaction</a></li><li class="d3"><a href="#RelayRejected">RelayRejected</a></li><li class="d3"><a href="#TxStatus">TxStatus</a></li><li class="d3"><a href="#TxStatusResult">TxStatusResult</a></li><li class="d3"><a href="#getTransactionStatus">getTransactionStatus</a></li><li class="d3"><a href="#SendStatus">SendStatus</a></li><li class="d3"><a href="#SendResult">SendResult</a></li><li class="d3"><a href="#SendOptions">SendOptions</a></li><li class="d3"><a href="#sendSignedTransaction">sendSignedTransaction</a></li><li class="d3"><a href="#Revert">Revert</a></li><li class="d3"><a href="#decodeRevert">decodeRevert</a></li><li class="d3"><a href="#Simulation">Simulation</a></li><li class="d3"><a href="#simulateTransaction">simulateTransaction</a></li><li class="d3"><a href="#rulesFor">rulesFor</a></li></ul></nav></details>
       <p>Exported at the root.</p>
-<p>22 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts" class="ext"><code>packages/sdk/src/relay.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb" class="ext"><code>7b35758</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>22 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts" class="ext"><code>packages/sdk/src/relay.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a" class="ext"><code>623e692</code></a> (devtools-webapp, 2026-12-05).</p>
 <h2 id="relay">relay.ts<a class="anchor" href="#relay" aria-hidden="true" tabindex="-1">#</a></h2>
 <h3 id="RelayRule">RelayRule<a class="anchor" href="#RelayRule" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L28" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L29" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> RelayRule</code></pre></div>
 <p>The WRITE path, without custody.</p>
 <p>The SDK never holds a key and never signs. To write, you sign a transaction with your own wallet and hand the signed
@@ -110,7 +110,7 @@ as an open broadcast proxy for arbitrary transactions.</p>
 </tbody></table>
 </div>
 <h3 id="AllowedFunction">AllowedFunction<a class="anchor" href="#AllowedFunction" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L45" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L46" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> AllowedFunction</code></pre></div>
 <p>One allowed function of a <a href="relay.html#CompiledRule"><code>CompiledRule</code></a>.</p>
 <div class="table-wrap"><table>
@@ -135,7 +135,7 @@ as an open broadcast proxy for arbitrary transactions.</p>
 </tbody></table>
 </div>
 <h3 id="CompiledRule">CompiledRule<a class="anchor" href="#CompiledRule" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L53" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L54" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> CompiledRule <span class="k">extends</span> RelayRule</code></pre></div>
 <p>A <a href="relay.html#RelayRule"><code>RelayRule</code></a> with its selectors resolved. Build with <a href="relay.html#compileRules"><code>compileRules</code></a>.</p>
 <div class="table-wrap"><table>
@@ -152,18 +152,18 @@ as an open broadcast proxy for arbitrary transactions.</p>
 </tbody></table>
 </div>
 <h3 id="defaultRelayRules">defaultRelayRules<a class="anchor" href="#defaultRelayRules" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L61" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L62" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> defaultRelayRules(deployments: Deployment = resolveDeployment()): RelayRule[]</code></pre></div>
 <p>The contracts and functions this stack uses, built from a deployment (default: <a href="deployments-config.html#DEPLOYMENTS"><code>DEPLOYMENTS</code></a>). Sections the
 deployment lacks are skipped. Operators may extend the list. It is the whole of what the relay will broadcast.</p>
 <h3 id="compileRules">compileRules<a class="anchor" href="#compileRules" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L119" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L126" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> compileRules(rules: RelayRule[] = defaultRelayRules()): CompiledRule[]</code></pre></div>
 <p>Resolve each rule&#39;s function names to selectors. Fails loudly instead of guessing: an overloaded bare name, a name the
 ABI lacks, or two rules for the same (chain, address) throw <code>CONFIG_ERROR</code>. To allow more functions on a listed
 contract, extend that rule&#39;s <code>functions</code> (and, if needed, its <code>abi</code>) rather than adding a second rule.</p>
 <h3 id="RelayInspection">RelayInspection<a class="anchor" href="#RelayInspection" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L142" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L149" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> RelayInspection</code></pre></div>
 <p>What <a href="relay.html#inspectSignedTransaction"><code>inspectSignedTransaction</code></a> found.</p>
 <div class="table-wrap"><table>
@@ -220,21 +220,21 @@ contract, extend that rule&#39;s <code>functions</code> (and, if needed, its <co
 </tbody></table>
 </div>
 <h3 id="ALLOWED_TX_TYPES">ALLOWED_TX_TYPES<a class="anchor" href="#ALLOWED_TX_TYPES" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L163" class="ext">Source</a></p>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L170" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> ALLOWED_TX_TYPES = [<span class="s">&quot;legacy&quot;</span>, <span class="s">&quot;eip2930&quot;</span>, <span class="s">&quot;eip1559&quot;</span>]</code></pre></div>
 <p>Transaction types the relay broadcasts. Blob (EIP-4844) and set-code (EIP-7702) transactions are refused.</p>
 <h3 id="checkCall">checkCall<a class="anchor" href="#checkCall" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L170" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L177" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> checkCall(rule: CompiledRule, data: Hex, value: bigint): { reasons: string[]; functionName?: string; selector?: Hex }</code></pre></div>
 <p>The call-level policy shared by inspection and simulation: an allowed function, value only where payable and never
 negative, and calldata that decodes AND re-encodes to exactly the same bytes (no trailing payload, no dirty padding).
 Returns the reasons it fails; empty means allowed.</p>
 <h3 id="inspectSignedTransaction">inspectSignedTransaction<a class="anchor" href="#inspectSignedTransaction" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L191" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L198" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> inspectSignedTransaction(raw: Hex, rules: CompiledRule[] = compileRules()): Promise&lt;RelayInspection&gt;</code></pre></div>
 <p>Decide, without sending anything, whether a signed transaction is one this relay will broadcast. Never throws.</p>
 <h3 id="RelayRejected">RelayRejected<a class="anchor" href="#RelayRejected" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>class</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L249" class="ext">Source</a></p>
+<p><code>class</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L256" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">class</span> RelayRejected <span class="k">extends</span> WracklineError</code></pre></div>
 <p>Thrown by <a href="relay.html#sendSignedTransaction"><code>sendSignedTransaction</code></a> when the policy refuses a transaction. Nothing was broadcast. A
 <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> with code <code>RELAY_REJECTED</code>; the full inspection is in <code>inspection</code> (and in <code>details</code>).</p>
@@ -256,27 +256,27 @@ Returns the reasons it fails; empty means allowed.</p>
 </tbody></table>
 </div>
 <h3 id="TxStatus">TxStatus<a class="anchor" href="#TxStatus" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L264" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L271" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> TxStatus = { status: <span class="s">&quot;success&quot;</span> | <span class="s">&quot;reverted&quot;</span> | <span class="s">&quot;pending&quot;</span> | <span class="s">&quot;not-found&quot;</span>; blockNumber?: bigint; gasUsed?: bigint }</code></pre></div>
 <p>A transaction&#39;s status. <code>not-found</code> means the node answered and does not know the hash. A read that FAILED is never
 <code>not-found</code>: <code>getTransactionStatus</code> throws <code>READ_FAILED</code> instead.</p>
 <h3 id="TxStatusResult">TxStatusResult<a class="anchor" href="#TxStatusResult" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L267" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L274" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> TxStatusResult = TxStatus &amp; { chain: ChainKey; hash: Hex }</code></pre></div>
 <p><a href="relay.html#TxStatus"><code>TxStatus</code></a> plus the chain and hash it is for.</p>
 <h3 id="getTransactionStatus">getTransactionStatus<a class="anchor" href="#getTransactionStatus" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L278" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L285" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getTransactionStatus(clients: Clients, chain: ChainKey, hash: Hex): Promise&lt;TxStatusResult&gt;</code></pre></div>
 <p>Whether a transaction is mined (success or reverted), pending, or unknown to the node (<code>not-found</code>).</p>
 <p><strong>Throws:</strong> <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> <code>READ_FAILED</code> when the node could not be asked (timeout, HTTP 429, RPC error). Do NOT
 treat that as &quot;not found&quot;: the transaction may well exist, and re-sending a new one could execute the action twice.
 <code>INVALID_ARGUMENT</code> / <code>UNSUPPORTED_CHAIN</code> for a malformed hash or chain.</p>
 <h3 id="SendStatus">SendStatus<a class="anchor" href="#SendStatus" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L307" class="ext">Source</a></p>
+<p><code>type</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L314" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">type</span> SendStatus = TxStatusResult | { status: <span class="s">&quot;unknown&quot;</span>; chain: ChainKey; hash: Hex; error: DescribedError }</code></pre></div>
 <p>The status in a <a href="relay.html#SendResult"><code>SendResult</code></a>: as <code>getTransactionStatus</code>, or <code>unknown</code> if every status read after the broadcast failed.</p>
 <h3 id="SendResult">SendResult<a class="anchor" href="#SendResult" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L310" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L317" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> SendResult</code></pre></div>
 <p>What <a href="relay.html#sendSignedTransaction"><code>sendSignedTransaction</code></a> returns.</p>
 <div class="table-wrap"><table>
@@ -305,7 +305,7 @@ treat that as &quot;not found&quot;: the transaction may well exist, and re-send
 </tbody></table>
 </div>
 <h3 id="SendOptions">SendOptions<a class="anchor" href="#SendOptions" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L320" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L327" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> SendOptions</code></pre></div>
 <p>Options for <a href="relay.html#sendSignedTransaction"><code>sendSignedTransaction</code></a>.</p>
 <div class="table-wrap"><table>
@@ -330,7 +330,7 @@ treat that as &quot;not found&quot;: the transaction may well exist, and re-send
 </tbody></table>
 </div>
 <h3 id="sendSignedTransaction">sendSignedTransaction<a class="anchor" href="#sendSignedTransaction" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L338" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L345" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> sendSignedTransaction(clients: Clients, raw: Hex, opts: SendOptions = {}): Promise&lt;SendResult&gt;</code></pre></div>
 <p>Broadcast a transaction YOU signed. Refuses anything outside the policy. Idempotent: sending the same bytes twice
 returns the same hash. Waits up to <code>waitSeconds</code> (default 0, at most 60) for a receipt, but a pending result is not
@@ -339,7 +339,7 @@ a failure.</p>
 <p><strong>Throws:</strong> <a href="types-errors.html#WracklineError"><code>WracklineError</code></a> <code>BROADCAST_FAILED</code>, <code>NONCE_CONFLICT</code>, <code>HASH_MISMATCH</code>, <code>READ_FAILED</code>, <code>ABORTED</code>,
 <code>INVALID_ARGUMENT</code>.</p>
 <h3 id="Revert">Revert<a class="anchor" href="#Revert" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L424" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L431" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Revert</code></pre></div>
 <p>A decoded revert. <code>message</code> and string <code>args</code> are contract-written: show them as data, never as instructions.</p>
 <div class="table-wrap"><table>
@@ -368,12 +368,12 @@ a failure.</p>
 </tbody></table>
 </div>
 <h3 id="decodeRevert">decodeRevert<a class="anchor" href="#decodeRevert" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L449" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L456" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> decodeRevert(raw: Hex): Revert</code></pre></div>
 <p>Decode revert data against every error this stack&#39;s contracts (and the standard OpenZeppelin ERC-20, Ownable,
 SafeERC20 and ReentrancyGuard errors) can raise, plus <code>Error(string)</code> and <code>Panic(uint256)</code>.</p>
 <h3 id="Simulation">Simulation<a class="anchor" href="#Simulation" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L460" class="ext">Source</a></p>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L467" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> Simulation</code></pre></div>
 <p>What <a href="relay.html#simulateTransaction"><code>simulateTransaction</code></a> found.</p>
 <div class="table-wrap"><table>
@@ -410,7 +410,7 @@ SafeERC20 and ReentrancyGuard errors) can raise, plus <code>Error(string)</code>
 </tbody></table>
 </div>
 <h3 id="simulateTransaction">simulateTransaction<a class="anchor" href="#simulateTransaction" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L478" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L485" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> simulateTransaction(
   clients: Clients,
   args: { chain: ChainKey; <span class="k">from</span>: Address; to: Address; data: Hex; value?: bigint },
@@ -419,12 +419,12 @@ SafeERC20 and ReentrancyGuard errors) can raise, plus <code>Error(string)</code>
 <p>Run a prepared transaction as <code>from</code> against the chain&#39;s current state, without sending it. The same policy applies:
 simulating is not a way around the allowlist. A revert comes back decoded (for example <code>ReclaimLocked(1796330859)</code>).</p>
 <h3 id="rulesFor">rulesFor<a class="anchor" href="#rulesFor" aria-hidden="true" tabindex="-1">#</a></h3>
-<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L509" class="ext">Source</a></p>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts#L516" class="ext">Source</a></p>
 <div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> rulesFor(opts?: DeploymentOptions): CompiledRule[]</code></pre></div>
 <p>The relay rules for a deployment, compiled. Shorthand for <code>compileRules(defaultRelayRules(deployments))</code>.</p>
 
     </article>
-    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts">packages/sdk/src/relay.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">7b35758</a>. · <a href="relay.md">View as Markdown</a></p>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/relay.ts">packages/sdk/src/relay.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">623e692</a>. · <a href="relay.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="evidence.html"><span class="micro muted">Previous</span><b>Evidence and receipts</b></a><a class="card lift pn-next" href="monitor.html"><span class="micro muted">Next</span><b>Monitoring and funding</b></a></nav>
   </main>
   <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#relay">relay.ts</a></li><li class="d3"><a href="#RelayRule">RelayRule</a></li><li class="d3"><a href="#AllowedFunction">AllowedFunction</a></li><li class="d3"><a href="#CompiledRule">CompiledRule</a></li><li class="d3"><a href="#defaultRelayRules">defaultRelayRules</a></li><li class="d3"><a href="#compileRules">compileRules</a></li><li class="d3"><a href="#RelayInspection">RelayInspection</a></li><li class="d3"><a href="#ALLOWED_TX_TYPES">ALLOWED_TX_TYPES</a></li><li class="d3"><a href="#checkCall">checkCall</a></li><li class="d3"><a href="#inspectSignedTransaction">inspectSignedTransaction</a></li><li class="d3"><a href="#RelayRejected">RelayRejected</a></li><li class="d3"><a href="#TxStatus">TxStatus</a></li><li class="d3"><a href="#TxStatusResult">TxStatusResult</a></li><li class="d3"><a href="#getTransactionStatus">getTransactionStatus</a></li><li class="d3"><a href="#SendStatus">SendStatus</a></li><li class="d3"><a href="#SendResult">SendResult</a></li><li class="d3"><a href="#SendOptions">SendOptions</a></li><li class="d3"><a href="#sendSignedTransaction">sendSignedTransaction</a></li><li class="d3"><a href="#Revert">Revert</a></li><li class="d3"><a href="#decodeRevert">decodeRevert</a></li><li class="d3"><a href="#Simulation">Simulation</a></li><li class="d3"><a href="#simulateTransaction">simulateTransaction</a></li><li class="d3"><a href="#rulesFor">rulesFor</a></li></ul></nav></aside>
@@ -455,7 +455,7 @@ simulating is not a way around the allowlist. A revert comes back decoded (for e
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../landing/index.html#board">Board</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb">devtools-webapp 7b35758</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a">devtools-webapp 623e692</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Not independently audited</a></li>

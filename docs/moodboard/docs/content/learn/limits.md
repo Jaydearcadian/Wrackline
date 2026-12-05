@@ -34,8 +34,8 @@ The list above is the SDK's. The breaker and clearing pages add their own, state
 - **Freeze contains; it does not prevent.** An exploit finished in one transaction is over before any message arrives.
   Detection trusts whoever can emit its metric, and its latch leaves a gap until the owner re-arms.
   [How freeze works](page:learn/freeze#limits).
-- **A release trusts the party that produces its event.** A settlement's debtor can settle in a token of its own,
-  paid to itself (audit O-01, open), and a saga's agent alone picks the outcome.
+- **A release trusts the party that produces its event.** A settlement's debtor decides when, or whether, to settle (its
+  id binds the creditor and token, so it can't fake one: audit O-01, fixed), and a saga's agent alone picks the outcome.
   [Origins](page:reference/contracts/origins#ids).
 - **Net can't see a debt nobody registers**, and epoch griefing (audit R-02) is still open.
   [How net works](page:learn/net#griefing).

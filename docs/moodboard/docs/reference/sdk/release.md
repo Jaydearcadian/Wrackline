@@ -4,7 +4,7 @@
 
 Exported at the root (`import { prepareCommit } from "@wrackline/sdk"`) and as the `wrackline` namespace.
 
-39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
 ## wrackline.ts
 

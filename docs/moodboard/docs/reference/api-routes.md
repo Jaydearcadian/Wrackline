@@ -1,10 +1,10 @@
 # API routes
 
-> All 39 operations of @wrackline/api, from its OpenAPI document.
+> All 42 operations of @wrackline/api, from its OpenAPI document.
 
-Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
-39 operations, OpenAPI 3.0.3, `Wrackline API` 0.1.0. Default server: `http://127.0.0.1:8787` (Default local bind). Every `200` is `{ "result": …, "limits": […] }`; every error is `{ "error": { "code", "message" }, "limits": […] }`.
+42 operations, OpenAPI 3.0.3, `Wrackline API` 0.1.0. Default server: `http://127.0.0.1:8787` (Default local bind). Every `200` is `{ "result": …, "limits": […] }`; every error is `{ "error": { "code", "message" }, "limits": […] }`.
 
 | Route | Operation | Read cost |
 |---|---|---|
@@ -28,6 +28,9 @@ Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wr
 | [`GET /v1/breaker/diagnose`](#get-v1-breaker-diagnose) | `breaker_diagnose` | 4 |
 | [`GET /v1/breaker/scope`](#get-v1-breaker-scope) | `breaker_get_scope` | 1 |
 | [`GET /v1/breaker/vault`](#get-v1-breaker-vault) | `breaker_get_vault` | 1 |
+| [`GET /v1/playground`](#get-v1-playground) | `playground_get` | 1 |
+| [`POST /v1/playground/prepare/trip`](#post-v1-playground-prepare-trip) | `playground_prepare_trip` | 1 |
+| [`POST /v1/playground/prepare/unfreeze`](#post-v1-playground-prepare-unfreeze) | `playground_prepare_unfreeze` | 1 |
 | [`POST /v1/breaker/prepare/trip`](#post-v1-breaker-prepare-trip) | `breaker_prepare_trip` | 1 |
 | [`POST /v1/breaker/prepare/unfreeze`](#post-v1-breaker-prepare-unfreeze) | `breaker_prepare_unfreeze` | 1 |
 | [`POST /v1/breaker/prepare/rearm`](#post-v1-breaker-prepare-rearm) | `breaker_prepare_rearm` | 1 |
@@ -139,7 +142,7 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 
 **Read a commitment**. Operation `wrackline_get_commitment`, tag `read`, the same as the MCP tool [`wrackline_get_commitment`](mcp-tools.md#wrackline_get_commitment).
 
-Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `origin`, `label` and `party` (the debtor or agent) derive the key the way the desk does. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.
+Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `origin`, `label` and `party` (the debtor or agent) derive the key the way the desk does; a settlement key also needs `creditor` (and `token`, default TestUSD on Sepolia), because the obligation id binds both. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.
 
 Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.
 
@@ -155,6 +158,8 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 | `origin` | "settlement" \\| "saga" | no | With `label` and `party`: derive the key as SettlementDesk.obligationIdOf / SagaDesk.sagaIdOf do. |
 | `label` | string (1–31 chars) | no |   |
 | `party` | address | no | The debtor (settlement) or agent (saga) that settles or ends it. |
+| `creditor` | address | no | Settlement only: who the debtor pays. Part of the obligation id. |
+| `token` | address | no | Settlement only: the token the debtor pays in. Default: TestUSD on Sepolia. |
 
 | Status | Meaning |
 |---|---|
@@ -250,7 +255,7 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 
 **Read an obligation on the SettlementDesk (Ethereum Sepolia)**. Operation `settlement_get_obligation`, tag `read`, the same as the MCP tool [`settlement_get_obligation`](mcp-tools.md#settlement_get_obligation).
 
-Read whether an obligation on Wrackline's SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label and debtor (ids are derived from the debtor, so only that debtor can settle it).
+Read whether an obligation on Wrackline's SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label, debtor and creditor (and token, default TestUSD): the id binds all four, so only that debtor, paying that creditor in that token, can settle it.
 
 Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.
 
@@ -260,6 +265,8 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 | `obligationId` | bytes32 | no |   |
 | `label` | string (1–31 chars) | no |   |
 | `debtor` | address | no |   |
+| `creditor` | address | no |   |
+| `token` | address | no |   |
 
 | Status | Meaning |
 |---|---|
@@ -275,7 +282,7 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 
 **Prepare unsigned approve + settle on the SettlementDesk (sender is the debtor)**. Operation `settlement_prepare_settle`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`settlement_prepare_settle`](mcp-tools.md#settlement_prepare_settle).
 
-Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline's SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch's callback lands, someone sends the release). Sign both from `debtor`: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.
+Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline's SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, creditor, token, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch's callback lands, someone sends the release). Sign both from `debtor`: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.
 
 Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
 
@@ -544,6 +551,74 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 | `400` | Invalid input. |
 | `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
 | `413` | Body too large. |
+| `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
+| `502` | A chain RPC call failed. |
+| `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
+
+## GET /v1/playground
+
+**Read the public playground breaker: frozen, timers, what a visitor can do next**. Operation `playground_get`, tag `read`, the same as the MCP tool [`playground_get`](mcp-tools.md#playground_get).
+
+Read the PUBLIC playground breaker, a separate stack anyone can use to try a freeze: whether its scope is frozen and since when, whether an unfreeze is pending and when it can run, when the next trip is allowed (300 s cooldown), how many trips it has had, and optionally an account's balance in its vault. `next` says what a visitor can do now: trip, cooling-down, request-unfreeze, wait-for-timelock or unfreeze. Times are the chains' clocks (nowBase, nowSepolia).
+
+Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `account` | address | no |   |
+
+| Status | Meaning |
+|---|---|
+| `200` | Result plus the limits every consumer must repeat. |
+| `400` | Invalid input. |
+| `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
+| `413` | Body too large. |
+| `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
+| `502` | A chain RPC call failed. |
+| `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
+
+## POST /v1/playground/prepare/trip
+
+**Prepare an unsigned trip of the public playground breaker (anyone, 300 s cooldown)**. Operation `playground_prepare_trip`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`playground_prepare_trip`](mcp-tools.md#playground_prepare_trip).
+
+Build the UNSIGNED trip of the PUBLIC playground breaker (Sepolia). Anyone may send it, at most once per 300 s. Reactive Network carries it to Base Sepolia within seconds and freezes the playground vault only: never another scope, never GLOBAL. Anyone may unfreeze it afterwards with playground_prepare_unfreeze (request, then execute after 600 s).
+
+Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `reason` | string (1–120 chars) | yes |   |
+
+| Status | Meaning |
+|---|---|
+| `200` | Result plus the limits every consumer must repeat. |
+| `400` | Invalid input. |
+| `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
+| `413` | Body too large. |
+| `415` | Content-Type must be application/json. |
+| `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
+| `502` | A chain RPC call failed. |
+| `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
+
+## POST /v1/playground/prepare/unfreeze
+
+**Prepare an unsigned playground unfreeze step: request, or execute after the timelock**. Operation `playground_prepare_unfreeze`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`playground_prepare_unfreeze`](mcp-tools.md#playground_prepare_unfreeze).
+
+Build one UNSIGNED unfreeze step of the PUBLIC playground breaker (Base Sepolia). `request` starts the receiver's 600 s timelock; `execute` lifts the freeze once it has run. Anyone may send either. Check playground_get first: `next` must be request-unfreeze or unfreeze.
+
+Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
+
+| Input | Type | Required | Notes |
+|---|---|---|---|
+| `step` | "request" \\| "execute" | yes |   |
+
+| Status | Meaning |
+|---|---|
+| `200` | Result plus the limits every consumer must repeat. |
+| `400` | Invalid input. |
+| `403` | host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed). |
+| `413` | Body too large. |
+| `415` | Content-Type must be application/json. |
 | `429` | rate_limited: this client's read budget is spent. Heavy routes cost more. |
 | `502` | A chain RPC call failed. |
 | `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |

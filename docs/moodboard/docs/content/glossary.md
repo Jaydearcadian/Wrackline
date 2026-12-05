@@ -19,7 +19,7 @@ sources: docs/SPEC.md, docs/ORIGINS.md, docs/BREAKER.md, docs/CLEARING_DESIGN.md
 | **Key** | The origin event's `topic1`: the `SettlementDesk` obligation id or the `SagaDesk` saga id. |
 | **Key id** | `keccak256(abi.encode(originChainId, originContract, key))`. Every commitment and proof for one key share it. |
 | **Label** | A short UTF-8 string (at most 31 bytes, padded to `bytes32`) that a debtor or agent picks to name an obligation or saga. The desk derives the id from the sender and the label. |
-| **Obligation id** | `keccak256(abi.encode(chainId, desk, debtor, label))`, computed by `SettlementDesk`. Only that debtor can settle it. [Origins](page:reference/contracts/origins#ids) |
+| **Obligation id** | `keccak256(abi.encode(chainId, desk, debtor, creditor, token, label))`, computed by `SettlementDesk`. Only that debtor, paying that creditor in that token, can settle it. [Origins](page:reference/contracts/origins#ids) |
 | **Origin** | The contract and event a watch listens to: `SettlementExecuted` from `SettlementDesk`, or `SagaRecovered` / `SagaRolledBack` from `SagaDesk`. [Origins](page:reference/contracts/origins) |
 | **Origin amount** | The amount the origin event reports, in the origin's own units. Never the payout. |
 | **Proof** | The gate's record of one delivered origin log (`Proven`). It moves no money. |

@@ -2,7 +2,7 @@
 
 > What changed in @wrackline/sdk, from its CHANGELOG.md.
 
-Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
 All notable changes to `@wrackline/sdk`. Semver within 0.x: a minor version may change the API, a patch version does
 not. The recorded deployment addresses (`DEPLOYMENTS`) are data: a redeploy ships as a minor version, and its entry
@@ -51,6 +51,25 @@ are gone. Every stack was redeployed on these origins. Breaking changes are mark
   (2026-12-03). Do not drive either with this SDK.
 - The relay's default allowlist covers `approve` and `mint` on both TestUSD copies (the faucet; no other contract's mint
   is allowed), `settle` on the SettlementDesk, and `open`, `complete`, `recover` and `rollBack` on the SagaDesk.
+
+### Audit O-01: release stack v2 (2026-12-05)
+
+- (breaking) `obligationIdOf({ desk, debtor, creditor, token, label, chainId? })`: the id is
+  keccak256(abi.encode(chainId, desk, debtor, creditor, token, label)), equal to the new
+  `SettlementDesk.obligationIdOf(debtor, creditor, token, label)`. A settlement to another creditor or in another token
+  carries another id and releases nothing. Missing `creditor` or `token` throws `INVALID_ARGUMENT`.
+- (breaking) `DEPLOYMENTS.live`: SettlementDesk `0x7756…b637` -> `0x2e8D…8376`, watch `0x6E64…6187` -> `0x1D78…382d`,
+  gate `0xFebD…7BC5` -> `0x0194…d183`, `gateDeployedAtBlock` -> `67730074`. SagaDesk and both TestUSD copies unchanged.
+- `RETIRED_DEPLOYMENTS.nativeV1` holds the v1 desk, watch and gate.
+- MCP and API: `wrackline_get_commitment` (origin `settlement`) and `settlement_get_obligation` take `creditor` and an
+  optional `token` to derive the id.
+
+### Playground breaker
+
+- `DEPLOYMENTS.playground`: a separate breaker stack anyone can use. `breaker.getPlaygroundState`,
+  `breaker.preparePlaygroundTrip` (PlaygroundTripper, 300 s cooldown, one scope) and `breaker.preparePlaygroundUnfreeze`
+  (`request` or `execute`, through PlaygroundGuardian and the receiver's 600 s timelock). New ABIs
+  `playgroundTripperAbi` and `playgroundGuardianAbi`. The relay allows exactly these steps on the helpers.
 
 ### Test funds
 

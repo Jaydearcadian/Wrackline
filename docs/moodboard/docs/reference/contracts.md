@@ -3,7 +3,7 @@
 > Every contract in the stack, where it runs, how its ids are derived, and its functions, events and errors from the generated ABIs.
 
 Solidity 0.8.30, EVM `cancun`, `reactive-lib-omni` v0.1.0. The function, event and error tables on the pages below are
-generated from the SDK's ABIs ([`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts), 13 contracts),
+generated from the SDK's ABIs ([`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts), 15 contracts),
 which are generated from the compiled contracts, so they can't drift. Addresses are on
 [Deployments](deployments.md).
 

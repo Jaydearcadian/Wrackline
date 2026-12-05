@@ -2,7 +2,7 @@
 
 > SDK error codes, safe error classes, API error codes and every contract custom error.
 
-Generated from [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json), [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json), [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
 ## WracklineError codes
 
@@ -68,6 +68,14 @@ From the generated ABIs. A simulation (`simulateTransaction`, the `wrackline_sim
 ### ObligationLedger
 
 `AmountTooLarge(uint256 amount)` · `AmountTooSmall(uint256 amount, uint256 minimum)` · `EpochFull()` · `InvalidConfig()` · `NotClearer(address caller)` · `NotDeployer(address caller)` · `NothingToClear()` · `SelfDebt()` · `TooManyParticipants()` · `VaultAlreadyBound(address vault)` · `VaultNotBound()` · `ZeroAmount()` · `ZeroParty()`
+
+### PlaygroundGuardian
+
+`InvalidConfig()` · `NotOwner(address caller)`
+
+### PlaygroundTripper
+
+`CoolingDown(uint64 nextTripAt)` · `InvalidConfig()` · `ReasonTooLong()`
 
 ### SagaDesk
 

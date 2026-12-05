@@ -2,22 +2,22 @@
 
 > Every address the SDK records, with explorer links, and the retired contracts.
 
-Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`7b35758`](https://github.com/Jaydearcadian/Wrackline/tree/7b35758188ec1487bb7c055f7ae55c6d356f5ddb) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`623e692`](https://github.com/Jaydearcadian/Wrackline/tree/623e692ad4aafb62aadfead41bb7ac7e9f67974a) (devtools-webapp, 2026-12-05).
 
 `DEPLOYMENTS.recordedAt` is `2026-12-05` and `network` is `testnet`. Every address below is a testnet contract. None has had an independent audit. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.
 
 ## Release stack
 
-The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so `DEPLOYMENTS.live.independent` is `false`. `gateDeployedAtBlock` is `67680558` (no gate log can be older).
+The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so `DEPLOYMENTS.live.independent` is `false`. `gateDeployedAtBlock` is `67730074` (no gate log can be older).
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
 | TestUSD (tUSD, 6 decimals) (TestUSD, 6 decimals: what settlements pay in) | Ethereum Sepolia | [`0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE`](https://sepolia.etherscan.io/address/0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE) | `DEPLOYMENTS.live.sepolia.testUsd` |
-| SettlementDesk (origin) | Ethereum Sepolia | [`0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637`](https://sepolia.etherscan.io/address/0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637) | `DEPLOYMENTS.live.sepolia.settlementDesk` |
+| SettlementDesk (origin) | Ethereum Sepolia | [`0x2e8Df9faa9Ba703fa63fCF055c53E36105718376`](https://sepolia.etherscan.io/address/0x2e8Df9faa9Ba703fa63fCF055c53E36105718376) | `DEPLOYMENTS.live.sepolia.settlementDesk` |
 | TestUSD (tUSD, 6 decimals) (TestUSD, 6 decimals: payouts, vaults, clearing) | Base Sepolia | [`0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38`](https://sepolia.basescan.org/address/0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38) | `DEPLOYMENTS.live.baseSepolia.testUsd` |
 | SagaDesk (origin) | Base Sepolia | [`0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF`](https://sepolia.basescan.org/address/0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF) | `DEPLOYMENTS.live.baseSepolia.sagaDesk` |
-| WracklineGate | Base Sepolia | [`0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5`](https://sepolia.basescan.org/address/0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5) | `DEPLOYMENTS.live.baseSepolia.gate` |
-| WracklineWatch | Reactive Lasna | [`0x6E6497DAd942B340807803B5a051812c79116187`](https://lasna.reactscan.net/address/0x6E6497DAd942B340807803B5a051812c79116187) | `DEPLOYMENTS.live.lasna.watch` |
+| WracklineGate | Base Sepolia | [`0x019456E316cEb84FC733570fA567c34fb2E4d183`](https://sepolia.basescan.org/address/0x019456E316cEb84FC733570fA567c34fb2E4d183) | `DEPLOYMENTS.live.baseSepolia.gate` |
+| WracklineWatch | Reactive Lasna | [`0x1D784B10677e87E3E934a3aa688E86fB536c382d`](https://lasna.reactscan.net/address/0x1D784B10677e87E3E934a3aa688E86fB536c382d) | `DEPLOYMENTS.live.lasna.watch` |
 
 ## Breaker: guardian decision
 
@@ -41,6 +41,19 @@ A `Withdrawal` over the per-event cap on Sepolia trips the detector on Lasna. Sc
 | BreakerReceiver | Base Sepolia | [`0x8Df786e15ce39a30B82bF032aA028B9D10941D42`](https://sepolia.basescan.org/address/0x8Df786e15ce39a30B82bF032aA028B9D10941D42) | `DEPLOYMENTS.detection.baseSepolia.receiver` |
 | FreezableVault | Base Sepolia | [`0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d`](https://sepolia.basescan.org/address/0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d) | `DEPLOYMENTS.detection.baseSepolia.vault` |
 
+## Playground breaker
+
+Anyone trips scope `0xe9316dcd04f19078075009aada8af63c0ba77ec38af366039bfa18afe9778a1b` through the PlaygroundTripper, at most once per 300 s, and anyone lifts it through the PlaygroundGuardian after the receiver's timelock. Its own stack, so it never touches the breakers above.
+
+| Contract | Chain | Address | SDK path |
+|---|---|---|---|
+| GuardianController (playground) | Ethereum Sepolia | [`0xdd4C7e050518fE1FBDeb9D70bE0c6eF34b17d8dd`](https://sepolia.etherscan.io/address/0xdd4C7e050518fE1FBDeb9D70bE0c6eF34b17d8dd) | `DEPLOYMENTS.playground.sepolia.controller` |
+| PlaygroundTripper (anyone trips, cooldown) | Ethereum Sepolia | [`0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A`](https://sepolia.etherscan.io/address/0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A) | `DEPLOYMENTS.playground.sepolia.tripper` |
+| BreakerWatch (playground) | Reactive Lasna | [`0x51C6A7cF0D046834ADa682c0812f7218628f49CE`](https://lasna.reactscan.net/address/0x51C6A7cF0D046834ADa682c0812f7218628f49CE) | `DEPLOYMENTS.playground.lasna.watch` |
+| BreakerReceiver (playground) | Base Sepolia | [`0x5C123A03fa7dA82d642d28788332de85C87e3B2e`](https://sepolia.basescan.org/address/0x5C123A03fa7dA82d642d28788332de85C87e3B2e) | `DEPLOYMENTS.playground.baseSepolia.receiver` |
+| FreezableVault (playground) | Base Sepolia | [`0x29Bc6a6943C3b40E24a67d63EC8754FcE6818c15`](https://sepolia.basescan.org/address/0x29Bc6a6943C3b40E24a67d63EC8754FcE6818c15) | `DEPLOYMENTS.playground.baseSepolia.vault` |
+| PlaygroundGuardian (anyone unfreezes) | Base Sepolia | [`0x71BCfe083D0A932B1536d6aeDb418a3533f802c7`](https://sepolia.basescan.org/address/0x71BCfe083D0A932B1536d6aeDb418a3533f802c7) | `DEPLOYMENTS.playground.baseSepolia.guardian` |
+
 ## Clearing
 
 Ledger and settlement vault on Base Sepolia, engine on Lasna. `ledgerDeployedAtBlock` is `67681831` (no obligation log can be older).
@@ -61,6 +74,16 @@ Not Wrackline contracts. The watches request callbacks with `callbackGasLimit` `
 | Callback proxy | Base Sepolia | [`0x476F44b11F5C942c58f4c8E3d0300E5710743585`](https://sepolia.basescan.org/address/0x476F44b11F5C942c58f4c8E3d0300E5710743585) | `DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia` |
 | Callback proxy | Ethereum Sepolia | [`0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4`](https://sepolia.etherscan.io/address/0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4) | `DEPLOYMENTS.infrastructure.callbackProxy.sepolia` |
 | REACT faucet (send Sepolia ETH, at most 5 ETH per transaction) | Ethereum Sepolia | [`0x9b9BB25f1A81078C544C829c5EB7822d747Cf434`](https://sepolia.etherscan.io/address/0x9b9BB25f1A81078C544C829c5EB7822d747Cf434) | `DEPLOYMENTS.infrastructure.reactFaucetSepolia` |
+
+## Retired: release stack v1
+
+`RETIRED_DEPLOYMENTS.nativeV1` (recorded `2026-12-05`): the first SettlementDesk on Wrackline's own origins, with its watch and gate. Its obligation ids bound only the debtor and the label (audit O-01), so it was replaced. The native runs before the fix used it ([Native runs](../evidence/native.md)).
+
+| Contract | Chain | Address | SDK path |
+|---|---|---|---|
+| SettlementDesk (origin) | Ethereum Sepolia | [`0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637`](https://sepolia.etherscan.io/address/0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637) | `RETIRED_DEPLOYMENTS.nativeV1.live.sepolia.settlementDesk` |
+| WracklineGate | Base Sepolia | [`0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5`](https://sepolia.basescan.org/address/0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5) | `RETIRED_DEPLOYMENTS.nativeV1.live.baseSepolia.gate` |
+| WracklineWatch | Reactive Lasna | [`0x6E6497DAd942B340807803B5a051812c79116187`](https://lasna.reactscan.net/address/0x6E6497DAd942B340807803B5a051812c79116187) | `RETIRED_DEPLOYMENTS.nativeV1.live.lasna.watch` |
 
 ## Retired: first origins
 

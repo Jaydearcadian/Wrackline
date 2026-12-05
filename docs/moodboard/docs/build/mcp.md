@@ -2,7 +2,7 @@
 
 > @wrackline/mcp: read, prepare and simulate tools for any MCP client over stdio. One write tool, hidden unless the operator turns writes on.
 
-The server exposes 36 tools (18 read, 18 prepare), annotated `readOnlyHint: true`
+The server exposes 39 tools (19 read, 20 prepare), annotated `readOnlyHint: true`
 and `destructiveHint: false`. One more, the write tool, is **not even listed** unless the operator sets
 `WRACKLINE_ENABLE_WRITE=1`; it is annotated `readOnlyHint: false`, `destructiveHint: true`, so a client that asks for
 confirmation will. Nothing holds a key and nothing signs.
@@ -59,6 +59,7 @@ Start any health question with `wrackline_monitor`. Every tool, with its inputs:
 | [`breaker_diagnose`](../reference/mcp-tools.md#breaker_diagnose) | Diagnose a circuit breaker |
 | [`breaker_get_scope`](../reference/mcp-tools.md#breaker_get_scope) | Is a scope frozen? |
 | [`breaker_get_vault`](../reference/mcp-tools.md#breaker_get_vault) | Read a guarded vault |
+| [`playground_get`](../reference/mcp-tools.md#playground_get) | Read the public playground breaker |
 | [`clearing_diagnose`](../reference/mcp-tools.md#clearing_diagnose) | Diagnose the clearing engine |
 | [`clearing_get_epoch`](../reference/mcp-tools.md#clearing_get_epoch) | Read a clearing epoch end to end |
 | [`clearing_preview`](../reference/mcp-tools.md#clearing_preview) | Preview netting for a set of obligations (offline) |
@@ -71,6 +72,8 @@ Start any health question with `wrackline_monitor`. Every tool, with its inputs:
 | [`settlement_prepare_settle`](../reference/mcp-tools.md#settlement_prepare_settle) | Prepare an unsigned settlement (approve + settle) |
 | [`saga_prepare_open`](../reference/mcp-tools.md#saga_prepare_open) | Prepare an unsigned saga open (approve + open) |
 | [`saga_prepare_end`](../reference/mcp-tools.md#saga_prepare_end) | Prepare an unsigned saga end (complete, recover or roll back) |
+| [`playground_prepare_trip`](../reference/mcp-tools.md#playground_prepare_trip) | Prepare an unsigned playground trip |
+| [`playground_prepare_unfreeze`](../reference/mcp-tools.md#playground_prepare_unfreeze) | Prepare an unsigned playground unfreeze step |
 | [`breaker_prepare_trip`](../reference/mcp-tools.md#breaker_prepare_trip) | Prepare an unsigned breaker trip (the decision) |
 | [`breaker_prepare_unfreeze`](../reference/mcp-tools.md#breaker_prepare_unfreeze) | Prepare an unsigned local unfreeze step |
 | [`breaker_prepare_rearm`](../reference/mcp-tools.md#breaker_prepare_rearm) | Prepare an unsigned detector re-arm |

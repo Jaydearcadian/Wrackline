@@ -38,7 +38,7 @@ const REPO = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: HERE, 
 
 // ================================================================ Sources
 /** The developer branch the generated pages come from. Change `commit` to rebuild against a newer one. */
-const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "7b35758188ec1487bb7c055f7ae55c6d356f5ddb" };
+const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "623e692ad4aafb62aadfead41bb7ac7e9f67974a" };
 /** Every "source" link points here. On devtools-webapp until PR #2 merges, then main (skill decision A4). */
 export const SOURCE_BASE = `https://github.com/${SOURCE.repo}/blob/${SOURCE.branch}/`;
 const COMMIT_URL = `https://github.com/${SOURCE.repo}/tree/${SOURCE.commit}`;
@@ -396,6 +396,9 @@ const LABEL = {
   "failureDemo.baseSepolia.gate": "WracklineGate (failure demo, Run E)", "failureDemo.lasna.watch": "WracklineWatch (failure demo, Run E)",
   "breaker.sepolia.controller": "GuardianController", "breaker.lasna.watch": "BreakerWatch", "breaker.baseSepolia.receiver": "BreakerReceiver", "breaker.baseSepolia.vault": "FreezableVault",
   "detection.sepolia.metricEmitter": "MetricEmitter (demo metric)", "detection.lasna.watch": "DetectionWatch", "detection.baseSepolia.receiver": "BreakerReceiver", "detection.baseSepolia.vault": "FreezableVault",
+  "playground.sepolia.controller": "GuardianController (playground)", "playground.sepolia.tripper": "PlaygroundTripper (anyone trips, cooldown)",
+  "playground.lasna.watch": "BreakerWatch (playground)", "playground.baseSepolia.receiver": "BreakerReceiver (playground)",
+  "playground.baseSepolia.vault": "FreezableVault (playground)", "playground.baseSepolia.guardian": "PlaygroundGuardian (anyone unfreezes)",
   "clearing.baseSepolia.ledger": "ObligationLedger", "clearing.baseSepolia.vault": "SettlementVault", "clearing.lasna.engine": "ClearingEngine",
   "infrastructure.system": "Reactive system contract", "infrastructure.callbackProxy.baseSepolia": "Callback proxy", "infrastructure.callbackProxy.sepolia": "Callback proxy",
   "infrastructure.reactFaucetSepolia": "REACT faucet (send Sepolia ETH, at most 5 ETH per transaction)",
@@ -410,7 +413,7 @@ function addressRows(obj, root) {
         const key = p.split(".").find((x) => SDK_CHAIN[x]);
         const chain = SDK_CHAIN[key] ?? { "infrastructure.system": "lasna", "infrastructure.reactFaucetSepolia": "sepolia" }[p] ?? fail(`no chain for ${p}`);
         const note = DEP.comments[v] ? ` (${DEP.comments[v]})` : "";
-        rows.push(`| ${LABEL[p] ?? LABEL[p.replace(/^(postAudit|preAudit)\./, "")] ?? p}${note} | [[chain:${chain}]] | [\`${v}\`](addr:${chain}:${v}) | \`${root}.${p}\` |`);
+        rows.push(`| ${LABEL[p] ?? LABEL[p.replace(/^(nativeV1|postAudit|preAudit)\./, "")] ?? p}${note} | [[chain:${chain}]] | [\`${v}\`](addr:${chain}:${v}) | \`${root}.${p}\` |`);
       } else if (v && typeof v === "object") walk(v, p);
     }
   };
@@ -429,8 +432,17 @@ function genDeployments() {
     sec("Release stack", "live", `The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so \`DEPLOYMENTS.live.independent\` is \`${D.live.independent}\`. \`gateDeployedAtBlock\` is \`${D.live.gateDeployedAtBlock}\` (no gate log can be older).`),
     sec("Breaker: guardian decision", "breaker", `A guardian trips the scope on Sepolia; the watch on Lasna freezes it on Base Sepolia. Scope \`${D.breaker.scope}\`.`),
     sec("Breaker: automatic detection", "detection", `A \`Withdrawal\` over the per-event cap on Sepolia trips the detector on Lasna. Scope \`${D.detection.scope}\`.`),
+    sec("Playground breaker", "playground", `Anyone trips scope \`${D.playground.scope}\` through the PlaygroundTripper, at most once per ${D.playground.cooldownSeconds} s, and anyone lifts it through the PlaygroundGuardian after the receiver's timelock. Its own stack, so it never touches the breakers above.`),
     sec("Clearing", "clearing", `Ledger and settlement vault on Base Sepolia, engine on Lasna. \`ledgerDeployedAtBlock\` is \`${D.clearing.ledgerDeployedAtBlock}\` (no obligation log can be older).`),
     sec("Reactive infrastructure", "infrastructure", `Not Wrackline contracts. The watches request callbacks with \`callbackGasLimit\` \`${D.callbackGasLimit}\`.`),
+    "## Retired: release stack v1 {#native-v1}",
+    "",
+    `\`RETIRED_DEPLOYMENTS.nativeV1\` (recorded \`${R.nativeV1.recordedAt}\`): the first SettlementDesk on Wrackline's own origins, with its watch and gate. Its obligation ids bound only the debtor and the label (audit O-01), so it was replaced. The native runs before the fix used it ([Native runs](page:evidence/native)).`,
+    "",
+    "| Contract | Chain | Address | SDK path |",
+    "|---|---|---|---|",
+    ...retired("nativeV1"),
+    "",
     "## Retired: first origins {#post-audit}",
     "",
     `\`RETIRED_DEPLOYMENTS.postAudit\` (recorded \`${R.postAudit.recordedAt}\`): the audited contracts as first redeployed, watching the first settlement and saga origins. Kept so the [post-audit evidence](page:evidence/post-audit) stays checkable. **Do not drive them with this SDK**: they watch origins and a token this SDK no longer describes.`,

@@ -9,7 +9,7 @@ A **wrack line** is the line a tide leaves on the beach: proof the water got the
 - [Get started](get-started/what-is-wrackline.md) What Wrackline is, a five-minute quickstart against the live testnet, and how to run your own stack.
 - [Learn](learn/release.md) How release, freeze and net work, what Reactive Network does in the middle, and the 9 limits.
 - [Build](build/sdk.md) The SDK, the MCP server, the HTTP API, the agent skill, deploying your own stack, and monitoring it.
-- [Reference](reference/contracts.md) Contracts, deployments, every SDK export, all 37 MCP tools, all 39 API routes, every error.
+- [Reference](reference/contracts.md) Contracts, deployments, every SDK export, all 40 MCP tools, all 42 API routes, every error.
 - [Evidence](evidence/native.md) Every live testnet run, with each transaction linked to its explorer and the raw readback.
 
 ## Release in six steps

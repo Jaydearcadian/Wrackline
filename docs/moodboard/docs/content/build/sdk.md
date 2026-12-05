@@ -66,7 +66,7 @@ const c = await getCommitment(clients, {
   gate: DEPLOYMENTS.live.baseSepolia.gate,
   originChainId: 11155111,
   originContract: desk,
-  key: obligationIdOf({ desk, debtor, label: "n1" }),  // for a saga: sagaIdOf({ desk: sagaDesk, agent, label })
+  key: obligationIdOf({ desk, debtor, creditor, token: testUsd, label: "n7" }),  // for a saga: sagaIdOf({ desk: sagaDesk, agent, label })
   sponsor,                             // the account that sent commit: ids are sponsor-bound
   requiredTopic0: 0n,                  // what it committed with (0 = any outcome)
 });
@@ -132,7 +132,7 @@ import { settlement, saga, DEPLOYMENTS } from "@wrackline/sdk";
 const L = DEPLOYMENTS.live;
 
 // Settlement (Ethereum Sepolia)
-const obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, label: "n1" });
+const obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, creditor, token: L.sepolia.testUsd, label: "n7" });
 const o = await settlement.getObligation(clients, L.sepolia.settlementDesk, obligationId);   // { settled, settledAt }
 const approve = settlement.prepareApproveSettlement(L.sepolia.testUsd, L.sepolia.settlementDesk, 2_500_000n);
 const settle  = settlement.prepareSettle(L.sepolia.settlementDesk, { label: "n1", creditor, token: L.sepolia.testUsd, amount: 2_500_000n });
@@ -157,10 +157,9 @@ A label is UTF-8, at most 31 bytes, right-padded to `bytes32`; `labelBytes` thro
 `TOPICS.sagaRecovered` and `TOPICS.sagaRolledBack` are the three watched topic0 values. After a saga's deadline anyone
 may roll it back, so an escrow is never stuck.
 
-**What a payout trusts.** A settlement's id binds the debtor and the label, but not the creditor or the token. A debtor
-can settle with a token it made, paid to an account it owns, and release the payouts committed to its obligation (audit
-O-01, open). Commit to a settlement only if you trust its debtor, as you would trust a saga's agent to report its
-outcome. [Security](page:learn/security#open).
+**What the id binds.** A settlement's id binds the debtor, the creditor, the token and the label (audit O-01), so a
+settlement to anyone else, or in another token, releases nothing. `obligationIdOf` throws `INVALID_ARGUMENT` without the
+creditor and token. A saga payout still trusts its agent to report the outcome. [Security](page:learn/security#open).
 
 ## The write path: simulate, sign, send {#write}
 
