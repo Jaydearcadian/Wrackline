@@ -9,19 +9,22 @@ confirmation will. Nothing holds a key and nothing signs.
 
 ## Run it
 
-Build the repository (`npm install && npm run build` on `devtools-webapp`), then add the server to your MCP client:
+The server runs on your machine over stdio. Add it to your MCP client; `npx` fetches the v0.1.0 tarball from GitHub:
 
 ```json
 {
   "mcpServers": {
     "wrackline": {
-      "command": "node",
-      "args": ["/absolute/path/to/Wrackline/packages/mcp/dist/cli.js"],
+      "command": "npx",
+      "args": ["-y", "https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz"],
       "env": { "WRACKLINE_RPC_BASE_SEPOLIA": "https://sepolia.base.org" }
     }
   }
 }
 ```
+
+From a clone of the repository, use `"command": "node"` with `"args": ["/absolute/path/to/Wrackline/packages/mcp/dist/cli.js"]`
+after `npm install && npm run build`.
 
 The `env` block is optional: public RPC defaults are built in. The server's `instructions` carry the limits, so a client
 that surfaces them tells the agent. It is ESM only and needs Node 20 or later.

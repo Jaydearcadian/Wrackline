@@ -71,7 +71,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <code>transferOwnership(next)</code> only sets <code>pendingOwner</code>; <code>acceptOwnership()</code> from <code>next</code> makes it the owner, revokes the
 previous owner&#39;s guardian role and makes the new owner a guardian. Other guardians are managed with
 <code>setGuardian(g, bool)</code>.</p>
-<p>Generated from <code>guardianControllerAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee" class="ext"><code>4cf4186</code></a>.</p>
+<p>Generated from <code>guardianControllerAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(address owner_)</code>.</p>
 <p><strong>Functions (9)</strong></p>
 <div class="table-wrap"><table>
@@ -174,7 +174,7 @@ previous owner&#39;s guardian role and makes the new owner a guardian. Other gua
 <h2 id="breaker-watch">BreakerWatch<a class="anchor" href="#breaker-watch" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Lasna. Reacts to <code>BreakerTripped</code> from its controller and requests one freeze callback per destination.
 <code>setDestinations</code> is called once. Owner-only <code>pause()</code> and <code>resume()</code>; while paused, nothing trips through it.</p>
-<p>Generated from <code>breakerWatchAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee" class="ext"><code>4cf4186</code></a>.</p>
+<p>Generated from <code>breakerWatchAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(uint256 originChainId, address controller, uint64 callbackGasLimit)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
 <p><strong>Functions (20)</strong></p>
 <div class="table-wrap"><table>
@@ -372,7 +372,7 @@ previous owner&#39;s guardian role and makes the new owner a guardian. Other gua
 <p>Lasna. Watches a metric event and trips on a per-event cap or a cumulative cap over a tumbling window (at most 365 days).
 The rule is fixed at construction. After a trip it latches until the owner calls <code>rearm()</code>. Owner-only <code>pause()</code> and
 <code>resume()</code>.</p>
-<p>Generated from <code>detectionWatchAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee" class="ext"><code>4cf4186</code></a>.</p>
+<p>Generated from <code>detectionWatchAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(uint256 originChainId, address metricEmitter, uint256 metricTopic0, bytes32 scope, Rule rule_, uint64 callbackGasLimit)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
 <p><strong>Functions (28)</strong></p>
 <div class="table-wrap"><table>
@@ -617,7 +617,7 @@ The rule is fixed at construction. After a trip it latches until the owner calls
 <p>Base Sepolia (one per destination). Holds <code>frozen[scope]</code>; <code>bytes32(0)</code> is GLOBAL. <code>trip</code> is the callback entry
 (callback-proxy only). Unfreezing is local: <code>requestUnfreeze</code>, then <code>executeUnfreeze</code> after the delay (600 seconds to 30
 days), or <code>cancelUnfreeze</code>. The guardian moves in two steps: <code>setGuardian(next)</code>, then <code>acceptGuardian()</code>.</p>
-<p>Generated from <code>breakerReceiverAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee" class="ext"><code>4cf4186</code></a>.</p>
+<p>Generated from <code>breakerReceiverAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(address callbackProxy_, address callbackSender_, address guardian_, uint64 unfreezeDelay_)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
 <p><strong>Functions (20)</strong></p>
 <div class="table-wrap"><table>
@@ -820,7 +820,7 @@ days), or <code>cancelUnfreeze</code>. The guardian moves in two steps: <code>se
 <p>Base Sepolia. The demo <code>Guardable</code> contract: <code>deposit</code> stays open while frozen, <code>withdraw</code> reverts <code>Frozen(scope)</code>. The
 breaker passed to its constructor must be a deployed contract, and the token must have code. Deposit and withdraw share a
 reentrancy lock.</p>
-<p>Generated from <code>freezableVaultAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee" class="ext"><code>4cf4186</code></a>.</p>
+<p>Generated from <code>freezableVaultAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
 <p><strong>Constructor:</strong> <code>constructor(address breaker_, bytes32 scope_, address token_)</code>.</p>
 <p><strong>Functions (7)</strong></p>
 <div class="table-wrap"><table>
@@ -945,7 +945,7 @@ reentrancy lock.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee">devtools-webapp 4cf4186</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>

@@ -102,15 +102,13 @@ record was empty: it never gates, because it stayed empty for deliveries that we
 
 ## 4. Use it from your own project {#own-project}
 
-Pack the SDK in the repository, then install the tarball and viem (a peer dependency, `^2.21.0`) in your project:
+Install the v0.1.0 tarball from GitHub, with viem (a peer dependency, `^2.21.0`):
 
 ```bash
-# in the Wrackline repository
-npm pack -w @wrackline/sdk              # writes wrackline-sdk-0.1.0.tgz (prepack builds it first)
-
-# in your project
-npm install /path/to/Wrackline/wrackline-sdk-0.1.0.tgz viem
+npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem
 ```
+
+Or pack your own build: `npm pack -w @wrackline/sdk` in the repository writes `wrackline-sdk-0.1.0.tgz`.
 
 ESM and CommonJS are both shipped, each with its own types. Smaller imports: `@wrackline/sdk/breaker`, `/clearing`,
 `/settlement`, `/saga`, `/errors`, `/abis`.

@@ -63,18 +63,16 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Build</li><li><span aria-current="page">SDK</span></li></ol></nav>
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Build</span>SDK</h1><p class="lead">@wrackline/sdk: TypeScript on viem. Read and diagnose the chains, prepare unsigned transactions, simulate them, and send what your own wallet signed.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#install">Install from the repository</a></li><li class="d2"><a href="#clients">Clients</a></li><li class="d2"><a href="#read">Read and diagnose</a></li><li class="d2"><a href="#prepare">Prepare unsigned transactions</a></li><li class="d2"><a href="#origins">Drive the origins</a></li><li class="d2"><a href="#write">The write path: simulate, sign, send</a></li><li class="d2"><a href="#verify">Verify a run</a></li><li class="d2"><a href="#own-deployment">Bring your own deployment</a></li><li class="d2"><a href="#errors">Errors</a></li></ul></nav></details>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#install">Install</a></li><li class="d2"><a href="#clients">Clients</a></li><li class="d2"><a href="#read">Read and diagnose</a></li><li class="d2"><a href="#prepare">Prepare unsigned transactions</a></li><li class="d2"><a href="#origins">Drive the origins</a></li><li class="d2"><a href="#write">The write path: simulate, sign, send</a></li><li class="d2"><a href="#verify">Verify a run</a></li><li class="d2"><a href="#own-deployment">Bring your own deployment</a></li><li class="d2"><a href="#errors">Errors</a></li></ul></nav></details>
       <p>The SDK <strong>never creates a wallet, never reads a private key and never signs.</strong> It reads the chains, diagnoses the silent
 failures reactive contracts have, and returns unsigned transactions for your own wallet. Every function is listed with
 its TSDoc in the <a href="../reference/sdk.html">SDK API reference</a>.</p>
-<h2 id="install">Install from the repository<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>npm publication waits for an audit. Until then, build it from the <code>devtools-webapp</code> branch (see the
-<a href="../get-started/quickstart.html#build">Quickstart</a>):</p>
-<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">git clone --branch devtools-webapp https://github.com/Jaydearcadian/Wrackline.git &amp;&amp; <span class="k">cd</span> Wrackline
-npm install &amp;&amp; npm run build -w @wrackline/sdk
-npm pack -w @wrackline/sdk                         <span class="c"># wrackline-sdk-0.1.0.tgz, for another project</span></code></pre></div>
-<p>In your project: <code>npm install /path/to/wrackline-sdk-0.1.0.tgz viem</code>. viem <code>^2.21.0</code> is a peer dependency: the SDK&#39;s
-types are viem&#39;s types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
+<h2 id="install">Install<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The SDK is not on npm yet. Install the v0.1.0 tarball from GitHub, with viem:</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem</code></pre></div>
+<p>The checksums are in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/releases/v0.1.0/SHA256SUMS" class="ext"><code>releases/v0.1.0/SHA256SUMS</code></a>. To build it yourself instead, see
+the <a href="../get-started/quickstart.html#build">Quickstart</a>. viem <code>^2.21.0</code> is a peer dependency: the SDK&#39;s types are viem&#39;s
+types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 <code>sideEffects: false</code> lets a bundler drop what you don&#39;t import.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -279,7 +277,7 @@ Every code: <a href="../reference/errors.html">Errors</a>.</p>
     <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/build/sdk.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/DEVELOPERS.md">docs/DEVELOPERS.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/README.md">packages/sdk/README.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/index.ts">packages/sdk/src/index.ts</a> · <a href="sdk.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="../learn/security.html"><span class="micro muted">Previous</span><b>Security</b></a><a class="card lift pn-next" href="mcp.html"><span class="micro muted">Next</span><b>MCP server</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#install">Install from the repository</a></li><li class="d2"><a href="#clients">Clients</a></li><li class="d2"><a href="#read">Read and diagnose</a></li><li class="d2"><a href="#prepare">Prepare unsigned transactions</a></li><li class="d2"><a href="#origins">Drive the origins</a></li><li class="d2"><a href="#write">The write path: simulate, sign, send</a></li><li class="d2"><a href="#verify">Verify a run</a></li><li class="d2"><a href="#own-deployment">Bring your own deployment</a></li><li class="d2"><a href="#errors">Errors</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#install">Install</a></li><li class="d2"><a href="#clients">Clients</a></li><li class="d2"><a href="#read">Read and diagnose</a></li><li class="d2"><a href="#prepare">Prepare unsigned transactions</a></li><li class="d2"><a href="#origins">Drive the origins</a></li><li class="d2"><a href="#write">The write path: simulate, sign, send</a></li><li class="d2"><a href="#verify">Verify a run</a></li><li class="d2"><a href="#own-deployment">Bring your own deployment</a></li><li class="d2"><a href="#errors">Errors</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">
@@ -306,7 +304,7 @@ Every code: <a href="../reference/errors.html">Errors</a>.</p>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee">devtools-webapp 4cf4186</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

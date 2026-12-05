@@ -2,7 +2,7 @@
 
 > What Wrackline does not guarantee. All nine limits, word for word from the SDK, then what each means in practice.
 
-These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 4cf4186. The SDK
+These come from `LIMITS` in [`packages/sdk/src/limits.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/limits.ts) at 76cd8e2. The SDK
 exports them, every MCP tool result and every API response carries them, and `GET /v1/limits` lists them. Each is
 observed or enforced, not hypothetical. Repeat them in your own product.
 

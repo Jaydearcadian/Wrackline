@@ -9,19 +9,17 @@ The SDK **never creates a wallet, never reads a private key and never signs.** I
 failures reactive contracts have, and returns unsigned transactions for your own wallet. Every function is listed with
 its TSDoc in the [SDK API reference](page:reference/sdk).
 
-## Install from the repository {#install}
+## Install {#install}
 
-npm publication waits for an audit. Until then, build it from the `devtools-webapp` branch (see the
-[Quickstart](page:get-started/quickstart#build)):
+The SDK is not on npm yet. Install the v0.1.0 tarball from GitHub, with viem:
 
 ```bash
-git clone --branch devtools-webapp https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
-npm install && npm run build -w @wrackline/sdk
-npm pack -w @wrackline/sdk                         # wrackline-sdk-0.1.0.tgz, for another project
+npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem
 ```
 
-In your project: `npm install /path/to/wrackline-sdk-0.1.0.tgz viem`. viem `^2.21.0` is a peer dependency: the SDK's
-types are viem's types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
+The checksums are in [`releases/v0.1.0/SHA256SUMS`](src:releases/v0.1.0/SHA256SUMS). To build it yourself instead, see
+the [Quickstart](page:get-started/quickstart#build). viem `^2.21.0` is a peer dependency: the SDK's types are viem's
+types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 `sideEffects: false` lets a bundler drop what you don't import.
 
 | Import | What |

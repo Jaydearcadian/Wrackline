@@ -313,7 +313,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <article class="card build">
       <h3>From TypeScript</h3>
       <p>Read every watcher's health, prepare payouts, freezes and debts.</p>
-      <div class="build-code"><pre class="code"><code>npm i https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-sdk-0.1.0.tgz viem
+      <div class="build-code"><pre class="code"><code>npm i https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem
 
 <span class="k">import</span> { createClients, monitorAll } <span class="k">from</span> <span class="s">"@wrackline/sdk"</span>;
 <span class="k">const</span> report = <span class="k">await</span> monitorAll(createClients());
@@ -327,8 +327,8 @@ console.log(report.overall); <span class="c">// "ok", "warning", ...</span></cod
   <span class="s">"mcpServers"</span>: {
     <span class="s">"wrackline"</span>: {
       <span class="s">"command"</span>: <span class="s">"npx"</span>,
-      <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"-p"</span>, <span class="s">"https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-sdk-0.1.0.tgz"</span>,
-               <span class="s">"-p"</span>, <span class="s">"https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-mcp-0.1.0.tgz"</span>, <span class="s">"wrackline-mcp"</span>]
+      <span class="s">"args"</span>: [<span class="s">"-y"</span>,
+        <span class="s">"https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz"</span>]
     }
   }
 }</code></pre><button type="button" class="btn sm snip-copy" data-copy>Copy</button></div>
@@ -337,9 +337,7 @@ console.log(report.overall); <span class="c">// "ok", "warning", ...</span></cod
     <article class="card build">
       <h3>Over HTTP</h3>
       <p>Run the API yourself. The same tools as routes, with an OpenAPI spec.</p>
-      <div class="build-code"><pre class="code"><code>npx -y -p https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-sdk-0.1.0.tgz \
-  -p https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-mcp-0.1.0.tgz \
-  -p https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-api-0.1.0.tgz wrackline-api
+      <div class="build-code"><pre class="code"><code>npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz
 
 curl -s localhost:8787/v1/monitor | jq .result.overall</code></pre><button type="button" class="btn sm snip-copy" data-copy>Copy</button></div>
       <a class="build-link" href="../docs/build/api.html">API guide <span data-arrow></span></a>

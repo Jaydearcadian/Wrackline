@@ -2,7 +2,7 @@
 
 > Every address the SDK records, with explorer links, and the retired contracts.
 
-Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee) (devtools-webapp, 2026-12-05).
+Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780) (devtools-webapp, 2026-12-05).
 
 `DEPLOYMENTS.recordedAt` is `2026-12-05` and `network` is `testnet`. Every address below is a testnet contract. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.
 

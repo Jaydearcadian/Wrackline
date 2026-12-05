@@ -30,7 +30,7 @@ Nothing below signs anything or needs a key. Each reads the same live components
 **SDK**
 
 ```ts
-// from the repo until npm: see the Quickstart
+// npm install <the sdk tarball> viem: see the SDK guide
 import { createClients, monitorAll } from "@wrackline/sdk";
 
 const report = await monitorAll(createClients());
@@ -43,18 +43,17 @@ report.components;  // one per component: status, headline, metrics, findings
 ```json
 {
   "mcpServers": {
-    "wrackline": { "command": "node", "args": ["/absolute/path/to/Wrackline/packages/mcp/dist/cli.js"] }
+    "wrackline": { "command": "npx", "args": ["-y", "https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz"] }
   }
 }
 ```
 
-Build the repo first (`npm install && npm run build`), then ask your agent to call `wrackline_monitor`.
+Then ask your agent to call `wrackline_monitor`.
 
 **HTTP API**
 
 ```bash
-npm install && npm run build            # in a clone of the repo, branch devtools-webapp
-node packages/api/dist/cli.js &         # http://127.0.0.1:8787, loopback only
+npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz &   # http://127.0.0.1:8787, loopback only
 curl -s http://127.0.0.1:8787/v1/monitor | jq '.result.overall'
 ```
 

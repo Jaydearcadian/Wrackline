@@ -134,12 +134,9 @@ console.log(v.verified, v.origin); <span class="c">// true REAL ORIGIN</span>
 <p><code>verified</code> is true only if no row is <code>FAIL</code> or <code>UNVERIFIED</code>. One <code>NOTE</code> row says the system contract&#39;s <code>getCallbacks</code>
 record was empty: it never gates, because it stayed empty for deliveries that were otherwise proven.</p>
 <h2 id="own-project">4. Use it from your own project<a class="anchor" href="#own-project" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>Pack the SDK in the repository, then install the tarball and viem (a peer dependency, <code>^2.21.0</code>) in your project:</p>
-<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash"><span class="c"># in the Wrackline repository</span>
-npm pack -w @wrackline/sdk              <span class="c"># writes wrackline-sdk-0.1.0.tgz (prepack builds it first)</span>
-
-<span class="c"># in your project</span>
-npm install /path/to/Wrackline/wrackline-sdk-0.1.0.tgz viem</code></pre></div>
+<p>Install the v0.1.0 tarball from GitHub, with viem (a peer dependency, <code>^2.21.0</code>):</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npm install https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-sdk-0.1.0.tgz viem</code></pre></div>
+<p>Or pack your own build: <code>npm pack -w @wrackline/sdk</code> in the repository writes <code>wrackline-sdk-0.1.0.tgz</code>.</p>
 <p>ESM and CommonJS are both shipped, each with its own types. Smaller imports: <code>@wrackline/sdk/breaker</code>, <code>/clearing</code>,
 <code>/settlement</code>, <code>/saga</code>, <code>/errors</code>, <code>/abis</code>.</p>
 <h2 id="next">Next<a class="anchor" href="#next" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -181,7 +178,7 @@ npm install /path/to/Wrackline/wrackline-sdk-0.1.0.tgz viem</code></pre></div>
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee">devtools-webapp 4cf4186</a>. <a href="../llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>

@@ -9,9 +9,10 @@ server uses. Every route: [API routes](../reference/api-routes.md).
 ## Run it
 
 ```bash
-npm install && npm run build            # in the repo, branch devtools-webapp
-node packages/api/dist/cli.js           # http://127.0.0.1:8787
+npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz      # http://127.0.0.1:8787
 ```
+
+From a clone of the repository: `npm install && npm run build`, then `node packages/api/dist/cli.js`.
 
 ```bash
 curl -s "http://127.0.0.1:8787/v1/monitor" | jq '.result.overall'

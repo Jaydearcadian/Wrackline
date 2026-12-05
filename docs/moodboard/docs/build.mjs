@@ -38,7 +38,7 @@ const REPO = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: HERE, 
 
 // ================================================================ Sources
 /** The developer branch the generated pages come from. Change `commit` to rebuild against a newer one. */
-const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "4cf41867ad36a004b363285269637ba11d7997ee" };
+const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "76cd8e2bbb2164bd1984a449b2588cd4160e5780" };
 /** Every "source" link points here. On devtools-webapp until PR #2 merges, then main (skill decision A4). */
 export const SOURCE_BASE = `https://github.com/${SOURCE.repo}/blob/${SOURCE.branch}/`;
 const COMMIT_URL = `https://github.com/${SOURCE.repo}/tree/${SOURCE.commit}`;

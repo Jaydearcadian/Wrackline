@@ -12,7 +12,7 @@ Sepolia. A guardian calls `trip(scope, reason)`, which emits `BreakerTripped`. O
 previous owner's guardian role and makes the new owner a guardian. Other guardians are managed with
 `setGuardian(g, bool)`.
 
-Generated from `guardianControllerAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
+Generated from `guardianControllerAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
 
 **Constructor:** `constructor(address owner_)`.
 
@@ -53,7 +53,7 @@ Generated from `guardianControllerAbi` in [`packages/sdk/src/abis.ts`](https://g
 Lasna. Reacts to `BreakerTripped` from its controller and requests one freeze callback per destination.
 `setDestinations` is called once. Owner-only `pause()` and `resume()`; while paused, nothing trips through it.
 
-Generated from `breakerWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
+Generated from `breakerWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
 
 **Constructor:** `constructor(uint256 originChainId, address controller, uint64 callbackGasLimit)` payable. Accepts plain ETH (`receive`).
 
@@ -120,7 +120,7 @@ Lasna. Watches a metric event and trips on a per-event cap or a cumulative cap o
 The rule is fixed at construction. After a trip it latches until the owner calls `rearm()`. Owner-only `pause()` and
 `resume()`.
 
-Generated from `detectionWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
+Generated from `detectionWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
 
 **Constructor:** `constructor(uint256 originChainId, address metricEmitter, uint256 metricTopic0, bytes32 scope, Rule rule_, uint64 callbackGasLimit)` payable. Accepts plain ETH (`receive`).
 
@@ -197,7 +197,7 @@ Base Sepolia (one per destination). Holds `frozen[scope]`; `bytes32(0)` is GLOBA
 (callback-proxy only). Unfreezing is local: `requestUnfreeze`, then `executeUnfreeze` after the delay (600 seconds to 30
 days), or `cancelUnfreeze`. The guardian moves in two steps: `setGuardian(next)`, then `acceptGuardian()`.
 
-Generated from `breakerReceiverAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
+Generated from `breakerReceiverAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
 
 **Constructor:** `constructor(address callbackProxy_, address callbackSender_, address guardian_, uint64 unfreezeDelay_)` payable. Accepts plain ETH (`receive`).
 
@@ -266,7 +266,7 @@ Base Sepolia. The demo `Guardable` contract: `deposit` stays open while frozen, 
 breaker passed to its constructor must be a deployed contract, and the token must have code. Deposit and withdraw share a
 reentrancy lock.
 
-Generated from `freezableVaultAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`4cf4186`](https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee).
+Generated from `freezableVaultAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`76cd8e2`](https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780).
 
 **Constructor:** `constructor(address breaker_, bytes32 scope_, address token_)`.
 

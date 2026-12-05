@@ -87,7 +87,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
 <p>Nothing below signs anything or needs a key. Each reads the same live components: the release stack, both breakers and the clearing engine.</p>
 <div class="tabset" data-tabset>
 <div class="tabs" role="tablist" aria-label="Read every component"><span class="hl"></span><button type="button" role="tab" id="tabs1-t0" aria-controls="tabs1-p0" aria-selected="true" tabindex="0">SDK</button><button type="button" role="tab" id="tabs1-t1" aria-controls="tabs1-p1" aria-selected="false" tabindex="-1">MCP</button><button type="button" role="tab" id="tabs1-t2" aria-controls="tabs1-p2" aria-selected="false" tabindex="-1">HTTP API</button></div>
-<div class="tabpanel" role="tabpanel" id="tabs1-p0" aria-labelledby="tabs1-t0"><div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="c">// from the repo until npm: see the Quickstart</span>
+<div class="tabpanel" role="tabpanel" id="tabs1-p0" aria-labelledby="tabs1-t0"><div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="c">// npm install &lt;the sdk tarball&gt; viem: see the SDK guide</span>
 <span class="k">import</span> { createClients, monitorAll } <span class="k">from</span> <span class="s">&quot;@wrackline/sdk&quot;</span>;
 
 <span class="k">const</span> report = <span class="k">await</span> monitorAll(createClients());
@@ -96,13 +96,12 @@ report.components;  <span class="c">// one per component: status, headline, metr
 </div>
 <div class="tabpanel" role="tabpanel" id="tabs1-p1" aria-labelledby="tabs1-t1" hidden><div class="code"><div class="code-bar"><span class="lang">json</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-json">{
   <span class="s">&quot;mcpServers&quot;</span>: {
-    <span class="s">&quot;wrackline&quot;</span>: { <span class="s">&quot;command&quot;</span>: <span class="s">&quot;node&quot;</span>, <span class="s">&quot;args&quot;</span>: [<span class="s">&quot;/absolute/path/to/Wrackline/packages/mcp/dist/cli.js&quot;</span>] }
+    <span class="s">&quot;wrackline&quot;</span>: { <span class="s">&quot;command&quot;</span>: <span class="s">&quot;npx&quot;</span>, <span class="s">&quot;args&quot;</span>: [<span class="s">&quot;-y&quot;</span>, <span class="s">&quot;https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz&quot;</span>] }
   }
 }</code></pre></div>
-<p>Build the repo first (<code>npm install &amp;&amp; npm run build</code>), then ask your agent to call <code>wrackline_monitor</code>.</p>
+<p>Then ask your agent to call <code>wrackline_monitor</code>.</p>
 </div>
-<div class="tabpanel" role="tabpanel" id="tabs1-p2" aria-labelledby="tabs1-t2" hidden><div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npm install &amp;&amp; npm run build            <span class="c"># in a clone of the repo, branch devtools-webapp</span>
-node packages/api/dist/cli.js &amp;         <span class="c"># http://127.0.0.1:8787, loopback only</span>
+<div class="tabpanel" role="tabpanel" id="tabs1-p2" aria-labelledby="tabs1-t2" hidden><div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz &amp;   <span class="c"># http://127.0.0.1:8787, loopback only</span>
 curl -s http://127.0.0.1:8787/v1/monitor | jq <span class="s">&#39;.result.overall&#39;</span></code></pre></div>
 </div>
 </div><p><code>unknown</code> means a read failed. It ranks worse than <code>warning</code>, because silence is the failure this stack has to catch.</p>
@@ -151,7 +150,7 @@ curl -s http://127.0.0.1:8787/v1/monitor | jq <span class="s">&#39;.result.overa
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../docs/learn/release.html">Release</a></li><li><a href="../docs/learn/freeze.html">Freeze</a></li><li><a href="../docs/learn/net.html">Net</a></li><li><a href="../app/index.html#/home">App</a></li><li><a href="../docs/build/sdk.html">SDK</a></li><li><a href="../docs/build/mcp.html">MCP</a></li><li><a href="../docs/build/api.html">API</a></li><li><a href="../docs/learn/limits.html">Limits</a></li></ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/4cf41867ad36a004b363285269637ba11d7997ee">devtools-webapp 4cf4186</a>. <a href="llms.txt">llms.txt</a></p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="llms.txt">llms.txt</a></p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="../docs/learn/security.html">Security review</a></li>
