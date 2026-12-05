@@ -202,7 +202,7 @@ Checked and not affected: the success paths. Every success field is hex, numbers
 
 **Where:** `packages/sdk/src/relay.ts:102-152`. The checks cover chain id, `to`, selector, value and calldata decoding. They never check `tx.type`, `authorizationList`, blob fields, or `accessList`.
 
-**Verified** (`t4-validation-http.mjs`): I built a type-4 transaction to the allowlisted Talos demo USDC, `approve(x, 0)`, carrying an `authorizationList` entry that delegates a third party's EOA to `0x…dEaD`. `inspectSignedTransaction` returned `ok: true, reasons: []`, and `POST /v1/transactions/send` broadcast it.
+**Verified** (`t4-validation-http.mjs`): I built a type-4 transaction to the allowlisted saga-origin demo USDC, `approve(x, 0)`, carrying an `authorizationList` entry that delegates a third party's EOA to `0x…dEaD`. `inspectSignedTransaction` returned `ok: true, reasons: []`, and `POST /v1/transactions/send` broadcast it.
 
 **Impact:**
 - The allowlist exists to stop the relay being a general broadcast proxy (`relay.ts:21-23`). A 7702 authorization is the most dangerous payload a broadcaster can carry: it can delegate any EOA that signed it, for example through a phishing site, to drainer code, and with `chainId: 0` it applies on every chain.
