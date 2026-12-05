@@ -167,3 +167,10 @@
 {"run": "saga-s6-recovered", "step": "release", "at": 1796468161, "tx": "0xf9090f91ef4f6304b4157ad8791a637263ea873d24bdd5dbfab730c4604d29c5", "ok": true, "by": "wrackline-beneficiary"}
 {"run": "saga-s6-recovered", "step": "attack-wrong-outcome", "at": 1796468163, "tx": "0x8f027c48d5d3eb1712b47899392742152431b7877752f80848d58595f96022f6", "reverted": true, "commitmentId": "0x05a657f0212436eea2a476b4306316a8446a02e088e9f81b1fd7099ee780978a"}
 {"run": "saga-s6-recovered", "step": "evidence", "at": 1796468172, "exit": 0, "file": "docs/evidence/native/saga-s6-recovered.txt", "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."}
+{"run": "playground-p1", "step": "visitor-deposit", "at": 1796468605, "tx": "0xd1a7dd6f7782fa76a7a9e212d0d185bfc6505404b5ff777b674889a2996f061d", "ok": true, "by": "0x1d771Ec828755949f4D3701647667F1F17051239", "amount": 2000000}
+{"run": "playground-p1", "step": "origin", "at": 1796468618, "tx": "0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00", "ok": true, "chain": "sepolia", "by": "0x1d771Ec828755949f4D3701647667F1F17051239"}
+{"run": "playground-p1", "step": "attack-trip-inside-cooldown", "at": 1796468629, "tx": "0x95e8785bdfa5c35a14e693de9e3aa7db805c352aec06775d8eef2253ca30d3fa", "reverted": true}
+{"run": "playground-p1", "step": "frozen-seen", "at": 1796468629, "waitedSeconds": 24}
+{"run": "playground-p1", "step": "hops", "at": 1796468629, "originTx": "0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00", "originTime": 1796468616, "callbackTx": "0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f", "callbackTime": 1796468617, "latencySeconds": 1}
+{"run": "playground-p1", "step": "attack-withdraw-while-frozen", "at": 1796468631, "tx": "0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388", "reverted": true}
+{"run": "playground-p1", "step": "request-unfreeze", "at": 1796468633, "tx": "0x03c9866294f94ec29d387d252236e2d020cf02c790418ba801f752e58e2483a3", "ok": true, "by": "0x1d771Ec828755949f4D3701647667F1F17051239"}

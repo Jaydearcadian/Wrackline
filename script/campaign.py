@@ -5,6 +5,8 @@
   python3 script/campaign.py saga <label> recovered|rolledback   one saga run with two outcome-bound commitments
   python3 script/campaign.py fake-settlement <label>        audit O-01 on-chain: a settlement in a junk token to another
                                                             account must not release; the real one must
+  python3 script/campaign.py playground <label>             a visitor trips the public playground breaker; then
+  python3 script/campaign.py playground-unfreeze <label>    after 600 s, the visitor unfreezes it and withdraws
   python3 script/campaign.py attack-reclaim <label>         commit, settle, wait for the proof AND reclaimAfter, then
                                                             send the sponsor's reclaim on-chain (must revert
                                                             ReleasableByProof), then release
@@ -283,6 +285,49 @@ def run_fake_settlement(label):
     evidence(run, origin_tx, "sepolia", reactive, dest, rel)
 
 
+def run_playground(label):
+    """The public playground breaker, from a visitor's account (not the deployer): faucet tUSD, deposit to the playground
+    vault, trip through PlaygroundTripper (no guardian role needed), see the freeze land on Base, try to withdraw (must
+    revert Frozen), try a second trip inside the cooldown (must revert CoolingDown), then request the unfreeze. The
+    unfreeze itself is `playground-unfreeze` after the 600 s timelock."""
+    run = f"playground-{label}"
+    P = env_stack("playground")
+    vis = BEN_ACCOUNT
+    va = cast("wallet", "address", "--account", vis, "--password-file", PW)
+    send("base", vis, TOKEN, "mint(address,uint256)", va, "2000000")
+    send("base", vis, TOKEN, "approve(address,uint256)", P["VAULT"], "2000000")
+    hd, okd = send("base", vis, P["VAULT"], "deposit(uint256)", "2000000")
+    record(run, "visitor-deposit", tx=hd, ok=okd, by=va, amount=2000000)
+    base_from = int(cast("block-number", "--rpc-url", RPC["base"])) - 2
+    t0 = time.time()
+    h, ok = send("sepolia", vis, P["TRIPPER"], "trip(string)", f"visitor {label} tries the breaker")
+    ob, ot = block_time("sepolia", h)
+    record(run, "origin", tx=h, ok=ok, chain="sepolia", by=va)
+    h2, ok2 = send("sepolia", vis, P["TRIPPER"], "trip(string)", "again", gas=120000)
+    record(run, "attack-trip-inside-cooldown", tx=h2, reverted=not ok2)
+    wait_frozen(run, P["RECEIVER"], P["SCOPE"], t0)
+    fx = None
+    for _ in range(10):
+        fx = freeze_tx(P["RECEIVER"], base_from)
+        if fx: break
+        time.sleep(3)
+    fb, ft = block_time("base", fx)
+    record(run, "hops", originTx=h, originTime=ot, callbackTx=fx, callbackTime=ft, latencySeconds=ft - ot)
+    h3, ok3 = send("base", vis, P["VAULT"], "withdraw(uint256)", "1", gas=120000)
+    record(run, "attack-withdraw-while-frozen", tx=h3, reverted=not ok3)
+    h4, ok4 = send("base", vis, P["PLAYGROUND_GUARDIAN"], "requestUnfreeze()")
+    record(run, "request-unfreeze", tx=h4, ok=ok4, by=va)
+
+
+def run_playground_unfreeze(label):
+    run = f"playground-{label}"
+    P = env_stack("playground")
+    h, ok = send("base", BEN_ACCOUNT, P["PLAYGROUND_GUARDIAN"], "executeUnfreeze()", gas=150000)
+    record(run, "execute-unfreeze", tx=h, ok=ok, frozenAfter=call("base", P["RECEIVER"], "isFrozen(bytes32)(bool)", P["SCOPE"]))
+    h2, ok2 = send("base", BEN_ACCOUNT, P["VAULT"], "withdraw(uint256)", "1000000")
+    record(run, "withdraw-after-unfreeze", tx=h2, ok=ok2)
+
+
 def env_stack(name):
     return env_file(f"deployments/{name}.env")
 
@@ -449,4 +494,6 @@ if __name__ == "__main__":
     elif cmd == "detection": run_detection(sys.argv[2], int(sys.argv[3]))
     elif cmd == "clearing": run_clearing(sys.argv[2], sys.argv[3])
     elif cmd == "fake-settlement": run_fake_settlement(sys.argv[2])
+    elif cmd == "playground": run_playground(sys.argv[2])
+    elif cmd == "playground-unfreeze": run_playground_unfreeze(sys.argv[2])
     else: sys.exit(__doc__)
