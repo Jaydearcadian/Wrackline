@@ -1,0 +1,197 @@
+import { useEffect, useState } from "react";
+import type { Address } from "viem";
+import { getCommitmentById, getReleasingProof, getTestUsdBalance, saga, settlement, type Commitment } from "@wrackline/sdk";
+
+type Saga = saga.Saga;
+import { Icon, StatusPill } from "../../components/art";
+import { TxRunner } from "../../components/TxRunner";
+import { AddrChip, Advanced } from "../../components/ui";
+import { useApp } from "../../lib/context";
+import { humanAmount } from "../../lib/plain";
+import { fmtAmount, fmtTime, InputError } from "../../lib/format";
+import { prepareMintTestUsdc } from "../../lib/harness";
+import { useAsync } from "../../lib/useAsync";
+import { CommitmentCard } from "../release/CommitmentCard";
+import { D, DECIMALS, GATE, OUTCOME_WORDS, payoutSentence, type PayoutRecord } from "./model";
+
+type StepState = "done" | "current" | "todo" | "off";
+interface TStep { id: string; title: string; text: string; state: StepState; link?: { chain: "sepolia" | "baseSepolia"; hash?: string } }
+
+/** Read everything the story needs: the commitment on the gate, its releasing proof, and the trigger's state. */
+async function readLive(clients: ReturnType<typeof useApp>["clients"], rec: PayoutRecord, me?: Address) {
+  const c = await getCommitmentById(clients, GATE, rec.id).catch(() => undefined);
+  const proof = c?.status === "Funded" ? await getReleasingProof(clients, GATE, rec.id).catch(() => null) : null;
+  let bill: { settled: boolean; settledAt: bigint } | undefined;
+  let job: Saga | undefined;
+  if (rec.trigger === "bill") bill = await settlement.getObligation(clients, D.sepolia.settlementDesk, rec.key);
+  else job = await saga.getSaga(clients, D.baseSepolia.sagaDesk, rec.key);
+  const partyIsMe = !!me && me.toLowerCase() === rec.party.toLowerCase();
+  const balance = partyIsMe ? await getTestUsdBalance(clients, rec.trigger === "bill" ? "sepolia" : "baseSepolia", rec.trigger === "bill" ? D.sepolia.testUsd : D.baseSepolia.testUsd, me!).catch(() => undefined) : undefined;
+  return { c, proof, bill, job, partyIsMe, balance };
+}
+
+type Live = Awaited<ReturnType<typeof readLive>>;
+
+/** Does the job's end release this payout? */
+function jobPays(rec: PayoutRecord, j?: Saga): boolean {
+  if (!j) return false;
+  if (j.status === "RECOVERED") return rec.outcome !== "rolledBack";
+  if (j.status === "ROLLED_BACK") return rec.outcome !== "recovered";
+  return false;
+}
+
+export function timelineOf(rec: PayoutRecord, l: Live | undefined): TStep[] {
+  const c: Commitment | undefined = l?.c && l.c.exists ? l.c : undefined;
+  const released = c?.status === "Released", reclaimed = c?.status === "Reclaimed";
+  const triggered = rec.trigger === "bill" ? !!l?.bill?.settled : jobPays(rec, l?.job);
+  const jobEndedOther = rec.trigger === "job" && !!l?.job && ["RECOVERED", "ROLLED_BACK", "COMPLETED"].includes(l.job.status) && !triggered;
+  const proven = released || !!l?.proof;
+  const amount = `${humanAmount(BigInt(rec.amount), DECIMALS)} tUSD`;
+  const steps: TStep[] = [
+    { id: "locked", title: "Locked", text: c ? `${amount} is held by the Wrackline gate on Base Sepolia.` : "Waiting for the lock to be mined…", state: c ? "done" : "current" },
+    {
+      id: "trigger",
+      title: rec.trigger === "bill" ? "Bill settled" : "Job ended",
+      text: rec.trigger === "bill"
+        ? (triggered ? `The debtor settled bill '${rec.label}' on Ethereum Sepolia at ${fmtTime(l!.bill!.settledAt)}.` : `Waiting for the debtor to settle bill '${rec.label}' on Ethereum Sepolia.`)
+        : triggered ? `Job '${rec.label}' ${l!.job!.status === "RECOVERED" ? "was recovered" : "was rolled back"} on Base Sepolia.`
+          : jobEndedOther ? `Job '${rec.label}' ended ${l!.job!.status === "COMPLETED" ? "completed" : l!.job!.status === "RECOVERED" ? "recovered" : "rolled back"}, which does not pay this payout. You can take it back after the deadline.`
+            : l?.job?.status === "OPEN" ? `Job '${rec.label}' is running. This payout pays when it ${OUTCOME_WORDS[rec.outcome]}.` : `Job '${rec.label}' has not started yet.`,
+      state: triggered ? "done" : jobEndedOther || reclaimed ? "off" : c ? "current" : "todo",
+    },
+    {
+      id: "proof", title: "Proof on Base",
+      text: proven ? "Reactive Network saw the event and recorded the proof on the gate. Anyone can release the payout now." : triggered ? "Reactive Network is carrying the event to Base Sepolia. It usually lands 1 to 2 seconds after the event's block; this page checks every few seconds." : "Reactive Network records a proof on Base Sepolia once the event happens. Nobody runs a bot for it.",
+      state: proven ? "done" : triggered ? "current" : "todo",
+    },
+    {
+      id: "paid", title: reclaimed ? "Taken back" : "Paid",
+      text: released ? `${amount} was paid to the recipient.` : reclaimed ? `${amount} went back to the sponsor: no trigger came before the deadline.` : proven ? "Release it below: one transaction, from any account. It can only pay the recipient." : `If nothing happens, the sponsor can take it back after ${c ? fmtTime(c.reclaimAfter) : "the deadline"}.`,
+      state: released || reclaimed ? "done" : proven ? "current" : "todo",
+    },
+  ];
+  return steps;
+}
+
+export function Timeline({ steps, label }: { steps: TStep[]; label: string }) {
+  return (
+    <ol className="timeline" aria-label={label}>
+      {steps.map((s) => (
+        <li key={s.id} className={`tl tl-${s.state}`} aria-current={s.state === "current" ? "step" : undefined}>
+          <span className="tl-dot" aria-hidden="true">{s.state === "done" ? <Icon name="check" size={14} /> : null}</span>
+          <div className="tl-body">
+            <b>{s.title}<span className="sr-only">{s.state === "done" ? " (done)" : s.state === "current" ? " (now)" : s.state === "off" ? " (skipped)" : ""}</span></b>
+            <p>{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** One payout's whole story: the timeline, what to do to make the trigger happen, and the gate's actions. */
+export function PayoutLive({ rec, compact }: { rec: PayoutRecord; compact?: boolean }) {
+  const { clients, account } = useApp();
+  const [final, setFinal] = useState(false);
+  const live = useAsync((_s) => readLive(clients, rec, account), [clients, rec.id, account], { intervalMs: final ? undefined : 6000 });
+  const l = live.data;
+  const status = l?.c?.status;
+  useEffect(() => { if (status === "Released" || status === "Reclaimed") setFinal(true); }, [status]);
+  const steps = timelineOf(rec, l);
+  const triggerDone = steps[1]!.state === "done" || steps[1]!.state === "off";
+  const pill = status === "Released" ? <StatusPill status="ok">Paid</StatusPill> : status === "Reclaimed" ? <StatusPill status="info">Taken back</StatusPill>
+    : steps[2]!.state === "done" ? <StatusPill status="info">Ready to release</StatusPill> : <StatusPill status="pending">Waiting for the trigger</StatusPill>;
+
+  return (
+    <article className="card wide payout" aria-label={`Payout ${payoutSentence(rec)}`}>
+      <header className="card-head">
+        <h2>{humanAmount(BigInt(rec.amount), DECIMALS)} tUSD <span className="muted">{payoutSentence(rec)}</span></h2>
+        {pill}
+      </header>
+      {live.error && !l && <p className="error small">Couldn't read the chains: {live.error.slice(0, 140)}. Retrying.</p>}
+      <Timeline steps={steps} label={`Story of the payout ${payoutSentence(rec)}`} />
+      {!triggerDone && l?.c && <MakeItHappen rec={rec} live={l} onDone={live.refresh} />}
+      {l?.c?.exists && (compact ? (
+        <Advanced title="Payout details and actions"><CommitmentCard id={rec.id} /></Advanced>
+      ) : <CommitmentCard id={rec.id} />)}
+    </article>
+  );
+}
+
+const BILL_TIMEOUT_NOTE = "Each bill can be settled once.";
+
+/** The other side of the payout, which a visitor can play on testnet: settle the bill, or run and end the job. */
+function MakeItHappen({ rec, live, onDone }: { rec: PayoutRecord; live: Live; onDone: () => void }) {
+  const { account } = useApp();
+  const [end, setEnd] = useState<"recover" | "rollBack" | "complete">(rec.outcome === "rolledBack" ? "rollBack" : "recover");
+  const party = <AddrChip chain={rec.trigger === "bill" ? "sepolia" : "baseSepolia"} address={rec.party} />;
+  if (!live.partyIsMe) {
+    return (
+      <section className="make" aria-labelledby={`make-${rec.id}`}>
+        <h3 id={`make-${rec.id}`}>Make it happen</h3>
+        <p>Only {party} can {rec.trigger === "bill" ? "settle this bill" : "run and end this job"}. Connect that wallet{account ? "" : " (or connect yours, if it is you)"} to do it here, or share the name '{rec.label}' with them.</p>
+      </section>
+    );
+  }
+  if (rec.trigger === "bill") {
+    const amount = BigInt(rec.billAmount ?? "0");
+    const short = live.balance !== undefined && live.balance < amount ? amount - live.balance : 0n;
+    return (
+      <section className="make" aria-labelledby={`make-${rec.id}`}>
+        <h3 id={`make-${rec.id}`}>Make it happen: settle the bill</h3>
+        <p>You are the debtor. Settling pays {humanAmount(amount, DECIMALS)} tUSD to <AddrChip chain="sepolia" address={rec.creditor!} /> on Ethereum Sepolia, and that releases this payout on Base Sepolia. {BILL_TIMEOUT_NOTE}</p>
+        {short > 0n && <p className="small muted">You have {humanAmount(live.balance!, DECIMALS)} tUSD on Ethereum Sepolia, so the first step mints the {humanAmount(short, DECIMALS)} tUSD you are short (free test tokens).</p>}
+        <TxRunner label="settle the bill" plain={{ keyLabels: { [rec.key.toLowerCase()]: rec.label } }} onDone={onDone} build={() => {
+          if (!account) throw new InputError("Connect a wallet first.");
+          return [
+            ...(short > 0n ? [prepareMintTestUsdc(account, short, "sepolia")] : []),
+            settlement.prepareApproveSettlement(D.sepolia.testUsd, D.sepolia.settlementDesk, amount),
+            settlement.prepareSettle(D.sepolia.settlementDesk, { label: rec.label, creditor: rec.creditor!, token: D.sepolia.testUsd, amount }),
+          ];
+        }} />
+      </section>
+    );
+  }
+  const j = live.job;
+  if (!j || j.status === "NONE") {
+    const amount = 1_000_000n;
+    const short = live.balance !== undefined && live.balance < amount ? amount - live.balance : 0n;
+    return (
+      <section className="make" aria-labelledby={`make-${rec.id}`}>
+        <h3 id={`make-${rec.id}`}>Make it happen: start the job</h3>
+        <p>You are the agent. Starting job '{rec.label}' puts 1.00 tUSD in escrow on Base Sepolia for up to an hour. Then you decide how it ends.</p>
+        <TxRunner label="start the job" onDone={onDone} build={() => {
+          if (!account) throw new InputError("Connect a wallet first.");
+          return [
+            ...(short > 0n ? [prepareMintTestUsdc(account, short, "baseSepolia")] : []),
+            saga.prepareApproveSaga(D.baseSepolia.testUsd, D.baseSepolia.sagaDesk, amount),
+            saga.prepareOpenSaga(D.baseSepolia.sagaDesk, { label: rec.label, token: D.baseSepolia.testUsd, amount, timeoutSeconds: 3600n }),
+          ];
+        }} />
+      </section>
+    );
+  }
+  if (j.status !== "OPEN") return null;
+  const pays = end === "complete" ? false : end === "recover" ? rec.outcome !== "rolledBack" : rec.outcome !== "recovered";
+  return (
+    <section className="make" aria-labelledby={`make-${rec.id}`}>
+      <h3 id={`make-${rec.id}`}>Make it happen: end the job</h3>
+      <fieldset className="choices compact">
+        <legend>How did job '{rec.label}' end?</legend>
+        {([["recover", "Recovered", "It failed and was recovered. The escrow comes back to you."], ["rollBack", "Rolled back", "It was abandoned cleanly. The escrow comes back to you."], ["complete", "Completed", "It finished. The escrow goes to you as the recipient."]] as const).map(([v, t, s]) => (
+          <label key={v} className={`choice${end === v ? " on" : ""}`}>
+            <input type="radio" name={`end-${rec.id}`} checked={end === v} onChange={() => setEnd(v)} />
+            <span className="choice-title">{t}</span><span className="choice-sub">{s}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p className={pays ? "yes small" : "warn small"} role="status">{pays ? "This releases the payout." : `This does not release the payout: it pays when the job ${OUTCOME_WORDS[rec.outcome]}.`}</p>
+      <TxRunner label="end the job" onDone={onDone} build={() => {
+        if (!account) throw new InputError("Connect a wallet first.");
+        const desk = D.baseSepolia.sagaDesk;
+        return [end === "complete" ? saga.prepareCompleteSaga(desk, rec.key, account) : end === "recover" ? saga.prepareRecoverSaga(desk, rec.key, "ended in the Wrackline app") : saga.prepareRollBackSaga(desk, rec.key, "ended in the Wrackline app")];
+      }} />
+    </section>
+  );
+}
+

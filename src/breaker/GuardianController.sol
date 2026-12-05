@@ -15,6 +15,8 @@ contract GuardianController {
     bytes32 public constant GLOBAL_SCOPE = bytes32(0);
 
     address public owner;
+    /// @notice Proposed next owner. Ownership moves only when this address calls `acceptOwnership`.
+    address public pendingOwner;
     mapping(address => bool) public isGuardian;
 
     /// @notice How many times each scope has been tripped. A circuit breaker should be testable, so re-tripping is
@@ -24,8 +26,10 @@ contract GuardianController {
     error NotOwner(address caller);
     error NotGuardian(address caller);
     error ZeroAddress();
+    error NotPendingOwner(address caller);
 
     event OwnerChanged(address indexed previous, address indexed next);
+    event OwnershipTransferStarted(address indexed previous, address indexed next);
     event GuardianSet(address indexed guardian, bool enabled);
 
     /// @notice The decision. Indexed `scope` and `guardian` so this arrives as LOG3 with only `reason` in data, which
@@ -65,9 +69,30 @@ contract GuardianController {
         emit GuardianSet(guardian, enabled);
     }
 
+    /// @notice Step 1 of a two-step transfer (audit C-10): propose `next`. Nothing changes until `next` accepts, so a
+    ///         typo cannot lose the contract. Calling again replaces the proposal.
     function transferOwnership(address next) external onlyOwner {
         if (next == address(0)) revert ZeroAddress();
-        emit OwnerChanged(owner, next);
-        owner = next;
+        pendingOwner = next;
+        emit OwnershipTransferStarted(owner, next);
+    }
+
+    /// @notice Step 2: the proposed owner takes over. The previous owner's guardian role is REVOKED, so rotating away
+    ///         from a retired or compromised key also removes its ability to trip. The new owner becomes a guardian,
+    ///         as the constructor does for the first owner.
+    function acceptOwnership() external {
+        if (msg.sender != pendingOwner) revert NotPendingOwner(msg.sender);
+        address previous = owner;
+        owner = msg.sender;
+        pendingOwner = address(0);
+        if (isGuardian[previous]) {
+            isGuardian[previous] = false;
+            emit GuardianSet(previous, false);
+        }
+        if (!isGuardian[msg.sender]) {
+            isGuardian[msg.sender] = true;
+            emit GuardianSet(msg.sender, true);
+        }
+        emit OwnerChanged(previous, msg.sender);
     }
 }

@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Breaker · Wrackline docs</title>
+<meta name="description" content="SDK reference: breaker.ts." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../../../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../../styles.css" />
+<link rel="stylesheet" href="../../docs.css" />
+<link rel="alternate" type="text/markdown" href="breaker.md" />
+<script src="../../../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../../../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk117"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="currentColor" mask="url(#mk117)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="../../get-started/what-is-wrackline.html" data-nav>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref" data-current>Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="../../evidence/native.html" data-nav>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="theme" id="theme" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme"><svg class="th-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.35 1.35M14.15 14.15l1.35 1.35M4.5 15.5l1.35-1.35M14.15 5.85l1.35-1.35"/></svg><svg class="th-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 12.4A6.8 6.8 0 0 1 7.6 3.8a6.8 6.8 0 1 0 8.6 8.6z"/></svg></button>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../../../app/index.html#/home">Open the app <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="../../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="../../learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="../../learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="../../learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="../../learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="../../learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="../../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="../../build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="../../build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="../../build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="../../build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="../../build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="../../get-started/quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="../contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="../deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="../sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="../mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="../api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="../errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="../../get-started/what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="../../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="../../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="../contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="../../evidence/native.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Reference</span><b>Breaker</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../../get-started/app-guide.html">Use the app, end to end</a></li><li><a href="../../get-started/quickstart.html">Quickstart</a></li><li><a href="../../get-started/try-it.html">Try the live stack</a></li><li><a href="../../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../../learn/release.html">How release works</a></li><li><a href="../../learn/freeze.html">How freeze works</a></li><li><a href="../../learn/net.html">How net works</a></li><li><a href="../../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../../learn/limits.html">Limits</a></li><li><a href="../../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../../build/sdk.html">SDK</a></li><li><a href="../../build/mcp.html">MCP server</a></li><li><a href="../../build/api.html">HTTP API</a></li><li><a href="../../build/agent-skill.html">Agent skill</a></li><li><a href="../../build/deploy.html">Deploy your own stack</a></li><li><a href="../../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="../contracts.html">Contracts</a><ul class="sub"><li><a href="../contracts/release.html">Release stack</a></li><li><a href="../contracts/breaker.html">Breaker</a></li><li><a href="../contracts/clearing.html">Clearing</a></li><li><a href="../contracts/origins.html">Origins</a></li></ul></li><li><a href="../deployments.html">Deployments</a></li><li><a href="../sdk.html">SDK API</a><ul class="sub open"><li><a href="release.html">Release</a></li><li><a href="evidence.html">Evidence and receipts</a></li><li><a href="relay.html">Simulate and send</a></li><li><a href="monitor.html">Monitoring and funding</a></li><li><a href="breaker.html" aria-current="page">Breaker</a></li><li><a href="clearing.html">Clearing</a></li><li><a href="origins.html">Origins and TestUSD</a></li><li><a href="clients-chains.html">Clients and chains</a></li><li><a href="deployments-config.html">Deployments and configuration</a></li><li><a href="events-ids.html">Events and ids</a></li><li><a href="types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="../mcp-tools.html">MCP tools</a></li><li><a href="../api-routes.html">API routes</a></li><li><a href="../errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="../../evidence/native.html">Native runs</a></li><li><a href="../../evidence/post-audit.html">Post-audit runs</a></li><li><a href="../../evidence/pre-audit.html">Pre-audit runs</a></li><li><a href="../../evidence/raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../../changelog.html">Changelog</a></li><li><a href="../../glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Docs</a></li><li>Reference</li><li><span aria-current="page">Breaker</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">SDK API</span>Breaker</h1><p class="lead">SDK reference: breaker.ts.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#breaker">breaker.ts</a></li><li class="d3"><a href="#GLOBAL_SCOPE">GLOBAL_SCOPE</a></li><li class="d3"><a href="#scopeOf">scopeOf</a></li><li class="d3"><a href="#ScopeState">ScopeState</a></li><li class="d3"><a href="#getScopeState">getScopeState</a></li><li class="d3"><a href="#ReceiverState">ReceiverState</a></li><li class="d3"><a href="#getReceiverState">getReceiverState</a></li><li class="d3"><a href="#BreakerWatchState">BreakerWatchState</a></li><li class="d3"><a href="#getBreakerWatchState">getBreakerWatchState</a></li><li class="d3"><a href="#GuardedVaultState">GuardedVaultState</a></li><li class="d3"><a href="#getGuardedVault">getGuardedVault</a></li><li class="d3"><a href="#ControllerState">ControllerState</a></li><li class="d3"><a href="#getControllerState">getControllerState</a></li><li class="d3"><a href="#emitterOwnerAbi">emitterOwnerAbi</a></li><li class="d3"><a href="#getEmitterOwner">getEmitterOwner</a></li><li class="d3"><a href="#isGuardian">isGuardian</a></li><li class="d3"><a href="#BreakerDiagnosis">BreakerDiagnosis</a></li><li class="d3"><a href="#diagnoseBreaker">diagnoseBreaker</a></li><li class="d3"><a href="#prepareTrip">prepareTrip</a></li><li class="d3"><a href="#prepareRequestUnfreeze">prepareRequestUnfreeze</a></li><li class="d3"><a href="#prepareExecuteUnfreeze">prepareExecuteUnfreeze</a></li><li class="d3"><a href="#prepareCancelUnfreeze">prepareCancelUnfreeze</a></li><li class="d3"><a href="#prepareRearmDetector">prepareRearmDetector</a></li><li class="d3"><a href="#prepareTransferOwnership">prepareTransferOwnership</a></li><li class="d3"><a href="#prepareAcceptOwnership">prepareAcceptOwnership</a></li><li class="d3"><a href="#prepareProposeGuardian">prepareProposeGuardian</a></li><li class="d3"><a href="#prepareAcceptGuardian">prepareAcceptGuardian</a></li><li class="d3"><a href="#preparePauseWatch">preparePauseWatch</a></li><li class="d3"><a href="#prepareResumeWatch">prepareResumeWatch</a></li><li class="d3"><a href="#prepareGuardedDeposit">prepareGuardedDeposit</a></li><li class="d3"><a href="#prepareGuardedWithdraw">prepareGuardedWithdraw</a></li><li class="d3"><a href="#PlaygroundState">PlaygroundState</a></li><li class="d3"><a href="#getPlaygroundState">getPlaygroundState</a></li><li class="d3"><a href="#preparePlaygroundTrip">preparePlaygroundTrip</a></li><li class="d3"><a href="#preparePlaygroundUnfreeze">preparePlaygroundUnfreeze</a></li></ul></nav></details>
+      <p>The <code>breaker</code> namespace (<code>import { breaker } from &quot;@wrackline/sdk&quot;</code>, then <code>breaker.diagnoseBreaker</code>), or the subpath <code>@wrackline/sdk/breaker</code>.</p>
+<p>34 documented exports. Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts" class="ext"><code>packages/sdk/src/breaker.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<h2 id="breaker">breaker.ts<a class="anchor" href="#breaker" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="GLOBAL_SCOPE">GLOBAL_SCOPE<a class="anchor" href="#GLOBAL_SCOPE" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L23" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> GLOBAL_SCOPE: Hex</code></pre></div>
+<p>The scope that, when frozen, freezes every guarded contract regardless of its own scope.</p>
+<h3 id="scopeOf">scopeOf<a class="anchor" href="#scopeOf" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L26" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> scopeOf(label: string): Hex</code></pre></div>
+<p>Derive a scope from a human label, the convention the live deployments use (<code>keccak256(label)</code>).</p>
+<h3 id="ScopeState">ScopeState<a class="anchor" href="#ScopeState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L31" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ScopeState</code></pre></div>
+<p>A scope on a breaker receiver, as <code>getScopeState</code> reads it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>receiver: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>scope: Hex</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>frozen: boolean</code></td>
+<td>True if this scope OR the global scope is frozen. This is what a guarded contract sees.</td>
+</tr>
+<tr>
+<td><code>frozenDirectly: boolean</code></td>
+<td>True only if this exact scope has its own freeze record. False with <code>frozen</code> true means GLOBAL is what froze it.</td>
+</tr>
+<tr>
+<td><code>since: bigint</code></td>
+<td>Unix seconds when it was frozen. Zero if not directly frozen.</td>
+</tr>
+<tr>
+<td><code>originChainId: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>originController: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>originTxHash: Hex</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>unfreezeReadyAt: bigint</code></td>
+<td>Unix seconds when a requested unfreeze becomes executable. Zero if none is pending.</td>
+</tr>
+<tr>
+<td><code>unfreezeExecutable: boolean</code></td>
+<td>True only if an unfreeze is pending AND the chain&#39;s own clock has passed <code>unfreezeReadyAt</code>.</td>
+</tr>
+<tr>
+<td><code>chainTime: bigint</code></td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="getScopeState">getScopeState<a class="anchor" href="#getScopeState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L51" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getScopeState(clients: Clients, receiver: Address, scope: Hex): Promise&lt;ScopeState&gt;</code></pre></div>
+<p>Read a scope on a Base Sepolia receiver: frozen or not, who froze it, and any pending unfreeze judged by the chain clock.</p>
+<h3 id="ReceiverState">ReceiverState<a class="anchor" href="#ReceiverState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L69" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ReceiverState <span class="k">extends</span> ProxyFunding</code></pre></div>
+<p>A breaker receiver&#39;s configuration and callback funding, as <code>getReceiverState</code> reads it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>receiver: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>hasCode: boolean</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>callbackSender: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>serviceProvider: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>guardian: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>pendingGuardian: Address</code></td>
+<td>Proposed by <code>setGuardian</code>; becomes the guardian only when it calls <code>acceptGuardian</code>. Zero when none is pending.</td>
+</tr>
+<tr>
+<td><code>unfreezeDelaySeconds: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>tripsReceived: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>globalFrozen: boolean</code></td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="getReceiverState">getReceiverState<a class="anchor" href="#getReceiverState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L83" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getReceiverState(clients: Clients, receiver: Address, opts?: DeploymentOptions): Promise&lt;ReceiverState&gt;</code></pre></div>
+<p>Read a breaker receiver on Base Sepolia, including its debt and reserves at the callback proxy.</p>
+<h3 id="BreakerWatchState">BreakerWatchState<a class="anchor" href="#BreakerWatchState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L99" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> BreakerWatchState</code></pre></div>
+<p>A breaker or detection watch on Lasna, as <code>getBreakerWatchState</code> reads it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>watch: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>kind: &quot;decision&quot; | &quot;detection&quot;</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>hasCode: boolean</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>active: boolean</code></td>
+<td>False while the owner has paused it (<code>pause()</code>): its subscriptions are removed and it reacts to nothing.</td>
+</tr>
+<tr>
+<td><code>destinationsSet: boolean</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>destinations: { chainId: bigint; receiver: Address }[]</code></td>
+<td>At most MAX_ENUMERATED destinations.</td>
+</tr>
+<tr>
+<td><code>destinationCount: bigint</code></td>
+<td>The count the contract reports.</td>
+</tr>
+<tr>
+<td><code>destinationsTruncated: boolean</code></td>
+<td>True if <code>destinationCount</code> exceeds MAX_ENUMERATED and only the first MAX_ENUMERATED were read.</td>
+</tr>
+<tr>
+<td><code>seen: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fired: bigint</code></td>
+<td>decision: freeze callbacks requested. detection: trips.</td>
+</tr>
+<tr>
+<td><code>skipped: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>latched?: boolean</code></td>
+<td>detection only</td>
+</tr>
+<tr>
+<td><code>rule?: { perEventCap: bigint; cumulativeCap: bigint; windowSeconds: bigint }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>windowSum?: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>scope?: Hex</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>health: ReactiveHealth</code></td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="getBreakerWatchState">getBreakerWatchState<a class="anchor" href="#getBreakerWatchState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L125" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getBreakerWatchState(clients: Clients, watch: Address, kind: <span class="s">&quot;decision&quot;</span> | <span class="s">&quot;detection&quot;</span>, opts?: DeploymentOptions): Promise&lt;BreakerWatchState&gt;</code></pre></div>
+<p>Read a breaker watch (<code>decision</code>) or detector (<code>detection</code>) on Lasna: destinations (at most MAX_ENUMERATED), counters, rule and funding.</p>
+<h3 id="GuardedVaultState">GuardedVaultState<a class="anchor" href="#GuardedVaultState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L156" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> GuardedVaultState</code></pre></div>
+<p>A guarded (freezable) vault, as <code>getGuardedVault</code> reads it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>vault: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>frozen: boolean</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>scope: Hex</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>breaker: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>token: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>balance?: bigint</code></td>
+<td>The account&#39;s credited balance, when an account is given.</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="getGuardedVault">getGuardedVault<a class="anchor" href="#getGuardedVault" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L167" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getGuardedVault(clients: Clients, vault: Address, account?: Address): Promise&lt;GuardedVaultState&gt;</code></pre></div>
+<p>Read a guarded vault on Base Sepolia, and optionally one account&#39;s credited balance.</p>
+<h3 id="ControllerState">ControllerState<a class="anchor" href="#ControllerState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L177" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> ControllerState</code></pre></div>
+<p>A Sepolia guardian controller&#39;s ownership, as <code>getControllerState</code> reads it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>controller: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>owner: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>pendingOwner: Address</code></td>
+<td>Proposed by <code>transferOwnership</code>; becomes owner (and guardian) only when it calls <code>acceptOwnership</code>. Zero when none is pending.</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="getControllerState">getControllerState<a class="anchor" href="#getControllerState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L185" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getControllerState(clients: Clients, controller: Address): Promise&lt;ControllerState&gt;</code></pre></div>
+<p>Read a guardian controller&#39;s owner and pending owner on Sepolia.</p>
+<h3 id="emitterOwnerAbi">emitterOwnerAbi<a class="anchor" href="#emitterOwnerAbi" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>const</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L195" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">const</span> emitterOwnerAbi = [ … ]</code></pre></div>
+<p>Minimal ABI of the demo metric source (<code>MetricEmitter</code>) and the mock origin (<code>WracklineEmitter</code>): both are owner-only.</p>
+<h3 id="getEmitterOwner">getEmitterOwner<a class="anchor" href="#getEmitterOwner" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L204" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getEmitterOwner(clients: Clients, chain: <span class="s">&quot;sepolia&quot;</span> | <span class="s">&quot;baseSepolia&quot;</span>, emitter: Address): Promise&lt;Address&gt;</code></pre></div>
+<p>The only account that may emit on a demo <code>MetricEmitter</code> (Sepolia, detection breaker) or a mock <code>WracklineEmitter</code>: its
+deployer (<code>OWNER()</code>, audit C-06/C-09). Any other sender reverts <code>NotOwner(caller)</code>.</p>
+<h3 id="isGuardian">isGuardian<a class="anchor" href="#isGuardian" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L209" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> isGuardian(clients: Clients, controller: Address, account: Address): Promise&lt;boolean&gt;</code></pre></div>
+<p>True if <code>account</code> is a guardian on the Sepolia guardian controller (may call <code>trip</code>).</p>
+<h3 id="BreakerDiagnosis">BreakerDiagnosis<a class="anchor" href="#BreakerDiagnosis" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L218" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> BreakerDiagnosis <span class="k">extends</span> DiagnosisBase</code></pre></div>
+<p>The result of <a href="breaker.html#diagnoseBreaker"><code>diagnoseBreaker</code></a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>watch: BreakerWatchState</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>receivers: ReceiverState[]</code></td>
+<td>Every Base Sepolia receiver the watch fans out to.</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="diagnoseBreaker">diagnoseBreaker<a class="anchor" href="#diagnoseBreaker" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L228" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> diagnoseBreaker(clients: Clients, watch: Address, kind: <span class="s">&quot;decision&quot;</span> | <span class="s">&quot;detection&quot;</span>, opts?: DeploymentOptions): Promise&lt;BreakerDiagnosis&gt;</code></pre></div>
+<p>Check a breaker watch (decision or detection) and every receiver it fans out to. The worst failure for a breaker is a
+trip that never freezes and nobody knowing, so an unfunded or indebted watch and a mis-bound receiver are critical.</p>
+<h3 id="prepareTrip">prepareTrip<a class="anchor" href="#prepareTrip" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L275" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareTrip(controller: Address, scope: Hex, reason: string): PreparedTx</code></pre></div>
+<p>The decision. Freezes <code>scope</code> on every destination of the watch subscribed to this controller. Irreversible remotely.</p>
+<h3 id="prepareRequestUnfreeze">prepareRequestUnfreeze<a class="anchor" href="#prepareRequestUnfreeze" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L282" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareRequestUnfreeze(receiver: Address, scope: Hex): PreparedTx</code></pre></div>
+<p>An unsigned <code>requestUnfreeze(scope)</code>: start the local unfreeze timelock on this receiver. Local guardian only.</p>
+<h3 id="prepareExecuteUnfreeze">prepareExecuteUnfreeze<a class="anchor" href="#prepareExecuteUnfreeze" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L288" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareExecuteUnfreeze(receiver: Address, scope: Hex): PreparedTx</code></pre></div>
+<p>An unsigned <code>executeUnfreeze(scope)</code>: lift the freeze once the timelock has passed. Local guardian only.</p>
+<h3 id="prepareCancelUnfreeze">prepareCancelUnfreeze<a class="anchor" href="#prepareCancelUnfreeze" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L294" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareCancelUnfreeze(receiver: Address, scope: Hex): PreparedTx</code></pre></div>
+<p>An unsigned <code>cancelUnfreeze(scope)</code>: abandon a pending unfreeze. Local guardian only.</p>
+<h3 id="prepareRearmDetector">prepareRearmDetector<a class="anchor" href="#prepareRearmDetector" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L300" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareRearmDetector(watch: Address): PreparedTx</code></pre></div>
+<p>An unsigned <code>rearm()</code> for a latched detector on Lasna. Owner only.</p>
+<h3 id="prepareTransferOwnership">prepareTransferOwnership<a class="anchor" href="#prepareTransferOwnership" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L310" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareTransferOwnership(controller: Address, next: Address): PreparedTx</code></pre></div>
+<p>Step 1 of 2 of a controller ownership handover: <code>transferOwnership(next)</code> from the current owner. It only PROPOSES:
+the owner (and its guardian role) is unchanged until <code>next</code> calls <code>acceptOwnership</code> (<a href="breaker.html#prepareAcceptOwnership"><code>prepareAcceptOwnership</code></a>).
+Not in the relay&#39;s default allowlist: send it from the owner&#39;s wallet directly.</p>
+<h3 id="prepareAcceptOwnership">prepareAcceptOwnership<a class="anchor" href="#prepareAcceptOwnership" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L320" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareAcceptOwnership(controller: Address): PreparedTx</code></pre></div>
+<p>Step 2 of 2: <code>acceptOwnership()</code> from the pending owner. It makes the sender owner, REVOKES the previous owner&#39;s
+guardian role and grants the sender the guardian role.</p>
+<h3 id="prepareProposeGuardian">prepareProposeGuardian<a class="anchor" href="#prepareProposeGuardian" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L331" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareProposeGuardian(receiver: Address, next: Address): PreparedTx</code></pre></div>
+<p>Step 1 of 2 of a receiver guardian handover: <code>setGuardian(next)</code> from the current local guardian. It only PROPOSES:
+the guardian is unchanged until <code>next</code> calls <code>acceptGuardian</code> (<a href="breaker.html#prepareAcceptGuardian"><code>prepareAcceptGuardian</code></a>). Not in the relay&#39;s
+default allowlist: send it from the guardian&#39;s wallet directly.</p>
+<h3 id="prepareAcceptGuardian">prepareAcceptGuardian<a class="anchor" href="#prepareAcceptGuardian" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L338" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareAcceptGuardian(receiver: Address): PreparedTx</code></pre></div>
+<p>Step 2 of 2: <code>acceptGuardian()</code> from the pending guardian. The sender becomes the receiver&#39;s local guardian.</p>
+<h3 id="preparePauseWatch">preparePauseWatch<a class="anchor" href="#preparePauseWatch" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L348" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> preparePauseWatch(watch: Address, kind: <span class="s">&quot;decision&quot;</span> | <span class="s">&quot;detection&quot;</span>): PreparedTx</code></pre></div>
+<p>An unsigned <code>pause()</code> (owner only) on a breaker watch or detector on Lasna. A paused watch is unsubscribed and reacts to
+NOTHING: a trip or a breach while paused never freezes anything, and is not replayed on resume.</p>
+<h3 id="prepareResumeWatch">prepareResumeWatch<a class="anchor" href="#prepareResumeWatch" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L355" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareResumeWatch(watch: Address, kind: <span class="s">&quot;decision&quot;</span> | <span class="s">&quot;detection&quot;</span>): PreparedTx</code></pre></div>
+<p>An unsigned <code>resume()</code> (owner only): cover any debt and resubscribe. Events missed while paused are not replayed.</p>
+<h3 id="prepareGuardedDeposit">prepareGuardedDeposit<a class="anchor" href="#prepareGuardedDeposit" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L362" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareGuardedDeposit(vault: Address, token: Address, amount: bigint): PreparedTx[]</code></pre></div>
+<p>Guarded vault deposits are always open, even while frozen. Two transactions: approve, then deposit.</p>
+<h3 id="prepareGuardedWithdraw">prepareGuardedWithdraw<a class="anchor" href="#prepareGuardedWithdraw" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L370" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> prepareGuardedWithdraw(vault: Address, amount: bigint): PreparedTx</code></pre></div>
+<p>An unsigned <code>withdraw(amount)</code> from a guarded vault. Reverts while the vault&#39;s scope or GLOBAL is frozen.</p>
+<h3 id="PlaygroundState">PlaygroundState<a class="anchor" href="#PlaygroundState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>interface</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L383" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">interface</span> PlaygroundState</code></pre></div>
+<p>The public playground breaker as one read: whether its scope is frozen (and since when, by which trip), whether an
+unfreeze is pending and when it can be executed, when the next trip is allowed, and optionally an account&#39;s balance
+in the playground vault. All times are the CHAINS&#39; clocks (unix seconds): compare them with <code>nowBase</code> / <code>nowSepolia</code>,
+never with the browser&#39;s clock.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>scope: Hex</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>tripper: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>guardian: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>receiver: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>vault: Address</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>frozen: boolean</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>frozenAt: bigint</code></td>
+<td>Unix seconds when the current freeze landed on Base Sepolia, 0 if open.</td>
+</tr>
+<tr>
+<td><code>unfreezeReadyAt: bigint</code></td>
+<td>Unix seconds when a requested unfreeze becomes executable, 0 if none is pending.</td>
+</tr>
+<tr>
+<td><code>nextTripAt: bigint</code></td>
+<td>Unix seconds after which the tripper accepts a trip (0: now).</td>
+</tr>
+<tr>
+<td><code>trips: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>cooldownSeconds: number</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>nowBase: bigint</code></td>
+<td>Latest block timestamps, to compare the times above with.</td>
+</tr>
+<tr>
+<td><code>nowSepolia: bigint</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>balance?: bigint</code></td>
+<td>The account&#39;s credited balance in the playground vault (base units), when an account is given.</td>
+</tr>
+<tr>
+<td><code>next: &quot;trip&quot; | &quot;cooling-down&quot; | &quot;request-unfreeze&quot; | &quot;wait-for-timelock&quot; | &quot;unfreeze&quot;</code></td>
+<td>What a visitor can do right now: trip, wait for the cooldown, request the unfreeze, wait for the timelock, or unfreeze.</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="getPlaygroundState">getPlaygroundState<a class="anchor" href="#getPlaygroundState" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L408" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">async</span> <span class="k">function</span> getPlaygroundState(clients: Clients, opts: DeploymentOptions &amp; { account?: Address } = {}): Promise&lt;PlaygroundState&gt;</code></pre></div>
+<p>Read the playground breaker (default: <code>DEPLOYMENTS.playground</code>).</p>
+<h3 id="preparePlaygroundTrip">preparePlaygroundTrip<a class="anchor" href="#preparePlaygroundTrip" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L441" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> preparePlaygroundTrip(tripper: Address, reason: string): PreparedTx</code></pre></div>
+<p>An unsigned <code>PlaygroundTripper.trip(reason)</code> on Sepolia: anyone may send it, once per cooldown. Freezes the playground scope only.</p>
+<h3 id="preparePlaygroundUnfreeze">preparePlaygroundUnfreeze<a class="anchor" href="#preparePlaygroundUnfreeze" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>function</code> · <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts#L449" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">ts</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-ts"><span class="k">function</span> preparePlaygroundUnfreeze(guardian: Address, step: <span class="s">&quot;request&quot;</span> | <span class="s">&quot;execute&quot;</span>): PreparedTx</code></pre></div>
+<p>An unsigned playground unfreeze step on Base Sepolia: <code>request</code> starts the timelock, <code>execute</code> lifts the freeze. Anyone may send either.</p>
+
+    </article>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/breaker.ts">packages/sdk/src/breaker.ts</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="breaker.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="monitor.html"><span class="micro muted">Previous</span><b>Monitoring and funding</b></a><a class="card lift pn-next" href="clearing.html"><span class="micro muted">Next</span><b>Clearing</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#breaker">breaker.ts</a></li><li class="d3"><a href="#GLOBAL_SCOPE">GLOBAL_SCOPE</a></li><li class="d3"><a href="#scopeOf">scopeOf</a></li><li class="d3"><a href="#ScopeState">ScopeState</a></li><li class="d3"><a href="#getScopeState">getScopeState</a></li><li class="d3"><a href="#ReceiverState">ReceiverState</a></li><li class="d3"><a href="#getReceiverState">getReceiverState</a></li><li class="d3"><a href="#BreakerWatchState">BreakerWatchState</a></li><li class="d3"><a href="#getBreakerWatchState">getBreakerWatchState</a></li><li class="d3"><a href="#GuardedVaultState">GuardedVaultState</a></li><li class="d3"><a href="#getGuardedVault">getGuardedVault</a></li><li class="d3"><a href="#ControllerState">ControllerState</a></li><li class="d3"><a href="#getControllerState">getControllerState</a></li><li class="d3"><a href="#emitterOwnerAbi">emitterOwnerAbi</a></li><li class="d3"><a href="#getEmitterOwner">getEmitterOwner</a></li><li class="d3"><a href="#isGuardian">isGuardian</a></li><li class="d3"><a href="#BreakerDiagnosis">BreakerDiagnosis</a></li><li class="d3"><a href="#diagnoseBreaker">diagnoseBreaker</a></li><li class="d3"><a href="#prepareTrip">prepareTrip</a></li><li class="d3"><a href="#prepareRequestUnfreeze">prepareRequestUnfreeze</a></li><li class="d3"><a href="#prepareExecuteUnfreeze">prepareExecuteUnfreeze</a></li><li class="d3"><a href="#prepareCancelUnfreeze">prepareCancelUnfreeze</a></li><li class="d3"><a href="#prepareRearmDetector">prepareRearmDetector</a></li><li class="d3"><a href="#prepareTransferOwnership">prepareTransferOwnership</a></li><li class="d3"><a href="#prepareAcceptOwnership">prepareAcceptOwnership</a></li><li class="d3"><a href="#prepareProposeGuardian">prepareProposeGuardian</a></li><li class="d3"><a href="#prepareAcceptGuardian">prepareAcceptGuardian</a></li><li class="d3"><a href="#preparePauseWatch">preparePauseWatch</a></li><li class="d3"><a href="#prepareResumeWatch">prepareResumeWatch</a></li><li class="d3"><a href="#prepareGuardedDeposit">prepareGuardedDeposit</a></li><li class="d3"><a href="#prepareGuardedWithdraw">prepareGuardedWithdraw</a></li><li class="d3"><a href="#PlaygroundState">PlaygroundState</a></li><li class="d3"><a href="#getPlaygroundState">getPlaygroundState</a></li><li class="d3"><a href="#preparePlaygroundTrip">preparePlaygroundTrip</a></li><li class="d3"><a href="#preparePlaygroundUnfreeze">preparePlaygroundUnfreeze</a></li></ul></nav></aside>
+</div>
+<footer class="ft" id="site-foot">
+<div class="ft-panel">
+  <svg class="ft-tide" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><path d="M-160 12c27 1 107 5 160 8c53 3 107 10 160 12c53 2 107 -1 160 1c53 2 107 6 160 10c53 4 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -13 160 -17c53 -3 107 -3 160 -4c53 -1 107 -1 160 -4c53 -3 107 -12 160 -15c53 -3 133 -2 160 -3"/><path d="M-160 71c27 -1 107 -10 160 -9c53 1 107 9 160 14c53 5 107 11 160 14c53 3 107 4 160 6c53 2 107 5 160 5c53 1 107 2 160 -2c53 -4 107 -14 160 -21c53 -7 107 -17 160 -19c53 -2 107 3 160 9c53 6 107 20 160 26c53 6 133 9 160 11"/><path d="M-160 145c27 1 107 4 160 5c53 1 107 -1 160 0c53 1 107 3 160 5c53 2 107 7 160 8c53 1 107 1 160 -2c53 -3 107 -10 160 -16c53 -5 107 -14 160 -17c53 -3 107 -4 160 -3c53 1 107 5 160 7c53 2 107 4 160 5c53 1 133 0 160 0"/><path class="hi" d="M-160 191c27 -2 107 -7 160 -10c53 -3 107 -8 160 -10c53 -2 107 -2 160 -2c53 0 107 3 160 4c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 5c53 2 107 6 160 8c53 2 107 4 160 4c53 0 107 -2 160 -5c53 -3 133 -9 160 -11"/><path d="M-160 256c27 1 107 5 160 4c53 -1 107 -6 160 -10c53 -4 107 -10 160 -15c53 -4 107 -8 160 -12c53 -3 107 -7 160 -9c53 -2 107 -3 160 -2c53 1 107 4 160 8c53 4 107 12 160 18c53 6 107 15 160 19c53 4 107 6 160 5c53 -1 133 -10 160 -12"/><path d="M-160 302c27 1 107 7 160 6c53 -1 107 -7 160 -13c53 -5 107 -16 160 -20c53 -4 107 -6 160 -6c53 0 107 4 160 5c53 1 107 2 160 2c53 0 107 -2 160 0c53 2 107 6 160 11c53 5 107 14 160 18c53 4 107 6 160 4c53 -2 133 -12 160 -14"/><path d="M-160 309c27 1 107 2 160 6c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 -1 160 -2c53 0 107 1 160 -1c53 -1 107 -4 160 -8c53 -4 107 -11 160 -16c53 -5 107 -11 160 -13c53 -2 107 -1 160 0c53 1 133 7 160 8"/><path d="M-160 353c27 2 107 8 160 10c53 3 107 2 160 5c53 4 107 11 160 16c53 5 107 13 160 14c53 1 107 -5 160 -9c53 -4 107 -12 160 -15c53 -3 107 -2 160 -5c53 -3 107 -9 160 -13c53 -4 107 -11 160 -11c53 1 107 9 160 14c53 5 133 14 160 17"/><path d="M-160 411c27 0 107 1 160 1c53 0 107 2 160 1c53 -1 107 -3 160 -5c53 -2 107 -6 160 -7c53 -1 107 -2 160 0c53 2 107 8 160 11c53 4 107 9 160 10c53 1 107 -2 160 -6c53 -4 107 -12 160 -16c53 -4 107 -8 160 -7c53 1 133 10 160 12"/><path d="M-160 439c27 1 107 2 160 5c53 3 107 11 160 15c53 4 107 8 160 8c53 0 107 -5 160 -8c53 -3 107 -9 160 -11c53 -2 107 -3 160 -3c53 0 107 2 160 1c53 0 107 -3 160 -4c53 -1 107 -5 160 -4c53 1 107 5 160 9c53 4 133 13 160 15"/><path d="M-160 503c27 2 107 11 160 14c53 3 107 6 160 6c53 0 107 -5 160 -7c53 -2 107 -5 160 -7c53 -2 107 -1 160 -3c53 -2 107 -7 160 -11c53 -4 107 -10 160 -12c53 -2 107 -2 160 -1c53 1 107 7 160 9c53 2 107 3 160 5c53 2 133 4 160 5"/><path d="M-160 543c27 0 107 -2 160 0c53 2 107 7 160 10c53 3 107 9 160 8c53 -1 107 -9 160 -15c53 -6 107 -17 160 -21c53 -4 107 -4 160 -4c53 0 107 3 160 2c53 -1 107 -6 160 -7c53 -1 107 -3 160 1c53 4 107 16 160 22c53 7 133 14 160 17"/><path d="M-160 558c27 4 107 21 160 24c53 4 107 0 160 -3c53 -3 107 -11 160 -15c53 -4 107 -6 160 -9c53 -3 107 -6 160 -8c53 -2 107 -7 160 -5c53 2 107 10 160 17c53 7 107 22 160 26c53 4 107 5 160 0c53 -5 107 -21 160 -29c53 -8 133 -15 160 -18"/><path d="M-160 591c27 2 107 6 160 9c53 3 107 6 160 7c53 1 107 0 160 -2c53 -1 107 -5 160 -7c53 -2 107 -3 160 -5c53 -1 107 -3 160 -4c53 -1 107 -2 160 -3c53 0 107 -1 160 0c53 1 107 4 160 7c53 3 107 7 160 9c53 2 133 4 160 5"/><path d="M-160 663c27 -2 107 -6 160 -11c53 -5 107 -14 160 -19c53 -5 107 -11 160 -13c53 -2 107 -1 160 2c53 3 107 11 160 16c53 6 107 13 160 17c53 4 107 7 160 8c53 1 107 -1 160 -3c53 -2 107 -5 160 -9c53 -4 107 -9 160 -13c53 -4 133 -9 160 -11"/><path d="M-160 677c27 1 107 3 160 3c53 1 107 2 160 0c53 -2 107 -8 160 -12c53 -3 107 -9 160 -9c53 0 107 4 160 7c53 3 107 8 160 9c53 1 107 -1 160 -1c53 0 107 -2 160 0c53 2 107 8 160 10c53 3 107 6 160 5c53 -1 133 -9 160 -11"/><path d="M-160 717c27 -1 107 -4 160 -7c53 -2 107 -7 160 -8c53 -1 107 0 160 0c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 107 2 160 4c53 2 107 7 160 9c53 2 107 4 160 4c53 0 107 -2 160 -2c53 0 107 1 160 1c53 0 133 0 160 0"/><path d="M-160 734c27 3 107 16 160 20c53 4 107 6 160 4c53 -2 107 -9 160 -14c53 -5 107 -12 160 -15c53 -3 107 -3 160 -2c53 1 107 5 160 8c53 3 107 7 160 10c53 3 107 6 160 7c53 1 107 0 160 -2c53 -2 107 -7 160 -11c53 -4 133 -11 160 -13"/><path d="M-160 798c27 2 107 9 160 10c53 2 107 2 160 -1c53 -3 107 -10 160 -16c53 -6 107 -16 160 -21c53 -5 107 -9 160 -11c53 -2 107 -1 160 0c53 1 107 2 160 4c53 2 107 4 160 8c53 4 107 10 160 16c53 6 107 14 160 18c53 4 133 5 160 6"/><path d="M-160 811c27 2 107 9 160 13c53 4 107 9 160 11c53 2 107 3 160 2c53 -1 107 -6 160 -10c53 -4 107 -12 160 -16c53 -4 107 -8 160 -10c53 -2 107 -2 160 -1c53 1 107 3 160 5c53 2 107 6 160 9c53 3 107 8 160 11c53 4 133 8 160 10"/><path d="M-160 846c27 2 107 8 160 10c53 3 107 2 160 5c53 3 107 9 160 14c53 5 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -12 160 -17c53 -4 107 -7 160 -10c53 -3 107 -3 160 -6c53 -3 107 -9 160 -12c53 -3 107 -7 160 -6c53 2 133 13 160 15"/><path d="M-160 905c27 -1 107 -5 160 -6c53 0 107 0 160 3c53 3 107 10 160 15c53 5 107 12 160 15c53 3 107 3 160 2c53 -1 107 -3 160 -6c53 -2 107 -5 160 -9c53 -4 107 -10 160 -14c53 -4 107 -9 160 -9c53 0 107 3 160 7c53 4 133 13 160 16"/><path d="M-160 978c27 -2 107 -7 160 -13c53 -6 107 -17 160 -23c53 -6 107 -13 160 -14c53 -1 107 4 160 9c53 5 107 17 160 23c53 7 107 13 160 16c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -1 160 -4c53 -3 107 -7 160 -13c53 -6 133 -18 160 -22"/><path d="M-160 992c27 -1 107 -6 160 -8c53 -2 107 -3 160 -3c53 0 107 2 160 3c53 1 107 4 160 5c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 4c53 1 107 3 160 4c53 1 107 1 160 0c53 -1 107 -5 160 -7c53 -2 133 -6 160 -7"/><path d="M-160 1053c27 -1 107 -4 160 -8c53 -4 107 -14 160 -17c53 -3 107 -1 160 0c53 1 107 3 160 5c53 2 107 2 160 5c53 3 107 9 160 11c53 2 107 4 160 1c53 -3 107 -13 160 -17c53 -4 107 -9 160 -9c53 0 107 6 160 8c53 2 133 5 160 6"/><path d="M-160 1046c27 1 107 1 160 4c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -3 160 -7c53 -4 107 -11 160 -16c53 -5 107 -12 160 -14c53 -1 107 1 160 5c53 4 107 13 160 18c53 5 133 12 160 14"/><path d="M-160 1088c27 0 107 -1 160 0c53 1 107 2 160 5c53 3 107 10 160 14c53 4 107 10 160 11c53 1 107 0 160 -3c53 -3 107 -10 160 -14c53 -4 107 -10 160 -12c53 -2 107 -2 160 -2c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 133 1 160 1"/><path class="hi" d="M-160 1124c27 -2 107 -10 160 -12c53 -1 107 1 160 3c53 3 107 9 160 12c53 3 107 6 160 7c53 1 107 0 160 1c53 1 107 3 160 4c53 1 107 3 160 1c53 -2 107 -7 160 -11c53 -4 107 -12 160 -15c53 -3 107 -3 160 -1c53 2 133 9 160 11"/><path class="hi" d="M-160 1162c27 -2 107 -10 160 -10c53 0 107 3 160 8c53 5 107 14 160 20c53 6 107 12 160 16c53 4 107 6 160 7c53 2 107 2 160 2c53 0 107 0 160 -3c53 -2 107 -6 160 -12c53 -5 107 -15 160 -21c53 -6 107 -13 160 -15c53 -2 133 2 160 2"/></svg>
+  <div class="ft-brand">
+    <span class="ft-mark"><svg class="mark " viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+    <defs><mask id="mk118"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#F2F2F2" mask="url(#mk118)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#F2F2F2" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+    <p class="ft-name"><span class="g">Wrack</span>line</p>
+    <p class="ft-tag">When it happens there, it happens here.</p>
+  </div>
+  <div class="ft-grid">
+    <div class="ft-side">
+      <div class="ft-col"><h2 class="ft-h">Project</h2><ul><li><a href="https://github.com/Jaydearcadian/Wrackline">GitHub repo<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a href="../../../docs/index.html">Docs</a></li><li><a href="../../../docs/evidence/native.html">Evidence</a></li><li><a href="../../../docs/get-started/try-it.html">Guide</a></li><li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md">Audit<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li></ul></div>
+      <div class="ft-col"><h2 class="ft-h">Built on</h2><ul class="ft-chains"><li><a class="ft-chain" href="https://reactive.network"><span class="cmark"><img class="cm-l" src="../../../assets/logos/reactive.svg" alt="" width="20" height="20" loading="lazy" decoding="async" /><img class="cm-d" src="../../../assets/logos/reactive-on-dark.svg" alt="" width="20" height="20" loading="lazy" decoding="async" /></span>Reactive Network<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a class="ft-chain" href="https://base.org"><span class="cmark"><img src="../../../assets/logos/base.svg" alt="" width="12" height="12" loading="lazy" decoding="async" /></span>Base<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a class="ft-chain" href="https://ethereum.org"><span class="cmark"><img src="../../../assets/logos/ethereum.svg" alt="" width="18" height="18" loading="lazy" decoding="async" /></span>Ethereum<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li></ul></div>
+    </div>
+    <div class="ft-ctas">
+      <a class="btn ft-go" href="../../../app/index.html">Open the app <span class="ic"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn ft-docs" href="../../../docs/index.html">Read the docs <span class="ic"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    </div>
+    <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
+  </div>
+  <div class="ft-base">
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <ul class="ft-chips">
+      <li><span class="ft-chip">Testnet only</span></li>
+      <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>
+      <li><span class="ft-chip">© 2026 Wrackline</span></li>
+    </ul>
+  </div>
+</div>
+</footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe a-p" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle class="a-p" cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="currentColor" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../../../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="../../docs.js"></script>
+</body>
+</html>

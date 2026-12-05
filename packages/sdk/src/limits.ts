@@ -5,7 +5,7 @@
 export const LIMITS = [
   {
     id: "routed-not-settled",
-    text: "ROUTED is not SETTLED. Wrackline releases a payout when an origin event is proven. It does not prove the origin obligation is economically complete.",
+    text: "ROUTED is not SETTLED. Wrackline releases a payout against a proven origin event. It does not prove the origin obligation is economically complete.",
   },
   {
     id: "no-absence-detection",
@@ -13,11 +13,15 @@ export const LIMITS = [
   },
   {
     id: "no-delivery-ack",
-    text: "Reactive Network gives no acknowledgement for a callback. 'requested' means asked, not delivered. The gate's Wracklined event is the proof.",
+    text: "Reactive Network gives no acknowledgement for a callback. 'requested' means asked, not delivered. The gate's Proven event, in the callback transaction, is the proof that it landed. It moves no money: the payout needs a separate release transaction (anyone may send it), whose Wracklined event is the receipt.",
   },
   {
     id: "commit-before-event",
-    text: "Commit before the event. An event that arrives with no funded commitment is consumed and is not retroactively released.",
+    text: "Commit before the event. A proof releases only commitments funded BEFORE it was recorded (exact on-chain ordering). A proof recorded before the commit can never release it.",
+  },
+  {
+    id: "release-race",
+    text: "Leave time for delivery before reclaimAfter. Once a proof that would release a commitment is on the gate, the sponsor can no longer reclaim it (the gate reverts ReleasableByProof). Until that proof lands, from reclaimAfter the sponsor can still reclaim a funded commitment, even if the origin event has already happened.",
   },
   {
     id: "debt-is-silent",
@@ -25,18 +29,19 @@ export const LIMITS = [
   },
   {
     id: "payout-not-origin-amount",
-    text: "The payout is the committed amount in the committed token. The origin's reported amount is in the origin's own units (Cleara's mock token is 18 decimals, Talos' is 6) and is never the payout.",
+    text: "The payout is the committed amount in the committed token. The origin's reported amount is in the origin's own units (both origins settle in TestUSD, 6 decimals, but a payout may be in any token) and is never the payout.",
   },
   {
     id: "testnet-unaudited",
-    text: "Testnet only. Not audited. Not for real funds.",
+    text: "Testnet only, with test tokens. Reviewed internally. Not for real funds.",
   },
   {
     id: "not-independent",
-    text: "The live Cleara and Talos origins are the owner's unmodified code, freshly deployed by the same operator who runs Wrackline. Runs against them show the pieces working together, not an unrelated party's event releasing a payout.",
+    text: "The live origins (SettlementDesk and SagaDesk) are Wrackline's own demo contracts, deployed and driven by the same operator who runs Wrackline. Runs against them show the pieces working together, not an unrelated party's event releasing a payout.",
   },
 ] as const;
 
+/** The id of one of the {@link LIMITS}. */
 export type LimitId = (typeof LIMITS)[number]["id"];
 
 /** The limits as plain strings, for surfaces that want a flat list. */

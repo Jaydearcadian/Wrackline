@@ -11,6 +11,13 @@ broadcast/
 *.key
 *.keystore
 keystore/
+*.pass
+*password*
+secrets/
+# Unfinished deploy records (script/deploy.sh writes <stack>.env.partial until every read-back passes)
+*.env.partial
+*.env.partial.tmp
+*.env.tmp
 
 # Local tooling
 .tools/

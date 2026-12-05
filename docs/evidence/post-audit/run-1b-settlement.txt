@@ -1,0 +1,43 @@
+# Wrackline evidence readback
+# generated: 2026-12-04T17:46:01Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12270860
+OK           origin event emitted                       by 0x52ee91df05783b31d5a12a8636c350499fab4316, key 0x59a1bebd62f6.., log index 185
+OK           emitter is one of the watch's origins      0x52ee91df05783b31d5a12a8636c350499fab4316 on chain 11155111, topic 0xd06c6eeb16..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_ORIGIN recorded in origins/deployments/live.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x52ee91df05783b31d5a12a8636c350499fab4316, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x59a1bebd62f6.., chain 11155111, origin tx, log index 185)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means 'not recorded yet'. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67418014
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xef929380481f.. key 0x9584e04f2c06.. topic0 0xd06c6eeb16.., origin amount 340000000000000000000000
+OK           proof names the origin tx we cited         matches
+OK           proof's event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 185)
+OK           proof's key id is this origin's key        keyIdOf(11155111, emitter, key)
+OK           proof's outcome (topic0) is the origin event's 0xd06c6eeb16..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67422331
+OK           release came after the proof               block 67422331 >= callback block 67418014
+OK           Wracklined receipt from the gate           commitment 0xa643e1700574.. event 0xef929380481f..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x798f07d29c8913266d2ab58f8bcca2e58bc4a271  payout 1500000
+OK           origin amount reported                     340000000000000000000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 185)
+OK           commitment and proof share the key         keyId 0x9584e04f2c06..
+OK           commitment id is this origin's key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1500000  (7100000 -> 8600000)  equals the receipt's payout
+OK         6 gate trusts exactly this watch             0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2
+OK           watch points at this gate                  0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_ORIGIN recorded in origins/deployments/live.env)
+RESULT: every hop verified from chain state.

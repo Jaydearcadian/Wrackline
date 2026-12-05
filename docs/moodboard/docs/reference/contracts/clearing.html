@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clearing contracts · Wrackline docs</title>
+<meta name="description" content="ObligationLedger, ClearingEngine and SettlementVault. Functions, events and errors from the generated ABIs." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../../../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../../styles.css" />
+<link rel="stylesheet" href="../../docs.css" />
+<link rel="alternate" type="text/markdown" href="clearing.md" />
+<script src="../../../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../../../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk100"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="currentColor" mask="url(#mk100)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="../../get-started/what-is-wrackline.html" data-nav>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref" data-current>Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="../../evidence/native.html" data-nav>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="theme" id="theme" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme"><svg class="th-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.35 1.35M14.15 14.15l1.35 1.35M4.5 15.5l1.35-1.35M14.15 5.85l1.35-1.35"/></svg><svg class="th-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 12.4A6.8 6.8 0 0 1 7.6 3.8a6.8 6.8 0 1 0 8.6 8.6z"/></svg></button>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../../../app/index.html#/home">Open the app <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="../../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="../../learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="../../learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="../../learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="../../learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="../../learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="../../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="../../build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="../../build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="../../build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="../../build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="../../build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="../../get-started/quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="../contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="../deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="../sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="../mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="../api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="../errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="../../get-started/what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="../../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="../../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="../contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="../../evidence/native.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Reference</span><b>Clearing</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../../get-started/app-guide.html">Use the app, end to end</a></li><li><a href="../../get-started/quickstart.html">Quickstart</a></li><li><a href="../../get-started/try-it.html">Try the live stack</a></li><li><a href="../../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../../learn/release.html">How release works</a></li><li><a href="../../learn/freeze.html">How freeze works</a></li><li><a href="../../learn/net.html">How net works</a></li><li><a href="../../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../../learn/limits.html">Limits</a></li><li><a href="../../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../../build/sdk.html">SDK</a></li><li><a href="../../build/mcp.html">MCP server</a></li><li><a href="../../build/api.html">HTTP API</a></li><li><a href="../../build/agent-skill.html">Agent skill</a></li><li><a href="../../build/deploy.html">Deploy your own stack</a></li><li><a href="../../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="../contracts.html">Contracts</a><ul class="sub open"><li><a href="release.html">Release stack</a></li><li><a href="breaker.html">Breaker</a></li><li><a href="clearing.html" aria-current="page">Clearing</a></li><li><a href="origins.html">Origins</a></li></ul></li><li><a href="../deployments.html">Deployments</a></li><li><a href="../sdk.html">SDK API</a><ul class="sub"><li><a href="../sdk/release.html">Release</a></li><li><a href="../sdk/evidence.html">Evidence and receipts</a></li><li><a href="../sdk/relay.html">Simulate and send</a></li><li><a href="../sdk/monitor.html">Monitoring and funding</a></li><li><a href="../sdk/breaker.html">Breaker</a></li><li><a href="../sdk/clearing.html">Clearing</a></li><li><a href="../sdk/origins.html">Origins and TestUSD</a></li><li><a href="../sdk/clients-chains.html">Clients and chains</a></li><li><a href="../sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="../sdk/events-ids.html">Events and ids</a></li><li><a href="../sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="../mcp-tools.html">MCP tools</a></li><li><a href="../api-routes.html">API routes</a></li><li><a href="../errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="../../evidence/native.html">Native runs</a></li><li><a href="../../evidence/post-audit.html">Post-audit runs</a></li><li><a href="../../evidence/pre-audit.html">Pre-audit runs</a></li><li><a href="../../evidence/raw-outputs.html">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../../changelog.html">Changelog</a></li><li><a href="../../glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Docs</a></li><li>Reference</li><li><span aria-current="page">Clearing</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">Contracts</span>Clearing contracts</h1><p class="lead">ObligationLedger, ClearingEngine and SettlementVault. Functions, events and errors from the generated ABIs.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#ledger">ObligationLedger</a></li><li class="d2"><a href="#engine">ClearingEngine</a></li><li class="d2"><a href="#settlement-vault">SettlementVault</a></li></ul></nav></details>
+      <p>How they fit together is on <a href="../../learn/net.html">How net works</a>. Addresses:
+<a href="../deployments.html#clearing">Deployments</a>.</p>
+<h2 id="ledger">ObligationLedger<a class="anchor" href="#ledger" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Base Sepolia, one per token. <code>register(creditor, amount)</code> is sent by the debtor and locks <code>amount</code> from the debtor&#39;s free
+vault balance; it enforces <code>MIN_AMOUNT &lt;= amount &lt;= 2^128 − 1</code>, <code>MAX_OBLIGATIONS</code> per epoch and <code>MAX_PARTICIPANTS</code>.
+<code>requestClearing()</code> closes the epoch: the clearer, or anyone once <code>openClosableAt()</code> has passed. <code>bindVault(vault)</code> is
+one-shot and deployer-only, and checks <code>vault.LEDGER()</code> and <code>vault.TOKEN()</code>.</p>
+<p>Generated from <code>obligationLedgerAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p><strong>Constructor:</strong> <code>constructor(address token, address clearer, uint256 maxObligationsPerEpoch, uint256 maxParticipants, uint256 minAmount)</code>.</p>
+<p><strong>Functions (19)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Mutability</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bindVault(address vault_)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CLEARER()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>DEPLOYER()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>epoch()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>isParticipant(uint256, address)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>MAX_AMOUNT()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MAX_OBLIGATIONS_LIMIT()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MAX_OBLIGATIONS_PER_EPOCH()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MAX_PARTICIPANTS()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MAX_PARTICIPANTS_LIMIT()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MIN_AMOUNT()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>obligationCount(uint256)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>openClosableAt()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>openedAt(uint256)</code></td>
+<td>view</td>
+<td><code>uint64</code></td>
+</tr>
+<tr>
+<td><code>participantCount(uint256)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>register(address creditor, uint256 amount)</code></td>
+<td>nonpayable</td>
+<td><code>uint256 seq</code></td>
+</tr>
+<tr>
+<td><code>requestClearing()</code></td>
+<td>nonpayable</td>
+<td><code>uint256 closedEpoch, uint256 count</code></td>
+</tr>
+<tr>
+<td><code>TOKEN()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>vault()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Events (3)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ClearingRequested(uint256 indexed epoch, uint256 count)</code></td>
+</tr>
+<tr>
+<td><code>ObligationRegistered(uint256 indexed epoch, uint256 indexed seq, address indexed debtor, address creditor, uint256 amount)</code></td>
+</tr>
+<tr>
+<td><code>VaultBound(address indexed vault)</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Errors (13)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AmountTooLarge(uint256 amount)</code></td>
+</tr>
+<tr>
+<td><code>AmountTooSmall(uint256 amount, uint256 minimum)</code></td>
+</tr>
+<tr>
+<td><code>EpochFull()</code></td>
+</tr>
+<tr>
+<td><code>InvalidConfig()</code></td>
+</tr>
+<tr>
+<td><code>NotClearer(address caller)</code></td>
+</tr>
+<tr>
+<td><code>NotDeployer(address caller)</code></td>
+</tr>
+<tr>
+<td><code>NothingToClear()</code></td>
+</tr>
+<tr>
+<td><code>SelfDebt()</code></td>
+</tr>
+<tr>
+<td><code>TooManyParticipants()</code></td>
+</tr>
+<tr>
+<td><code>VaultAlreadyBound(address vault)</code></td>
+</tr>
+<tr>
+<td><code>VaultNotBound()</code></td>
+</tr>
+<tr>
+<td><code>ZeroAmount()</code></td>
+</tr>
+<tr>
+<td><code>ZeroParty()</code></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="engine">ClearingEngine<a class="anchor" href="#engine" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Lasna. Subscribes to <code>ObligationRegistered</code> and <code>ClearingRequested</code> on its one ledger. Stores obligations per
+<code>(epoch, seq)</code> and ignores duplicates (<code>DuplicateObligation</code>). Clears an epoch once the close is seen and every seq below
+the announced count is present, in an external self-call (<code>computePayments</code>) under try/catch. A failure marks it
+<code>failed</code>, emits <code>EpochFailed</code>, and requests an empty settlement. Every finalised epoch requests exactly one callback.
+<code>cleared(epoch)</code> means finalised; <code>failed(epoch)</code> tells a failed one apart.</p>
+<p>Generated from <code>clearingEngineAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p><strong>Constructor:</strong> <code>constructor(uint256 originChainId, address ledger, uint256 destinationChainId, address vault, uint64 callbackGasLimit, uint256 maxParticipants)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
+<p><strong>Functions (22)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Mutability</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>_SERVICE_PROVIDER()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>announcedCount(uint256)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>CALLBACK_GAS_LIMIT()</code></td>
+<td>view</td>
+<td><code>uint64</code></td>
+</tr>
+<tr>
+<td><code>cleared(uint256)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>closeSeen(uint256)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>computePayments(Obligation[] obligations, uint256 maxParticipants)</code></td>
+<td>pure</td>
+<td><code>Payment[]</code></td>
+</tr>
+<tr>
+<td><code>coverDebt()</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DESTINATION_CHAIN_ID()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>epochsCleared()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>epochsFailed()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>failed(uint256)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>LEDGER()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>MAX_AMOUNT()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MAX_OBLIGATIONS()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>MAX_PARTICIPANTS()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>obligationAt(uint256 epoch, uint256 seq)</code></td>
+<td>view</td>
+<td><code>Stored</code></td>
+</tr>
+<tr>
+<td><code>obligationsSeen(uint256 epoch)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>ORIGIN_CHAIN_ID()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>pay(uint256 amount_)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>react(LogRecord log_)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>seen()</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>VAULT()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Events (8)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AlreadyCleared(uint256 indexed epoch)</code></td>
+</tr>
+<tr>
+<td><code>Callback(uint256 indexed chainId_, address indexed contract_, uint64 indexed gasLimit_, bytes payload_)</code></td>
+</tr>
+<tr>
+<td><code>ClearPending(uint256 indexed epoch, uint256 have, uint256 need)</code></td>
+</tr>
+<tr>
+<td><code>DuplicateObligation(uint256 indexed epoch, uint256 indexed seq)</code></td>
+</tr>
+<tr>
+<td><code>EpochCleared(uint256 indexed epoch, uint256 obligations, uint256 payments)</code></td>
+</tr>
+<tr>
+<td><code>EpochFailed(uint256 indexed epoch, bytes reason)</code></td>
+</tr>
+<tr>
+<td><code>ObligationRejected(uint256 indexed epoch, uint256 indexed seq, uint8 reason)</code></td>
+</tr>
+<tr>
+<td><code>Seen(uint256 topic0, uint256 epoch)</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Errors (6)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AmountTooLarge()</code></td>
+</tr>
+<tr>
+<td><code>InsufficientFunds(uint256 required_, uint256 available_)</code></td>
+</tr>
+<tr>
+<td><code>InvalidConfig()</code></td>
+</tr>
+<tr>
+<td><code>NotAuthorized(address sender_, address provider_)</code></td>
+</tr>
+<tr>
+<td><code>TooManyParticipants()</code></td>
+</tr>
+<tr>
+<td><code>TransferFailed()</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Structs</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Struct</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LogRecord</code></td>
+<td><code>uint256 chainId, address contractAddress, uint256 topic0, uint256 topic1, uint256 topic2, uint256 topic3, bytes data, uint256 blockNumber, uint256 opCode, uint256 blockHash, uint256 txHash, uint256 logIndex</code></td>
+</tr>
+<tr>
+<td><code>Obligation</code></td>
+<td><code>address debtor, address creditor, uint256 amount</code></td>
+</tr>
+<tr>
+<td><code>Payment</code></td>
+<td><code>address from, address to, uint256 amount</code></td>
+</tr>
+<tr>
+<td><code>Stored</code></td>
+<td><code>address debtor, bool present, bool rejected, address creditor, uint256 amount</code></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="settlement-vault">SettlementVault<a class="anchor" href="#settlement-vault" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Base Sepolia. Free balances (<code>deposit</code>, <code>withdraw</code>, <code>balanceOf</code>) and per-epoch locks (<code>lock</code>, <code>close</code>: ledger only).
+<code>applyNetting</code> (the callback, callback-proxy only) pays from locks and returns every remaining lock; a payload that
+asks a payer for more than it locked is rejected whole (<code>NettingRejected</code>). <code>unwind(epoch)</code> is open to anyone once
+<code>unwindableAt(epoch)</code> has passed, and returns every lock. The settlement timeout is 600 seconds to 30 days.</p>
+<p>Generated from <code>settlementVaultAbi</code> in <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts" class="ext"><code>packages/sdk/src/abis.ts</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a>.</p>
+<p><strong>Constructor:</strong> <code>constructor(address callbackProxy_, address engine_, address token_, address ledger_, uint64 settlementTimeout_)</code> payable. Accepts plain ETH (<code>receive</code>).</p>
+<p><strong>Functions (22)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Mutability</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>_CALLBACK_SENDER()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>_SERVICE_PROVIDER()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>applyNetting(address rvmId_, uint256 epoch, address[] from, address[] to, uint256[] amount)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>balanceOf(address)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>close(uint256 epoch)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>closedAt(uint256 epoch)</code></td>
+<td>view</td>
+<td><code>uint64</code></td>
+</tr>
+<tr>
+<td><code>coverDebt()</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deposit(uint256 amount)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>LEDGER()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>lock(uint256 epoch, address account, uint256 amount)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>lockedOf(uint256 epoch, address account)</code></td>
+<td>view</td>
+<td><code>uint256</code></td>
+</tr>
+<tr>
+<td><code>lockersOf(uint256 epoch)</code></td>
+<td>view</td>
+<td><code>address[]</code></td>
+</tr>
+<tr>
+<td><code>MAX_SETTLEMENT_TIMEOUT()</code></td>
+<td>view</td>
+<td><code>uint64</code></td>
+</tr>
+<tr>
+<td><code>MIN_SETTLEMENT_TIMEOUT()</code></td>
+<td>view</td>
+<td><code>uint64</code></td>
+</tr>
+<tr>
+<td><code>pay(uint256 amount_)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>settled(uint256)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>SETTLEMENT_TIMEOUT()</code></td>
+<td>view</td>
+<td><code>uint64</code></td>
+</tr>
+<tr>
+<td><code>TOKEN()</code></td>
+<td>view</td>
+<td><code>address</code></td>
+</tr>
+<tr>
+<td><code>unwind(uint256 epoch)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unwindableAt(uint256 epoch)</code></td>
+<td>view</td>
+<td><code>uint64</code></td>
+</tr>
+<tr>
+<td><code>unwound(uint256)</code></td>
+<td>view</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>withdraw(uint256 amount)</code></td>
+<td>nonpayable</td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Events (10)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AlreadySettled(uint256 indexed epoch)</code></td>
+</tr>
+<tr>
+<td><code>Deposited(address indexed account, uint256 amount)</code></td>
+</tr>
+<tr>
+<td><code>EpochClosed(uint256 indexed epoch, uint64 unwindableAt)</code></td>
+</tr>
+<tr>
+<td><code>Locked(uint256 indexed epoch, address indexed account, uint256 amount)</code></td>
+</tr>
+<tr>
+<td><code>Netted(uint256 indexed epoch, address indexed from, address indexed to, uint256 amount)</code></td>
+</tr>
+<tr>
+<td><code>NettingRejected(uint256 indexed epoch)</code></td>
+</tr>
+<tr>
+<td><code>Settled(uint256 indexed epoch, uint256 payments, uint256 unlocked)</code></td>
+</tr>
+<tr>
+<td><code>Unlocked(uint256 indexed epoch, address indexed account, uint256 amount)</code></td>
+</tr>
+<tr>
+<td><code>Unwound(uint256 indexed epoch, uint256 unlocked)</code></td>
+</tr>
+<tr>
+<td><code>Withdrawn(address indexed account, uint256 amount)</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Errors (16)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AlreadyFinal(uint256 epoch)</code></td>
+</tr>
+<tr>
+<td><code>CallbackNotAuthorized(address sender_, address expectedSender_)</code></td>
+</tr>
+<tr>
+<td><code>EpochNotOpen(uint256 epoch)</code></td>
+</tr>
+<tr>
+<td><code>InsufficientBalance()</code></td>
+</tr>
+<tr>
+<td><code>InsufficientFunds(uint256 required_, uint256 available_)</code></td>
+</tr>
+<tr>
+<td><code>InvalidConfig()</code></td>
+</tr>
+<tr>
+<td><code>LengthMismatch()</code></td>
+</tr>
+<tr>
+<td><code>NotAuthorized(address sender_, address provider_)</code></td>
+</tr>
+<tr>
+<td><code>NotClosed(uint256 epoch)</code></td>
+</tr>
+<tr>
+<td><code>NotLedger(address caller)</code></td>
+</tr>
+<tr>
+<td><code>Reentrancy()</code></td>
+</tr>
+<tr>
+<td><code>TokenCallFailed()</code></td>
+</tr>
+<tr>
+<td><code>TooEarly(uint256 epoch, uint64 unwindableAt)</code></td>
+</tr>
+<tr>
+<td><code>TransferFailed()</code></td>
+</tr>
+<tr>
+<td><code>ZeroAddress()</code></td>
+</tr>
+<tr>
+<td><code>ZeroAmount()</code></td>
+</tr>
+</tbody></table>
+</div>
+
+    </article>
+    <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/reference/contracts/clearing.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/CLEARING_DESIGN.md">docs/CLEARING_DESIGN.md</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md">docs/audit/CONTRACT_CHANGES.md</a> · <a href="clearing.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="breaker.html"><span class="micro muted">Previous</span><b>Breaker</b></a><a class="card lift pn-next" href="origins.html"><span class="micro muted">Next</span><b>Origins</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#ledger">ObligationLedger</a></li><li class="d2"><a href="#engine">ClearingEngine</a></li><li class="d2"><a href="#settlement-vault">SettlementVault</a></li></ul></nav></aside>
+</div>
+<footer class="ft" id="site-foot">
+<div class="ft-panel">
+  <svg class="ft-tide" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><path d="M-160 12c27 1 107 5 160 8c53 3 107 10 160 12c53 2 107 -1 160 1c53 2 107 6 160 10c53 4 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -13 160 -17c53 -3 107 -3 160 -4c53 -1 107 -1 160 -4c53 -3 107 -12 160 -15c53 -3 133 -2 160 -3"/><path d="M-160 71c27 -1 107 -10 160 -9c53 1 107 9 160 14c53 5 107 11 160 14c53 3 107 4 160 6c53 2 107 5 160 5c53 1 107 2 160 -2c53 -4 107 -14 160 -21c53 -7 107 -17 160 -19c53 -2 107 3 160 9c53 6 107 20 160 26c53 6 133 9 160 11"/><path d="M-160 145c27 1 107 4 160 5c53 1 107 -1 160 0c53 1 107 3 160 5c53 2 107 7 160 8c53 1 107 1 160 -2c53 -3 107 -10 160 -16c53 -5 107 -14 160 -17c53 -3 107 -4 160 -3c53 1 107 5 160 7c53 2 107 4 160 5c53 1 133 0 160 0"/><path class="hi" d="M-160 191c27 -2 107 -7 160 -10c53 -3 107 -8 160 -10c53 -2 107 -2 160 -2c53 0 107 3 160 4c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 5c53 2 107 6 160 8c53 2 107 4 160 4c53 0 107 -2 160 -5c53 -3 133 -9 160 -11"/><path d="M-160 256c27 1 107 5 160 4c53 -1 107 -6 160 -10c53 -4 107 -10 160 -15c53 -4 107 -8 160 -12c53 -3 107 -7 160 -9c53 -2 107 -3 160 -2c53 1 107 4 160 8c53 4 107 12 160 18c53 6 107 15 160 19c53 4 107 6 160 5c53 -1 133 -10 160 -12"/><path d="M-160 302c27 1 107 7 160 6c53 -1 107 -7 160 -13c53 -5 107 -16 160 -20c53 -4 107 -6 160 -6c53 0 107 4 160 5c53 1 107 2 160 2c53 0 107 -2 160 0c53 2 107 6 160 11c53 5 107 14 160 18c53 4 107 6 160 4c53 -2 133 -12 160 -14"/><path d="M-160 309c27 1 107 2 160 6c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 -1 160 -2c53 0 107 1 160 -1c53 -1 107 -4 160 -8c53 -4 107 -11 160 -16c53 -5 107 -11 160 -13c53 -2 107 -1 160 0c53 1 133 7 160 8"/><path d="M-160 353c27 2 107 8 160 10c53 3 107 2 160 5c53 4 107 11 160 16c53 5 107 13 160 14c53 1 107 -5 160 -9c53 -4 107 -12 160 -15c53 -3 107 -2 160 -5c53 -3 107 -9 160 -13c53 -4 107 -11 160 -11c53 1 107 9 160 14c53 5 133 14 160 17"/><path d="M-160 411c27 0 107 1 160 1c53 0 107 2 160 1c53 -1 107 -3 160 -5c53 -2 107 -6 160 -7c53 -1 107 -2 160 0c53 2 107 8 160 11c53 4 107 9 160 10c53 1 107 -2 160 -6c53 -4 107 -12 160 -16c53 -4 107 -8 160 -7c53 1 133 10 160 12"/><path d="M-160 439c27 1 107 2 160 5c53 3 107 11 160 15c53 4 107 8 160 8c53 0 107 -5 160 -8c53 -3 107 -9 160 -11c53 -2 107 -3 160 -3c53 0 107 2 160 1c53 0 107 -3 160 -4c53 -1 107 -5 160 -4c53 1 107 5 160 9c53 4 133 13 160 15"/><path d="M-160 503c27 2 107 11 160 14c53 3 107 6 160 6c53 0 107 -5 160 -7c53 -2 107 -5 160 -7c53 -2 107 -1 160 -3c53 -2 107 -7 160 -11c53 -4 107 -10 160 -12c53 -2 107 -2 160 -1c53 1 107 7 160 9c53 2 107 3 160 5c53 2 133 4 160 5"/><path d="M-160 543c27 0 107 -2 160 0c53 2 107 7 160 10c53 3 107 9 160 8c53 -1 107 -9 160 -15c53 -6 107 -17 160 -21c53 -4 107 -4 160 -4c53 0 107 3 160 2c53 -1 107 -6 160 -7c53 -1 107 -3 160 1c53 4 107 16 160 22c53 7 133 14 160 17"/><path d="M-160 558c27 4 107 21 160 24c53 4 107 0 160 -3c53 -3 107 -11 160 -15c53 -4 107 -6 160 -9c53 -3 107 -6 160 -8c53 -2 107 -7 160 -5c53 2 107 10 160 17c53 7 107 22 160 26c53 4 107 5 160 0c53 -5 107 -21 160 -29c53 -8 133 -15 160 -18"/><path d="M-160 591c27 2 107 6 160 9c53 3 107 6 160 7c53 1 107 0 160 -2c53 -1 107 -5 160 -7c53 -2 107 -3 160 -5c53 -1 107 -3 160 -4c53 -1 107 -2 160 -3c53 0 107 -1 160 0c53 1 107 4 160 7c53 3 107 7 160 9c53 2 133 4 160 5"/><path d="M-160 663c27 -2 107 -6 160 -11c53 -5 107 -14 160 -19c53 -5 107 -11 160 -13c53 -2 107 -1 160 2c53 3 107 11 160 16c53 6 107 13 160 17c53 4 107 7 160 8c53 1 107 -1 160 -3c53 -2 107 -5 160 -9c53 -4 107 -9 160 -13c53 -4 133 -9 160 -11"/><path d="M-160 677c27 1 107 3 160 3c53 1 107 2 160 0c53 -2 107 -8 160 -12c53 -3 107 -9 160 -9c53 0 107 4 160 7c53 3 107 8 160 9c53 1 107 -1 160 -1c53 0 107 -2 160 0c53 2 107 8 160 10c53 3 107 6 160 5c53 -1 133 -9 160 -11"/><path d="M-160 717c27 -1 107 -4 160 -7c53 -2 107 -7 160 -8c53 -1 107 0 160 0c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 107 2 160 4c53 2 107 7 160 9c53 2 107 4 160 4c53 0 107 -2 160 -2c53 0 107 1 160 1c53 0 133 0 160 0"/><path d="M-160 734c27 3 107 16 160 20c53 4 107 6 160 4c53 -2 107 -9 160 -14c53 -5 107 -12 160 -15c53 -3 107 -3 160 -2c53 1 107 5 160 8c53 3 107 7 160 10c53 3 107 6 160 7c53 1 107 0 160 -2c53 -2 107 -7 160 -11c53 -4 133 -11 160 -13"/><path d="M-160 798c27 2 107 9 160 10c53 2 107 2 160 -1c53 -3 107 -10 160 -16c53 -6 107 -16 160 -21c53 -5 107 -9 160 -11c53 -2 107 -1 160 0c53 1 107 2 160 4c53 2 107 4 160 8c53 4 107 10 160 16c53 6 107 14 160 18c53 4 133 5 160 6"/><path d="M-160 811c27 2 107 9 160 13c53 4 107 9 160 11c53 2 107 3 160 2c53 -1 107 -6 160 -10c53 -4 107 -12 160 -16c53 -4 107 -8 160 -10c53 -2 107 -2 160 -1c53 1 107 3 160 5c53 2 107 6 160 9c53 3 107 8 160 11c53 4 133 8 160 10"/><path d="M-160 846c27 2 107 8 160 10c53 3 107 2 160 5c53 3 107 9 160 14c53 5 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -12 160 -17c53 -4 107 -7 160 -10c53 -3 107 -3 160 -6c53 -3 107 -9 160 -12c53 -3 107 -7 160 -6c53 2 133 13 160 15"/><path d="M-160 905c27 -1 107 -5 160 -6c53 0 107 0 160 3c53 3 107 10 160 15c53 5 107 12 160 15c53 3 107 3 160 2c53 -1 107 -3 160 -6c53 -2 107 -5 160 -9c53 -4 107 -10 160 -14c53 -4 107 -9 160 -9c53 0 107 3 160 7c53 4 133 13 160 16"/><path d="M-160 978c27 -2 107 -7 160 -13c53 -6 107 -17 160 -23c53 -6 107 -13 160 -14c53 -1 107 4 160 9c53 5 107 17 160 23c53 7 107 13 160 16c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -1 160 -4c53 -3 107 -7 160 -13c53 -6 133 -18 160 -22"/><path d="M-160 992c27 -1 107 -6 160 -8c53 -2 107 -3 160 -3c53 0 107 2 160 3c53 1 107 4 160 5c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 4c53 1 107 3 160 4c53 1 107 1 160 0c53 -1 107 -5 160 -7c53 -2 133 -6 160 -7"/><path d="M-160 1053c27 -1 107 -4 160 -8c53 -4 107 -14 160 -17c53 -3 107 -1 160 0c53 1 107 3 160 5c53 2 107 2 160 5c53 3 107 9 160 11c53 2 107 4 160 1c53 -3 107 -13 160 -17c53 -4 107 -9 160 -9c53 0 107 6 160 8c53 2 133 5 160 6"/><path d="M-160 1046c27 1 107 1 160 4c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -3 160 -7c53 -4 107 -11 160 -16c53 -5 107 -12 160 -14c53 -1 107 1 160 5c53 4 107 13 160 18c53 5 133 12 160 14"/><path d="M-160 1088c27 0 107 -1 160 0c53 1 107 2 160 5c53 3 107 10 160 14c53 4 107 10 160 11c53 1 107 0 160 -3c53 -3 107 -10 160 -14c53 -4 107 -10 160 -12c53 -2 107 -2 160 -2c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 133 1 160 1"/><path class="hi" d="M-160 1124c27 -2 107 -10 160 -12c53 -1 107 1 160 3c53 3 107 9 160 12c53 3 107 6 160 7c53 1 107 0 160 1c53 1 107 3 160 4c53 1 107 3 160 1c53 -2 107 -7 160 -11c53 -4 107 -12 160 -15c53 -3 107 -3 160 -1c53 2 133 9 160 11"/><path class="hi" d="M-160 1162c27 -2 107 -10 160 -10c53 0 107 3 160 8c53 5 107 14 160 20c53 6 107 12 160 16c53 4 107 6 160 7c53 2 107 2 160 2c53 0 107 0 160 -3c53 -2 107 -6 160 -12c53 -5 107 -15 160 -21c53 -6 107 -13 160 -15c53 -2 133 2 160 2"/></svg>
+  <div class="ft-brand">
+    <span class="ft-mark"><svg class="mark " viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+    <defs><mask id="mk101"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#F2F2F2" mask="url(#mk101)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#F2F2F2" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+    <p class="ft-name"><span class="g">Wrack</span>line</p>
+    <p class="ft-tag">When it happens there, it happens here.</p>
+  </div>
+  <div class="ft-grid">
+    <div class="ft-side">
+      <div class="ft-col"><h2 class="ft-h">Project</h2><ul><li><a href="https://github.com/Jaydearcadian/Wrackline">GitHub repo<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a href="../../../docs/index.html">Docs</a></li><li><a href="../../../docs/evidence/native.html">Evidence</a></li><li><a href="../../../docs/get-started/try-it.html">Guide</a></li><li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md">Audit<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li></ul></div>
+      <div class="ft-col"><h2 class="ft-h">Built on</h2><ul class="ft-chains"><li><a class="ft-chain" href="https://reactive.network"><span class="cmark"><img class="cm-l" src="../../../assets/logos/reactive.svg" alt="" width="20" height="20" loading="lazy" decoding="async" /><img class="cm-d" src="../../../assets/logos/reactive-on-dark.svg" alt="" width="20" height="20" loading="lazy" decoding="async" /></span>Reactive Network<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a class="ft-chain" href="https://base.org"><span class="cmark"><img src="../../../assets/logos/base.svg" alt="" width="12" height="12" loading="lazy" decoding="async" /></span>Base<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a class="ft-chain" href="https://ethereum.org"><span class="cmark"><img src="../../../assets/logos/ethereum.svg" alt="" width="18" height="18" loading="lazy" decoding="async" /></span>Ethereum<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li></ul></div>
+    </div>
+    <div class="ft-ctas">
+      <a class="btn ft-go" href="../../../app/index.html">Open the app <span class="ic"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn ft-docs" href="../../../docs/index.html">Read the docs <span class="ic"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    </div>
+    <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../../docs/learn/release.html">Release</a></li><li><a href="../../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../../docs/learn/net.html">Net</a></li><li><a href="../../../app/index.html#/home">App</a></li><li><a href="../../../docs/build/sdk.html">SDK</a></li><li><a href="../../../docs/build/mcp.html">MCP</a></li><li><a href="../../../docs/build/api.html">API</a></li><li><a href="../../../docs/learn/limits.html">Limits</a></li></ul></div>
+  </div>
+  <div class="ft-base">
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../../llms.txt">llms.txt</a></p>
+    <ul class="ft-chips">
+      <li><span class="ft-chip">Testnet only</span></li>
+      <li><a class="ft-chip" href="../../../docs/learn/security.html">Security review</a></li>
+      <li><span class="ft-chip">© 2026 Wrackline</span></li>
+    </ul>
+  </div>
+</div>
+</footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe a-p" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle class="a-p" cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="currentColor" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../../../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="../../docs.js"></script>
+</body>
+</html>

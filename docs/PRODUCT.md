@@ -17,20 +17,22 @@ Secondary: the **beneficiary**, who wants to see why and when they were paid wit
 
 ## v1 scope (what ships for the buildathon)
 
-- One watch contract, one gate contract, three origin events (Cleara settlement, Talos recovered, Talos rolled back).
-- Commit, release, reclaim, escrow fallback and claim.
-- Preflight and evidence scripts that read results back from the chains.
-- Deploy scripts and a runbook for Lasna and Base Sepolia.
+- One watch contract, one gate contract, three origin events (`SettlementExecuted` from `SettlementDesk`,
+  `SagaRecovered` and `SagaRolledBack` from `SagaDesk`). The desks and `TestUSD` are Wrackline's own demo origins.
+- Commit, proof, release, reclaim, escrow fallback and claim.
+- The same stack used to freeze (breaker and detection) and to net (clearing).
+- Preflight, drive and evidence scripts that read results back from the chains.
+- Deploy scripts and a runbook for Sepolia, Lasna and Base Sepolia.
+- SDK, MCP server, HTTP API, agent skill and a static web app. None holds a key.
 - A mock origin for repeatable demos, always labelled.
 
 ## Non-goals
 
-- A user interface. A block-explorer link is the interface.
 - Mainnet. Multi-sponsor accounting beyond independent commitments. Fees. Governance.
 - Proving the origin obligation is settled.
 - Detecting missing events. Acknowledging delivery.
-- Wrapping or moving the origin's own tokens. Cleara's token stays on Ethereum Sepolia.
-- Any new origin beyond the three events above.
+- Wrapping or moving the origin's own tokens. A settlement's TestUSD stays on Ethereum Sepolia.
+- Any origin beyond the three events above.
 
 ## Success metrics
 
@@ -44,9 +46,9 @@ Secondary: the **beneficiary**, who wants to see why and when they were paid wit
 
 ## Risks to the product
 
-- **The origins are not independent.** One operator controls Wrackline, Cleara and Talos and redeployed the latter two
-  for this run. Mitigation: say so first, in the README, the evidence file and the video.
-- **Failure behaviour is untested live.** An unfunded watch, a gate in debt and a sub-100,000-gas request are covered by
-  tests and the harness, not by a live run.
+- **The origins are not independent.** They are Wrackline's own demo contracts, and one operator controls them and
+  Wrackline. Mitigation: say so first, in the README, the evidence file and the video.
+- **Gate-side failure behaviour is untested live.** A gate in debt and a sub-100,000-gas request are covered by tests and
+  the harness, not by a live run. An unfunded watch was shown live (Run E).
 - **Judge questions about design choices.** The notes flagged this as unfixable by code quality. `docs/DEVIATIONS.md`
   and `docs/WHITEPAPER.md` exist to answer them in advance.

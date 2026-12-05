@@ -6,8 +6,10 @@ pragma solidity ^0.8.29;
 ///         smallest set of payments that leaves every participant's net position settled. If A owes B 100, B owes C 80
 ///         and C owes A 60, the gross is 240 but the net is just A->B 20 and A->C 20: 40 moved instead of 240.
 ///
-/// @dev Pure and self-contained so it can be exercised exhaustively off-chain. The engine calls this inside `react()`.
-///      Bounded by the caller (the ledger caps participants and obligations) because this loops.
+/// @dev Pure and self-contained so it can be exercised exhaustively off-chain. The engine calls this through an
+///      external self-call inside `react()`, so any revert here (too many participants, an amount that does not fit
+///      int256, an overflowing sum) marks the epoch failed instead of reverting `react()`. Bounded by the caller (the
+///      ledger caps participants and obligations) because this loops.
 library ClearingMath {
     struct Obligation {
         address debtor;
@@ -22,6 +24,8 @@ library ClearingMath {
     }
 
     error TooManyParticipants();
+    /// @notice An amount does not fit in int256. The ledger caps amounts at uint128, so this is defence in depth.
+    error AmountTooLarge();
 
     /// @param maxParticipants Hard cap the caller enforces, so the arrays here are bounded.
     /// @return participants The distinct addresses involved.
@@ -49,9 +53,13 @@ library ClearingMath {
                 tmp[count] = o.creditor;
                 ci = count++;
             }
-            // A debtor's net falls by what they owe; a creditor's rises by what they are owed.
-            tmpNet[di] -= int256(o.amount);
-            tmpNet[ci] += int256(o.amount);
+            // A debtor's net falls by what they owe; a creditor's rises by what they are owed. The cast is checked:
+            // a plain int256(x) reinterprets the bits, so 2^256 - X would become -X (audit C-01). The sums are
+            // checked arithmetic, so a set of huge amounts reverts instead of wrapping.
+            if (o.amount > uint256(type(int256).max)) revert AmountTooLarge();
+            int256 a = int256(o.amount);
+            tmpNet[di] -= a;
+            tmpNet[ci] += a;
         }
 
         participants = new address[](count);

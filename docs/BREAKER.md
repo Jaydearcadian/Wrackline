@@ -23,8 +23,17 @@ and *freezes*. Testnet, unaudited.
   fans out the same authenticated freeze callback, so the receiver, `Guardable` and the rest are reused unchanged. It
   latches after one trip and the owner re-arms, so a persistent condition cannot freeze-unfreeze in a costly loop. Bounded
   by the primitive: Reactive matches exact values, so the threshold is computed inside `react()`, and it can never react
-  to something *not* happening (a stopped price feed, a missed heartbeat). Proven live in `docs/EVIDENCE.md` Run H. It is
-  an EXPERIMENT on the `experiments` branch.
+  to something *not* happening (a stopped price feed, a missed heartbeat). Run live on 2026-12-05 (detection-d1 in
+  [EVIDENCE.md](EVIDENCE.md#freeze-runs)) and earlier in Run H. The rule is fixed at deployment: there is no setter, so a new rule is a new
+  watch.
+- **Detection trusts its metric, and the latch is a blind spot (audit C-09).** Whoever can emit the watched event can trip
+  the scope. With a permissionless metric (an ERC-20 `Transfer`, a flash-loaned amount, a self-transfer) anyone can force
+  a griefing freeze, or fill the cumulative window with small events. The demo `MetricEmitter` is therefore owner-only,
+  but the detector cannot make a real metric trustworthy: watch only events an attacker cannot cheaply emit (a protocol's
+  own event, emitted after its own authorisation). After a trip the watch **latches** and skips every event until the owner
+  calls `rearm()`. If the destination guardian unfreezes before the owner re-arms, nothing is watching during that gap, so
+  make `rearm` a step of the unfreeze runbook. Windows are measured with Lasna's `block.timestamp` at delivery, not the
+  origin event's time. Treat detection as best-effort containment, not a control.
 
 ## What it does and does not do
 
@@ -34,11 +43,21 @@ and *freezes*. Testnet, unaudited.
 - **One decision freezes every guarded contract on a chain at once.** The receiver holds one `frozen[scope]` flag and
   every `Guardable` contract reads it (a pull), so there is no per-contract message and no limit on how many are protected.
 - **Protocols opt in.** A contract becomes freezable by inheriting `Guardable` and putting `whenNotFrozen` on the
-  functions that must stop. Nothing can be frozen without having been built to be. That is why Talos and Cleara were not
-  modified: freezing them would need a freeze hook they do not have.
+  functions that must stop. Nothing can be frozen without having been built to be. The demo targets are
+  `FreezableVault`s holding TestUSD.
 - **Freezing is fast and cross-chain; unfreezing is slow and local.** A compromised guardian on Sepolia can freeze Base,
-  but can never unfreeze it. Unfreezing needs a local guardian on the destination chain, a timelock delay, then a second
-  local call. Point the local guardian at a multisig in production.
+  but can never unfreeze it. Unfreezing needs a local guardian on the destination chain, a timelock delay of at least
+  `MIN_UNFREEZE_DELAY` (10 minutes; at most 30 days), then a second local call. Point the local guardian at a multisig in
+  production.
+- **Roles move in two steps (audit C-10).** `GuardianController.transferOwnership(next)` only proposes; `next` must call
+  `acceptOwnership()`, and accepting **revokes the previous owner's guardian role** and makes the new owner a guardian.
+  Other guardians are untouched: revoke them with `setGuardian(g, false)`. `BreakerReceiver.setGuardian(next)` likewise
+  proposes, and `next` calls `acceptGuardian()`.
+- **Watches can be wound down (audit C-16).** `BreakerWatch.pause()` and `DetectionWatch.pause()` (owner-only) remove the
+  subscription, and logs already queued are skipped. While a `BreakerWatch` is paused nothing trips through it. `resume()`
+  covers any debt and resubscribes.
+- **`frozenInfo` shows the first trip of a freeze.** A re-trip while frozen emits `AlreadyFrozen` and leaves `since` and
+  `originTxHash` unchanged. Monitoring that needs the latest trip reads events.
 - **Guard the dangerous direction only.** The example `FreezableVault` blocks `withdraw` while frozen but leaves `deposit`
   open, so a freeze never traps value that could have stayed out.
 - **It is exposed to the silent-debt failure (Run E), and it matters more here.** A `BreakerWatch` in debt stops receiving
@@ -52,8 +71,8 @@ and *freezes*. Testnet, unaudited.
 | `GuardianController` | origin (Sepolia) | A guardian trips a scope, emitting `BreakerTripped`. Decides and announces, nothing else |
 | `BreakerWatch` | Reactive Lasna | Reacts to the decision and requests one freeze callback per destination chain |
 | `BreakerReceiver` | each destination | Holds `frozen[scope]`. Authenticated trip freezes; local timelocked guardian unfreezes |
-| `Guardable` | any | Base contract. `whenNotFrozen` reverts while the scope (or GLOBAL) is frozen |
-| `FreezableVault` | destination | Example `Guardable`: deposits always open, withdrawals freeze. For the demo only |
+| `Guardable` | any | Base contract. `whenNotFrozen` reverts while the scope (or GLOBAL) is frozen. The breaker must be a deployed contract, checked in the constructor |
+| `FreezableVault` | destination | Example `Guardable`: deposits always open, withdrawals freeze. Deposit and withdraw share a reentrancy lock. For the demo only |
 | `DetectionWatch` *(experiment)* | Reactive Lasna | Watches a metric event and trips the breaker automatically on a per-event or cumulative-window threshold |
 
 `bytes32(0)` is the **GLOBAL** scope: tripping it freezes every guarded contract regardless of its own scope.
@@ -74,16 +93,52 @@ Until step 4, a decision is counted and skipped as not-configured, never acted o
 
 ## Live proof
 
-See [`docs/EVIDENCE.md`](EVIDENCE.md) Run G: a real decision on Sepolia froze a real vault on Base Sepolia in under 15
-seconds, the frozen vault rejected a withdrawal while still accepting a deposit, and the local timelocked unfreeze brought
-it back.
+The current stacks were deployed on 2026-12-05 (`deployments/breaker.env`, `deployments/detection.env`;
+`DEPLOYMENTS.breaker` and `DEPLOYMENTS.detection` in the SDK). The decision scope is `keccak256("breaker.vault.base")`,
+the detection scope `keccak256("detection.vault.base")`. Both vaults hold TestUSD and have a 600 s unfreeze delay.
+Runs on 2026-12-05 ([EVIDENCE.md](EVIDENCE.md#freeze-runs)):
+
+- **Decision (breaker-b1).** A `trip` from a non-guardian reverted `NotGuardian` on-chain. The guardian's `trip` on
+  Sepolia froze the vault on Base Sepolia 1 s later (origin block to freeze block). A `withdraw` while frozen reverted
+  `Frozen`. `requestUnfreeze` started the 600 s timelock.
+- **Detection (detection-d1).** A metric event from a non-owner reverted `NotOwner`. The owner's `Withdrawal` of
+  2,500,000 units, over the 1,000,000 cap, tripped the detector on Lasna, which froze its vault 2 s later. The detector
+  latched.
+
+Earlier runs on the pre-audit contracts: Run G (a decision froze a vault within the first 15-second poll; the frozen vault
+rejected a withdrawal and accepted a deposit; the local timelocked unfreeze brought it back) and Run H (detection). Their
+addresses are in `RETIRED_DEPLOYMENTS.preAudit`.
+
+## The playground breaker
+
+A separate breaker stack anyone can use, so a visitor can try a freeze without a guardian's key:
+
+- `PlaygroundTripper` (Sepolia) is a guardian of its own `GuardianController`. `trip(reason)` is open to anyone, at most
+  once per 300 s (`CoolingDown` otherwise), and it only ever trips the playground scope: never GLOBAL, never another
+  scope. The cooldown bounds how much REACT and callback ETH a spammer can make the stack spend.
+- `PlaygroundGuardian` (Base Sepolia) holds the playground receiver's guardian role. Anyone may `requestUnfreeze()` and,
+  after the receiver's 600 s timelock, `executeUnfreeze()`. Other scopes, cancelling and handing the role on stay with
+  its owner.
+- It has its own watch, receiver and vault, so its spending can never silence the decision breaker.
+
+Addresses: `deployments/playground.env`, `DEPLOYMENTS.playground`. Run playground-p1 in
+[EVIDENCE.md](EVIDENCE.md#release-stack-v2-and-the-playground-breaker-2026-12-05-after-audit-o-01). SDK:
+`breaker.getPlaygroundState`, `preparePlaygroundTrip`, `preparePlaygroundUnfreeze`; MCP `playground_*`; API
+`/v1/playground`. Contracts: [`src/breaker/Playground.sol`](../src/breaker/Playground.sol), tests
+[`test/breaker/Playground.t.sol`](../test/breaker/Playground.t.sol).
 
 ## Tests
 
-42 tests in `test/breaker/`: the controller, the watch's fan-out and filtering, the receiver's two-guard authentication,
+The tests in `test/breaker/` and `test/audit_poc/BreakerAuditPoC.t.sol` cover the controller (including the two-step
+ownership transfer), the watch's fan-out and filtering, the receiver's two-guard authentication,
 idempotent re-trips, the timelocked local unfreeze, that no cross-chain unfreeze exists, and a full end-to-end freeze
 across two destination chains with a fuzzed `react()` that never reverts. The receiver's guards, delay and global override
 were mutation-tested, 4 of 4 caught.
+
+## Tooling
+
+SDK `breaker` slice, `breaker_*` MCP tools and `/v1/breaker/*` API routes, `script/deploy.sh breaker` or `detection` for
+your own stack, and the web app's Freeze page and monitoring board. See [`docs/DEVELOPERS.md`](DEVELOPERS.md).
 
 ## Where it fits
 

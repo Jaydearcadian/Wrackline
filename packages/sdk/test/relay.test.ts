@@ -1,20 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
-import { encodeErrorResult, encodeFunctionData, erc20Abi, getAddress, keccak256, serializeTransaction, type Hex } from "viem";
+import { encodeErrorResult, encodeFunctionData, erc20Abi, getAddress, keccak256, serializeTransaction, toHex, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
   DEPLOYMENTS, abis, inspectSignedTransaction, sendSignedTransaction, simulateTransaction, decodeRevert, compileRules, defaultRelayRules, RelayRejected,
-  prepareCommit, prepareReclaim, prepareDepositToWatch, clearaObligationKey, getTransactionStatus, type Clients,
+  prepareCommit, prepareReclaim, prepareDepositToWatch, getTransactionStatus, type Clients,
 } from "../src/index.js";
 
 const acct = privateKeyToAccount(generatePrivateKey());
 const GATE = DEPLOYMENTS.live.baseSepolia.gate;
-const TOKEN = DEPLOYMENTS.live.baseSepolia.talosTestUsdc;
+const TOKEN = DEPLOYMENTS.live.baseSepolia.testUsd;
 const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n, type: "eip1559" as const };
 
 const sign = (o: { chainId: number; to?: `0x${string}`; data?: Hex; value?: bigint; nonce?: number }) =>
   acct.signTransaction({ ...fee, nonce: o.nonce ?? 0, chainId: o.chainId, to: o.to, data: o.data ?? "0x", value: o.value ?? 0n } as never);
 
-const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter, key: clearaObligationKey("r"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
+const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.settlementDesk, key: keccak256(toHex("key-r")), sponsor: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
 
 describe("inspectSignedTransaction: what the relay will and will not broadcast", () => {
   it("accepts a signed commit to the gate, and reports who signed it and what it does", async () => {
@@ -66,19 +66,23 @@ describe("inspectSignedTransaction: what the relay will and will not broadcast",
     const raw = await sign({ chainId: 84532, to: getAddress("0x00000000000000000000000000000000000000A1"), data: commitCall.data });
     expect((await inspectSignedTransaction(raw)).reasons.join()).toMatch(/not an allowed contract/);
   });
-  it("refuses a function that is not allowed on an allowed contract (token transfer, mint)", async () => {
+  it("refuses a function that is not allowed on an allowed contract (token transfer)", async () => {
     const transfer = encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [acct.address, 1n] });
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: transfer }));
     expect(i.ok).toBe(false);
-    expect(i.reasons.join()).toMatch(/is not allowed on Talos demo USDC/);
-    const mint = encodeFunctionData({ abi: abis.talosTestUsdcAbi, functionName: "mint", args: [acct.address, 1n] });
-    expect((await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: mint }))).ok).toBe(false);
+    expect(i.reasons.join()).toMatch(/is not allowed on TestUSD \(Base Sepolia\)\. Allowed: approve, mint/);
+  });
+  it("allows the TestUSD faucet (mint creates only test tokens)", async () => {
+    const mint = encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [acct.address, 1n] });
+    const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: mint }));
+    expect(i.reasons).toEqual([]);
+    expect(i.ok).toBe(true);
   });
   it("refuses a gate function outside the allowlist (route is for the callback proxy only)", async () => {
-    const route = encodeFunctionData({ abi: abis.wracklineGateAbi, functionName: "route", args: [acct.address, 1n, acct.address, ("0x" + "00".repeat(32)) as Hex, 1n, 1n, 1n] });
+    const route = encodeFunctionData({ abi: abis.wracklineGateAbi, functionName: "route", args: [acct.address, 1n, acct.address, ("0x" + "00".repeat(32)) as Hex, 1n, 1n, 1n, 1n] });
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: GATE, data: route }));
     expect(i.ok).toBe(false);
-    expect(i.reasons.join()).toMatch(/Allowed: commit, reclaim, claim, coverDebt/);
+    expect(i.reasons.join()).toMatch(/Allowed: commit, release, reclaim, claim, coverDebt/);
   });
   it("refuses plain value transfers and empty calldata", async () => {
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: GATE, data: "0x", value: 10n ** 18n }));
@@ -105,8 +109,14 @@ describe("inspectSignedTransaction: what the relay will and will not broadcast",
     expect(c.length).toBe(defaultRelayRules().length);
     for (const r of c) expect(r.selectors.size, r.label).toBeGreaterThan(0);
   });
-  it("the default policy contains no ownership, upgrade, mint, transfer or arbitrary-call function", () => {
-    for (const r of compileRules()) for (const [, f] of r.selectors) expect(f.name, `${r.label}.${f.name}`).not.toMatch(/^(transfer|transferFrom|mint|burn|upgrade|transferOwnership|setRelayer|call|delegatecall|execute)$/i);
+  it("the default policy contains no ownership, upgrade, transfer or arbitrary-call function, and mint only on TestUSD", () => {
+    const testUsd = [DEPLOYMENTS.live.sepolia.testUsd, DEPLOYMENTS.live.baseSepolia.testUsd].map((a) => a.toLowerCase());
+    const minters: string[] = [];
+    for (const r of compileRules()) for (const [, f] of r.selectors) {
+      expect(f.name, `${r.label}.${f.name}`).not.toMatch(/^(transfer|transferFrom|burn|upgrade|transferOwnership|setRelayer|call|delegatecall|execute)$/i);
+      if (/^mint$/i.test(f.name)) minters.push(r.address.toLowerCase());
+    }
+    expect(minters.sort()).toEqual([...testUsd].sort());
   });
 });
 
@@ -114,8 +124,9 @@ function stubClients(opts: { sendImpl?: (raw: Hex) => Promise<Hex>; receipt?: "s
   const send = vi.fn(async ({ params }: { params: [Hex] }) => (opts.sendImpl ? opts.sendImpl(params[0]) : keccak256(params[0])));
   const mk = () => ({
     request: send,
-    getTransactionReceipt: async () => { if (opts.receipt === "success") return { status: "success", blockNumber: 5n, gasUsed: 100n }; throw new Error("not found"); },
-    getTransaction: async () => { throw new Error("not found"); },
+    // viem's own error classes for "the node does not know this hash".
+    getTransactionReceipt: async () => { if (opts.receipt === "success") return { status: "success", blockNumber: 5n, gasUsed: 100n }; throw Object.assign(new Error("not found"), { name: "TransactionReceiptNotFoundError" }); },
+    getTransaction: async () => { throw Object.assign(new Error("not found"), { name: "TransactionNotFoundError" }); },
   });
   return { clients: { sepolia: mk(), baseSepolia: mk(), lasna: mk() } as unknown as Clients, send };
 }

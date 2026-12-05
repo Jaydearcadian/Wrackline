@@ -1,0 +1,1700 @@
+{
+ "runs": [
+  {
+   "run": "settle-n1",
+   "kind": "settle",
+   "latencySeconds": 2,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/settle-n1.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x487b7e83df48695be1bec697a1531c2795a6518fa4ce173fc7bd36602f1aa880",
+     "ok": true,
+     "commitmentId": "0x318aefbd31fd7581eb9133f55df789829124dbf1056538923a3443fe4bf28996",
+     "topic0": "0",
+     "reclaimAfter": 1796459459
+    },
+    {
+     "step": "origin",
+     "tx": "0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d",
+     "chain": "sepolia",
+     "obligationId": "0x9fdd1ca8ed22e8aa1ae2f584f3a5000035329a1cc1fa3300e22ceb30c897f44d"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x2764a44f881c1d72fdd0c9048d5aaa6d686430c6ed991886c455a5b67d3159eb",
+     "waitedSeconds": 39
+    },
+    {
+     "step": "hops",
+     "originTx": "0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d",
+     "originTime": 1796458476,
+     "reactiveTx": "0xcf67a3b43a51fc1a4727b5043d8a28cc196fe58f02100f54820e974ac61a0ffc",
+     "callbackTx": "0x7d1e09da0b69332fbd826a1753ebc90dbfd13ae84c9b61bd051185e8fdf209c6",
+     "callbackTime": 1796458478,
+     "latencySeconds": 2
+    },
+    {
+     "step": "release",
+     "tx": "0x99fa93176eba204254cc86449c95738c7f433614ab47cb873d28a93f920ccfa0",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-double-release",
+     "tx": "0xaa40c7f852745c2ab9e9d8c30bddeb573c41b76b4f1e2804c5e4728b813c875d",
+     "reverted": true
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/settle-n1.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "settle-n2",
+   "kind": "settle",
+   "latencySeconds": null,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x4de638c52be7faf805c788c3605406274f6096ce8f0c17394588e7f189951150",
+     "ok": true,
+     "commitmentId": "0x5231148839f245636afab9a0df7c11d739cd0d1d97b2e2858716ee35d9b095ec",
+     "topic0": "0",
+     "reclaimAfter": 1796459544
+    },
+    {
+     "step": "reclaim-no-event",
+     "tx": "0x39f2afdc9d8c4abaca30e665acafacece1c581935863b164e7dce104ca0fb604",
+     "ok": true,
+     "releasingProof": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "note": "origin event never sent; the sponsor reclaims after reclaimAfter"
+    }
+   ]
+  },
+  {
+   "run": "settle-n3",
+   "kind": "settle",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/settle-n3.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x47e64e8a3dc472ce817ebcde5f49a124b9f55b383f9af3f4505a687564eef743",
+     "ok": true,
+     "commitmentId": "0xa84bf28ac5ea5798c3f9622873af1090598490d1a6e4eeeacc08a3be8bb06f93",
+     "topic0": "0",
+     "reclaimAfter": 1796459570
+    },
+    {
+     "step": "origin",
+     "tx": "0x2382872d64874135467a24e2c5c0bff25351f9aa9bf7e511749e5ee02fcd9a05",
+     "chain": "sepolia",
+     "obligationId": "0x1c63b5658479b15bccaa5b64089849674cc9aea7f427259059307fcf808a4bb0"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x3a760a74917a18e53a70162f9cafef00e29339423ae6eb4fed074f53b93d517d",
+     "waitedSeconds": 44
+    },
+    {
+     "step": "hops",
+     "originTx": "0x2382872d64874135467a24e2c5c0bff25351f9aa9bf7e511749e5ee02fcd9a05",
+     "originTime": 1796458596,
+     "reactiveTx": "0xf9d28b135e810f5742b65e2af0ab63c1d18f3f1ff28073c0ccd984cb51c29bf5",
+     "callbackTx": "0xb5b383573601aa4a7ff97725be249d561f17011b0d948d5525102223246485a1",
+     "callbackTime": 1796458597,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0x15e6ab56c6ef255e6927f6b236c029da003b0e85d94f07035072b1ce004339f9",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-double-release",
+     "tx": "0x270e8a03cd0f075192e13714d7aad230b4646c695476f3b4d12c0325ffd31cb0",
+     "reverted": true
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/settle-n3.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "saga-s1-recovered",
+   "kind": "saga",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/saga-s1-recovered.txt",
+   "steps": [
+    {
+     "step": "saga-open",
+     "tx": "0x3c0d3fa583e606ce2c56ed544ddb3962d688c56faf14434af6a67198a04d22bc",
+     "sagaId": "0x36eda387e0b67e737a9ef2c36b69417c90f06217aaecd707ab13d7fa590a7aba"
+    },
+    {
+     "step": "commit",
+     "tx": "0x1cb622edaada3d0fbae972d203bc9c02b9c7a9c42452622ed7fd3f532198e4ee",
+     "ok": true,
+     "commitmentId": "0x1c7c6cd753a0ff9abdb85aed35ea77abedc268c4978b61341fead0ed523680f3",
+     "topic0": "7046880464113742154826256946799374423305777225348942864933118282960207742112",
+     "reclaimAfter": 1796459637
+    },
+    {
+     "step": "commit",
+     "tx": "0xc8e30ea74a77ab688899ac978476d010dc07fd01c909f5c5995835fee51ca60e",
+     "ok": true,
+     "commitmentId": "0x3aad68e7c011d0440bf9a45f394099a491eef59e866f499caaf7bb0821a93cc3",
+     "topic0": "44488126419631588200457275054988558582594324407784310112059894304054109374358",
+     "reclaimAfter": 1796459339
+    },
+    {
+     "step": "origin",
+     "tx": "0xe1e1e36ab85ee2b0618339c9892e24925507880e09409a1f80ab49c9ee9d6614",
+     "chain": "base",
+     "sagaId": "0x36eda387e0b67e737a9ef2c36b69417c90f06217aaecd707ab13d7fa590a7aba",
+     "outcome": "recovered"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x8a271ec46926404177c024b428fa16e511c605b911971b6dda2c195750eb419b",
+     "waitedSeconds": 4
+    },
+    {
+     "step": "hops",
+     "originTx": "0xe1e1e36ab85ee2b0618339c9892e24925507880e09409a1f80ab49c9ee9d6614",
+     "originTime": 1796458621,
+     "reactiveTx": "0x1a5743d3aa17fab02c3a2608e6773b25948b169ee23c9161cb23ddfc487fb135",
+     "callbackTx": "0x16d797e173fac772491ffabf335b16c571ff48d0fcf66cd0d4cf4e52f4647fcc",
+     "callbackTime": 1796458622,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0x2ad2a301fbe1b186f7ddd7b3c85e86cbd659ffc513bd8281d9f74b87cec8d8de",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-wrong-outcome",
+     "tx": "0xbdd75fc0a9fc9f13573be825e9b55091bbf96f372c232c7afcb6eb57c9567d00",
+     "reverted": true,
+     "commitmentId": "0x3aad68e7c011d0440bf9a45f394099a491eef59e866f499caaf7bb0821a93cc3"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/saga-s1-recovered.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "saga-s2-rolledback",
+   "kind": "saga",
+   "latencySeconds": 2,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/saga-s2-rolledback.txt",
+   "steps": [
+    {
+     "step": "saga-open",
+     "tx": "0xbe4f3bfd6232ca2dbd651944bf4924914081502f35bae881a4fb6981391af087",
+     "sagaId": "0xfd075905eaeb99ae05babd9f2e14c4266bc52307e672c0c6c62f2c6cea443eb0"
+    },
+    {
+     "step": "commit",
+     "tx": "0x55ce30089cf63be1725457be2302892bfc803069e9c73f24624eee6c3264a442",
+     "ok": true,
+     "commitmentId": "0xf3e40b6d961c74e2a555fe299a875076b1399736de30c6a123c858aab56e20f9",
+     "topic0": "44488126419631588200457275054988558582594324407784310112059894304054109374358",
+     "reclaimAfter": 1796459664
+    },
+    {
+     "step": "commit",
+     "tx": "0xa8c056a258b33839e151978e8adb23080e8e125014d5749f036c119c766c4d06",
+     "ok": true,
+     "commitmentId": "0xb588f0c82508e350c45527218881eaf160b96d2f80ff40228056871be1543b6a",
+     "topic0": "7046880464113742154826256946799374423305777225348942864933118282960207742112",
+     "reclaimAfter": 1796459367
+    },
+    {
+     "step": "origin",
+     "tx": "0xc4696e390bb6a0819ee1fb264158d783e40d3da2e067e65ae81ff4e205d729c2",
+     "chain": "base",
+     "sagaId": "0xfd075905eaeb99ae05babd9f2e14c4266bc52307e672c0c6c62f2c6cea443eb0",
+     "outcome": "rolledback"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0xd83defbd0c5c2db61ea8edbee0873f4cd327ddb1e464e515d5be078db4a20820",
+     "waitedSeconds": 4
+    },
+    {
+     "step": "hops",
+     "originTx": "0xc4696e390bb6a0819ee1fb264158d783e40d3da2e067e65ae81ff4e205d729c2",
+     "originTime": 1796458649,
+     "reactiveTx": "0x2f31cec3abfd7fca2490d9e5342193cd13811fe1ab21c8440c7d15e8ee2679fd",
+     "callbackTx": "0xbd9a5c5090095e61d6c13012911285dccb95a60af416783f3ab02d3b14d7a798",
+     "callbackTime": 1796458651,
+     "latencySeconds": 2
+    },
+    {
+     "step": "release",
+     "tx": "0xcb83cd412d899b3a6b5ed1e36c928b43986170d4bdda01048f180390e57fcf80",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-wrong-outcome",
+     "tx": "0xdfacb4b72b31ddaee5528bd2f026dfa3d7228c461aff499ae71402b7b751671c",
+     "reverted": true,
+     "commitmentId": "0xb588f0c82508e350c45527218881eaf160b96d2f80ff40228056871be1543b6a"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/saga-s2-rolledback.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "saga-s3-recovered",
+   "kind": "saga",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/saga-s3-recovered.txt",
+   "steps": [
+    {
+     "step": "saga-open",
+     "tx": "0x1f2d31f278d0a1665ca98fb07c0d31b1a01c13d5a13c8ed496f1997222375856",
+     "sagaId": "0xad82536ce5aa48564b498563dd97b57a4fad0075818f7dc6142dddb9b06249ea"
+    },
+    {
+     "step": "commit",
+     "tx": "0xdb180d98e9b099e8c910fef27cb8aeb07bbdd1c96317254351599f058fdb6024",
+     "ok": true,
+     "commitmentId": "0xdecb7c177c8ed4f5646b240e33689438e5972188c6b050637ae44ae83e0730e3",
+     "topic0": "7046880464113742154826256946799374423305777225348942864933118282960207742112",
+     "reclaimAfter": 1796459692
+    },
+    {
+     "step": "commit",
+     "tx": "0xaa3014e8070d7d94d7b677a116dd90f0d6ddef6280f8d750fc247a90612710fe",
+     "ok": true,
+     "commitmentId": "0xe743b3ea91d23310eb32d86ff22793e81b1c426a659aeaa77a76be4e0c0e0e1c",
+     "topic0": "44488126419631588200457275054988558582594324407784310112059894304054109374358",
+     "reclaimAfter": 1796459394
+    },
+    {
+     "step": "origin",
+     "tx": "0x116a4770ff18dbfafe8fbf00fb05c42cd8e2ccf1225b50bab7c67bd1b2e1927d",
+     "chain": "base",
+     "sagaId": "0xad82536ce5aa48564b498563dd97b57a4fad0075818f7dc6142dddb9b06249ea",
+     "outcome": "recovered"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x3e854a0a3fdc3ab84e620318b9d5a7d13295b812bf5d271d8fdb48a97c9de04e",
+     "waitedSeconds": 2
+    },
+    {
+     "step": "hops",
+     "originTx": "0x116a4770ff18dbfafe8fbf00fb05c42cd8e2ccf1225b50bab7c67bd1b2e1927d",
+     "originTime": 1796458677,
+     "reactiveTx": "0x69426ffe364e1b327eba0c06499ced2d9218da8a0501b6b12cc323dbca6ee581",
+     "callbackTx": "0x8bedfb8f4245b4b0d5628a8faf75e236dc72bd4dff5b0fbfef2f0255890066bf",
+     "callbackTime": 1796458678,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0xc1b6b5d2b44d79a17bf17ce9245602dcd3c3a00746cde39d0a8584589f35a16f",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-wrong-outcome",
+     "tx": "0xef56e801bae77f3480c6d91fd0855670aa4d6b32b24e41ba0996ae092e5329e5",
+     "reverted": true,
+     "commitmentId": "0xe743b3ea91d23310eb32d86ff22793e81b1c426a659aeaa77a76be4e0c0e0e1c"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/saga-s3-recovered.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "reclaim-after-proof-r1",
+   "kind": "reclaim",
+   "latencySeconds": null,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0xfef5921a24c670303935d6b9a32e3c13cfc616becbe2c7bd483d9f8cb3d84c54",
+     "ok": true,
+     "commitmentId": "0x6e54b8c25bcac18bcc3b46062561ce69d89343724657c3ab083c89917e9e34ca",
+     "topic0": "0",
+     "reclaimAfter": 1796459465
+    },
+    {
+     "step": "reclaim-no-event",
+     "tx": "0xcf09d9001b383522df1ab8338bd91ad93476f6e0bdec9afcd1b3f38a2c43ad76",
+     "ok": true,
+     "releasingProof": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "note": "origin event never sent; the sponsor reclaims after reclaimAfter"
+    }
+   ]
+  },
+  {
+   "run": "reclaim-after-proof-r2",
+   "kind": "reclaim",
+   "latencySeconds": null,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0xa4a1c317a2530784be622ccab213e5ad31b5b566536459f12de9a406b1080f98",
+     "ok": true,
+     "commitmentId": "0xa0451cf11eaccbd19ab8158730cca50050a1c19d01c6e65302a38c047ad8f0c0",
+     "topic0": "0",
+     "reclaimAfter": 1796459561
+    },
+    {
+     "step": "reclaim-no-event",
+     "tx": "0xe225f850d293c3589f8a6fdce6367b1f3b28bc2c5f8388ed14a4827ab630d3bf",
+     "ok": true,
+     "releasingProof": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "note": "origin event never sent; the sponsor reclaims after reclaimAfter"
+    }
+   ]
+  },
+  {
+   "run": "reclaim-after-proof-r3",
+   "kind": "reclaim",
+   "latencySeconds": 2,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/reclaim-after-proof-r3.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x3f16b7022813e2fabc333ca31a00bdeebb824ef4ba39242ca1b9ac89fa1ea6b4",
+     "ok": true,
+     "commitmentId": "0x7ed079580442b73558465b83e44e893e3cd014f3c2045bbff1251c87dbbb647c",
+     "topic0": "0",
+     "reclaimAfter": 1796459615
+    },
+    {
+     "step": "origin",
+     "tx": "0x44c8b1ef5ccd4b1fd4809ef8a7abebbad6f3042e3ecdebaae0140426ae7420b4",
+     "chain": "sepolia",
+     "obligationId": "0x55333a77ecdb4a80a06fb8baeae5afa0c8cf806fd3565228d25dd6b444112f63"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x3623666a39bad947b2015fac58ced4f41d5c9891c31b1598127d65326c002c38",
+     "waitedSeconds": 30
+    },
+    {
+     "step": "attack-reclaim-after-proof",
+     "tx": "0x7d33c834c0a820761c8d0069a4bd3bc10c40c445e4d09e57f7ba27859369086f",
+     "reverted": true
+    },
+    {
+     "step": "hops",
+     "originTx": "0x44c8b1ef5ccd4b1fd4809ef8a7abebbad6f3042e3ecdebaae0140426ae7420b4",
+     "originTime": 1796458920,
+     "reactiveTx": "0xebe3fb2e6345b0a51c8bc4ab70cf47a6251c7cdedab0042a838284b3209c7e81",
+     "callbackTx": "0x1872cb4a8dc253811a9a1d53130fbde1166eb62e9a34e2faf34406f9ad340b04",
+     "callbackTime": 1796458922,
+     "latencySeconds": 2
+    },
+    {
+     "step": "release",
+     "tx": "0xad3e4c5f87b2f045b4255b300316f4568b8a0c5ed8f9d5196fd86fe83ccac54e",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/reclaim-after-proof-r3.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "breaker-b1",
+   "kind": "breaker",
+   "latencySeconds": 1,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "attack-trip-by-non-guardian",
+     "tx": "0x70a14986fe7ffa0f275e63df38bf5eeb09316a47375fa80d1ac232fd043b6676",
+     "reverted": true
+    },
+    {
+     "step": "origin",
+     "tx": "0x492f54f9f2d2f3427297257bebd6aca4ecf05d98de86e2e15f7bce14a09c882c",
+     "ok": true,
+     "chain": "sepolia"
+    },
+    {
+     "step": "frozen-seen",
+     "waitedSeconds": 13
+    },
+    {
+     "step": "hops",
+     "originTx": "0x492f54f9f2d2f3427297257bebd6aca4ecf05d98de86e2e15f7bce14a09c882c",
+     "originTime": 1796459928,
+     "callbackTx": "0x34493d38d5b77c9d4cbc6eb86c8f3146ee5383b62d8f3b75ffdb78a2c82ebfb0",
+     "callbackTime": 1796459929,
+     "latencySeconds": 1
+    },
+    {
+     "step": "attack-withdraw-while-frozen",
+     "tx": "0x5181423488a1d71535c847098cbb529f3792e38940bcb2028af0461ad36f1742",
+     "reverted": true
+    },
+    {
+     "step": "request-unfreeze",
+     "tx": "0x8eea9c8d1f5f2a9a38b316f6d3da7f3148fed9a05cd86cb8ec9f41a587d43f78",
+     "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x3cb0022eecfb964d3b5370a9e8075ef6cff24ae5484efbbbcb22ba220c30dad4",
+     "ok": true,
+     "frozenAfter": "false"
+    }
+   ]
+  },
+  {
+   "run": "detection-d1",
+   "kind": "detection",
+   "latencySeconds": 2,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "attack-metric-by-non-owner",
+     "tx": "0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3",
+     "reverted": true
+    },
+    {
+     "step": "origin",
+     "tx": "0xf1b355a04fe5a0995d58307c1a8d7e8de683bda302b8d1554889e9fca186a06b",
+     "ok": true,
+     "chain": "sepolia",
+     "amount": 2500000
+    },
+    {
+     "step": "latched-seen",
+     "waitedSeconds": 12,
+     "vaultWasFrozen": true
+    },
+    {
+     "step": "hops",
+     "originTx": "0xf1b355a04fe5a0995d58307c1a8d7e8de683bda302b8d1554889e9fca186a06b",
+     "originTime": 1796459952,
+     "callbackTx": "0xf8811d1b7fa065b6e1e35425244ad7bdaad502255df52e1ce2d3684d16773cde",
+     "callbackTime": 1796459954,
+     "latencySeconds": 2
+    }
+   ]
+  },
+  {
+   "run": "clearing-e0",
+   "kind": "clearing",
+   "latencySeconds": 1,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "epoch",
+     "epoch": "0",
+     "debts": "A>B:100,B>C:80,C>A:60"
+    },
+    {
+     "step": "attack-register-without-deposit",
+     "tx": "0xd0d9e4950d3ec3df120e72c1c9da298fda0418e1fc747a85bf3a347955dbe967",
+     "reverted": true
+    },
+    {
+     "step": "attack-register-oversized",
+     "tx": "0x76b45f990fc15adefc65e97bba6af45063070531efc97b89776b25ffc76df9d0",
+     "reverted": true
+    },
+    {
+     "step": "register",
+     "debtor": "A",
+     "creditor": "B",
+     "amount": 100000000,
+     "depositTx": "0x997ce6fd8413274f2fdc573313a77011f8205b571c74a6a587a18849565f6b26",
+     "registerTx": "0x8c217b4340b4871721c789dcd5f1754ea71d76c7a5a4710ec65693316be8c806",
+     "ok": true,
+     "locked": "100000000"
+    },
+    {
+     "step": "register",
+     "debtor": "B",
+     "creditor": "C",
+     "amount": 80000000,
+     "depositTx": "0x02c0ab478c1e354abb0eccd77916d7e2ce017f1bab24453b61d7ab5cf6a6d66a",
+     "registerTx": "0xa74bdff403b5608313a42ffa1c88461ff1d9119bef1d7a47b8a6f43c5f47ff7f",
+     "ok": true,
+     "locked": "80000000"
+    },
+    {
+     "step": "register",
+     "debtor": "C",
+     "creditor": "A",
+     "amount": 60000000,
+     "depositTx": "0xd1a6fc24a3dd8a578b04edf369cfa97a864638421c8368367ce6adc8092b2122",
+     "registerTx": "0xd5cb2fa83b9c864d65417bcab1f252fce54115c980b757dc77af327ac110ac23",
+     "ok": true,
+     "locked": "60000000"
+    },
+    {
+     "step": "close",
+     "tx": "0x9b9d99160ba91e4e071c98285b2df2d9ae16b7949f998e6bc9a515a6ce790773",
+     "ok": true,
+     "epoch": "0"
+    },
+    {
+     "step": "settled",
+     "settleTx": "0x6f0b0b525985546f0cfcb1147fcaeda7dcf560984bf800ad0cd82d139e76eab1",
+     "latencySeconds": 1,
+     "gross": 240000000,
+     "freeBefore": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+     },
+     "freeAfter": {
+      "A": 60000000,
+      "B": 100000000,
+      "C": 80000000
+     },
+     "cleared": "true",
+     "failed": "false",
+     "lockedAfter": {
+      "A": "0",
+      "B": "0",
+      "C": "0"
+     }
+    }
+   ]
+  },
+  {
+   "run": "clearing-e1",
+   "kind": "clearing",
+   "latencySeconds": 1,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "epoch",
+     "epoch": "1",
+     "debts": "A>B:50,B>A:20"
+    },
+    {
+     "step": "attack-register-oversized",
+     "tx": "0xb6edba782a426b588fe33d3273d2b89f2a4fe277bd6f654af12827ca824b0515",
+     "reverted": true
+    },
+    {
+     "step": "register",
+     "debtor": "A",
+     "creditor": "B",
+     "amount": 50000000,
+     "depositTx": "0xe4a6911540b04d857625b68f21912c99592af77089fb33951e52aa02ca378861",
+     "registerTx": "0x716511253c18cf3cff89c625b13bc1dee1c76487b9f67d2d91ac39fd856a307d",
+     "ok": true,
+     "locked": "50000000"
+    },
+    {
+     "step": "register",
+     "debtor": "B",
+     "creditor": "A",
+     "amount": 20000000,
+     "depositTx": "0xce96bc785503a35fba89cc12572ba14adf9bfe0480df9a1bf83d771e819fbc47",
+     "registerTx": "0x4cf94a86ab7a8161f4ebc43438bd64ff840b3933d4092d5c26ce560a2fdd4152",
+     "ok": true,
+     "locked": "20000000"
+    },
+    {
+     "step": "close",
+     "tx": "0x50dfae66b215eda784ca0bf1bfeebd5f15d124eb8666c5508d0076d33f20861b",
+     "ok": true,
+     "epoch": "1"
+    },
+    {
+     "step": "settled",
+     "settleTx": "0xe745ab7c0bfadc4719595f9f9a3d25d80cba793dd951423bd1a8f90b96ed6672",
+     "latencySeconds": 1,
+     "gross": 70000000,
+     "freeBefore": {
+      "A": 60000000,
+      "B": 100000000,
+      "C": 80000000
+     },
+     "freeAfter": {
+      "A": 80000000,
+      "B": 150000000,
+      "C": 80000000
+     },
+     "cleared": "true",
+     "failed": "false",
+     "lockedAfter": {
+      "A": "0",
+      "B": "0",
+      "C": "0"
+     }
+    }
+   ]
+  },
+  {
+   "run": "clearing-e2",
+   "kind": "clearing",
+   "latencySeconds": 1,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "epoch",
+     "epoch": "2",
+     "debts": "A>B:30,A>C:20,B>C:10"
+    },
+    {
+     "step": "attack-register-oversized",
+     "tx": "0xcdf6d825150e4d91817bd52095dc0ebc847d6486508bcb4e06f1c8c404714948",
+     "reverted": true
+    },
+    {
+     "step": "register",
+     "debtor": "A",
+     "creditor": "B",
+     "amount": 30000000,
+     "depositTx": "0xe794274600fa270979c7a03adc03427cb039c65f0195a440a4802dbe28ff1fb2",
+     "registerTx": "0xb3ce0ba33313077f1cd930e2e8437553462ba34182b755577f1cb8cba953c17e",
+     "ok": true,
+     "locked": "30000000"
+    },
+    {
+     "step": "register",
+     "debtor": "A",
+     "creditor": "C",
+     "amount": 20000000,
+     "depositTx": "0xe2588afed56e9e034dfdb80f7f6ccb750ea55e1af84e1658e5cb23f44969e641",
+     "registerTx": "0x985eef246e3872986f5b712539de7c6dea9a54fa59b6d3dd2ea01ae26d250be7",
+     "ok": true,
+     "locked": "50000000"
+    },
+    {
+     "step": "register",
+     "debtor": "B",
+     "creditor": "C",
+     "amount": 10000000,
+     "depositTx": "0x9929e3b1c97a7cd1e59c1ebd948fe4fa334e251f5259d20da859eb982e8ca516",
+     "registerTx": "0xd59a97c61985de1c3b34e85f9b3b35cacb223426939630cf68b7a657d96b833c",
+     "ok": true,
+     "locked": "10000000"
+    },
+    {
+     "step": "close",
+     "tx": "0x732c59799d8b670298bcaaf456ec6981427e2490e4a5a7f924cdb096efab8751",
+     "ok": true,
+     "epoch": "2"
+    },
+    {
+     "step": "settled",
+     "settleTx": "0xd1498bddd1d11c27df3945b974860e222f623a1548691b35c8ffeb7cc9e278d8",
+     "latencySeconds": 1,
+     "gross": 60000000,
+     "freeBefore": {
+      "A": 80000000,
+      "B": 150000000,
+      "C": 80000000
+     },
+     "freeAfter": {
+      "A": 80000000,
+      "B": 180000000,
+      "C": 110000000
+     },
+     "cleared": "true",
+     "failed": "false",
+     "lockedAfter": {
+      "A": "0",
+      "B": "0",
+      "C": "0"
+     }
+    }
+   ]
+  },
+  {
+   "run": "settle-n4",
+   "kind": "settle",
+   "latencySeconds": 2,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/settle-n4.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x73108fb9a1d28b279bee67a061fe0ff9d89e7cefb997330d3f6c7d391cfb1431",
+     "ok": true,
+     "commitmentId": "0x1d3bc9d002829685b9c9fc2940ba5166ee0ca14c903347b41fb6a52243a3acec",
+     "topic0": "0",
+     "reclaimAfter": 1796461099
+    },
+    {
+     "step": "origin",
+     "tx": "0xff90d251905630ac4c6a3228e10b76c14068f8d85e1cd7e672569bd59fa719ec",
+     "chain": "sepolia",
+     "obligationId": "0x00ced7776b054ee07ad513f3b0856c701e26507d39cabb7153f5872c123b26df"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0xce0feac5e7765c2ab037b11df1ec4c2e937a29480c90bcc6de281018cb08a845",
+     "waitedSeconds": 32
+    },
+    {
+     "step": "hops",
+     "originTx": "0xff90d251905630ac4c6a3228e10b76c14068f8d85e1cd7e672569bd59fa719ec",
+     "originTime": 1796460108,
+     "reactiveTx": "0x522bcce9f00bcdc24550c9268c4d1832ec0ac8b97ce792dd372870dfd7a93afc",
+     "callbackTx": "0x127d68638d8e9367735c806e6172f4ed6df705d23215e693042eee294505adda",
+     "callbackTime": 1796460110,
+     "latencySeconds": 2
+    },
+    {
+     "step": "release",
+     "tx": "0xeb985458eb70ce97420a7a78325392abb38f6fc3226e11fe5e31f2dab8877d0e",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-double-release",
+     "tx": "0x48ad46740758dfc79d7060ff763264c0802c25b92ba3d3dc5cc795484dff0416",
+     "reverted": true
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/settle-n4.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "settle-n5",
+   "kind": "settle",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/settle-n5.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x73d23b54c857dceb97b581277b10f4bd794924d6e9573020f0cef2201bb5a6bc",
+     "ok": true,
+     "commitmentId": "0x592666c0ffcad4977e7aa5d9bb3f60b098524206097b85d76b42ba7910c2bd8f",
+     "topic0": "0",
+     "reclaimAfter": 1796461145
+    },
+    {
+     "step": "origin",
+     "tx": "0x85c2de6f8034805a5a03129aacece6a67a6ce058485c014e6dc41884f37a5743",
+     "chain": "sepolia",
+     "obligationId": "0x74997321c8dcf2b0a9525518749494673a44ef0f68ca0b7871c4be54b99bcf3a"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x94f5951b97c8628993c8ec4d483c6c2afd799211d72b83ababd03f61f4288ebb",
+     "waitedSeconds": 42
+    },
+    {
+     "step": "hops",
+     "originTx": "0x85c2de6f8034805a5a03129aacece6a67a6ce058485c014e6dc41884f37a5743",
+     "originTime": 1796460168,
+     "reactiveTx": "0xeb10d89e43ccb1d7c89c496a120204e90ab9f7fef977d2548783e2ada8f5ad0c",
+     "callbackTx": "0x44b5a8a70c91cde57ac079feebab7cfa18266c04107931a2cca03ab593e55079",
+     "callbackTime": 1796460169,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0xecee1303985927eee796e33d0bbe5f730d14c0c873170882768dbf1daf42b224",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-double-release",
+     "tx": "0xd3d185851d6664f633918a17df4193c851759b55050501f0a2b1b3a6d922ad35",
+     "reverted": true
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/settle-n5.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "saga-s4-rolledback",
+   "kind": "saga",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/saga-s4-rolledback.txt",
+   "steps": [
+    {
+     "step": "saga-open",
+     "tx": "0xbde24bccf621c4ee135987f8a2b0cd01de1abc5eb4197ebffcd68046d03d3e09",
+     "sagaId": "0xdb2435c9f98c9ad79665d09274da4b2fb1fd77528a8de3f9f6911d47112bf999"
+    },
+    {
+     "step": "commit",
+     "tx": "0x0c038457d93905cc17e2d6ecf6b5d424c6cd8cb534ed51dc12fece0fb758d4ee",
+     "ok": true,
+     "commitmentId": "0x3927bdec589a577feecf9f5e1c7a8ee6293919d2735077fd25da588f280bbbba",
+     "topic0": "44488126419631588200457275054988558582594324407784310112059894304054109374358",
+     "reclaimAfter": 1796461205
+    },
+    {
+     "step": "commit",
+     "tx": "0xb3212482aca354ce34ad620c5705d628f3591abd2b2cb491e0044d2ab32aa5fc",
+     "ok": true,
+     "commitmentId": "0x285eb24fd698b10cd55423eab0c973396b4644098fbc4f7872d69ff2ad46c6ad",
+     "topic0": "7046880464113742154826256946799374423305777225348942864933118282960207742112",
+     "reclaimAfter": 1796460907
+    },
+    {
+     "step": "origin",
+     "tx": "0x140ad317e5806e912b748a596dc96af052468f06937fc58560efce14813d65db",
+     "chain": "base",
+     "sagaId": "0xdb2435c9f98c9ad79665d09274da4b2fb1fd77528a8de3f9f6911d47112bf999",
+     "outcome": "rolledback"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x08b776ffde706c2cbc05768584b3c6b019db72213fecf5b07a9e64a903a9d04f",
+     "waitedSeconds": 3
+    },
+    {
+     "step": "hops",
+     "originTx": "0x140ad317e5806e912b748a596dc96af052468f06937fc58560efce14813d65db",
+     "originTime": 1796460189,
+     "reactiveTx": "0x8818905a9c11be526cfc1281071f7ced900b4880da736916c5e07e4c4a92cda0",
+     "callbackTx": "0xd223d5f651639df8ca6cfac4dbba97ba6ee6ca59ff6fd0942b827bb8b098f1f4",
+     "callbackTime": 1796460190,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0x706eb706a3493f668a239612d9495471e308947cac9fa9ca1fa9bcda5cbd52af",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-wrong-outcome",
+     "tx": "0x5576ccc14beb399934300c40b8a7f7944d1c3e82b1541c19ab3a7db3cd117528",
+     "reverted": true,
+     "commitmentId": "0x285eb24fd698b10cd55423eab0c973396b4644098fbc4f7872d69ff2ad46c6ad"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/saga-s4-rolledback.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "settle-n6",
+   "kind": "settle",
+   "latencySeconds": 2,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/settle-n6.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x915217cdd094d97f67cd30c16fe8480c17c8f8db1848c11a89cf1e10024eb9bf",
+     "ok": true,
+     "commitmentId": "0x1d8e2e7eb4d49495714169ae8e7e7120538a8f097fb5118ce3505273600e10c7",
+     "topic0": "0",
+     "reclaimAfter": 1796461225
+    },
+    {
+     "step": "origin",
+     "tx": "0xa3b71e63e2c42a0a0574d17a667cd8a66256f9ce15c219e4afc91e0e1a0f0586",
+     "chain": "sepolia",
+     "obligationId": "0x2edb51ab166f196347d0f4d1e5fe667cc52955cb1372cac6f9d3495a0e7e7543"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x2050a3ec1137ed003bcf0847aeac52ad2c531005e768a868d2e3fbae87ca1b30",
+     "waitedSeconds": 37
+    },
+    {
+     "step": "hops",
+     "originTx": "0xa3b71e63e2c42a0a0574d17a667cd8a66256f9ce15c219e4afc91e0e1a0f0586",
+     "originTime": 1796460240,
+     "reactiveTx": "0x63d0df58f9aaf26d60679665b573ca3a6cdd17cbd8f340646a53c71866a6f3f4",
+     "callbackTx": "0x512362f42eaf916260b4e8e1a1a0c4299d502caeb1bb639ddb812c9418b2cfc8",
+     "callbackTime": 1796460242,
+     "latencySeconds": 2
+    },
+    {
+     "step": "release",
+     "tx": "0xd9ee66a2de02003598a10a57f0b6d3938f65332cab386f2d8484f5d336ad5272",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-double-release",
+     "tx": "0xf6ae468a5c61948ff40366b21dc26189c6d82862879b5efa5e102d788651b24d",
+     "reverted": true
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/settle-n6.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "saga-s5-recovered",
+   "kind": "saga",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/saga-s5-recovered.txt",
+   "steps": [
+    {
+     "step": "saga-open",
+     "tx": "0xd4408602bc2807f1ef04dcb1591a211dcdbab1e6477ddd7f5ab9f42ed8f35b5b",
+     "sagaId": "0xcff8591a62a9d21eb99f04cb61f7646d2688c4d440b9270bc471a4418f766b36"
+    },
+    {
+     "step": "commit",
+     "tx": "0xe352ab69c0312f466b304701fe9b1dd8a360ddadb977f725ffdbe49fec606fc6",
+     "ok": true,
+     "commitmentId": "0x3c0bb9d88c4fc0ba3a3cf9b2d7dd6c7895bf1bc584cb38556faa69c7e5d78fa1",
+     "topic0": "7046880464113742154826256946799374423305777225348942864933118282960207742112",
+     "reclaimAfter": 1796461282
+    },
+    {
+     "step": "commit",
+     "tx": "0x7708d7d3e8d608189241e049c1b641c49be482c99b88791a186037fdfb154f3c",
+     "ok": true,
+     "commitmentId": "0x91c990e7a644c7d3f319cda27e17a3565685401ff2f22549debf8ee63459032b",
+     "topic0": "44488126419631588200457275054988558582594324407784310112059894304054109374358",
+     "reclaimAfter": 1796460984
+    },
+    {
+     "step": "origin",
+     "tx": "0x8d7b96ef9c627b45afcb81c79f6bfdbf4c6d3e2cce8586fbb5d1d4ae0a935c08",
+     "chain": "base",
+     "sagaId": "0xcff8591a62a9d21eb99f04cb61f7646d2688c4d440b9270bc471a4418f766b36",
+     "outcome": "recovered"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x22adc9e13c6c517c37196f2e837b0e55beb78b92fa310ae281cb36e92d85cdad",
+     "waitedSeconds": 4
+    },
+    {
+     "step": "hops",
+     "originTx": "0x8d7b96ef9c627b45afcb81c79f6bfdbf4c6d3e2cce8586fbb5d1d4ae0a935c08",
+     "originTime": 1796460267,
+     "reactiveTx": "0x2b02a7e10f0ee7d49fd062561f80bacdb9701063e415d1267ab05c6903216f82",
+     "callbackTx": "0xdb38b2092d213b8655f2f4439e78cc199b85efe1a5a755ab68c85b8f9f203c54",
+     "callbackTime": 1796460268,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0x9e1db44992f690a89378ba00ff1963944a55363d675e1b23eba40f998e823c5f",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-wrong-outcome",
+     "tx": "0xa8fa60b36d5baf68b9079f2d39df82ec448135267ce867ec35f05dfe25124e1d",
+     "reverted": true,
+     "commitmentId": "0x91c990e7a644c7d3f319cda27e17a3565685401ff2f22549debf8ee63459032b"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/saga-s5-recovered.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "detection-d2",
+   "kind": "detection",
+   "latencySeconds": 2,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "request-unfreeze-before-run",
+     "tx": "0xd6a9a9a53aa585964f1a3d2abb000456b833ae3df96ed870ddd57b41a65ecb08",
+     "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x4052fcb16e471f4980d6d46d53603553712528eaa915ffd918efb0c73aa4da65",
+     "ok": true,
+     "frozenAfter": "false"
+    },
+    {
+     "step": "rearm",
+     "tx": "0x8dc0b1191c18a4a66e32f0cc2cf73425f8a3904ed756e16c494288cabd30baab",
+     "ok": true
+    },
+    {
+     "step": "under-cap-control",
+     "tx": "0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647",
+     "amount": 500000,
+     "cap": 1000000,
+     "waitedSeconds": 75,
+     "latchedAfter": "false",
+     "frozenAfter": "false"
+    },
+    {
+     "step": "attack-metric-by-non-owner",
+     "tx": "0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d",
+     "reverted": true
+    },
+    {
+     "step": "origin",
+     "tx": "0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5",
+     "ok": true,
+     "chain": "sepolia",
+     "amount": 3000000
+    },
+    {
+     "step": "latched-seen",
+     "waitedSeconds": 12,
+     "vaultWasFrozen": false
+    },
+    {
+     "step": "hops",
+     "originTx": "0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5",
+     "originTime": 1796463816,
+     "callbackTx": "0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb",
+     "callbackTime": 1796463818,
+     "latencySeconds": 2
+    },
+    {
+     "step": "request-unfreeze",
+     "tx": "0xea34a54716ef55f31f5806f4a9bdceda740f960cc3d371699761fbc95971028b",
+     "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x41e91502921c7da0788da697651b2e58329d2b08eecd0f48fb5b980ee80b249b",
+     "ok": true,
+     "frozenAfter": "false"
+    },
+    {
+     "step": "rearm-after-run",
+     "tx": "0x60de746d0de23f8d903c0bbfe3924a848c41e365e5e8a47eae1954a42e75b711",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "run": "breaker-b2",
+   "kind": "breaker",
+   "latencySeconds": 2,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "attack-trip-by-non-guardian",
+     "tx": "0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b",
+     "reverted": true
+    },
+    {
+     "step": "deposit",
+     "tx": "0x3dd6e7eddaabce4d4f8690eb149a70563baf8fe7c402db09471c04e75fa23ffe",
+     "amount": 2000000
+    },
+    {
+     "step": "origin",
+     "tx": "0x14100430b1f99ae6e38e4452a381cd9f6acaa3d1a3729f58c4e02d6d34959d79",
+     "ok": true,
+     "chain": "sepolia"
+    },
+    {
+     "step": "frozen-seen",
+     "waitedSeconds": 14
+    },
+    {
+     "step": "hops",
+     "originTx": "0x14100430b1f99ae6e38e4452a381cd9f6acaa3d1a3729f58c4e02d6d34959d79",
+     "originTime": 1796462784,
+     "callbackTx": "0xec214bc59c7a0b84aca84bf100cd18c3c0a1e689c50a95b207280db0c741e2bd",
+     "callbackTime": 1796462786,
+     "latencySeconds": 2
+    },
+    {
+     "step": "attack-withdraw-while-frozen",
+     "tx": "0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0",
+     "reverted": true
+    },
+    {
+     "step": "request-unfreeze",
+     "tx": "0x29e6b394e78251763696a9fd0f9eacd8f82dfb60b544707460e397076bfd5842",
+     "ok": true
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0x0ba057d09f2a3d821fe4057454436a59c86e71aaf9203d655d9ad9815f47fc24",
+     "ok": true,
+     "frozenAfter": "false"
+    }
+   ]
+  },
+  {
+   "run": "fake-settlement-f1",
+   "kind": "fake",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/fake-settlement-f1.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x9f56ddf09fd8e47ace51809be85e6483a3085fe361773e557002bab6556d13c7",
+     "ok": true,
+     "commitmentId": "0x54ab9de4ec3ee5b015eb6bae5a76c4498516b072abddbfde467c9b1bd61c34d1",
+     "topic0": "0",
+     "reclaimAfter": 1796469020
+    },
+    {
+     "step": "fake-origin",
+     "tx": "0x50f8e492118cb487b6f8b6f207106d921d0be005d531dbe54a33038c57badc90",
+     "ok": true,
+     "chain": "sepolia",
+     "token": "0xe55B41FD10D69BF5130D8fdc9C65E04a7Af178f9",
+     "creditor": "0x1d771Ec828755949f4D3701647667F1F17051239",
+     "obligationId": "0x3d8d4f3e2d75e3a9ef2fd15cd3721c774f8009bdd382f60b62fc2886fac03fe0",
+     "committedKey": "0xf8d3c4d4a56c1d7145805b1a4497d603408d9941cc75c1b75c8f81719f9ce2a1",
+     "eventId": "0x0a0217ea3456ce3a93e8b55eb17943b079c88c234e0735f777bf0f2a494ea47d"
+    },
+    {
+     "step": "fake-proof-recorded",
+     "waitedSeconds": 15,
+     "proof": "(0x72998cf36ba340c02f8237f64845b28c6165a119c4a44b332ec2c00dc5b19a99, 84359887120053503430958179500837055358665008350579256967154254537826469204656 [8.435e76], 2500000 [2.5e6], 2, 0x50f8e492118cb487b6f",
+     "releasingProofOfCommitment": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+     "step": "attack-release-with-fake-settlement",
+     "tx": "0xbf9dc1464b0f2736fde6bc779d4da47891a2ea806daf3925ac05be597cd4dddc",
+     "reverted": true
+    },
+    {
+     "step": "origin",
+     "tx": "0x806bfb3eed350112d6c127d286dac4fdd5bdbf13282b9c757fb1afef222eebdd",
+     "chain": "sepolia",
+     "obligationId": "0xf8d3c4d4a56c1d7145805b1a4497d603408d9941cc75c1b75c8f81719f9ce2a1"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0xfce3f7380661cb4cb0cba20b50d6a9a041bf7a1f167c5c015767db3852f72440",
+     "waitedSeconds": 42
+    },
+    {
+     "step": "hops",
+     "originTx": "0x806bfb3eed350112d6c127d286dac4fdd5bdbf13282b9c757fb1afef222eebdd",
+     "originTime": 1796468076,
+     "reactiveTx": "0xf9d16cbfc7d77518e83f8a3858a90d743ca35f977f1cff2e4c33a10c77be3d8f",
+     "callbackTx": "0x5daf23152741001ed40b5d4492a60016f76e5d10a0974bbe72890429980e1858",
+     "callbackTime": 1796468077,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0x3730fc7dadf3ba3a58d7474923c33578d492439844ae89aa0b5451e6cc3582f1",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/fake-settlement-f1.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "settle-n7",
+   "kind": "settle",
+   "latencySeconds": 2,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/settle-n7.txt",
+   "steps": [
+    {
+     "step": "commit",
+     "tx": "0x76149daf75ca93c713cb069da48f801c1feec96372c3e9bcaf0ff47f18cf3b87",
+     "ok": true,
+     "commitmentId": "0x1a20c88965b4ad87247c58bace78626a826c0dec3ceeddb0cf6feea8b4882f7c",
+     "topic0": "0",
+     "reclaimAfter": 1796469116
+    },
+    {
+     "step": "origin",
+     "tx": "0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb",
+     "chain": "sepolia",
+     "obligationId": "0x03c3f8b73c731ced1cfff6b1e8292cff25b7ee6d7589490bca740f4d1a3e99ca"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x915cd93d3029138fd4762ce000866dbfae170540da0a5e67905508ca05a5e034",
+     "waitedSeconds": 37
+    },
+    {
+     "step": "hops",
+     "originTx": "0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb",
+     "originTime": 1796468136,
+     "reactiveTx": "0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e",
+     "callbackTx": "0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5",
+     "callbackTime": 1796468138,
+     "latencySeconds": 2
+    },
+    {
+     "step": "release",
+     "tx": "0xc5cd3d06624db381d4411a4023403f2486d9b12f12b9ee6940c679c2040bdc55",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-double-release",
+     "tx": "0x7d7fcc0a3ff9a644bead562f0c283f425418672799012f4b4a1491da8f8c840b",
+     "reverted": true
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/settle-n7.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "saga-s6-recovered",
+   "kind": "saga",
+   "latencySeconds": 1,
+   "evidenceExit": 0,
+   "evidenceFile": "docs/evidence/native/saga-s6-recovered.txt",
+   "steps": [
+    {
+     "step": "saga-open",
+     "tx": "0x7704334e39e54cc75f8bf4471d48729a286074dd207be7c4f4b6fa10fbd1dfbc",
+     "sagaId": "0xd31e7c30c9d68398bbd2be3e221962517623b8e30a41adec80ece7ceb1e7798f"
+    },
+    {
+     "step": "commit",
+     "tx": "0x08d61f41fc8e5de6ebb81cc1365ab7c46b9e6ee93cd642ffacbbe5f53a57f51c",
+     "ok": true,
+     "commitmentId": "0xe83f18f5ad73a071d61f95e7d7d7749af36f6e92a29e6bb8b1e728953e6ecadd",
+     "topic0": "7046880464113742154826256946799374423305777225348942864933118282960207742112",
+     "reclaimAfter": 1796469171
+    },
+    {
+     "step": "commit",
+     "tx": "0x80a14361dbe1f1b8a10c1779f474ad6b9a9b0d1d7be95751cf8f0c40a5d7cb48",
+     "ok": true,
+     "commitmentId": "0x05a657f0212436eea2a476b4306316a8446a02e088e9f81b1fd7099ee780978a",
+     "topic0": "44488126419631588200457275054988558582594324407784310112059894304054109374358",
+     "reclaimAfter": 1796468873
+    },
+    {
+     "step": "origin",
+     "tx": "0x9f659c56bc850cd008dd4ee2deccf15e30697835318d934b7b98d50d125e002b",
+     "chain": "base",
+     "sagaId": "0xd31e7c30c9d68398bbd2be3e221962517623b8e30a41adec80ece7ceb1e7798f",
+     "outcome": "recovered"
+    },
+    {
+     "step": "proof-seen",
+     "eventId": "0x984a20d855b2aac3fa68ab112f5d02752a42045cc04b6f78e52a78cac18ad0a8",
+     "waitedSeconds": 4
+    },
+    {
+     "step": "hops",
+     "originTx": "0x9f659c56bc850cd008dd4ee2deccf15e30697835318d934b7b98d50d125e002b",
+     "originTime": 1796468154,
+     "reactiveTx": "0x0bab2a34fa18e0dbccf64b65f3476f7c178452b76fabf74b33ae5103be4a9c9f",
+     "callbackTx": "0x76457d2148235d5aa90c1cccd92ff6bb76bb96581b173616a0a26acba52a3435",
+     "callbackTime": 1796468155,
+     "latencySeconds": 1
+    },
+    {
+     "step": "release",
+     "tx": "0xf9090f91ef4f6304b4157ad8791a637263ea873d24bdd5dbfab730c4604d29c5",
+     "ok": true,
+     "by": "wrackline-beneficiary"
+    },
+    {
+     "step": "attack-wrong-outcome",
+     "tx": "0x8f027c48d5d3eb1712b47899392742152431b7877752f80848d58595f96022f6",
+     "reverted": true,
+     "commitmentId": "0x05a657f0212436eea2a476b4306316a8446a02e088e9f81b1fd7099ee780978a"
+    },
+    {
+     "step": "evidence",
+     "exit": 0,
+     "file": "docs/evidence/native/saga-s6-recovered.txt",
+     "summary": "ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env) RESULT: every hop verified from chain state."
+    }
+   ]
+  },
+  {
+   "run": "playground-p1",
+   "kind": "playground",
+   "latencySeconds": 1,
+   "evidenceExit": null,
+   "evidenceFile": null,
+   "steps": [
+    {
+     "step": "visitor-deposit",
+     "tx": "0xd1a7dd6f7782fa76a7a9e212d0d185bfc6505404b5ff777b674889a2996f061d",
+     "ok": true,
+     "by": "0x1d771Ec828755949f4D3701647667F1F17051239",
+     "amount": 2000000
+    },
+    {
+     "step": "origin",
+     "tx": "0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00",
+     "ok": true,
+     "chain": "sepolia",
+     "by": "0x1d771Ec828755949f4D3701647667F1F17051239"
+    },
+    {
+     "step": "attack-trip-inside-cooldown",
+     "tx": "0x95e8785bdfa5c35a14e693de9e3aa7db805c352aec06775d8eef2253ca30d3fa",
+     "reverted": true
+    },
+    {
+     "step": "frozen-seen",
+     "waitedSeconds": 24
+    },
+    {
+     "step": "hops",
+     "originTx": "0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00",
+     "originTime": 1796468616,
+     "callbackTx": "0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f",
+     "callbackTime": 1796468617,
+     "latencySeconds": 1
+    },
+    {
+     "step": "attack-withdraw-while-frozen",
+     "tx": "0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388",
+     "reverted": true
+    },
+    {
+     "step": "request-unfreeze",
+     "tx": "0x03c9866294f94ec29d387d252236e2d020cf02c790418ba801f752e58e2483a3",
+     "ok": true,
+     "by": "0x1d771Ec828755949f4D3701647667F1F17051239"
+    },
+    {
+     "step": "execute-unfreeze",
+     "tx": "0xe1d22b0147598b2f46700a2742f5368478e70ddd50d0c9df472021c043f525f8",
+     "ok": true,
+     "frozenAfter": "false"
+    },
+    {
+     "step": "withdraw-after-unfreeze",
+     "tx": "0x828c9539e067cff52c9014abbbe19c58e4519d4b1dfab415b06f3a1c607545e0",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "attacks": [
+  {
+   "run": "settle-n1",
+   "attack": "double-release",
+   "tx": "0xaa40c7f852745c2ab9e9d8c30bddeb573c41b76b4f1e2804c5e4728b813c875d",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "NotFunded(bytes32,uint8)"
+  },
+  {
+   "run": "settle-n3",
+   "attack": "double-release",
+   "tx": "0x270e8a03cd0f075192e13714d7aad230b4646c695476f3b4d12c0325ffd31cb0",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "NotFunded(bytes32,uint8)"
+  },
+  {
+   "run": "saga-s1-recovered",
+   "attack": "wrong-outcome",
+   "tx": "0xbdd75fc0a9fc9f13573be825e9b55091bbf96f372c232c7afcb6eb57c9567d00",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "WrongOutcome(uint256,uint256)"
+  },
+  {
+   "run": "saga-s2-rolledback",
+   "attack": "wrong-outcome",
+   "tx": "0xdfacb4b72b31ddaee5528bd2f026dfa3d7228c461aff499ae71402b7b751671c",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "WrongOutcome(uint256,uint256)"
+  },
+  {
+   "run": "saga-s3-recovered",
+   "attack": "wrong-outcome",
+   "tx": "0xef56e801bae77f3480c6d91fd0855670aa4d6b32b24e41ba0996ae092e5329e5",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "WrongOutcome(uint256,uint256)"
+  },
+  {
+   "run": "reclaim-after-proof-r3",
+   "attack": "reclaim-after-proof",
+   "tx": "0x7d33c834c0a820761c8d0069a4bd3bc10c40c445e4d09e57f7ba27859369086f",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "ReleasableByProof(bytes32,bytes32)"
+  },
+  {
+   "run": "breaker-b1",
+   "attack": "trip-by-non-guardian",
+   "tx": "0x70a14986fe7ffa0f275e63df38bf5eeb09316a47375fa80d1ac232fd043b6676",
+   "chain": "sepolia",
+   "minedAndReverted": true,
+   "reason": "NotGuardian(address)"
+  },
+  {
+   "run": "breaker-b1",
+   "attack": "withdraw-while-frozen",
+   "tx": "0x5181423488a1d71535c847098cbb529f3792e38940bcb2028af0461ad36f1742",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "Frozen(bytes32)"
+  },
+  {
+   "run": "detection-d1",
+   "attack": "metric-by-non-owner",
+   "tx": "0x23ba7e3109ec5c63bee3857bb091fe312abc120c97c92bf68cce084c9fb00ce3",
+   "chain": "sepolia",
+   "minedAndReverted": true,
+   "reason": "NotOwner(address)"
+  },
+  {
+   "run": "clearing-e0",
+   "attack": "register-without-deposit",
+   "tx": "0xd0d9e4950d3ec3df120e72c1c9da298fda0418e1fc747a85bf3a347955dbe967",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "InsufficientBalance()"
+  },
+  {
+   "run": "clearing-e0",
+   "attack": "register-oversized",
+   "tx": "0x76b45f990fc15adefc65e97bba6af45063070531efc97b89776b25ffc76df9d0",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "AmountTooLarge(uint256)"
+  },
+  {
+   "run": "clearing-e1",
+   "attack": "register-oversized",
+   "tx": "0xb6edba782a426b588fe33d3273d2b89f2a4fe277bd6f654af12827ca824b0515",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "AmountTooLarge(uint256)"
+  },
+  {
+   "run": "clearing-e2",
+   "attack": "register-oversized",
+   "tx": "0xcdf6d825150e4d91817bd52095dc0ebc847d6486508bcb4e06f1c8c404714948",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "AmountTooLarge(uint256)"
+  },
+  {
+   "run": "settle-n4",
+   "attack": "double-release",
+   "tx": "0x48ad46740758dfc79d7060ff763264c0802c25b92ba3d3dc5cc795484dff0416",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "NotFunded(bytes32,uint8)"
+  },
+  {
+   "run": "settle-n5",
+   "attack": "double-release",
+   "tx": "0xd3d185851d6664f633918a17df4193c851759b55050501f0a2b1b3a6d922ad35",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "NotFunded(bytes32,uint8)"
+  },
+  {
+   "run": "saga-s4-rolledback",
+   "attack": "wrong-outcome",
+   "tx": "0x5576ccc14beb399934300c40b8a7f7944d1c3e82b1541c19ab3a7db3cd117528",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "WrongOutcome(uint256,uint256)"
+  },
+  {
+   "run": "settle-n6",
+   "attack": "double-release",
+   "tx": "0xf6ae468a5c61948ff40366b21dc26189c6d82862879b5efa5e102d788651b24d",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "NotFunded(bytes32,uint8)"
+  },
+  {
+   "run": "saga-s5-recovered",
+   "attack": "wrong-outcome",
+   "tx": "0xa8fa60b36d5baf68b9079f2d39df82ec448135267ce867ec35f05dfe25124e1d",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "WrongOutcome(uint256,uint256)"
+  },
+  {
+   "run": "detection-d2",
+   "attack": "metric-by-non-owner",
+   "tx": "0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d",
+   "chain": "sepolia",
+   "minedAndReverted": true,
+   "reason": "NotOwner(address)"
+  },
+  {
+   "run": "breaker-b2",
+   "attack": "trip-by-non-guardian",
+   "tx": "0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b",
+   "chain": "sepolia",
+   "minedAndReverted": true,
+   "reason": "NotGuardian(address)"
+  },
+  {
+   "run": "breaker-b2",
+   "attack": "withdraw-while-frozen",
+   "tx": "0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "Frozen(bytes32)"
+  },
+  {
+   "run": "fake-settlement-f1",
+   "attack": "release-with-fake-settlement",
+   "tx": "0xbf9dc1464b0f2736fde6bc779d4da47891a2ea806daf3925ac05be597cd4dddc",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "WrongKey(bytes32,bytes32)"
+  },
+  {
+   "run": "settle-n7",
+   "attack": "double-release",
+   "tx": "0x7d7fcc0a3ff9a644bead562f0c283f425418672799012f4b4a1491da8f8c840b",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "NotFunded(bytes32,uint8)"
+  },
+  {
+   "run": "saga-s6-recovered",
+   "attack": "wrong-outcome",
+   "tx": "0x8f027c48d5d3eb1712b47899392742152431b7877752f80848d58595f96022f6",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "WrongOutcome(uint256,uint256)"
+  },
+  {
+   "run": "playground-p1",
+   "attack": "trip-inside-cooldown",
+   "tx": "0x95e8785bdfa5c35a14e693de9e3aa7db805c352aec06775d8eef2253ca30d3fa",
+   "chain": "sepolia",
+   "minedAndReverted": true,
+   "reason": "CoolingDown(uint64)"
+  },
+  {
+   "run": "playground-p1",
+   "attack": "withdraw-while-frozen",
+   "tx": "0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388",
+   "chain": "base",
+   "minedAndReverted": true,
+   "reason": "Frozen(bytes32)"
+  }
+ ],
+ "latency": {
+  "settle": {
+   "n": 6,
+   "median": 2.0,
+   "max": 2,
+   "min": 1
+  },
+  "saga": {
+   "n": 6,
+   "median": 1.0,
+   "max": 2,
+   "min": 1
+  },
+  "reclaim": {
+   "n": 1,
+   "median": 2,
+   "max": 2,
+   "min": 2
+  },
+  "fake": {
+   "n": 1,
+   "median": 1,
+   "max": 1,
+   "min": 1
+  },
+  "breaker": {
+   "n": 2,
+   "median": 1.5,
+   "max": 2,
+   "min": 1
+  },
+  "detection": {
+   "n": 2,
+   "median": 2.0,
+   "max": 2,
+   "min": 2
+  },
+  "playground": {
+   "n": 1,
+   "median": 1,
+   "max": 1,
+   "min": 1
+  },
+  "clearing": {
+   "n": 3,
+   "median": 1,
+   "max": 1,
+   "min": 1
+  }
+ }
+}

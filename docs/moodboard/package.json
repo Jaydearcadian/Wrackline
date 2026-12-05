@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Marks the moodboard scripts as ES modules for Node: docs/build.mjs imports art.js. Browsers ignore this file.",
+  "type": "module"
+}

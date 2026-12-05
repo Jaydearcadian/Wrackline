@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">Wrackline mark: a wave with a red bead on it, and a small moon above</title>
+  <!-- DRAFT v2 (moodboard v1). The wave is the tide, an event. The bead is the receipt. The moon is Reactive Network,
+       the force you don't see. The favicon drops the moon (see docs/moodboard/art.js, favicon()). -->
+  <defs>
+    <mask id="crescent">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="47.6" cy="13.6" r="6.6" fill="#000"/>
+    </mask>
+  </defs>
+  <circle cx="44" cy="17" r="7.2" fill="#0F1B2D" mask="url(#crescent)"/>
+  <path d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#0F1B2D" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="42" cy="40" r="4.2" fill="#B8322A"/>
+</svg>

@@ -1,0 +1,11 @@
+{
+  // CommonJS copy of the same sources. The ESM build (tsconfig.json) type-checks them; this pass only emits, because
+  // Node10 resolution would pull in dependencies' .ts sources that do not type-check without DOM types.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
+    "outDir": "dist/cjs",
+    "noCheck": true
+  }
+}

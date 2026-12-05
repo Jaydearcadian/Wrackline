@@ -1,97 +1,126 @@
 # Wrackline
 
-Wrackline releases a pre-funded payout on one chain when a specific event is proven on another, with no keeper bot and
-no operator in the loop. It is built on Reactive Network (Omni) for the Reactive Omni Buildathon.
+Wrackline is an application layer on Reactive Network. It does three things with events on one chain: it **releases**
+a pre-funded payout on another chain, it **freezes** contracts on other chains, and it **nets** obligations so only the
+difference moves. It was built for the Reactive Omni Buildathon and runs on testnets only.
 
 ```
- ORIGIN CHAIN                    REACTIVE LASNA (5318007)              DESTINATION: BASE SEPOLIA (84532)
- ------------                    ------------------------              ---------------------------------
- Cleara SettlementExecuted  -->  WracklineWatch.react()           -->  WracklineGate.route()
- Talos  SagaRecovered            counts it (Seen), filters dust,       checks callback proxy + watch,
- Talos  SagaRolledBack           requests a callback                   releases the funded commitment,
- (or the mock emitter)                                                 emits Wracklined (the receipt)
+ ORIGIN CHAIN                       REACTIVE LASNA (5318007)             DESTINATION: BASE SEPOLIA (84532)
+ ------------                       ------------------------             ---------------------------------
+ SettlementDesk.SettlementExecuted  WracklineWatch.react()          -->  WracklineGate.route()
+   (Ethereum Sepolia)          -->  counts it (Seen), filters dust,      checks the callback proxy and the watch,
+ SagaDesk.SagaRecovered             requests a callback                  records a proof (Proven)
+ SagaDesk.SagaRolledBack                                                 then anyone: WracklineGate.release()
+   (Base Sepolia)                                                        pays a matching funded commitment and
+                                                                         emits Wracklined (the receipt)
 ```
 
-A sponsor first locks funds in the gate against an origin event key. When the matching event is proven, the gate pays
-the beneficiary and emits `Wracklined`. If the event never happens, the sponsor reclaims after a delay.
+## What Reactive provides, and what Wrackline adds
+
+Reactive Network provides the subscriptions, the reactive contracts that run on Lasna, and the authenticated callbacks
+delivered to the destination chain through a callback proxy.
+
+Wrackline adds:
+
+- **Release against a recorded proof.** A sponsor escrows a payout in the gate against an origin event key, optionally
+  for one outcome only. A callback records a proof; a separate `release` pays the beneficiary. Once a proof that would
+  release a commitment is on the gate, the sponsor can no longer reclaim it (`ReleasableByProof`).
+- **Freeze on several chains from one decision or detection.** A guardian's `trip` on Sepolia, or a detector's rule
+  breach, freezes guarded contracts on other chains. Unfreezing is local and timelocked; no callback can unfreeze.
+- **Netting with collateral locked at registration.** Debtors deposit before they register, the amount is locked, an
+  engine on Lasna nets the epoch, and the vault moves only the net.
+- **Catching the silent out-of-REACT failure.** A reactive contract that owes REACT stops receiving events with no error.
+  Wrackline's preflight, monitor and diagnose tools read its debt and counters so the failure is visible.
+
+The origins are Wrackline's own demo contracts: `SettlementDesk` on Ethereum Sepolia, `SagaDesk` on Base Sepolia, and
+`TestUSD` on both ([`docs/ORIGINS.md`](docs/ORIGINS.md)).
 
 ## What it does not do
 
-Read this before anything else. Every claim below is also enforced in code or tests.
+Every point below is also enforced in code or tests.
 
 - **ROUTED is not SETTLED.** The gate moves a payout. It does not prove an obligation is economically complete.
-- **It cannot see an event that never happens.** The reactive primitive has no absence trigger. Recovery for a missing
-  event is the sponsor's `reclaim`, after a delay, never the network's.
-- **A watch that owes money goes silent.** Observed live: with 0 REACT the first event still arrived, then the watch owed 0.0188 REACT and every later event was lost without any error. Funding restores delivery for *new* events only. Missed events are not replayed.
-- **It cannot confirm its own callback was delivered.** Reactive Network has no acknowledgement. The `Wracklined` event
-  on the destination chain is the only proof. `WracklineWatch.requested` means "requested", not "delivered".
-- **Commit before the event.** An event with no funded commitment is consumed and is not retroactively released.
-- **The payout is not the origin amount.** The origin reports its own units (Cleara's mock token has 18 decimals,
-  Talos' has 6). The gate pays the committed amount in the committed token.
+- **It cannot see an event that never happens.** The reactive primitive has no absence trigger. If the event never
+  comes, the sponsor reclaims after a delay.
+- **A watch that owes REACT goes silent.** Observed live (Run E): with 0 REACT the first event still arrived, the watch
+  then owed 0.0188 REACT, and every later event was lost without an error. Funding restores delivery for new events
+  only. Missed events are not replayed.
+- **It cannot confirm its own callback was delivered.** Reactive Network has no acknowledgement. The gate's `Proven`
+  event is the only proof that the callback landed. `WracklineWatch.requested` means "requested", not "delivered".
+- **Commit before the event.** A proof releases only commitments funded before it was recorded.
+- **Leave time for delivery before `reclaimAfter`.** Until the proof lands, the sponsor can reclaim from `reclaimAfter`,
+  even if the origin event has already happened.
+- **The payout is not the origin amount.** The gate pays the committed amount in the committed token. In the current
+  runs each settlement reported 2.5 tUSD and each payout was 1 tUSD.
 
-## Status, stated plainly
+## Status
 
 | Area | State | Evidence |
 |---|---|---|
-| Contracts | Written and compiled. 94 offline tests pass, 105 with the fork suites | `forge test` |
-| Origin event identities | Read back from deployed bytecode, and from logs the real contracts emit | `script/preflight.sh origins`, `test/RealOrigins.t.sol` |
-| Live deployment | **Done** on Sepolia, Base Sepolia and Lasna. Addresses in `docs/EVIDENCE.md` | `script/preflight.sh all` (19 checks) |
-| **Live end to end, real Cleara** | **Done.** A settlement through Cleara's own adapter released a payout via the real Reactive network | `docs/evidence/run-1-cleara.txt` |
-| **Live end to end, real Talos** | **Done.** A full Talos recovery released a payout | `docs/evidence/run-2-talos.txt` |
-| Reclaim path live | **Done.** A commitment no event could match was reclaimed by the sponsor after the delay | `docs/EVIDENCE.md` Run D |
-| Failure demonstration (unfunded watch) | **Done.** A watch in debt silently stopped receiving events. Funding fixed it going forward only, and the stranded commitment was reclaimed | `docs/EVIDENCE.md` Run E |
-| Cross-chain circuit breaker | **Built and run live.** A decision on Sepolia froze a vault on Base Sepolia in under 15s, then a local timelocked unfreeze lifted it. 42 tests | `docs/BREAKER.md`, `docs/EVIDENCE.md` Run G |
-| Developer tools | **Built and tested.** SDK, MCP server (16 tools, plus 1 opt-in write), HTTP API with OpenAPI, agent skill. None signs or holds a key. The write path broadcasts only transactions you already signed, is off by default, and was exercised live (`docs/EVIDENCE.md` Run F) | `docs/DEVELOPERS.md`, `npm test` |
-| Independence of the origins | **None.** One operator controls Wrackline, Cleara and Talos | `docs/EVIDENCE.md` |
-
-"Real origin" here means the owner's unmodified Cleara and Talos code, freshly deployed for this buildathon. It is not
-the earlier deployments, and it is not a third party's system. Nothing in this repository claims a live result that was
-not read back from a chain.
+| Contracts | 259 offline Foundry tests pass; 11 fork tests skip without an RPC | `forge test` |
+| Origins | Wrackline's own `SettlementDesk`, `SagaDesk` and `TestUSD`, deployed 2026-12-05 | [`docs/ORIGINS.md`](docs/ORIGINS.md) |
+| Live deployment | Every stack redeployed on 2026-12-05 on the native origins. Addresses: `DEPLOYMENTS` in `packages/sdk/src/deployments.ts` and `deployments/*.env`. Earlier sets: `RETIRED_DEPLOYMENTS` (`postAudit` 2026-12-04, `preAudit` 2026-12-03) | `script/preflight.sh all` |
+| Release, live | 6 settlement runs, 6 saga runs, 1 reclaim-refused run and 1 fake-settlement run (audit O-01: a settlement in a junk token to another account was proven and still refused with `WrongKey`), each verified end to end by `script/evidence.sh`. The latest runs are on release stack v2. Origin block to destination block: median 1 to 2 s, max 2 s | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
+| Reclaim, live | 3 commitments whose origin event never came were reclaimed by the sponsor | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
+| Attacks, live | 26 attack transactions sent on-chain; all reverted with the expected error (`NotFunded`, `WrongOutcome`, `WrongKey`, `ReleasableByProof`, `NotGuardian`, `Frozen`, `NotOwner`, `CoolingDown`, `InsufficientBalance`, `AmountTooLarge`) | [`docs/evidence/native/SUMMARY.md`](docs/evidence/native/SUMMARY.md) |
+| Freeze, live | Two guardian decisions on Sepolia froze a vault on Base Sepolia (1 s and 2 s); each was lifted by the local, timelocked unfreeze. Two metric events over the cap tripped the detector, which froze another vault (2 s each). A metric under the cap, sent as a control, froze nothing. A public playground breaker lets anyone trip it and lift it again; a visitor's run froze its vault 1 s after the trip block | [`docs/BREAKER.md`](docs/BREAKER.md) |
+| Net, live | 3 clearing epochs: 240 gross netted to 40 moved, 70 to 30, 60 to 50 | [`docs/CLEARING_DESIGN.md`](docs/CLEARING_DESIGN.md) |
+| Silent failure, live | Run E (2026-12-03, pre-audit contracts): a watch in debt stopped receiving events; funding fixed it going forward only | [`docs/EVIDENCE.md`](docs/EVIDENCE.md#run-e-the-silent-failure-an-unfunded-watch) |
+| Developer tools | SDK (`wrackline`, `settlement`, `saga`, `breaker`, `clearing`, `monitorAll`), MCP server (39 tools plus 1 opt-in write, including a TestUSD faucet, the origin writes and the playground breaker), HTTP API (42 paths, OpenAPI), agent skill, `script/deploy.sh`. None signs or holds a key. The write path only broadcasts transactions you signed and is off by default. 350 TypeScript tests pass | [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) |
+| Web app | Static site (`apps/web`), task-first: get set up (free tUSD on both chains), create a payout and play the other side (settle the bill or end the job) with a live timeline, try the playground breaker, add a debt for netting. RainbowKit and wagmi 2, Coinbase Smart Wallet or any browser wallet. Writes go through the visitor's wallet after an in-browser simulation and a plain-words review. 139 web tests and a 36-check browser smoke pass | [`apps/web/README.md`](apps/web/README.md) |
+| Security review | Internal only, not an independent audit. Findings C-01 to C-16 and R-01 are fixed. The origins review (2026-12-05) found O-01 (a settlement's id did not bind its creditor or token); it is fixed and redeployed as release stack v2 | [`docs/AUDIT.md`](docs/AUDIT.md) |
+| Independence | None. One operator controls Wrackline, the origins, the guardian and every clearing participant | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
 
 ## About the red CI mark
 
-The GitHub Actions run on this repository shows a failure. **No test failed. No step ran.** GitHub did not start the job,
-and its message was: "The job was not started because your account is locked due to a billing issue." The owner reports
-that this is a problem on GitHub's side with the account, not a billing problem. It is outside this repository's control
-and is not fixed by anything in the code.
+The GitHub Actions runs on this repository show a failure. No step ran. GitHub did not start the job, and its message
+is: "The job was not started because your account is locked due to a billing issue." The owner reports that this is a
+problem on GitHub's side with the account. It is outside this repository's control.
 
-The workflow's checks were run locally instead, from a fresh clone with submodules at commit `6f7b798`: `forge fmt --check`
-clean, `origins/build.sh` builds all four vendored contracts, and `forge test` gives 94 passed, 0 failed, with 11
-live-chain fork tests skipped because no RPC was configured. With the fork RPCs set, all 105 passed.
+The workflow's checks were run locally instead. On 2026-12-05 `forge test` gave 259 passed, 0 failed, 11 fork tests
+skipped (no RPC set), and `npm test` passed.
 
 ## Quick start
 
 ```bash
 git clone --recurse-submodules https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
-forge build
-origins/build.sh                             # build the vendored Cleara and Talos contracts
-npm install && npm test                      # 136 TypeScript tests (SDK, MCP, API, skill), no network needed
-forge test                                   # 94 offline tests, deterministic, no network
-script/preflight.sh origins                  # live read-only check of both origins and Reactive infrastructure
+forge build && forge test                    # 259 offline tests, no network
+npm install && npm test                      # SDK, MCP, API, skill and web app tests, no network
+script/preflight.sh origins                  # read-only check of the origins and the Reactive infrastructure
 
-# Optional: run against live chains (fork tests skip themselves when these are unset)
+# Drive the origins (signs with a Foundry keystore; testnet funds needed)
+export PASSWORD_FILE=/path/outside/the/repo
+script/drive.sh status
+script/drive.sh ids my-label
+CREDITOR=0x... script/drive.sh settle my-label
+
+# Fork tests against live chains (they skip themselves when these are unset)
 LASNA_RPC=https://lasna-rpc.rnk.dev/ BASE_SEPOLIA_RPC=https://sepolia.base.org forge test --match-path "test/fork/*"
 ```
 
-Requires Foundry (tested with 1.10.1), `bash`, `python3` and `timeout` (coreutils). No other dependencies.
+Requires Foundry (tested with 1.10.1), Node 22.12+ to build and test (the published packages run on Node 20+), `bash`,
+`python3` and `timeout` (coreutils). A full live run is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Layout
 
 ```
-src/WracklineWatch.sol      reactive contract (Lasna): subscribes, filters, requests callbacks
-src/WracklineGate.sol       destination contract (Base Sepolia): escrow, authenticated release, receipt, reclaim
-src/harness/                WracklineEmitter: MOCK Cleara-shaped origin, test harness only
-src/libraries/              OriginEvents: event identities, each re-derived by tests
-script/                     deploy, commit, emit, reclaim, preflight.sh, evidence.sh
-origins/                    the owner's Cleara and Talos contracts, vendored unmodified, plus the deploy/drive script
-packages/sdk                TypeScript SDK: three slices (wrackline, talos, cleara settlement), diagnose, verify
-packages/mcp                MCP server over the SDK. Read, prepare and simulate tools, plus one opt-in write tool that broadcasts only transactions you signed
-packages/api                HTTP/REST API and OpenAPI document. Reads, prepare, simulate, and an opt-in write that broadcasts only transactions you signed
-skills/wrackline            agent skill (SKILL.md)
-src/breaker                 cross-chain circuit breaker: GuardianController, BreakerWatch, BreakerReceiver, Guardable
-test/                       unit, end-to-end, real-origin, fork, invariants, gas budget
-docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_PLAN, VERIFICATION, EVIDENCE,
-                            RUNBOOK, SUBMISSION, DEVIATIONS
+src/WracklineWatch.sol    reactive contract (Lasna): subscribes, filters, requests callbacks
+src/WracklineGate.sol     destination contract (Base Sepolia): escrow, proof, release, receipt, reclaim
+src/origins/              SettlementDesk, SagaDesk, TestUSD: Wrackline's own demo origins
+src/breaker/              GuardianController, BreakerWatch, DetectionWatch, BreakerReceiver, Guardable
+src/clearing/             ObligationLedger, ClearingEngine, SettlementVault, ClearingMath
+src/harness/              WracklineEmitter (MOCK origin) and MetricEmitter (demo metric for the detector)
+src/libraries/            OriginEvents: event identities, each re-derived by tests
+script/                   Foundry scripts, drive.sh, deploy.sh, preflight.sh, evidence.sh, campaign.py
+packages/sdk              TypeScript SDK
+packages/mcp              MCP server over the SDK
+packages/api              HTTP API and OpenAPI document
+skills/wrackline          agent skill (SKILL.md)
+apps/web                  web app
+deployments/              current addresses (*.env) and the run ledger (campaign.jsonl); no keys
+*-deploy/                 pre-audit deploy records
+test/                     unit, end-to-end, native-origin, fork, invariant and gas tests
+docs/                     the documents below; docs/evidence/ holds the raw run outputs
 ```
 
 ## Documents
@@ -101,16 +130,15 @@ docs/                       WHITEPAPER, CONCEPT, PRODUCT, SPEC, ORIGINS, BUILD_P
 | [`docs/CONCEPT.md`](docs/CONCEPT.md) | the one-page version |
 | [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md) | problem, mechanism, threat model, limits |
 | [`docs/SPEC.md`](docs/SPEC.md) | interfaces, invariants, state, errors |
-| [`docs/ORIGINS.md`](docs/ORIGINS.md) | what was verified on-chain about Cleara and Talos, and what was not |
-| [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | every claim mapped to the test or command that checks it |
-| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | deploy and run a live end-to-end, step by step |
-| [`docs/BREAKER.md`](docs/BREAKER.md) | cross-chain circuit breaker: a decision on one chain freezes contracts on another. Built and run live (Run G) |
-| [`docs/CLEARING_DESIGN.md`](docs/CLEARING_DESIGN.md) | **DRAFT, not built.** A clearing engine designed natively on Reactive Network, for review |
-| [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) | the SDK, MCP server, HTTP API and agent skill, with runnable examples |
-| [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | the evidence table to fill from a live run |
-| [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) | the SDK, MCP server, HTTP API and agent skill, with runnable examples |
-| [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | the live runs, with every hash and the unedited tool output |
-| [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) | where this build departs from the earlier planning notes, and why |
+| [`docs/ORIGINS.md`](docs/ORIGINS.md) | the origin desks, their events and id derivations |
+| [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | every live run, with hashes, explorer links and raw outputs |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | deploy and run a live release end to end |
+| [`docs/BREAKER.md`](docs/BREAKER.md) | the cross-chain circuit breaker and detection |
+| [`docs/CLEARING_DESIGN.md`](docs/CLEARING_DESIGN.md) | reactive multilateral clearing |
+| [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) | the SDK, MCP server, HTTP API, skill, deploy script and web app |
+| [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | each claim mapped to the test or command that checks it |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | the internal security review and the status of each finding |
+| [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) | where this build departs from the planning notes, and why |
 
 ## Licence
 

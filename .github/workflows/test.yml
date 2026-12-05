@@ -1,5 +1,6 @@
 name: CI
 
+# Least privilege: no token scopes by default; the one job can only read the repository.
 permissions: {}
 
 on:
@@ -14,13 +15,16 @@ jobs:
     permissions:
       contents: read
     steps:
+      # Every action is pinned to a full commit SHA (the tag is in the comment), so a moved tag cannot change CI.
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
           submodules: recursive
 
       - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.10.1
 
       - name: Show Forge version
         run: forge --version
@@ -28,8 +32,6 @@ jobs:
       - name: Run Forge fmt
         run: forge fmt --check
 
-      - name: Build the vendored Cleara and Talos origins (unmodified, with their own compiler settings)
-        run: origins/build.sh
 
       - name: Run Forge build
         run: forge build --sizes
@@ -37,12 +39,18 @@ jobs:
       - name: Run Forge tests
         run: forge test -vvv
 
+      - name: Deploy-script guard tests (offline)
+        run: bash test/scripts/test-deploy-guard.sh
+
+      - name: Script guard tests (offline; cast and forge are stubbed)
+        run: bash test/scripts/test-script-guards.sh
+
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
-      - name: Install and test the SDK, MCP server, API and skill
+      - name: Install, build and test the SDK, MCP server, API, skill and web app
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm test

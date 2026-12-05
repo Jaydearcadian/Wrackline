@@ -9,7 +9,7 @@ import { WracklineWatch } from "../../src/WracklineWatch.sol";
 import { IWracklineGate } from "../../src/interfaces/IWracklineGate.sol";
 import { OriginEvents } from "../../src/libraries/OriginEvents.sol";
 import { Config } from "../../script/Config.sol";
-import { RealTalosFixture } from "../utils/Origins.sol";
+import { RecordedSagaLog } from "../utils/Origins.sol";
 
 /// @notice Runs the real `WracklineWatch` against the REAL Reactive Lasna system contract (0x8888...) on a fork.
 ///         The mocks in the other suites model the system contract from documentation. This suite checks that
@@ -38,8 +38,9 @@ contract LasnaForkTest is Test {
         assertGt(Config.SYSTEM.code.length, 0, "no system contract at 0x8888 on this fork");
 
         vm.deal(address(this), 100 ether);
-        watch =
-            new WracklineWatch{ value: 10 ether }(Config.preExistingOrigins(1e15, 1000), Config.BASE_SEPOLIA, 400_000);
+        watch = new WracklineWatch{ value: 10 ether }(
+            Config.realOrigins(address(0x5E77), RecordedSagaLog.VAULT, 1000, 1000), Config.BASE_SEPOLIA, 400_000
+        );
         watch.setGate(GATE);
     }
 
@@ -69,7 +70,7 @@ contract LasnaForkTest is Test {
     function test_realRequestCallbackEmitsCallbackRequest() public onlyFork {
         vm.recordLogs();
         vm.prank(Config.SYSTEM);
-        watch.react(RealTalosFixture.record());
+        watch.react(RecordedSagaLog.record());
         Vm.Log[] memory logs = vm.getRecordedLogs();
 
         assertEq(watch.requested(), 1, "our contract requested a callback");
@@ -99,7 +100,7 @@ contract LasnaForkTest is Test {
     /// @notice `react()` is `onlySystem` on the real network too.
     function test_realReactRejectsOutsiders() public onlyFork {
         vm.expectRevert();
-        watch.react(RealTalosFixture.record());
+        watch.react(RecordedSagaLog.record());
     }
 
     /// @notice `pause()` goes through the real `unsubscribe`. A mismatched argument would be a silent no-op on the

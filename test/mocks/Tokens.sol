@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
-/// @notice Well-behaved six-decimal token, shaped like Talos' TestUsdc.
+/// @notice Well-behaved six-decimal token, shaped like TestUSD.
 contract MockToken {
     string public name = "Mock USDC";
     uint8 public decimals = 6;

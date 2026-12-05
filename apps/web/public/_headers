@@ -1,0 +1,9 @@
+# Hosting headers for the static build (Netlify / Cloudflare Pages format; other hosts: set the same headers).
+# A <meta> Content-Security-Policy cannot carry frame-ancestors, so framing is refused here. The full CSP is in the
+# <meta> tag the build writes into index.html; it is repeated here only for the directives a meta tag cannot set.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

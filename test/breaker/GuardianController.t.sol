@@ -72,7 +72,11 @@ contract GuardianControllerTest is Test {
     function test_ownershipTransfer() public {
         vm.prank(owner);
         gc.transferOwnership(guardian);
+        assertEq(gc.owner(), owner, "two-step: unchanged until accepted");
+        vm.prank(guardian);
+        gc.acceptOwnership();
         assertEq(gc.owner(), guardian);
+        assertFalse(gc.isGuardian(owner), "previous owner's guardian role revoked");
         vm.prank(guardian);
         gc.setGuardian(stranger, true);
         assertTrue(gc.isGuardian(stranger));

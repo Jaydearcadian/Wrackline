@@ -20,6 +20,8 @@ contract FreezableVault is Guardable {
     error ZeroAmount();
     error InsufficientBalance();
     error TransferFailed();
+    error ZeroAddress();
+    error Reentrancy();
 
     event Deposited(address indexed account, address indexed token, uint256 amount);
     event Withdrawn(address indexed account, address indexed token, uint256 amount);
@@ -27,12 +29,24 @@ contract FreezableVault is Guardable {
     /// @notice The single token this example vault holds, for simplicity.
     address public immutable TOKEN;
 
+    uint256 private _lock = 1;
+
     constructor(IBreakerReceiver breaker_, bytes32 scope_, address token_) Guardable(breaker_, scope_) {
+        if (token_.code.length == 0) revert ZeroAddress();
         TOKEN = token_;
     }
 
+    /// @dev `deposit` credits a measured balance delta, so a token with a pre-transfer hook (ERC-777 style) could
+    ///      re-enter it and be credited twice (audit C-08). One lock covers both entry points.
+    modifier nonReentrant() {
+        if (_lock != 1) revert Reentrancy();
+        _lock = 2;
+        _;
+        _lock = 1;
+    }
+
     /// @notice Always allowed, even while frozen: a freeze should never trap new value that could have stayed out.
-    function deposit(uint256 amount) external {
+    function deposit(uint256 amount) external nonReentrant {
         if (amount == 0) revert ZeroAmount();
         uint256 before = IERC20Minimal(TOKEN).balanceOf(address(this));
         if (!_safeTransferFrom(TOKEN, msg.sender, address(this), amount)) revert TransferFailed();
@@ -42,7 +56,7 @@ contract FreezableVault is Guardable {
     }
 
     /// @notice Blocked the moment the breaker freezes this scope. This is the point of the whole system.
-    function withdraw(uint256 amount) external whenNotFrozen {
+    function withdraw(uint256 amount) external whenNotFrozen nonReentrant {
         if (amount == 0) revert ZeroAmount();
         if (balanceOf[msg.sender] < amount) revert InsufficientBalance();
         balanceOf[msg.sender] -= amount;
@@ -52,11 +66,11 @@ contract FreezableVault is Guardable {
 
     function _safeTransfer(address token, address to, uint256 amount) private returns (bool) {
         (bool ok, bytes memory ret) = token.call(abi.encodeCall(IERC20Minimal.transfer, (to, amount)));
-        return ok && (ret.length == 0 || abi.decode(ret, (bool)));
+        return ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret, (bool))));
     }
 
     function _safeTransferFrom(address token, address from, address to, uint256 amount) private returns (bool) {
         (bool ok, bytes memory ret) = token.call(abi.encodeCall(IERC20Minimal.transferFrom, (from, to, amount)));
-        return ok && (ret.length == 0 || abi.decode(ret, (bool)));
+        return ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret, (bool))));
     }
 }

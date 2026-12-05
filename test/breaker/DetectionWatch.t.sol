@@ -11,7 +11,7 @@ import { FreezableVault } from "../../src/breaker/FreezableVault.sol";
 import { Guardable } from "../../src/breaker/Guardable.sol";
 import { IPayable } from "@reactive/src/interfaces/IPayable.sol";
 import { OmniTest, MockSystem } from "../utils/OmniHarness.sol";
-import { MetricEmitter } from "./mocks/MetricEmitter.sol";
+import { MetricEmitter } from "../../src/harness/MetricEmitter.sol";
 import { MockToken } from "../mocks/Tokens.sol";
 
 contract DetectionWatchTest is OmniTest {
@@ -224,7 +224,8 @@ contract DetectionWatchTest is OmniTest {
         DetectionWatch w = new DetectionWatch{ value: 1 ether }(
             SEPOLIA, EMITTER_ADDR, WITHDRAWAL_TOPIC, SCOPE, DetectionWatch.Rule(1_000_000, 0, 0), 400_000
         );
-        BreakerReceiver recv = new BreakerReceiver(IPayable(payable(address(proxy))), address(w), address(this), 60);
+        BreakerReceiver recv =
+            new BreakerReceiver(IPayable(payable(address(proxy))), address(w), address(this), 10 minutes);
         DetectionWatch.Destination[] memory d = new DetectionWatch.Destination[](1);
         d[0] = DetectionWatch.Destination(BASE_SEPOLIA, IBreakerReceiver(address(recv)));
         w.setDestinations(d);
@@ -247,5 +248,29 @@ contract DetectionWatchTest is OmniTest {
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(Guardable.Frozen.selector, SCOPE));
         vault.withdraw(1);
+    }
+
+    /// @notice C-16: the detector can be wound down. Pause unsubscribes, a queued metric is skipped, resume restores.
+    function test_pauseUnsubscribesAndSkipsQueuedLogs() public {
+        DetectionWatch w = _deploy(100, 0, 0);
+        uint256 subs = system.subCount();
+        w.pause();
+        assertFalse(w.active());
+        assertEq(system.subCount(), subs - 1);
+        deliver(address(w), _metric(address(1), 1000, 1));
+        assertEq(w.tripped(), 0);
+        assertEq(w.skipped(), 1);
+        w.resume();
+        assertEq(system.subCount(), subs);
+        deliver(address(w), _metric(address(1), 1000, 2));
+        assertEq(w.tripped(), 1);
+    }
+
+    /// @notice C-07: windows longer than MAX_WINDOW_SECONDS are refused.
+    function test_constructorRejectsOverlongWindow() public {
+        vm.expectRevert(DetectionWatch.InvalidConfig.selector);
+        new DetectionWatch(
+            SEPOLIA, EMITTER_ADDR, WITHDRAWAL_TOPIC, SCOPE, DetectionWatch.Rule(0, 1, 365 days + 1), 400_000
+        );
     }
 }

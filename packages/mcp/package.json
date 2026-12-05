@@ -2,12 +2,61 @@
   "name": "@wrackline/mcp",
   "version": "0.1.0",
   "description": "MCP server exposing Wrackline read and prepare-transaction tools to agents. Never holds a private key.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent",
+    "wrackline",
+    "reactive-network",
+    "testnet"
+  ],
+  "homepage": "https://github.com/Jaydearcadian/Wrackline/tree/main/packages/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/Jaydearcadian/Wrackline/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaydearcadian/Wrackline.git",
+    "directory": "packages/mcp"
+  },
   "license": "MIT",
+  "author": "Jaydearcadian",
   "type": "module",
-  "bin": { "wrackline-mcp": "dist/cli.js" },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "files": ["dist"],
-  "scripts": { "build": "tsc -p tsconfig.json" },
-  "dependencies": { "@modelcontextprotocol/sdk": "^1.12.0", "@wrackline/sdk": "*", "zod": "^3.24.0" }
+  "bin": {
+    "wrackline-mcp": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "vitest run --root ../.. packages/mcp",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@wrackline/sdk": "^0.1.0",
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

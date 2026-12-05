@@ -22,7 +22,7 @@ import { OriginEvents } from "./libraries/OriginEvents.sol";
 ///      - A contract in debt receives nothing. Subscriptions keep existing, `react()` simply stops being called, and
 ///        nothing here can observe that. Fund it, check `SYSTEM.debt(address(this))`, and call `coverDebt()`.
 ///      - Requesting a callback does not mean one was delivered. There is no acknowledgement. Read the
-///        destination-side `Wracklined` event.
+///        destination-side `Proven` event (and `Wracklined` once someone releases).
 contract WracklineWatch is AbstractReactive {
     /*//////////////////////////////////////////////////////////////
                                  TYPES
@@ -33,7 +33,7 @@ contract WracklineWatch is AbstractReactive {
     ///        contract that emits a matching topic0.
     /// @param topic0 Event signature hash.
     /// @param kind One of `OriginEvents.KIND_*`. Selects how the log is decoded.
-    /// @param minOriginAmount Dust floor in the ORIGIN's own token units. Cleara's mock is 18 decimals, Talos' is 6.
+    /// @param minOriginAmount Dust floor in the ORIGIN's own token units (TestUSD: 6 decimals).
     struct Origin {
         uint256 chainId;
         address emitter;
@@ -115,6 +115,7 @@ contract WracklineWatch is AbstractReactive {
     uint256 public skippedMalformed;
     uint256 public skippedDust;
     uint256 public skippedNoGate;
+    uint256 public skippedPaused;
 
     /*//////////////////////////////////////////////////////////////
                               CONSTRUCTOR
@@ -138,7 +139,7 @@ contract WracklineWatch is AbstractReactive {
             Origin memory o = origins_[i];
             if (
                 o.chainId == 0 || o.emitter == address(0) || o.topic0 == 0 || o.topic0 == REACTIVE_IGNORE
-                    || o.kind == OriginEvents.KIND_NONE || o.kind > OriginEvents.KIND_TALOS_ROLLED_BACK
+                    || o.kind == OriginEvents.KIND_NONE || o.kind > OriginEvents.KIND_SAGA_ROLLED_BACK
             ) revert InvalidConfig();
             _origins.push(o);
         }
@@ -161,6 +162,13 @@ contract WracklineWatch is AbstractReactive {
     function react(LogRecord calldata log_) external override onlySystem {
         uint256 count = ++seen;
         emit Seen(count, log_.chainId, log_.contractAddress, log_.topic0, log_.txHash);
+
+        // A log the node had already queued when `pause()` unsubscribed is still delivered. Drop it here, so paused
+        // means no callback is requested (audit C-15).
+        if (!active) {
+            _skip(SkipReason.Paused, log_);
+            return;
+        }
 
         (bool found, Origin memory o) = _match(log_);
         if (!found) {
@@ -191,7 +199,7 @@ contract WracklineWatch is AbstractReactive {
         // address, so the gate can authenticate who asked. Whatever is passed in that slot is discarded.
         bytes memory payload = abi.encodeCall(
             IWracklineGate.route,
-            (address(0), log_.chainId, log_.contractAddress, key, amount, log_.txHash, log_.logIndex)
+            (address(0), log_.chainId, log_.contractAddress, key, log_.topic0, amount, log_.txHash, log_.logIndex)
         );
 
         SYSTEM.requestCallbackV_1_0(
@@ -219,7 +227,8 @@ contract WracklineWatch is AbstractReactive {
         emit GateSet(gate_);
     }
 
-    /// @notice Stop receiving events. Use before a planned wind-down, since subscriptions are billed per event.
+    /// @notice Stop receiving events. Use before a planned wind-down, since subscriptions are billed per event. Logs
+    ///         already queued are still delivered after this, and `react()` skips them as `Paused`.
     function pause() external onlyOwner {
         if (!active) revert AlreadyPaused();
         active = false;
@@ -272,14 +281,15 @@ contract WracklineWatch is AbstractReactive {
     /// @dev Shape is checked through `opCode` (topic count) and data length before decoding. A zero in a topic slot
     ///      does not prove the log had fewer topics, so `opCode` is the reliable count.
     function _decodeAmount(uint8 kind_, LogRecord calldata log_) private pure returns (bool, uint256) {
-        if (kind_ == OriginEvents.KIND_CLEARA_SETTLEMENT) {
-            if (log_.opCode != OriginEvents.CLEARA_OPCODE || log_.data.length < OriginEvents.CLEARA_DATA_LENGTH) {
+        if (kind_ == OriginEvents.KIND_SETTLEMENT) {
+            if (log_.opCode != OriginEvents.SETTLEMENT_OPCODE || log_.data.length < OriginEvents.SETTLEMENT_DATA_LENGTH)
+            {
                 return (false, 0);
             }
-            return (true, abi.decode(log_.data[OriginEvents.CLEARA_AMOUNT_OFFSET:], (uint256)));
+            return (true, abi.decode(log_.data[OriginEvents.SETTLEMENT_AMOUNT_OFFSET:], (uint256)));
         }
-        // Talos SagaRecovered / SagaRolledBack: amount is the first data word. The reason string is ignored.
-        if (log_.opCode != OriginEvents.TALOS_OPCODE || log_.data.length < OriginEvents.TALOS_MIN_DATA_LENGTH) {
+        // SagaRecovered / SagaRolledBack: amount is the first data word. The reason string is ignored.
+        if (log_.opCode != OriginEvents.SAGA_OPCODE || log_.data.length < OriginEvents.SAGA_MIN_DATA_LENGTH) {
             return (false, 0);
         }
         return (true, abi.decode(log_.data[:32], (uint256)));
@@ -290,6 +300,7 @@ contract WracklineWatch is AbstractReactive {
         else if (reason_ == SkipReason.Malformed) ++skippedMalformed;
         else if (reason_ == SkipReason.BelowDust) ++skippedDust;
         else if (reason_ == SkipReason.GateNotSet) ++skippedNoGate;
+        else if (reason_ == SkipReason.Paused) ++skippedPaused;
         emit Skipped(reason_, log_.chainId, log_.contractAddress, log_.topic0);
     }
 

@@ -1,13 +1,157 @@
 {
   "name": "@wrackline/sdk",
   "version": "0.1.0",
-  "description": "TypeScript SDK for Wrackline and the Cleara settlement and Talos recovery contracts it watches. Testnet, unaudited.",
+  "description": "TypeScript SDK for Wrackline on Reactive Network: cross-chain release, circuit breaker and clearing, plus the settlement and saga origin contracts it watches. Reads, diagnoses and builds unsigned transactions; never holds a key. Testnet only, unaudited.",
+  "keywords": [
+    "wrackline",
+    "reactive-network",
+    "reactive",
+    "cross-chain",
+    "viem",
+    "ethereum",
+    "base",
+    "circuit-breaker",
+    "clearing",
+    "escrow",
+    "testnet"
+  ],
+  "homepage": "https://github.com/Jaydearcadian/Wrackline/tree/main/packages/sdk#readme",
+  "bugs": {
+    "url": "https://github.com/Jaydearcadian/Wrackline/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaydearcadian/Wrackline.git",
+    "directory": "packages/sdk"
+  },
   "license": "MIT",
+  "author": "Jaydearcadian",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist"],
-  "scripts": { "build": "tsc -p tsconfig.json" },
-  "dependencies": { "viem": "^2.21.0" }
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./abis": {
+      "import": {
+        "types": "./dist/esm/abis.d.ts",
+        "default": "./dist/esm/abis.js"
+      },
+      "require": {
+        "types": "./dist/cjs/abis.d.ts",
+        "default": "./dist/cjs/abis.js"
+      }
+    },
+    "./breaker": {
+      "import": {
+        "types": "./dist/esm/breaker.d.ts",
+        "default": "./dist/esm/breaker.js"
+      },
+      "require": {
+        "types": "./dist/cjs/breaker.d.ts",
+        "default": "./dist/cjs/breaker.js"
+      }
+    },
+    "./clearing": {
+      "import": {
+        "types": "./dist/esm/clearing.d.ts",
+        "default": "./dist/esm/clearing.js"
+      },
+      "require": {
+        "types": "./dist/cjs/clearing.d.ts",
+        "default": "./dist/cjs/clearing.js"
+      }
+    },
+    "./saga": {
+      "import": {
+        "types": "./dist/esm/saga.d.ts",
+        "default": "./dist/esm/saga.js"
+      },
+      "require": {
+        "types": "./dist/cjs/saga.d.ts",
+        "default": "./dist/cjs/saga.js"
+      }
+    },
+    "./settlement": {
+      "import": {
+        "types": "./dist/esm/settlement.d.ts",
+        "default": "./dist/esm/settlement.js"
+      },
+      "require": {
+        "types": "./dist/cjs/settlement.d.ts",
+        "default": "./dist/cjs/settlement.js"
+      }
+    },
+    "./errors": {
+      "import": {
+        "types": "./dist/esm/errors.d.ts",
+        "default": "./dist/esm/errors.js"
+      },
+      "require": {
+        "types": "./dist/cjs/errors.d.ts",
+        "default": "./dist/cjs/errors.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "abis": [
+        "./dist/cjs/abis.d.ts"
+      ],
+      "breaker": [
+        "./dist/cjs/breaker.d.ts"
+      ],
+      "clearing": [
+        "./dist/cjs/clearing.d.ts"
+      ],
+      "saga": [
+        "./dist/cjs/saga.d.ts"
+      ],
+      "settlement": [
+        "./dist/cjs/settlement.d.ts"
+      ],
+      "errors": [
+        "./dist/cjs/errors.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/finish-build.mjs",
+    "test": "vitest run --root ../.. packages/sdk",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:pack": "node scripts/smoke-pack.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build && npm run check:docs && npm test"
+  },
+  "peerDependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "viem": "^2.58.10"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -1,0 +1,43 @@
+# Wrackline evidence readback
+# generated: 2026-12-05T08:16:42Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12274811
+OK           origin event emitted                       by 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, key 0x1c63b5658479.., log index 424
+OK           emitter is one of the watch's origins      0x77564e496aa2a2fad35851d6fb7c9f1160b3b637 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x1c63b5658479.., chain 11155111, origin tx, log index 424)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means 'not recorded yet'. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67683645
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x3a760a74917a.. key 0xc6d37f5b1236.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof's event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 424)
+OK           proof's key id is this origin's key        keyIdOf(11155111, emitter, key)
+OK           proof's outcome (topic0) is the origin event's 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67683652
+OK           release came after the proof               block 67683652 >= callback block 67683645
+OK           Wracklined receipt from the gate           commitment 0xa84bf28ac5ea.. event 0x3a760a74917a..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 424)
+OK           commitment and proof share the key         keyId 0xc6d37f5b1236..
+OK           commitment id is this origin's key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (1000000 -> 2000000)  equals the receipt's payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.

@@ -1,0 +1,42 @@
+# Wrackline evidence readback
+# generated: 2026-12-04T17:36:42Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67418168
+OK           origin event emitted                       by 0x3e371d82d91c9919a41d3e371edf711acf207efe, key 0x0504e6cee1cf.., log index 30
+OK           emitter is one of the watch's origins      0x3e371d82d91c9919a41d3e371edf711acf207efe on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_ORIGIN recorded in origins/deployments/live.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0x3e371d82d91c9919a41d3e371edf711acf207efe, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x0504e6cee1cf.., chain 84532, origin tx, log index 30)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means 'not recorded yet'. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67418175
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xdc36c6375e77.. key 0xc328a944c7f8.. topic0 0x0f94649b9b.., origin amount 114000000
+OK           proof names the origin tx we cited         matches
+OK           proof's event id is this origin log        eventIdOf(84532, emitter, origin tx, log 30)
+OK           proof's key id is this origin's key        keyIdOf(84532, emitter, key)
+OK           proof's outcome (topic0) is the origin event's 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67418511
+OK           release came after the proof               block 67418511 >= callback block 67418175
+OK           Wracklined receipt from the gate           commitment 0xb6eaf5237e22.. event 0xdc36c6375e77..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x798f07d29c8913266d2ab58f8bcca2e58bc4a271  payout 1000000
+OK           origin amount reported                     114000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 30)
+OK           commitment and proof share the key         keyId 0xc328a944c7f8..
+OK           commitment id is this origin's key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (6100000 -> 7100000)  equals the receipt's payout
+OK         6 gate trusts exactly this watch             0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2
+OK           watch points at this gate                  0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07
+
+ORIGIN: REAL ORIGIN (SAGA_ORIGIN recorded in origins/deployments/live.env)
+RESULT: every hop verified from chain state.

@@ -2,26 +2,65 @@
   "name": "@wrackline/api",
   "version": "0.1.0",
   "description": "HTTP/REST API over the Wrackline SDK, with an OpenAPI document. Reads, prepare and simulate, plus an opt-in write that broadcasts only transactions you signed. Never holds a private key.",
+  "keywords": [
+    "api",
+    "openapi",
+    "hono",
+    "wrackline",
+    "reactive-network",
+    "testnet"
+  ],
+  "homepage": "https://github.com/Jaydearcadian/Wrackline/tree/main/packages/api#readme",
+  "bugs": {
+    "url": "https://github.com/Jaydearcadian/Wrackline/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaydearcadian/Wrackline.git",
+    "directory": "packages/api"
+  },
   "license": "MIT",
+  "author": "Jaydearcadian",
   "type": "module",
   "bin": {
     "wrackline-api": "dist/cli.js"
   },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./openapi.json": "./openapi.json",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
-    "openapi.json"
+    "src",
+    "openapi.json",
+    "README.md",
+    "LICENSE"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "vitest run --root ../.. packages/api",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
-    "@hono/node-server": "^1.13.0",
-    "@wrackline/mcp": "*",
-    "@wrackline/sdk": "*",
-    "hono": "^4.6.0",
-    "zod": "^3.24.0",
-    "zod-to-json-schema": "^3.25.2"
+    "@hono/node-server": "^2.1.11",
+    "@wrackline/mcp": "^0.1.0",
+    "@wrackline/sdk": "^0.1.0",
+    "hono": "^4.13.23",
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

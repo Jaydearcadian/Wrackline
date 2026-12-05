@@ -15,7 +15,7 @@ describe("SKILL.md stays true to the tools and the limits", () => {
     expect(m![2]).toMatch(/Testnet only, unaudited/);
   });
   it("references only tools that exist", () => {
-    const referenced = [...skill.matchAll(/`((?:wrackline|talos|cleara)_[a-z_]+)`/g)].map((x) => x[1]!);
+    const referenced = [...skill.matchAll(/`((?:wrackline|saga|settlement)_[a-z_]+)`/g)].map((x) => x[1]!);
     expect(referenced.length).toBeGreaterThan(8);
     for (const r of new Set(referenced)) expect(TOOL_NAMES, r).toContain(r);
   });
@@ -26,13 +26,13 @@ describe("SKILL.md stays true to the tools and the limits", () => {
     const needles: Record<string, RegExp> = {
       "routed-not-settled": /ROUTED is not SETTLED/, "no-absence-detection": /Missing events cannot be detected/, "no-delivery-ack": /no delivery acknowledgement/,
       "commit-before-event": /Commit before the event/, "debt-is-silent": /goes silent, with no error/, "payout-not-origin-amount": /payout is not the origin amount/,
-      "testnet-unaudited": /Testnet, unaudited/, "not-independent": /not independent/,
+      "testnet-unaudited": /Testnet, unaudited/, "not-independent": /not independent/, "release-race": /Leave time for delivery before `reclaimAfter`/,
     };
     for (const l of LIMITS) { expect(needles[l.id], `no check for limit ${l.id}`).toBeDefined(); expect(skill, l.id).toMatch(needles[l.id]!); }
   });
   it("states the clearing-engine scope and forbids calling the slice clearing", () => {
-    expect(skill).toMatch(/not\*\* Cleara's clearing\s+engine/);
-    expect(skill).toMatch(/Do not call the Cleara slice "clearing"/);
+    expect(skill).toMatch(/SettlementDesk/);
+    expect(skill).toMatch(/SagaDesk/);
   });
   it("forbids handling keys, and states nothing signs", () => {
     expect(skill).toMatch(/Nothing signs, and no key is ever involved/);

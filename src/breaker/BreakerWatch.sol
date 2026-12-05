@@ -28,6 +28,8 @@ contract BreakerWatch is AbstractReactive {
     error NotOwner(address caller);
     error DestinationsAlreadySet();
     error DestinationsNotSet();
+    error AlreadyPaused();
+    error NotPaused();
 
     /// @notice One per decision delivered, before any filtering.
     event Seen(uint256 indexed count, bytes32 indexed scope, uint256 originChainId, uint256 originTxHash);
@@ -37,6 +39,7 @@ contract BreakerWatch is AbstractReactive {
     );
     event Skipped(uint256 originChainId, address emitter, uint256 topic0);
     event DestinationsSet(uint256 count);
+    event SubscriptionsChanged(bool active);
 
     uint64 public constant MIN_CALLBACK_GAS = 100_000;
     uint256 public constant MAX_DESTINATIONS = 8;
@@ -51,6 +54,8 @@ contract BreakerWatch is AbstractReactive {
     ///         deploy cycle (watch needs receivers, receivers need the watch) can be broken: deploy the watch, deploy
     ///         the receivers trusting it, then call setDestinations here.
     bool public destinationsSet;
+    /// @notice False after `pause()`: the subscription is removed and queued logs are skipped.
+    bool public active;
 
     uint256 public seen;
     uint256 public requested;
@@ -71,6 +76,7 @@ contract BreakerWatch is AbstractReactive {
         CONTROLLER = controller;
         CALLBACK_GAS_LIMIT = callbackGasLimit;
 
+        active = true;
         SYSTEM.subscribe(
             originChainId, controller, BreakerEvents.BREAKER_TRIPPED, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE
         );
@@ -104,7 +110,7 @@ contract BreakerWatch is AbstractReactive {
 
         // Pin chain, emitter and topic0. A lookalike controller or a different event cannot trip the breaker.
         if (
-            !destinationsSet || log_.chainId != ORIGIN_CHAIN_ID || log_.contractAddress != CONTROLLER
+            !active || !destinationsSet || log_.chainId != ORIGIN_CHAIN_ID || log_.contractAddress != CONTROLLER
                 || log_.topic0 != BreakerEvents.BREAKER_TRIPPED
         ) {
             ++skipped;
@@ -128,6 +134,37 @@ contract BreakerWatch is AbstractReactive {
             uint256 r = ++requested;
             emit FreezeRequested(r, scope, d.chainId, address(d.receiver));
         }
+    }
+
+    /// @notice Stop receiving decisions, for a planned wind-down (audit C-16). While paused NOTHING trips the breaker
+    ///         through this watch, so pause only when the breaker is being retired or replaced.
+    function pause() external onlyOwner {
+        if (!active) revert AlreadyPaused();
+        _setActive(false);
+    }
+
+    /// @notice Settle any debt, then resubscribe.
+    function resume() external onlyOwner {
+        if (active) revert NotPaused();
+        _coverDebt();
+        _setActive(true);
+    }
+
+    function _setActive(bool on) private {
+        active = on;
+        // subscribe and unsubscribe share one argument list; unsubscribe only removes an exact match.
+        bytes memory call_ = abi.encodeWithSelector(
+            on ? SYSTEM.subscribe.selector : SYSTEM.unsubscribe.selector,
+            ORIGIN_CHAIN_ID,
+            CONTROLLER,
+            BreakerEvents.BREAKER_TRIPPED,
+            REACTIVE_IGNORE,
+            REACTIVE_IGNORE,
+            REACTIVE_IGNORE
+        );
+        (bool ok,) = address(SYSTEM).call(call_);
+        if (!ok) revert InvalidConfig();
+        emit SubscriptionsChanged(on);
     }
 
     function coverDebt() external {

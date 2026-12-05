@@ -9,7 +9,7 @@ import { MockCallbackProxy } from "./utils/OmniHarness.sol";
 import { MockToken, ToggleToken } from "./mocks/Tokens.sol";
 
 /// @notice Drives the gate with random sequences of commit, route (including duplicates and unmatched events),
-///         reclaim, claim and time travel, with a token that can start failing mid-run.
+///         release, reclaim, claim and time travel, with a token that can start failing mid-run.
 contract GateHandler is Test {
     uint256 internal constant ORIGIN_CHAIN = 11_155_111;
     address internal constant EMITTER = address(0xE111);
@@ -22,6 +22,7 @@ contract GateHandler is Test {
     address[3] public sponsors = [address(0x5001), address(0x5002), address(0x5003)];
     address[3] public beneficiaries = [address(0xB001), address(0xB002), address(0xB003)];
     bytes32[] public keys;
+    bytes32[] public ids;
     uint256 public nextKey;
 
     // Ghost accounting. Everything the gate should be holding, rebuilt independently from the actions taken.
@@ -52,7 +53,7 @@ contract GateHandler is Test {
         address sponsor = sponsors[s % 3];
         bytes32 key = keccak256(abi.encode("k", nextKey++));
         vm.prank(sponsor);
-        gate.commit(
+        bytes32 id = gate.commit(
             WracklineGate.CommitParams({
                 originChainId: ORIGIN_CHAIN,
                 originContract: EMITTER,
@@ -61,29 +62,34 @@ contract GateHandler is Test {
                 token: address(token),
                 amount: amount,
                 minOriginAmount: uint128(minOrigin),
-                reclaimAfter: uint64(block.timestamp + 1 hours)
+                reclaimAfter: uint64(block.timestamp + 1 hours),
+                requiredTopic0: 0
             })
         );
         keys.push(key);
+        ids.push(id);
         totalCommitted += amount;
     }
 
-    function route(uint8 which, uint64 originAmount, uint8 txSeed, bool failTransfer) external {
+    function route(uint8 which, uint64 originAmount, uint8 txSeed) external {
         if (keys.length == 0) return;
         bytes32 key = keys[which % keys.length];
-        token.setFailing(failTransfer);
-
-        bytes32 id = gate.commitmentIdOf(ORIGIN_CHAIN, EMITTER, key);
-        WracklineGate.Commitment memory before_ = gate.commitmentOf(id);
-        uint256 balBefore = token.balanceOf(before_.beneficiary);
-
         // Few distinct tx hashes, so duplicates and replays happen often.
         bytes memory payload = abi.encodeCall(
             IWracklineGate.route,
-            (address(0), ORIGIN_CHAIN, EMITTER, key, uint256(originAmount), uint256(txSeed % 4), 1)
+            (address(0), ORIGIN_CHAIN, EMITTER, key, uint256(1), uint256(originAmount), uint256(txSeed % 4), 1)
         );
         proxy.execute(address(gate), payload, 400_000, WATCH);
+    }
 
+    /// @dev Release any commitment against any of the few event ids; most attempts revert, which is the point.
+    function release(uint8 which, uint8 txSeed, bool failTransfer) external {
+        if (ids.length == 0) return;
+        bytes32 id = ids[which % ids.length];
+        token.setFailing(failTransfer);
+        WracklineGate.Commitment memory before_ = gate.commitmentOf(id);
+        uint256 balBefore = token.balanceOf(before_.beneficiary);
+        try gate.release(id, gate.eventIdOf(ORIGIN_CHAIN, EMITTER, uint256(txSeed % 4), 1)) { } catch { }
         WracklineGate.Commitment memory after_ = gate.commitmentOf(id);
         if (before_.status == WracklineGate.Status.Funded && after_.status == WracklineGate.Status.Released) {
             ++releaseCount;
@@ -96,8 +102,7 @@ contract GateHandler is Test {
     function reclaim(uint8 which, uint32 warp) external {
         if (keys.length == 0) return;
         vm.warp(block.timestamp + bound(warp, 0, 3 hours));
-        bytes32 key = keys[which % keys.length];
-        bytes32 id = gate.commitmentIdOf(ORIGIN_CHAIN, EMITTER, key);
+        bytes32 id = ids[which % ids.length];
         WracklineGate.Commitment memory c = gate.commitmentOf(id);
         token.setFailing(false);
         vm.prank(c.sponsor);
@@ -131,11 +136,12 @@ contract InvariantsTest is Test {
         handler = new GateHandler(gate, proxy, token);
 
         targetContract(address(handler));
-        bytes4[] memory sels = new bytes4[](4);
+        bytes4[] memory sels = new bytes4[](5);
         sels[0] = GateHandler.commit.selector;
         sels[1] = GateHandler.route.selector;
         sels[2] = GateHandler.reclaim.selector;
         sels[3] = GateHandler.claim.selector;
+        sels[4] = GateHandler.release.selector;
         targetSelector(FuzzSelector({ addr: address(handler), selectors: sels }));
     }
 
@@ -143,7 +149,7 @@ contract InvariantsTest is Test {
     function _owed() internal view returns (uint256 funded, uint256 escrow) {
         uint256 n = handler.keyCount();
         for (uint256 i; i < n; ++i) {
-            bytes32 id = gate.commitmentIdOf(11_155_111, address(0xE111), handler.keys(i));
+            bytes32 id = handler.ids(i);
             WracklineGate.Commitment memory c = gate.commitmentOf(id);
             if (c.status == WracklineGate.Status.Funded) funded += c.amount;
         }

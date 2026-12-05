@@ -22,8 +22,12 @@ abstract contract Guardable {
     bytes32 public immutable BREAKER_SCOPE;
 
     error Frozen(bytes32 scope);
+    error InvalidBreaker(address breaker);
 
+    /// @dev The breaker must be a deployed contract (audit C-16). An EOA or a typo would make every `whenNotFrozen`
+    ///      call revert forever, which is a permanent freeze nobody can lift.
     constructor(IBreakerReceiver breaker_, bytes32 scope_) {
+        if (address(breaker_).code.length == 0) revert InvalidBreaker(address(breaker_));
         BREAKER = breaker_;
         BREAKER_SCOPE = scope_;
     }
@@ -34,11 +38,11 @@ abstract contract Guardable {
     }
 
     function _requireNotFrozen() internal view {
-        if (address(BREAKER) != address(0) && BREAKER.isFrozen(BREAKER_SCOPE)) revert Frozen(BREAKER_SCOPE);
+        if (BREAKER.isFrozen(BREAKER_SCOPE)) revert Frozen(BREAKER_SCOPE);
     }
 
     /// @notice Convenience view for a UI or an agent.
     function frozen() public view returns (bool) {
-        return address(BREAKER) != address(0) && BREAKER.isFrozen(BREAKER_SCOPE);
+        return BREAKER.isFrozen(BREAKER_SCOPE);
     }
 }

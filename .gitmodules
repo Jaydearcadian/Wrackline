@@ -4,6 +4,3 @@
 [submodule "lib/reactive-lib-omni"]
 	path = lib/reactive-lib-omni
 	url = https://github.com/Reactive-Network/reactive-lib-omni.git
-[submodule "origins/lib/openzeppelin-contracts"]
-	path = origins/lib/openzeppelin-contracts
-	url = https://github.com/OpenZeppelin/openzeppelin-contracts.git

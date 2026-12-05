@@ -147,4 +147,29 @@ contract BreakerWatchTest is OmniTest {
         out = new bytes(payload.length - 4);
         for (uint256 i = 0; i < out.length; ++i) out[i] = payload[i + 4];
     }
+
+    /// @notice C-16: the watch can be wound down. Pause unsubscribes, a queued decision is skipped, resume restores.
+    function test_pauseUnsubscribesAndSkipsQueuedLogs() public {
+        assertEq(system.subCount(), 1);
+        vm.prank(address(0xBAD));
+        vm.expectRevert(abi.encodeWithSelector(BreakerWatch.NotOwner.selector, address(0xBAD)));
+        watch.pause();
+        watch.pause();
+        assertFalse(watch.active());
+        assertEq(system.subCount(), 0);
+        vm.expectRevert(BreakerWatch.AlreadyPaused.selector);
+        watch.pause();
+
+        deliver(address(watch), _decision(SCOPE));
+        assertEq(watch.requested(), 0, "a queued decision after pause requests nothing");
+        assertEq(watch.skipped(), 1);
+
+        watch.resume();
+        assertTrue(watch.active());
+        assertEq(system.subCount(), 1);
+        vm.expectRevert(BreakerWatch.NotPaused.selector);
+        watch.resume();
+        deliver(address(watch), _decision(SCOPE));
+        assertEq(watch.requested(), 2);
+    }
 }

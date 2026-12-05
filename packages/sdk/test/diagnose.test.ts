@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diagnoseWatch, DEPLOYMENTS, type Clients, type Address } from "../src/index.js";
+import { diagnoseWatch, DEPLOYMENTS, MAX_ENUMERATED, type Clients, type Address } from "../src/index.js";
 
 /**
  * A stubbed chain, so every branch of the silent-failure detector is exercised offline, including the one a live test
@@ -12,13 +12,19 @@ const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 
 interface Scenario {
   watchCode?: boolean; active?: boolean; gate?: Address; balance?: bigint; reserves?: bigint; debt?: bigint;
-  seen?: bigint; requested?: bigint; skippedMalformed?: bigint; skippedUnrecognised?: bigint; skippedDust?: bigint;
+  seen?: bigint; requested?: bigint; skippedMalformed?: bigint; skippedUnrecognised?: bigint; skippedDust?: bigint; skippedPaused?: bigint;
   gateCode?: boolean; gateSender?: Address; gateProvider?: Address; gateEth?: bigint; proxyDebt?: bigint; proxyReserves?: bigint;
+  /** How many origins the watch reports. Default 3, like the live watch. */
+  originCount?: bigint; proxyReadFails?: boolean;
 }
 
+/** Calls made to `originAt`, to check the enumeration cap. */
+let originAtCalls = 0;
+
 function stub(s: Scenario = {}): Clients {
-  const sc = { watchCode: true, active: true, gate: G, balance: 0n, reserves: 0n, debt: 0n, seen: 0n, requested: 0n, skippedMalformed: 0n, skippedUnrecognised: 0n, skippedDust: 0n,
-    gateCode: true, gateSender: W, gateProvider: DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia, gateEth: 5n * 10n ** 15n, proxyDebt: 0n, proxyReserves: 0n, ...s };
+  const sc = { watchCode: true, active: true, gate: G, balance: 0n, reserves: 0n, debt: 0n, seen: 0n, requested: 0n, skippedMalformed: 0n, skippedUnrecognised: 0n, skippedDust: 0n, skippedPaused: 0n,
+    gateCode: true, gateSender: W, gateProvider: DEPLOYMENTS.infrastructure.callbackProxy.baseSepolia, gateEth: 5n * 10n ** 15n, proxyDebt: 0n, proxyReserves: 0n, originCount: 3n, proxyReadFails: false, ...s };
+  originAtCalls = 0;
   const lasna = {
     getCode: async () => (sc.watchCode ? "0x6080" : "0x"),
     getBalance: async () => sc.balance,
@@ -26,13 +32,15 @@ function stub(s: Scenario = {}): Clients {
       switch (functionName) {
         case "active": return sc.active;
         case "gate": return sc.gate;
-        case "originCount": return 0n;
+        case "originCount": return sc.originCount;
+        case "originAt": originAtCalls++; return { chainId: 11155111n, emitter: DEPLOYMENTS.live.sepolia.settlementDesk, topic0: 1n, kind: 0, minOriginAmount: 0n };
         case "seen": return sc.seen;
         case "requested": return sc.requested;
         case "skippedUnrecognised": return sc.skippedUnrecognised;
         case "skippedMalformed": return sc.skippedMalformed;
         case "skippedDust": return sc.skippedDust;
         case "skippedNoGate": return 0n;
+        case "skippedPaused": return sc.skippedPaused;
         case "reserves": return sc.reserves;
         case "debt": return sc.debt;
       }
@@ -48,8 +56,8 @@ function stub(s: Scenario = {}): Clients {
         case "_SERVICE_PROVIDER": return sc.gateProvider;
         case "MIN_RECLAIM_DELAY": return 3600n;
         case "releasedCount": return 2n;
-        case "debt": return sc.proxyDebt;
-        case "reserves": return sc.proxyReserves;
+        case "debt": if (sc.proxyReadFails) throw new Error("rpc flake"); return sc.proxyDebt;
+        case "reserves": if (sc.proxyReadFails) throw new Error("rpc flake"); return sc.proxyReserves;
       }
       throw new Error("unexpected base read " + functionName);
     },
@@ -108,10 +116,18 @@ describe("diagnoseWatch: the silent-failure detector", () => {
     expect(d.severity).toBe("critical");
     expect(codes(d)).toEqual(["no-code"]);
   });
-  it("paused is info, not a failure", async () => {
+  it("paused is a WARNING (audit C-15): nothing is delivered and missed events are not replayed", async () => {
     const d = await diagnoseWatch(stub({ active: false, reserves: 10n ** 18n, seen: 1n }), W);
-    expect(codes(d)).toContain("watch-paused");
-    expect(d.healthy).toBe(true);
+    const f = d.findings.find((x) => x.code === "watch-paused")!;
+    expect(f.severity).toBe("warning");
+    expect(f.message).toMatch(/not replayed/);
+    expect(f.fix).toMatch(/resume\(\)/);
+    expect(d.healthy).toBe(false);
+  });
+  it("events skipped while paused are reported, and the counter is read", async () => {
+    const d = await diagnoseWatch(stub({ skippedPaused: 3n, reserves: 10n ** 18n, seen: 4n }), W);
+    expect(d.watch.counters.skippedPaused).toBe(3n);
+    expect(d.findings.find((x) => x.code === "skipped-paused")!.severity).toBe("info");
   });
   it("an unset gate is a warning", async () => {
     const d = await diagnoseWatch(stub({ gate: ZERO, reserves: 10n ** 18n, seen: 1n }), W);
@@ -173,5 +189,48 @@ describe("diagnoseWatch: the gate cross-check", () => {
   it("every diagnosis carries the full limits", async () => {
     const d = await diagnoseWatch(stub({ debt: 1n }), W);
     expect(d.limits.length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe("diagnoseWatch: unchecked state is never reported healthy (audit S-04, S-05)", () => {
+  const funded = { reserves: 10n ** 18n, seen: 1n };
+  it("with no gate argument it checks the gate the watch is bound to, so a bound gate in debt is critical", async () => {
+    const d = await diagnoseWatch(stub({ ...funded, proxyDebt: 7n }), W);
+    expect(d.gateChecked).toBe("bound");
+    expect(d.gate?.gate).toBe(G);
+    expect(codes(d)).toContain("gate-in-debt");
+    expect(d.healthy).toBe(false);
+  });
+  it("an explicit gate is reported as given; an unset gate means none was checked", async () => {
+    expect((await diagnoseWatch(stub(funded), W, G)).gateChecked).toBe("given");
+    expect((await diagnoseWatch(stub({ ...funded, gate: ZERO }), W)).gateChecked).toBe("none");
+  });
+  it("a failed proxy debt/reserves read is a warning-level 'unverified' finding, not silence", async () => {
+    const d = await diagnoseWatch(stub({ ...funded, proxyReadFails: true }), W, G);
+    expect(d.gate?.proxyDebt).toBeNull();
+    const f = d.findings.find((x) => x.code === "gate-proxy-unverified")!;
+    expect(f.severity).toBe("warning");
+    expect(f.message).toMatch(/UNVERIFIED, not healthy/);
+    expect(d.healthy).toBe(false);
+  });
+  it("a watch with no configured origins is a warning: it is subscribed to nothing", async () => {
+    const d = await diagnoseWatch(stub({ ...funded, originCount: 0n }), W, G);
+    expect(codes(d)).toContain("no-origins");
+    expect(d.healthy).toBe(false);
+  });
+  it("an implausible origin count is capped at MAX_ENUMERATED reads, flagged truncated, and is a warning", async () => {
+    const d = await diagnoseWatch(stub({ ...funded, originCount: 2n ** 64n }), W, G);
+    expect(originAtCalls).toBe(MAX_ENUMERATED);
+    expect(d.watch.origins).toHaveLength(MAX_ENUMERATED);
+    expect(d.watch.originsTruncated).toBe(true);
+    expect(d.watch.originCount).toBe(2n ** 64n);
+    expect(d.findings.find((x) => x.code === "origins-truncated")!.severity).toBe("warning");
+    expect(d.healthy).toBe(false);
+  });
+  it("a normal origin count is read in full and not truncated", async () => {
+    const d = await diagnoseWatch(stub(funded), W, G);
+    expect(d.watch.origins).toHaveLength(3);
+    expect(d.watch.originsTruncated).toBe(false);
+    expect(codes(d)).not.toContain("origins-truncated");
   });
 });

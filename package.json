@@ -2,20 +2,29 @@
   "name": "wrackline-monorepo",
   "private": true,
   "version": "0.1.0",
-  "description": "Wrackline developer tools: SDK, MCP server, HTTP API and an agent skill.",
+  "description": "Wrackline developer tools: SDK, MCP server, HTTP API, an agent skill and a web app.",
   "license": "MIT",
-  "workspaces": ["packages/*"],
-  "engines": { "node": ">=20" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
   "scripts": {
-    "build": "npm run build -w @wrackline/sdk && npm run build -w @wrackline/mcp && npm run build -w @wrackline/api",
-    "test": "npm run build && vitest run",
+    "build": "npm run build -w @wrackline/sdk && npm run build -w @wrackline/mcp && npm run build -w @wrackline/api && npm run build -w @wrackline/web",
+    "test": "npm run build && vitest run && npm run test -w @wrackline/web",
     "test:live": "WRACKLINE_LIVE=1 npm run test",
-    "gen:abis": "node packages/sdk/scripts/gen-abis.mjs"
+    "gen:abis": "node packages/sdk/scripts/gen-abis.mjs",
+    "smoke:web": "node apps/web/scripts/browser-smoke.mjs apps/web/dist"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tinypool": "^2.2.0"
   }
 }

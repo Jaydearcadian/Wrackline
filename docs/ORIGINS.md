@@ -1,97 +1,125 @@
-# Origins: what was verified, and what was not
+# Origins
 
-There are two sets of origin contracts. **This page documents the pre-existing deployments** that were found on-chain
-and inspected. A live run does not use them, because their operator keys are not held here. The live runs in
-`docs/EVIDENCE.md` use **fresh deployments of the same, unmodified code**, built from the pinned sources in
-`origins/vendor/MANIFEST.md`:
+An origin is the contract whose event Wrackline's release watch hears. Wrackline ships its own two origins and a test
+dollar, in [`src/origins/`](../src/origins/). They are demo contracts. One operator deployed them and drives them.
 
-| | Pre-existing (inspected, not driven) | Fresh (driven, used in the live runs) |
+## The contracts
+
+**`TestUSD`** ([source](../src/origins/TestUSD.sol)). An ERC-20 with 6 decimals and symbol `tUSD`. Anyone can mint, up
+to 10,000 tUSD per call. It has no owner and no value. One copy lives on each chain. The Ethereum Sepolia copy is what
+settlements pay in. The Base Sepolia copy pays every Wrackline payout, holds the breaker and detection vault deposits,
+and settles clearing epochs.
+
+**`SettlementDesk`** on Ethereum Sepolia ([source](../src/origins/SettlementDesk.sol)). A debtor settles an obligation
+by paying its creditor through the desk with `settle(label, creditor, token, amount)`. The desk moves the tokens, then
+emits:
+
+```solidity
+event SettlementExecuted(
+    bytes32 indexed obligationId, address indexed debtor, address indexed creditor, address token, uint256 amount
+);
+```
+
+Each obligation id settles once (`AlreadySettled`). Fee-on-transfer tokens are refused.
+
+**`SagaDesk`** on Base Sepolia ([source](../src/origins/SagaDesk.sol)). An agent opens a saga with
+`open(label, token, amount, timeout)`, which escrows the tokens for at most 30 days. The saga ends one of three ways:
+
+| Call | Escrow goes to | Event | Watched |
+|---|---|---|---|
+| `complete(sagaId, recipient)` | the recipient | `SagaCompleted` | no |
+| `recover(sagaId, reason)` | the agent | `SagaRecovered(bytes32 indexed sagaId, address indexed agent, uint256 amount, string reason)` | yes |
+| `rollBack(sagaId, reason)` | the agent | `SagaRolledBack(bytes32 indexed sagaId, address indexed agent, uint256 amount, string reason)` | yes |
+
+Only the agent can end its saga, with one exception: after the deadline anyone may roll it back, so an escrow cannot be
+stuck.
+
+## Ids, and what they bind
+
+```
+obligationId = keccak256(abi.encode(chainId, desk, debtor, creditor, token, label))  // SettlementDesk.obligationIdOf(debtor, creditor, token, label)
+sagaId       = keccak256(abi.encode(chainId, desk, agent, label))                    // SagaDesk.sagaIdOf(agent, label)
+```
+
+The desk computes the id from `msg.sender` and the settlement's own creditor and token. So only the debtor can produce a
+`SettlementExecuted` for its obligation, and only by paying that creditor in that token: a settlement to anyone else, or
+in another token, carries a different id and releases nothing (audit O-01, fixed in release stack v2). A payout's
+`minOriginAmount` is then in the token the sponsor named. Only the agent can open the saga that later emits
+`SagaRecovered` or `SagaRolledBack`. Nobody can emit an event for someone else's obligation or saga.
+
+The id is topic1 of the event. A sponsor uses it as the `KEY` of a gate commitment. Compute it before the event with
+`obligationIdOf` or `sagaIdOf` on the desk, the SDK (`obligationIdOf`, `sagaIdOf`), or `CREDITOR=0x… script/drive.sh ids <label>`.
+
+| Event | topic0 |
+|---|---|
+| `SettlementExecuted` | `0xba820109c51e163633ba6476d6ad7b6eb0c448fa2d5aa6e60da4f4d1d120d2b0` |
+| `SagaRecovered` | `0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0` |
+| `SagaRolledBack` | `0x625b63217b89beb8b9ddf01a63ef73f3febaa093453b1ac64399e340ba6d8796` |
+
+Both saga events carry the same `sagaId`. A commitment that should pay on one outcome only names that event's topic0
+as its `requiredTopic0` (audit C-13). With 0, either outcome releases it.
+[`src/libraries/OriginEvents.sol`](../src/libraries/OriginEvents.sol) holds these constants, and
+`test/OriginEvents.t.sol` re-derives each one from its signature.
+
+## What a payout trusts
+
+Binding an id to the debtor or agent stops strangers. It does not stop the debtor or agent itself:
+
+- **Settlement (audit O-01, fixed).** The id covers the debtor, the creditor, the token and the label, so a fake
+  settlement (a token the debtor made, paid to an account it owns) carries another id and releases nothing. Run
+  fake-settlement-f1 sent one on-chain: the gate recorded its proof and refused the release with `WrongKey`; the real
+  settlement then released the payout. What remains is the debtor's choice of when, or whether, to settle.
+- **Saga (O-02, by design).** The agent alone decides whether its saga is recovered, rolled back or completed. A payout
+  committed to an outcome trusts the agent's report of it.
+
+## Current addresses (deployed 2026-12-05)
+
+| Contract | Chain | Address |
 |---|---|---|
-| Cleara adapter, Sepolia | `0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e` | `0x52Ee91dF05783B31d5a12a8636C350499FAb4316` |
-| Talos vault, Base Sepolia | `0xF161e01Ff698b0ACF5A0471E0b058dF047E46294` | `0x3E371D82d91c9919A41d3e371eDF711acF207EFe` |
+| `TestUSD` | Ethereum Sepolia (11155111) | `0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE` |
+| `SettlementDesk` (v2, audit O-01) | Ethereum Sepolia (11155111) | `0x2e8Df9faa9Ba703fa63fCF055c53E36105718376` |
+| `SettlementDesk` (v1, retired: ids bound only debtor and label) | Ethereum Sepolia (11155111) | `0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637` |
+| `TestUSD` | Base Sepolia (84532) | `0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38` |
+| `SagaDesk` | Base Sepolia (84532) | `0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF` |
 
-The built runtime sizes equal the pre-existing deployments' exactly (Cleara adapter 5,939 bytes, Talos vault 9,290),
-which is evidence they came from this source. It is not byte-for-byte proof, because immutables change the bytecode.
+Deployer `0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e`. Recorded in
+[`deployments/origins.env`](../deployments/origins.env) and in the SDK as `DEPLOYMENTS.live.sepolia` and
+`DEPLOYMENTS.live.baseSepolia`.
 
-Wrackline watches two real systems and one mock. This page records exactly what was checked on-chain, when, how to
-re-check it, and what remains unverified. Re-run everything with `script/preflight.sh origins`.
+## Driving them
 
-Checks below were made on **2026-12-03** against public RPC endpoints.
+[`script/drive.sh`](../script/drive.sh) signs with a Foundry keystore (`ACCOUNT`, default `wrackline`, and
+`PASSWORD_FILE`). The deployer is the debtor and the agent. Amounts are TestUSD base units; the default is 1000000
+(1 tUSD).
 
-## 1. Cleara `SettlementAdapterV2` (Ethereum Sepolia, chain 11155111)
+```bash
+script/drive.sh deploy-origins                       # TestUSD + SettlementDesk on Sepolia, TestUSD + SagaDesk on Base Sepolia
+script/drive.sh ids       my-label                   # the obligation id and saga id the deployer gets for my-label
+CREDITOR=0x... script/drive.sh settle my-label 1000000   # mint, approve, settle: emits SettlementExecuted (id binds CREDITOR and TestUSD)
+script/drive.sh saga-open my-label 1000000           # mint, approve, open (SAGA_TIMEOUT, default 86400 s)
+script/drive.sh saga-end  my-label recovered         # or rolledback: emits SagaRecovered or SagaRolledBack
+script/drive.sh status                               # recorded addresses and their code sizes
+```
 
-| Fact | Value | How it was established |
-|---|---|---|
-| Address | `0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e` | Listed in Cleara's `foundry/evidence/01-judge-path/REPORTED_EXTERNAL_RUN.md`, a file its own author marks `REPORT_ONLY` |
-| Has code | 5,939 bytes | `cast code` |
-| Event | `SettlementExecuted(bytes32 indexed obligationId, bytes32 indexed settlementId, bytes32 indexed residualId, address debtor, address creditor, bytes32 assetClassId, address token, uint256 amount, uint64 expiresAt)` | Cleara source `contracts/source/settlement/SettlementAdapterV2.sol` |
-| `topic0` | `0xd06c6eeb166f822ee6f48c5e36bd18923d0b6ce76b09affc5c5c21cf5b132752` | Derived by `cast keccak`, then found inside the deployed runtime bytecode |
-| Shape | LOG4 (three indexed), six static data words, `amount` at data byte offset 128 | Source, plus `test/OriginEvents.t.sol` against a compiler-emitted log |
-| Supported token | `0xA98Aab287246b8484168Aa7538BE911FB45172F5`, **18 decimals**, symbol `mUSD` | `supportedToken()`, `decimals()` |
-| Recent activity | **0** `SettlementExecuted` logs in the 50,000 blocks before the check | `cast logs` |
-| `authorizationAdmin` | `0x04A9351c40748348f4a4e012d21b2Bd775a5d484` | `cast call` |
-| `authorizationSigner` | `0x5ac98dc6f8408564645f36195aC0F9c5B1c0C0C8` | `cast call` |
+Before it signs, the script checks the RPC's chain id and that the target has code. `deploy-origins` refuses to
+overwrite recorded origins unless `FORCE=1`. [`script/DeployOrigins.s.sol`](../script/DeployOrigins.s.sol) deploys the
+same contracts with `forge script`, one chain per run. The origins are immutable in the watch, so deploy them first.
 
-**What drives the event.** `executeSettlement(obligationId)` may only be called by the authorization's `debtor`, and
-only after the `authorizationSigner` has signed an EIP-712 authorization that someone submitted with
-`authorizeSettlement`. Nothing in this sandbox holds those keys, so **a fresh real Cleara event can only be produced by
-Cleara's operators.**
+## The mock origin
 
-**Not verified:** that the pre-existing bytecode is byte-for-byte the V2 source (the event topic and the runtime size match), the
-constructor arguments' provenance, and whether the operators intend to keep using this deployment. The address comes
-from a report its author does not treat as independent evidence.
+`WracklineEmitter` ([source](../src/harness/WracklineEmitter.sol)) emits the same `SettlementExecuted` signature and
+settles nothing. Only its deployer can emit. It always gets its own watch and gate (`ORIGIN_MODE=mock`). Any evidence
+that uses it must say **MOCK ORIGIN**; `script/evidence.sh` decides that label from the chain. No run in
+[EVIDENCE.md](EVIDENCE.md) used it.
 
-**Semantics that matter.** The event fires *after* the token transfer and reports the settled `amount`. It has no
-separate "residual amount" field. It carries a `residualId` instead. Wrackline therefore treats it as "this obligation's
-settlement executed", and keys the commitment on `obligationId` (topic1).
+## The earlier origin contracts
 
-## 2. Talos `TalosSagaVault` (Base Sepolia, chain 84532)
-
-| Fact | Value | How it was established |
-|---|---|---|
-| Address | `0xF161e01Ff698b0ACF5A0471E0b058dF047E46294` | Talos `docs/onchain-proof.md` |
-| Has code | 9,290 bytes (matches the doc) | `cast code` |
-| Owner | `0x8C0Da6F4B403A3456EF4A5b9A273C3F20d6C3A1E` | `cast call` |
-| `SagaRecovered(bytes32 indexed sagaId, address indexed agent, uint256 amount, string faultReason)` | `topic0` `0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0` | In deployed bytecode |
-| `SagaRolledBack(...)` same shape | `topic0` `0x625b63217b89beb8b9ddf01a63ef73f3febaa093453b1ac64399e340ba6d8796` | In deployed bytecode |
-| Shape | LOG3, `amount` is the first data word | Source, and a real captured log |
-| Payout token (demo) | `tUSDC` `0x6a6097Ef738C67373310Cc3EEBd867B9423750a3`, **6 decimals**, **open `mint`** | `decimals()`, source |
-| Recent activity | 0 events in the 20,000 blocks before the check | `cast logs` |
-
-**A real fixture.** Talos' recovery transaction `0xd80de353b8550a25e46baa6924d9901df5f1034b476e8b75b627b4831759729d`
-(block 45,415,067, log index 48) emitted a real `SagaRecovered` log with amount **119,400,000** (119.4 tUSDC), matching
-the `119.4M` figure in Talos' own proof document. It is embedded verbatim as a test fixture
-(`test/utils/Origins.sol`, `RealTalosFixture`) and `script/evidence.sh` verifies it on-chain.
-
-**Which event fires.** In `_triggerRollback`, a full unwind with no forward effect emits `SagaRolledBack`. A full unwind
-after a forward effect emits `SagaRecovered`. A partial unwind emits `SagaContained`. Wrackline subscribes to the first
-two and deliberately **not** to `SagaContained`: its only amount is the amount still *unresolved*, so releasing a payout
-on it would be backwards.
-
-**What drives the event.** `triggerRollback` and `triggerRollbackByCommittedRoute` are `onlyRelayer`. A fresh Talos event
-needs a relayer key held by Talos' operators.
-
-## 3. The mock: `WracklineEmitter`
-
-It emits the **same** Cleara V2 event signature so the watch's real decoder is exercised, and it settles nothing.
-Anyone can call it. It exists because a repeatable demo cannot depend on keys we do not hold.
-
-> Any run, table row, screenshot or video that uses the mock as its origin must say **MOCK ORIGIN**.
-> `script/evidence.sh --mock` prints that notice. Mock evidence proves the reactive loop and the gate. It does **not**
-> prove Cleara or Talos integration.
-
-## 4. Why a past event cannot simply be replayed
-
-A reactive subscription sees logs produced after it is created. The captured Talos log is a historical fixture for
-tests and for `evidence.sh`. It cannot be fed to a live watch.
-
-## 5. Reactive infrastructure
-
-| Item | Value | Source |
-|---|---|---|
-| System contract | `0x8888888888888888888888888888888888888888` on Lasna (5318007) and Mainnet (1597) | Reactive docs, confirmed on-chain |
-| Callback proxy, Base Sepolia | `0x476F44b11F5C942c58f4c8E3d0300E5710743585` | Reactive "Origins & Destinations", confirmed to have code |
-| Callback proxy, Ethereum Sepolia | `0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4` | same |
-| Library | `reactive-lib-omni` v0.1.0 | pinned submodule |
-
-Mainnets and testnets must not be mixed. Everything here is testnet.
+The first live runs, on 2026-12-03 and 2026-12-04, used earlier origin contracts that Wrackline did not write. The same
+operator deployed them. They emitted a different `SettlementExecuted` shape (topic0
+`0xd06c6eeb166f822ee6f48c5e36bd18923d0b6ce76b09affc5c5c21cf5b132752`), so the watches of that period cannot be used
+with the current SDK. The first settlement origin was `0x52Ee91dF05783B31d5a12a8636C350499FAb4316` on Ethereum Sepolia,
+paying in an 18-decimal token at `0x705c29c04322C65a3F3DB742abf85d3288136b94`. The first saga origin was
+`0x3E371D82d91c9919A41d3e371eDF711acF207EFe` on Base Sepolia, with a 6-decimal token at
+`0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271` that also paid those runs' payouts. The runs that used them are in the
+History section of [EVIDENCE.md](EVIDENCE.md). Their addresses and transactions are in
+[`docs/evidence/history/`](evidence/history/).
