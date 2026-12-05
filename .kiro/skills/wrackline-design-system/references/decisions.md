@@ -11,6 +11,18 @@ Status values:
 - **default:** proposed and not objected to.
 - **open:** waiting for an answer.
 
+## 2026-12-05, evening (the landing fixed; the site wired together; the build skill)
+
+| # | Decision | Status | Notes |
+|---|---|---|---|
+| L6 | Every "Open the board" call to action becomes "Open the app", into `app/index.html#/home` (landing nav, live panel, close; docs nav). The board stays reachable from the menus and the footer. | directed | "replace open the board with open the app to lead into the app" |
+| L3 | Done: no visible "moodboard" or "not independently audited" on the landing, footer (chip now "Security review"), docs chrome or app. The SDK's testnet limit reads "Testnet only, with test tokens. Reviewed internally. Not for real funds." The docs' Security page still says what the review was. | directed | "remove any reference of not independently audited + moodboard references" |
+| L4 | Done: "No key on any server" (feature card, builders head), comparison row "No server key", "Four watchers", current tool and route counts, the FAQ's out-of-date app answer. | directed | |
+| L5 | Done: the Run E story uses its card: bigger captions and stage, captions stacked in one grid cell, a five-step rail that follows the scrub. | directed | "using too little space in that section/card" |
+| P12 | The app links back to the landing page: **Website** at the bottom of the sidebar (and "Open the landing page" in the palette). | directed | "add a way to go to the landing page from the in-app" |
+| P13 | An end-to-end **Guide** in the app (`#/guide`) and in the docs ("Use the app, end to end"): six tracks, steps that tick from chain reads where possible. | directed | "there still need to be a guide on how to go e2e in the app" |
+| P14 | A companion skill, `wrackline-web-build`, documents how each surface is built, published and wired together. With this skill it forms one skill for building Wrackline's web apps and UIs: this one says what things look like and how they move; that one says how they are built and connected. | directed | "write off another connect skill to how you built each pages and how they are connected" |
+
 ## 2026-12-05, afternoon (the app plan approved and built; O-01; the playground)
 
 | # | Decision | Status | Notes |
@@ -27,9 +39,9 @@ Status values:
 | # | Decision | Status | Notes |
 |---|---|---|---|
 | P8 | The UI is frozen until the owner approves the app plan (`app-plan.md`). Backend, contract and docs work continue. | directed (lifted by P9) | "finish every backend or contract level work, don't touch the UI and only propose a plan for what the UI should behave" |
-| L3 | Later: remove every "not independently audited" mention and every "moodboard" reference from the official site UI. | directed (deferred) | "remove any reference of not independently audited + moodboard references from the official website UI. not now though" |
-| L4 | Later: fix "Why it's different". "No keys, anywhere" is false (users, guardian, clearer and owners hold keys); say "no key on any server". The board heading's "Five watchers" should be four. | directed (deferred) | The owner flagged the section as erroneous and asked "api, SDK, etc can't sign?" They can't, by design: they build unsigned transactions. |
-| L5 | Later: the Run E story's copy column ("A watcher on the coast") should use more of its card. | directed (deferred) | "using too little space in that section/card" |
+| L3 (superseded) | Later: remove every "not independently audited" mention and every "moodboard" reference from the official site UI. | directed (deferred) | "remove any reference of not independently audited + moodboard references from the official website UI. not now though" |
+| L4 (superseded) | Later: fix "Why it's different". "No keys, anywhere" is false (users, guardian, clearer and owners hold keys); say "no key on any server". The board heading's "Five watchers" should be four. | directed (deferred) | The owner flagged the section as erroneous and asked "api, SDK, etc can't sign?" They can't, by design: they build unsigned transactions. |
+| L5 (superseded) | Later: the Run E story's copy column ("A watcher on the coast") should use more of its card. | directed (deferred) | "using too little space in that section/card" |
 | L2 | The origins are named SettlementDesk, SagaDesk and TestUSD (tUSD). The earlier, vendored origins are never named; history says "the first settlement origin" and "the first saga origin". | directed | "don't mention cleara … clear any references … ensure everything is natively on reactive and wrackline" |
 | V4 | One theme system on every page: `<html data-theme>` ("dark" or "light"), dark by default, stored as `wl-theme`, applied before first paint (`boot.js` on the site, `theme-init.js` in the app). Three token blocks in `tokens.css`; `check-tokens.mjs` keeps dark and light in step. | directed | "unifying the darkness or brightness across all pages too" |
 | P5 | Wallets: RainbowKit 2 and wagmi 2. Privy was dropped because its docs require an app id and the owner has none. | directed | "if it still isn't possible … we can use rainbowkit/wagmi instead" |

@@ -9,7 +9,7 @@
    - **Right:** the floating white live panel ("Read a watcher, live."), a `<section>` labelled by its `h2` (not a
      `<form>`: there is nothing to submit, and an inline `onsubmit` would need `'unsafe-inline'` in the CSP).
    - **The scene:** receipt pins over the beads, and Pip running to the newest bead.
-   - **Bento row under the card:** "One stack, three uses." with a "No keys, anywhere" pill, a white card with the live
+   - **Bento row under the card:** "One stack, three uses." with a pill, a white card with the live
      healthy count and its note, and light tiles for Release, Freeze and Net with dark round arrow buttons (light
      because the scene is the frame's one dark surface, decision A1).
 2. **The problem** (`#problem`): "Cross-chain needs a bot. Bots die quietly." Three cards: a bot you have to run, a key on
@@ -21,28 +21,31 @@
 4. **Three uses** (`#uses`): Release, Freeze (dark), Net, each with an illustration, a real number and its runs.
 5. **The failure nobody sees:** the Run E pinned story, told as `docs/EVIDENCE.md` records it: deployed with 0 REACT,
    event 1 delivered and then 0.0188 REACT owed, event 2 lost and never replayed, a 1 REACT top-up restoring new events
-   only. The stage SVG is `storyStage()` in `art.js` and the timeline is `storyTimeline()` in `shared.js`; the moodboard
-   uses the same two.
-6. **The board** (`#board`): five live stations plus the dark summary, whose Overall is the worst station. A visually
+   only. The stage SVG is `storyStage()` in `art.js` and the timeline is `storyTimeline()` in `shared.js`. Captions on
+   the left with a five-step rail under them; the stage is centred on the right (L5).
+6. **The board** (`#board`): "Four watchers. Read right now." Four live stations plus the dark summary, whose Overall is the worst station. A visually
    hidden `role="status"` paragraph (`#board-live`) announces status changes (see `components.md`, "Board status
    announcer").
 7. **Why it's different** (`#why`): "Nothing to run. Nothing to trust blindly." One dark feature card spanning two
-   rows, six light ones, then an honest comparison table: your own keeper bot vs Wrackline, including what Wrackline
+   rows, six light ones ("No key on any server", not "no keys": users, guardians and owners hold keys, L4), then an honest comparison table: your own keeper bot vs Wrackline, including what Wrackline
    can't do.
 8. **Evidence** (`#evidence`): the eight-run carousel (runs 1, 2, D, E, F, G, H, I), all light cards.
 9. **For builders** (`#builders`): six tool cards (SDK, HTTP API, MCP, agent skill, Guardable, deploy.sh), each with an
-   honest status pill ("GitHub · npm after audit", "Self-host", "stdio"), then the SDK / MCP / API code tabs. The links
-   go to the `devtools-webapp` branch, where 32 tools (plus an opt-in send), 35 routes, `monitorAll` and `deploy.sh` exist; they move to
+   honest status pill ("GitHub", "Self-host", "stdio"), then the SDK / MCP / API code tabs. The links
+   go to the `devtools-webapp` branch, where 39 tools (plus an opt-in send), 42 routes, `monitorAll` and `deploy.sh` exist; they move to
    `main` when PR #2 merges (decision A4). Guardable links to `main`, where it is identical.
 10. **What it doesn't do** (`#limits`): all nine limits from `packages/sdk/src/limits.ts`.
 11. **Questions** (`#faq`): seven answers in an accordion. It opens with the nav's timings: 400 ms `power3.out` height,
     items 80 ms later; closes in 140 ms linear. Closed answers are `hidden`.
-12. **Close**, then the **footer** (`footer()` in `shared.js`, put in place of `#site-foot` by `landing.js`; see
+12. **Close** ("Open the app", "Read the guide", "Read the code"), then the **footer** (`footer()` in `shared.js`, put in place of `#site-foot` by `landing.js`; see
     `components.md`, "Footer"). Its Board link is the in-page `#board`, and its base row says the browser reads Lasna and
     Base Sepolia directly from their public RPCs.
 
 The nav's **Docs** item, the Developers menu's Docs item and the phone menu link to the docs site, `../docs/index.html`
-(decision A29).
+(decision A29). Every primary call to action on the landing ("Open the app": the nav pill, the live panel's button, the
+close) goes to `../app/index.html#/home` (L6). The board stays one scroll away through the menus and the footer's Board
+link. No visible text says "moodboard" or "not independently audited" (L3); the Security page in the docs holds what the
+review covered.
 
 The hero frame also carries a **Runs on** strip: the three chain marks, plus a note that the live origins are the
 operator's own code.
@@ -240,6 +243,9 @@ RainbowKit wallet widget, and no footer (P7). Built from `app-plan.md` (P9):
   search by id). Old `#/release/*` routes redirect here.
 - **Freeze** (`#/freeze`): the playground breaker's story and actions first, then the live breakers.
 - **Net** (`#/net`): add a debt you owe, close the round, then the ledger, engine and epochs.
+- **Guide** (`#/guide`): six end-to-end tracks (set up, a bill payout, a job payout, freeze, net, check it) whose
+  steps tick themselves from chain reads where they can (P13). Home links to it first ("New here? Follow the guide").
 - **Proofs** (`#/evidence`) and **Help** (`#/help`: the words, who holds the keys, the limits).
+- The sidebar's **Website** link goes back to the landing page (`../landing/index.html`, P12); Docs opens the docs.
 
 Every write keeps the safety flow: simulate, review in plain words, sign in your own wallet, read the receipt back.

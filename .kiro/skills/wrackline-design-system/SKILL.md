@@ -2,11 +2,16 @@
 name: wrackline-design-system
 description: Wrackline's design system and brand rules. Covers colour tokens and the "colour only as pops" rule, Geist typography with two-tone headlines, the floating dark pill nav, bento cards and dark cards, status pills with shaped dots, chain logos, Pip the sanderling mascot, the moonlit-beach hero scene, motion tokens, which animation library owns which job, microcopy and accessibility. Use when building, styling, reviewing or changing any Wrackline UI: the landing page, the docs site, the moodboard, the web app (apps/web), the pitch deck, social graphics, or when choosing colours, fonts, icons, animations or copy. Also use when the user approves or rejects a design decision, so the decision log stays current.
 metadata:
-  version: "0.9"
+  version: "1.0"
   status: "draft, refined as the landing page and app UI are finished"
 ---
 
 # Wrackline design system
+
+**One skill with two halves.** This half is the design system: tokens, brand, components, motion, page structure and
+the decision log. Its companion, [`wrackline-web-build`](../wrackline-web-build/SKILL.md), is how the three surfaces
+(landing, docs, app) are built, published and wired together. Read both before building a new page or surface; read
+this one alone for a visual change, that one alone for a build or publishing change.
 
 The design system is in progress. Its live reference is the moodboard and the landing prototype in the repo:
 

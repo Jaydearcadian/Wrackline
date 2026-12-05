@@ -70,6 +70,21 @@ panel with the same motion.
 tween created on a stale clock jumps to its end. Call `gsap.ticker.tick()` before building each nav timeline, and keep
 the hero scene off the main thread's critical path.
 
+## The app (`apps/web`)
+
+The app has no animation library: CSS transitions and keyframes only, on the same tokens.
+
+| Motion | How | Reduced motion |
+|---|---|---|
+| Use card hover and focus | border colour and a 2 px lift, `--swell` with `--foam-ease` | colour only, no lift |
+| Timeline current step | the disc's halo breathes from 4 px to 7 px over 1.8 s (`tl-pulse`, `--foam-ease`), only under `no-preference` | a static ring |
+| Palette open | a short fade and rise | none |
+| Sidebar collapse, chevrons | width and rotation transitions | none (`.shell` transitions off) |
+| Payout and playground stories | no motion of their own: a step turns green when a read shows it (the observed-fact rule) | the same |
+
+The landing's Run E step rail follows the scrubbed timeline (`onUpdate`), and its rules fade between states over
+`--swell`. Under Calm water or reduced motion the story is a static stack and the rail is hidden.
+
 ## Reduced motion
 
 `prefers-reduced-motion: reduce`, or Calm water, gives:
