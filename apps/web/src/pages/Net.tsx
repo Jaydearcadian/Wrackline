@@ -4,7 +4,9 @@ import { DEPLOYMENTS, clearing, type PreparedTx } from "@wrackline/sdk";
 import { Addr, Badge, Card, Field, Findings, KV, ReadState, yes } from "../components/ui";
 import { PageHead } from "./common";
 import { useApp } from "../lib/context";
-import { errorText, fmtAmount, fmtTime, InputError, parseAmount, parseUint, short } from "../lib/format";
+import { errorText, fmtAmount, fmtTime, InputError, parseAddress, parseAmount, parseUint, short } from "../lib/format";
+import { TxRunner } from "../components/TxRunner";
+import { prepareMintTestUsdc } from "../lib/harness";
 import { readToken } from "../lib/token";
 import { useAsync } from "../lib/useAsync";
 
@@ -63,10 +65,11 @@ export function NetPage() {
 
   return (
     <div>
-      <PageHead kicker="Net" title="Reactive multilateral clearing"
-        lede={<>Debtors lock collateral and register what they owe on Base Sepolia. When the epoch closes, the engine on Reactive Lasna nets every obligation and the vault moves only the net. <span className="soon">Soon</span> Writing from this app comes later: this page reads the live ledger and engine.</>}>
+      <PageHead kicker="Net" title="Net debts so only the difference moves"
+        lede="Register what you owe in this round, with the amount locked as collateral on Base Sepolia. When the round closes, Reactive Network nets every debt and the vault pays out only the differences: in the recorded runs, 240 tUSD owed became 40 moved.">
         <ReadState loading={r.loading} error={r.error} updatedAt={r.updatedAt} onRefresh={r.refresh} />
       </PageHead>
+      {d && <AddDebt ledger={d.ledger} decimals={dec} walletBalance={d.token.balance} onDone={r.refresh} />}
       {d ? (
         <div className="grid-two">
           <Card title="Ledger (Base Sepolia)">
@@ -104,6 +107,54 @@ export function NetPage() {
         <p className="muted">{r.error ? "Couldn't read the clearing stack. We won't call it healthy." : "Reading…"}</p>
       )}
     </div>
+  );
+}
+
+/** Register a debt you owe in the open round (deposit first when the free balance is short), and close the round. */
+function AddDebt({ ledger, decimals, walletBalance, onDone }: { ledger: clearing.LedgerState; decimals: number; walletBalance?: bigint; onDone: () => void }) {
+  const { clients, account } = useApp();
+  const [creditor, setCreditor] = useState("");
+  const [amount, setAmount] = useState("10.00");
+  const [plan, setPlan] = useState<{ ok: boolean; problems: string[]; transactions: PreparedTx[] }>();
+  const [planErr, setPlanErr] = useState<string>();
+  const now = Math.floor(Date.now() / 1000);
+  const canClose = !!account && (account.toLowerCase() === ledger.clearer.toLowerCase() || (ledger.openClosableAt > 0n && BigInt(now) >= ledger.openClosableAt));
+  const check = async () => {
+    setPlan(undefined); setPlanErr(undefined);
+    try {
+      if (!account) throw new InputError("Connect a wallet first: you are the debtor.");
+      const p = await clearing.prepareRegister(clients, { ledger: ledger.ledger, debtor: account, creditor: parseAddress(creditor, "creditor"), amount: parseAmount(amount, decimals) });
+      setPlan(p);
+    } catch (e) { setPlanErr(e instanceof Error ? e.message : String(e)); }
+  };
+  return (
+    <section className="card wide" aria-labelledby="add-debt-h">
+      <header className="card-head"><h2 id="add-debt-h">Add a debt you owe</h2><span className="chip">Round {String(ledger.currentEpoch)}: {String(ledger.currentEpochCount)} debts so far</span></header>
+      <p>You are the debtor. The amount is locked from your deposit in the settlement vault when you register, so you can't come up short later. Anyone can try: use a second wallet as the creditor, or any address.</p>
+      <div className="grid-two tight">
+        <Field label="Creditor (who you owe)" value={creditor} onChange={(v) => { setCreditor(v); setPlan(undefined); }} placeholder="0x…" />
+        <Field label="Amount (tUSD)" value={amount} onChange={(v) => { setAmount(v); setPlan(undefined); }} inputMode="decimal" hint={`At least ${fmtAmount(ledger.minAmount, decimals)} tUSD.${walletBalance !== undefined ? ` Your wallet has ${fmtAmount(walletBalance, decimals)} tUSD.` : ""}`} />
+      </div>
+      {!plan && <button className="btn" onClick={() => void check()}>Check what it takes</button>}
+      {planErr && <p className="error small">{planErr}</p>}
+      {plan && !plan.ok && <ul className="error small">{plan.problems.map((x) => <li key={x}>{x}</li>)}</ul>}
+      {plan?.ok && (
+        <>
+          <p className="small muted">{plan.transactions.length > 1 ? "Your free balance in the vault is short, so this deposits first, then registers." : "Your free balance covers it: one step."}</p>
+          <TxRunner label="register the debt" plain={{ vaultToken: ledger.token }} onDone={() => { setPlan(undefined); onDone(); }} build={() => {
+            if (!account) throw new InputError("Connect a wallet first.");
+            const need = plan.transactions.length > 1 ? parseAmount(amount, decimals) : 0n;
+            const shortBy = walletBalance !== undefined && need > walletBalance ? need - walletBalance : 0n;
+            return [...(shortBy > 0n ? [prepareMintTestUsdc(account, shortBy, "baseSepolia")] : []), ...plan.transactions];
+          }} />
+        </>
+      )}
+      <div className="make">
+        <h3>Close the round</h3>
+        <p className="small">{ledger.currentEpochCount === 0n ? "Nothing to close yet: the round has no debts." : canClose ? "You may close it now. Reactive Network then nets every debt in it." : `Only the clearer closes a round, except that anyone may once it has been open an hour${ledger.openClosableAt > 0n ? ` (from ${fmtTime(ledger.openClosableAt)})` : ""}, so collateral is never stuck.`}</p>
+        {ledger.currentEpochCount > 0n && canClose && <TxRunner label="close the round" onDone={onDone} build={() => [clearing.prepareRequestClearing(ledger.ledger)]} />}
+      </div>
+    </section>
   );
 }
 

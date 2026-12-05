@@ -3,18 +3,12 @@ import { LINKS, WHATS_NEW } from "../config";
 import { useApp } from "../lib/context";
 import { useGateData } from "../lib/data";
 import { href, ROUTES, type RouteInfo } from "../routes";
-import { Badge, ExtMark, Icon, type IconName } from "./art";
+import { Badge, ExtMark, Icon } from "./art";
 import { PaletteShortcut } from "./Shortcut";
 
-const GROUPS: { id: "release" | "freeze" | "net"; label: string; icon: IconName }[] = [
-  { id: "release", label: "Release", icon: "release" },
-  { id: "freeze", label: "Freeze", icon: "freeze" },
-  { id: "net", label: "Net", icon: "net" },
-];
-
 /**
- * The sidebar, expanded or as an icon rail. Sections: General (Overview), Uses (Release, Freeze, Net, each expandable),
- * Other (Evidence). At the top: the logo and the collapse toggle (a square panel icon, at the top right; in the rail it
+ * The sidebar, expanded or as an icon rail. Home; Try it (Payouts with Create and My payouts, Freeze, Net); Learn
+ * (Proofs, Help). At the top: the logo and the collapse toggle (a square panel icon, at the top right; in the rail it
  * sits under the mark). Below: a search field that opens the command palette, then Docs and What's new. The wallet is in
  * the main panel's top bar, not here.
  */
@@ -28,7 +22,7 @@ export function Sidebar(props: { route: RouteInfo; collapsed: boolean; onToggle:
 
   const item = (r: RouteInfo, child = false) => {
     const current = r.path === route.path;
-    const badge = r.path === "release/mine" && mineCount !== undefined ? <span className="count" aria-label={`${mineCount} commitments`}>{mineCount}</span> : r.soon ? <span className="soon">Soon</span> : null;
+    const badge = r.path === "payouts" && mineCount !== undefined ? <span className="count" aria-label={`${mineCount} payouts`}>{mineCount}</span> : r.soon ? <span className="soon">Soon</span> : null;
     return (
       <li key={r.path}>
         <a href={href(r.path)} className={`nav-item${current ? " current" : ""}${child ? " child" : ""}`} aria-current={current ? "page" : undefined} onClick={props.onNavigate}
@@ -44,7 +38,7 @@ export function Sidebar(props: { route: RouteInfo; collapsed: boolean; onToggle:
   return (
     <aside className={`sidebar${collapsed ? " collapsed" : ""}${props.mobileOpen ? " mobile-open" : ""}`} aria-label="Sidebar">
       <div className="side-top">
-        <a className="brand" href={href("overview")} onClick={props.onNavigate} aria-label={collapsed ? "Wrackline, overview" : undefined}>
+        <a className="brand" href={href("home")} onClick={props.onNavigate} aria-label={collapsed ? "Wrackline, home" : undefined}>
           <Badge size={36} />
           {!collapsed && (
             <span className="brand-text">
@@ -64,44 +58,38 @@ export function Sidebar(props: { route: RouteInfo; collapsed: boolean; onToggle:
       </button>
 
       <nav className="side-nav" aria-label="Main">
-        {!collapsed && <p className="side-h">General</p>}
         <ul>{item(ROUTES[0]!)}</ul>
 
-        {!collapsed && <p className="side-h">Uses</p>}
+        {!collapsed && <p className="side-h">Try it</p>}
         <ul>
-          {GROUPS.map((g) => {
-            const kids = ROUTES.filter((r) => r.group === g.id);
-            const inGroup = route.group === g.id;
-            if (collapsed) {
-              const first = kids[0]!;
-              return (
-                <li key={g.id}>
-                  <a href={href(first.path)} className={`nav-item${inGroup ? " current" : ""}`} aria-current={inGroup ? "page" : undefined} title={g.label} aria-label={g.label} onClick={props.onNavigate}>
-                    <Icon name={g.icon} />
-                  </a>
-                </li>
-              );
-            }
-            const isOpen = !!open[g.id];
-            const listId = `group-${g.id}`;
-            return (
-              <li key={g.id} className={`group${inGroup ? " in" : ""}`}>
-                <button className="nav-item group-btn" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}>
-                  <Icon name={g.icon} />
-                  <span className="nav-label">{g.label}</span>
-                  {g.id === "release" && mineCount !== undefined && !isOpen && <span className="count">{mineCount}</span>}
-                  <Icon name="chevron" size={16} className={`chev${isOpen ? " open" : ""}`} />
-                </button>
-                <ul id={listId} className="children" hidden={!isOpen}>
-                  {kids.map((k) => item(k, true))}
-                </ul>
-              </li>
-            );
-          })}
+          {collapsed ? (
+            <li>
+              <a href={href("payouts/new")} className={`nav-item${route.group === "release" ? " current" : ""}`} aria-current={route.group === "release" ? "page" : undefined} title="Payouts" aria-label="Payouts" onClick={props.onNavigate}>
+                <Icon name="release" />
+              </a>
+            </li>
+          ) : (
+            <li className={`group${route.group === "release" ? " in" : ""}`}>
+              <button className="nav-item group-btn" aria-expanded={!!open.release} aria-controls="group-release" onClick={() => setOpen((o) => ({ ...o, release: !o.release }))}>
+                <Icon name="release" />
+                <span className="nav-label">Payouts</span>
+                {mineCount !== undefined && !open.release && <span className="count">{mineCount}</span>}
+                <Icon name="chevron" size={16} className={`chev${open.release ? " open" : ""}`} />
+              </button>
+              <ul id="group-release" className="children" hidden={!open.release}>
+                {ROUTES.filter((r) => r.group === "release").map((k) => item(k, true))}
+              </ul>
+            </li>
+          )}
+          {item(ROUTES.find((r) => r.path === "freeze")!)}
+          {item(ROUTES.find((r) => r.path === "net")!)}
         </ul>
 
-        {!collapsed && <p className="side-h">Other</p>}
-        <ul>{item(ROUTES.find((r) => r.path === "evidence")!)}</ul>
+        {!collapsed && <p className="side-h">Learn</p>}
+        <ul>
+          {item(ROUTES.find((r) => r.path === "evidence")!)}
+          {item(ROUTES.find((r) => r.path === "help")!)}
+        </ul>
       </nav>
 
       <div className="side-bottom">

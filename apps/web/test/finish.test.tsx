@@ -36,7 +36,7 @@ describe("plain review sentences (problem 2)", () => {
   const commit = (label: string, topic0: bigint | Hex = 0n, source: "settlement" | "saga" = "settlement", ben = ME) => {
     const originChainId = source === "settlement" ? 11155111n : 84532n;
     const originContract = source === "settlement" ? D.live.sepolia.settlementDesk : D.live.baseSepolia.sagaDesk;
-    const key = source === "settlement" ? sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, label: label }) : sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: label });
+    const key = source === "settlement" ? sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, creditor: OTHER, token: D.live.sepolia.testUsd, label: label }) : sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: label });
     return {
       key,
       steps: sdk.prepareCommit(D.live.baseSepolia.gate, { originChainId, originContract, key, sponsor: ME, beneficiary: ben, token: D.live.baseSepolia.testUsd, amount: 1_000_000n, minOriginAmount: 0n, reclaimAfter: BigInt(NOW + 900), requiredTopic0: topic0 }),
@@ -236,23 +236,23 @@ describe("wallet widget and Get started", () => {
     expect(document.activeElement).toBe(chip);
   });
 
-  describe("Get started step 1", () => {
+  describe("Get set up, step 1", () => {
     beforeEach(() => {
       m.monitorAll.mockResolvedValue({ checkedAt: "t", network: "testnet", overall: "ok", components: [], limits: sdk.LIMITS });
       m.diagnoseWatch.mockRejectedValue(new Error("offline"));
     });
-    const step1 = () => within(screen.getByRole("region", { name: "Get started" })).getAllByRole("heading", { level: 3 })[0]!;
+    const step1 = () => within(screen.getByRole("region", { name: "Get set up" })).getAllByRole("heading", { level: 3 })[0]!;
 
     it("not connected: Connect a wallet, with the passkey option named", async () => {
       render(<AppProvider clients={clients()} provider={null}><OverviewPage /></AppProvider>);
       await waitFor(() => expect(step1().textContent).toMatch(/^Connect a wallet/));
-      expect(screen.getByText(/Create one with a passkey, or use a browser wallet\./)).toBeTruthy();
-      expect(within(screen.getByRole("region", { name: "Get started" })).getByRole("button", { name: "Connect wallet" })).toBeTruthy();
+      expect(screen.getByText(/Create one with a passkey, or use a browser wallet such as MetaMask or Rabby\./)).toBeTruthy();
+      expect(within(screen.getByRole("region", { name: "Get set up" })).getByRole("button", { name: "Connect wallet" })).toBeTruthy();
     });
 
     it("connected: done", async () => {
       render(<AppProvider clients={clients()} provider={fakeWallet(ME).p}><OverviewPage /></AppProvider>);
-      expect(await screen.findByText("Wallet connected.")).toBeTruthy();
+      expect(await screen.findByText("Connected.")).toBeTruthy();
       expect(step1().textContent).toMatch(/^Connect a wallet \(done\)/);
     });
   });

@@ -5,6 +5,7 @@ import { ReactiveFunding } from "../components/Funding";
 import { TxRunner } from "../components/TxRunner";
 import { StatusPill } from "../components/art";
 import { Addr, Badge, Card, Field, Findings, KV, ReadState, Select, TxLink, yes } from "../components/ui";
+import { Playground } from "./Playground";
 import { PageHead } from "./common";
 import { useApp } from "../lib/context";
 import { fmtAmount, fmtDuration, fmtTime, InputError, parseAddress, parseAmount, parseBytes32, parseUint, short } from "../lib/format";
@@ -63,13 +64,19 @@ export function FreezePage() {
 
   return (
     <div>
-      <PageHead kicker="Freeze" title="A cross-chain circuit breaker"
-        lede={stack === "decision"
-          ? "A guardian trips a scope on Ethereum Sepolia. The watch on Reactive Lasna freezes it on Base Sepolia, where guarded contracts refuse withdrawals. Unfreezing is local, guardian-only and timelocked."
-          : "A detector on Reactive Lasna watches a metric event on Ethereum Sepolia. A breach of its rule freezes the scope on Base Sepolia, with no human in the loop. Unfreezing is local, guardian-only and timelocked."}>
+      <PageHead kicker="Freeze" title="Stop vaults on other chains, in seconds"
+        lede="A circuit breaker. A decision on Ethereum Sepolia freezes guarded vaults on Base Sepolia within seconds, carried by Reactive Network. Lifting a freeze is local to each chain and waits out a timelock, so a stolen key can't undo it from afar." />
+      <Playground />
+      <div className="section-head">
+        <h2 className="h2">The live breakers</h2>
+        <div className="page-tools">
         <Select label="Breaker" value={stack} onChange={(v) => setStack(v as StackKey)} options={Object.entries(FREEZE_STACKS).map(([k, v]) => ({ value: k as StackKey, label: v.label }))} />
         <ReadState loading={r.loading} error={r.error} updatedAt={r.updatedAt} onRefresh={r.refresh} />
-      </PageHead>
+      </div>
+      </div>
+      <p className="muted small">{stack === "decision"
+          ? "The guardian's breaker: only its guardian trips it, and only its local guardian unfreezes it."
+          : "The detector: a metric event over its cap on Ethereum Sepolia freezes the scope with no human in the loop."}</p>
 
       {d ? (
         // Keyed by stack (W-02): a switch remounts every form, so nothing typed for one stack carries over.

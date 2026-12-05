@@ -10,19 +10,21 @@ import { EvidencePage } from "./pages/Evidence";
 import { FreezePage } from "./pages/Freeze";
 import { NetPage } from "./pages/Net";
 import { OverviewPage } from "./pages/Overview";
-import { FindProofPage, LockPage, MinePage } from "./pages/release";
+import { HelpPage } from "./pages/Help";
+import { MyPayoutsPage } from "./pages/payouts/MyPayouts";
+import { NewPayoutPage } from "./pages/payouts/NewPayout";
 import { href, routeOf, type RoutePath } from "./routes";
 
 export { ROUTES } from "./routes";
 
 const PAGES: Record<RoutePath, () => React.ReactElement> = {
-  overview: OverviewPage,
-  "release/lock": LockPage,
-  "release/mine": MinePage,
-  "release/find": FindProofPage,
+  home: OverviewPage,
+  "payouts/new": NewPayoutPage,
+  payouts: MyPayoutsPage,
   freeze: FreezePage,
   net: NetPage,
   evidence: EvidencePage,
+  help: HelpPage,
 };
 
 const SIDEBAR_KEY = "wrackline.sidebar.collapsed";
@@ -100,7 +102,7 @@ export function App({ gateData = true }: { gateData?: boolean }) {
               <button type="button" className="icon-btn" onClick={() => setMobileOpen((o) => !o)} aria-expanded={mobileOpen} aria-controls="sidebar" aria-label={mobileOpen ? "Close the menu" : "Open the menu"}>
                 <Icon name={mobileOpen ? "close" : "menu"} />
               </button>
-              <a className="brand" href={href("overview")} aria-label="Wrackline, overview"><Badge size={30} /></a>
+              <a className="brand" href={href("home")} aria-label="Wrackline, home"><Badge size={30} /></a>
               <button type="button" className="icon-btn" onClick={() => setPalette(true)} aria-label="Search and actions"><Icon name="search" /></button>
             </div>
             <div className="appbar-end">

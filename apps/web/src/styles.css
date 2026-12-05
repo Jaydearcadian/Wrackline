@@ -448,3 +448,55 @@ textarea { padding: 10px 14px; font-family: var(--mono); font-size: 13px; }
 /* RainbowKit's modal locks page scroll with an injected <style> (react-remove-scroll), which the CSP refuses
    (style-src 'self'). The same lock from the app's own stylesheet: */
 body:has([data-rk] [role="dialog"]) { overflow: hidden; }
+
+/* ---------------------------------------------------------------------------------------------- task-first pages */
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 28px 4px 12px; }
+.section-head .h2 { font-size: 20px; font-weight: 600; margin: 0; }
+.section-head .page-tools { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.metrics-grid.wide { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gs-body { margin: 2px 0 0; color: var(--text2); font-size: 13px; display: grid; gap: 8px; }
+.gs-body .txrunner { margin-top: 4px; }
+
+.uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-content: start; }
+.use-card { display: grid; gap: 8px; align-content: start; color: var(--text); text-decoration: none; border: 1px solid var(--hair); transition: border-color 160ms var(--foam-ease), transform 160ms var(--foam-ease); }
+.use-card:hover, .use-card:focus-visible { border-color: var(--on-dark2); transform: translateY(-2px); }
+.use-card h2 { font-size: 18px; margin: 0; }
+.use-card p { margin: 0; color: var(--text2); font-size: 13.5px; line-height: 1.5; }
+.use-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--dark2); }
+.use-go { font-weight: 600; font-size: 13.5px; margin-top: 4px; }
+
+.choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choices.compact { gap: 6px; }
+.choices.compact legend { font-size: 13px; color: var(--text2); margin-bottom: 6px; padding: 0; }
+.choice.big { padding: 16px 18px; row-gap: 4px; }
+.choice.big .choice-title { font-size: 16px; }
+.grid-two.tight { gap: 4px 16px; }
+.plain-sum { font-size: 15px; line-height: 1.55; margin: 0 0 12px; }
+
+.payout .card-head h2 .muted { font-weight: 400; font-size: 0.85em; }
+.timeline { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; gap: 0; }
+.tl { display: grid; grid-template-columns: 28px 1fr; gap: 12px; position: relative; padding-bottom: 14px; }
+.tl:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 26px; bottom: 0; border-left: 2px dashed var(--hair); }
+.tl-done:not(:last-child)::before { border-left-style: solid; border-left-color: var(--green); }
+.tl-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--dark2); border: 2px solid var(--hair); }
+.tl-done .tl-dot { background: var(--green); border-color: var(--green); color: var(--ink); }
+.tl-current .tl-dot { border-color: var(--white); box-shadow: 0 0 0 4px var(--ring-soft); }
+.tl-off { opacity: 0.55; }
+.tl-body b { display: block; font-size: 14.5px; }
+.tl-body p { margin: 2px 0 0; color: var(--text2); font-size: 13px; line-height: 1.5; }
+.tl-todo .tl-body b { color: var(--text2); }
+@media (prefers-reduced-motion: no-preference) { .tl-current .tl-dot { animation: tl-pulse 1.8s var(--foam-ease) infinite; } }
+@keyframes tl-pulse { 50% { box-shadow: 0 0 0 7px var(--ring-soft); } }
+
+.make { border: 1px solid var(--hair); border-radius: 16px; padding: 14px 16px; margin: 4px 0 14px; display: grid; gap: 8px; background: color-mix(in srgb, var(--dark2) 60%, transparent); }
+.make h3 { font-size: 15px; margin: 0; }
+.make p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.playground > p { margin: 0 0 8px; color: var(--text2); font-size: 13.5px; line-height: 1.55; }
+
+.glossary { margin: 0; display: grid; gap: 12px; }
+.glossary dt { font-weight: 600; }
+.glossary dd { margin: 2px 0 0; color: var(--text2); font-size: 13.5px; line-height: 1.5; }
+
+@media (max-width: 1100px) { .uses { grid-template-columns: 1fr; } .metrics-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .choices.two { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .metrics-grid.wide { grid-template-columns: 1fr; } }

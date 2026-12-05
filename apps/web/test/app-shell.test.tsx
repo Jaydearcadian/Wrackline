@@ -45,7 +45,7 @@ afterEach(() => { window.location.hash = ""; });
 describe("the shell", () => {
   it("renders the sidebar, the top bar with one Connect wallet pill, and no footer", async () => {
     renderApp();
-    expect(await screen.findByRole("heading", { level: 1, name: /Overview/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: /Home/ })).toBeTruthy();
     const side = screen.getByRole("complementary", { name: "Sidebar" });
     expect(within(side).getByText("When it happens there, it happens here.")).toBeTruthy();
     // The wallet lives in the top bar only: no account card, no sign-in button in the sidebar.
@@ -56,7 +56,7 @@ describe("the shell", () => {
     // The app has no footer (the landing and the docs keep theirs).
     expect(screen.queryByRole("contentinfo")).toBeNull();
     expect(document.querySelector(".ft, #site-foot")).toBeNull();
-    // Get started: step 1 is connecting a wallet (create one with a passkey, or a browser wallet).
+    // Get set up: step 1 is connecting a wallet (create one with a passkey, or a browser wallet).
     expect(screen.getByRole("heading", { name: /Connect a wallet/ })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/GitHub sign-in|Sign in with GitHub|Privy/);
     // The palette shortcut: "Ctrl K" off Apple platforms (jsdom is Linux), never a glyph Geist lacks.
@@ -68,7 +68,7 @@ describe("the shell", () => {
   it("Connect wallet opens RainbowKit's wallet list with Coinbase Smart Wallet", async () => {
     // The app's real wallet list (src/wallet/wallets.ts), with no network and no EIP-6963 discovery.
     const config = createWalletConfig({ discovery: false, transports: Object.fromEntries(WALLET_CHAINS.map((c) => [c.id, NO_NETWORK])) });
-    window.location.hash = "#/overview";
+    window.location.hash = "#/home";
     render(<AppProvider clients={{ baseSepolia: { getBalance: vi.fn() } } as unknown as Clients} config={config} rules={[]}><App /></AppProvider>);
     fireEvent.click(await within(document.querySelector<HTMLElement>("header.appbar")!).findByRole("button", { name: "Connect wallet" }));
     const dialog = await screen.findByRole("dialog");
@@ -95,10 +95,13 @@ describe("the shell", () => {
   });
 
   it("keeps the old hash routes working", () => {
-    expect(routeOf("#/monitor").path).toBe("overview");
-    expect(routeOf("#/release").path).toBe("release/lock");
-    expect(routeOf("#/nope").path).toBe("overview");
-    expect(routeOf("#/release/mine").path).toBe("release/mine");
+    expect(routeOf("#/monitor").path).toBe("home");
+    expect(routeOf("#/overview").path).toBe("home");
+    expect(routeOf("#/release").path).toBe("payouts/new");
+    expect(routeOf("#/release/lock").path).toBe("payouts/new");
+    expect(routeOf("#/nope").path).toBe("home");
+    expect(routeOf("#/release/mine").path).toBe("payouts");
+    expect(routeOf("#/release/find").path).toBe("payouts");
   });
 });
 
@@ -106,16 +109,17 @@ describe("sidebar", () => {
   it("collapses to an icon rail with named icons, remembers it, and expands again", async () => {
     const { unmount } = renderApp();
     const side = await screen.findByRole("complementary", { name: "Sidebar" });
-    expect(within(side).getByText("Lock a payout")).toBeTruthy();
+    expect(within(side).getByText("Create a payout")).toBeTruthy();
     // The toggle is at the top, next to the logo, in both states.
     const top = side.querySelector(".side-top")!;
     expect(within(top as HTMLElement).getByRole("button", { name: "Collapse sidebar" })).toBeTruthy();
     fireEvent.click(within(side).getByRole("button", { name: "Collapse sidebar" }));
     expect(window.localStorage.getItem("wrackline.sidebar.collapsed")).toBe("1");
-    expect(within(side).queryByText("Lock a payout")).toBeNull();
+    expect(within(side).queryByText("Create a payout")).toBeNull();
     // Icon-only items keep their names for screen readers and tooltips.
-    expect(within(side).getByRole("link", { name: "Overview" })).toBeTruthy();
-    expect(within(side).getByRole("link", { name: "Release" })).toBeTruthy();
+    expect(within(side).getByRole("link", { name: "Home" })).toBeTruthy();
+    expect(within(side).getByRole("link", { name: "Payouts" })).toBeTruthy();
+    expect(within(side).getByRole("link", { name: "Freeze" })).toBeTruthy();
     unmount();
 
     renderApp();
@@ -123,7 +127,7 @@ describe("sidebar", () => {
     expect(within(again.querySelector(".side-top") as HTMLElement).getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
     fireEvent.click(within(again).getByRole("button", { name: "Expand sidebar" }));
     expect(window.localStorage.getItem("wrackline.sidebar.collapsed")).toBe("0");
-    expect(within(again).getByText("Lock a payout")).toBeTruthy();
+    expect(within(again).getByText("Create a payout")).toBeTruthy();
   });
 
   it("survives blocked storage", async () => {
@@ -141,31 +145,31 @@ describe("sidebar", () => {
   });
 
   it("expandable groups toggle with aria-expanded and mark the current page", async () => {
-    renderApp("#/release/find");
+    renderApp("#/payouts");
     const side = await screen.findByRole("complementary", { name: "Sidebar" });
-    const release = within(side).getByRole("button", { name: /^Release/ });
+    const release = within(side).getByRole("button", { name: /^Payouts/ });
     expect(release.getAttribute("aria-expanded")).toBe("true");
-    expect(within(side).getByRole("link", { name: "Find a proof" }).getAttribute("aria-current")).toBe("page");
+    expect(within(side).getByRole("link", { name: "My payouts" }).getAttribute("aria-current")).toBe("page");
     fireEvent.click(release);
     expect(release.getAttribute("aria-expanded")).toBe("false");
-    expect(within(side).queryByRole("link", { name: "Find a proof" })).toBeNull();
-    expect(within(side).getByText("Soon")).toBeTruthy();
+    expect(within(side).queryByRole("link", { name: "My payouts" })).toBeNull();
+    expect(within(side).queryByText("Soon")).toBeNull();
   });
 });
 
 describe("command palette", () => {
   it("opens with Ctrl+K and Cmd+K, filters, moves with arrows, runs with Enter", async () => {
     renderApp();
-    await screen.findByRole("heading", { level: 1, name: /Overview/ });
+    await screen.findByRole("heading", { level: 1, name: /Home/ });
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const input = await screen.findByRole("combobox", { name: "Search pages and actions" });
     await waitFor(() => expect(document.activeElement).toBe(input));
-    fireEvent.change(input, { target: { value: "commit" } });
+    fireEvent.change(input, { target: { value: "my pay" } });
     const options = screen.getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual([expect.stringMatching(/My commitments/)]);
+    expect(options.map((o) => o.textContent)).toEqual([expect.stringMatching(/My payouts/)]);
     expect(input.getAttribute("aria-activedescendant")).toBe(options[0]!.id);
     fireEvent.keyDown(input, { key: "Enter" });
-    await waitFor(() => expect(window.location.hash).toBe("#/release/mine"));
+    await waitFor(() => expect(window.location.hash).toBe("#/payouts"));
     expect(screen.queryByRole("dialog")).toBeNull();
 
     fireEvent.keyDown(window, { key: "k", metaKey: true });
@@ -181,8 +185,8 @@ describe("command palette", () => {
   });
 
   it('opens with "/" outside text fields only, and Escape closes it and returns focus', async () => {
-    renderApp("#/release/find");
-    const field = await screen.findByLabelText("Commitment id");
+    renderApp("#/payouts");
+    const field = await screen.findByLabelText("Payout id");
     field.focus();
     fireEvent.keyDown(field, { key: "/" });
     expect(screen.queryByRole("dialog")).toBeNull();

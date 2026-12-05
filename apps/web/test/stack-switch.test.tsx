@@ -7,7 +7,9 @@ import type { Clients } from "@wrackline/sdk";
 import * as sdk from "@wrackline/sdk";
 import { useAsync } from "../src/lib/useAsync";
 import { FreezePage } from "../src/pages/Freeze";
-import { FindProofPage, LockPage } from "../src/pages/release";
+import { NewPayoutPage } from "../src/pages/payouts/NewPayout";
+import { MyPayoutsPage } from "../src/pages/payouts/MyPayouts";
+import { GateDataProvider } from "../src/lib/data";
 import { AppProvider, fakeWallet } from "./providers";
 
 vi.mock("@wrackline/sdk", async (orig) => {
@@ -157,22 +159,21 @@ describe("Release has a single stack", () => {
   beforeEach(() => vi.clearAllMocks());
   it("offers no stack selector and reads only the live watch and gate", async () => {
     m.diagnoseWatch.mockResolvedValue(diag(LIVE_EMITTER, 1) as never);
-    render(<AppProvider clients={clients()} provider={null} rules={[]}><LockPage /></AppProvider>);
-    await screen.findByText(/SettlementExecuted on Ethereum Sepolia · 0x7756/);
+    render(<AppProvider clients={clients()} provider={null} rules={[]}><NewPayoutPage /></AppProvider>);
+    await screen.findByText("When a bill is settled");
     expect(screen.queryByRole("combobox", { name: "Breaker" })).toBeNull();
     expect(m.diagnoseWatch).toHaveBeenCalledTimes(1);
     expect(m.diagnoseWatch).toHaveBeenCalledWith(expect.anything(), D.live.lasna.watch, D.live.baseSepolia.gate);
   });
 });
 
-describe("W-13: commitment lookup errors", () => {
-  it("a malformed commitment id says so, and nothing is read", async () => {
+describe("W-13: payout lookup errors", () => {
+  it("a malformed payout id says so, and nothing is read", async () => {
     m.diagnoseWatch.mockResolvedValue(diag(LIVE_EMITTER, 1) as never);
-    render(<AppProvider clients={clients()} provider={null} rules={[]}><FindProofPage /></AppProvider>);
-    fireEvent.change(screen.getByLabelText("Commitment id"), { target: { value: "0x1234" } });
-    fireEvent.click(screen.getByRole("button", { name: "Look up" }));
-    expect(await screen.findByText("commitment id: expected 0x followed by 64 hex characters")).toBeTruthy();
-    expect(screen.queryByText(/origin: pick one/)).toBeNull();
+    render(<AppProvider clients={clients()} provider={null} rules={[]}><GateDataProvider enabled={false}><MyPayoutsPage /></GateDataProvider></AppProvider>);
+    fireEvent.change(screen.getByLabelText("Payout id"), { target: { value: "0x1234" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(await screen.findByText("payout id: expected 0x followed by 64 hex characters")).toBeTruthy();
     expect(m.getCommitmentById).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 /**
- * The Lock, Find, Net and Freeze pages rendered with the SDK's read shapes, with every chain read mocked, so the pages'
+ * The Create a payout, Net and Freeze pages rendered with the SDK's read shapes, with every chain read mocked, so the pages'
  * cards are checked end to end without depending on the live chains' state. Wallet: the fake behind wagmi.
  */
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -9,7 +9,8 @@ import type { Clients } from "@wrackline/sdk";
 import * as sdk from "@wrackline/sdk";
 import { FreezePage } from "../src/pages/Freeze";
 import { NetPage } from "../src/pages/Net";
-import { LockPage } from "../src/pages/release";
+import { NewPayoutPage } from "../src/pages/payouts/NewPayout";
+import { DEMO_CREDITOR } from "../src/pages/payouts/model";
 import { AppProvider, fakeWallet } from "./providers";
 
 vi.mock("@wrackline/sdk", async (orig) => {
@@ -55,59 +56,55 @@ const watchDiag = () => ({
   gate: { releasedCount: 1n, minReclaimDelaySeconds: 600n },
 });
 
-describe("Lock a payout", () => {
-  it("shows the sponsor-bound commitment id before committing, and the saga outcome choice only for sagas", async () => {
+describe("Create a payout", () => {
+  const billId = (label: string) => sdk.commitmentIdOf(11155111n, D.live.sepolia.settlementDesk,
+    sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, creditor: DEMO_CREDITOR, token: D.live.sepolia.testUsd, label }), ME, 0n);
+  it("shows the payout id for a bill (debtor, creditor, token and name), and for a job with its outcome", async () => {
     m.diagnoseWatch.mockResolvedValue(watchDiag() as never);
-    await mount(<LockPage />);
-    const label = await screen.findByLabelText("Label");
-    expect(screen.queryByRole("combobox", { name: /Only if/ })).toBeNull();
-    fireEvent.change(label, { target: { value: "run-42" } });
-    const id = sdk.commitmentIdOf(11155111n, D.live.sepolia.settlementDesk, sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, label: "run-42" }), ME, 0n);
-    await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(id));
+    await mount(<NewPayoutPage />);
+    fireEvent.change(await screen.findByLabelText("Bill name"), { target: { value: "run-42" } });
+    await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(billId("run-42")));
+    expect(screen.queryByRole("group", { name: /Pay when the job/ })).toBeNull();
 
-    fireEvent.click(screen.getByRole("radio", { name: /A saga/ }));
-    const outcome = screen.getByRole("combobox", { name: /Only if/ });
-    expect([...(outcome as HTMLSelectElement).options].map((o) => o.text)).toEqual(["Any watched event for the key", "Only if it recovers (SagaRecovered)", "Only if it rolls back (SagaRolledBack)"]);
-    fireEvent.change(outcome, { target: { value: "recovered" } });
+    fireEvent.click(screen.getByRole("radio", { name: /When a job ends/ }));
+    fireEvent.change(screen.getByLabelText("Job name"), { target: { value: "run-42" } });
     const sagaCommitId = sdk.commitmentIdOf(84532n, D.live.baseSepolia.sagaDesk, sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: "run-42" }), ME, sdk.TOPICS.sagaRecovered);
     await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(sagaCommitId));
+    fireEvent.click(screen.getByRole("radio", { name: "ends recovered or rolled back" }));
+    const either = sdk.commitmentIdOf(84532n, D.live.baseSepolia.sagaDesk, sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: "run-42" }), ME, 0n);
+    await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(either));
   });
 
-  it("reviews approve + commit, with the reclaim time at least the gate's minimum plus the margin", async () => {
+  it("reviews approve + commit in plain words, with the take-back time at least the gate's minimum plus the margin", async () => {
     m.diagnoseWatch.mockResolvedValue(watchDiag() as never);
-    await mount(<LockPage />);
-    fireEvent.change(await screen.findByLabelText("Label"), { target: { value: "run-42" } });
-    expect(screen.getByPlaceholderText("15")).toBeTruthy(); // 600 s = 10 min, plus 5 min margin
-    fireEvent.change(screen.getByLabelText(/Reclaim after/), { target: { value: "9" } });
+    await mount(<NewPayoutPage />);
+    fireEvent.change(await screen.findByLabelText("Bill name"), { target: { value: "run-42" } });
+    expect(screen.getByPlaceholderText("60")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Take it back after/), { target: { value: "9" } });
     fireEvent.click(screen.getByRole("button", { name: /Review: lock the payout/ }));
-    expect(await screen.findByText(/reclaim time: at least 10 min/)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(/Reclaim after/), { target: { value: "" } });
+    expect(await screen.findByText(/take back after: at least 15 minutes/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Take it back after/), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: /Review: lock the payout/ }));
     const steps = await screen.findByRole("list", { name: /Steps to lock the payout/ });
-    expect(within(steps).getAllByRole("listitem").filter((li) => li.classList.contains("step"))).toHaveLength(2);
-    // Plain sentences for people; the SDK's developer description is in Developer details.
+    // The mocked wallet holds no tUSD, so the first step mints what is missing (free test tokens).
+    expect(within(steps).getAllByRole("listitem").filter((li) => li.classList.contains("step"))).toHaveLength(3);
+    expect(within(steps).getByText(/^Mint 1\.00 tUSD to \(you\)\. Free testnet tokens with no value\.$/)).toBeTruthy();
     expect(within(steps).getByText(/Allow the Wrackline gate to take 1\.00 tUSD from your wallet/)).toBeTruthy();
-    // The sponsor's own address is a short, copyable chip inside the sentence ("for 0x1d77…1239 (you)").
-    const lock = within(steps).getByText(/^Lock 1\.00 tUSD for \(you\)\. Pays out when obligation 'run-42' is settled on Ethereum Sepolia\. You can take it back after .+ if nothing happens\.$/);
-    expect(within(lock).getByRole("button", { name: `Copy address ${ME}` })).toBeTruthy();
+    expect(within(steps).getByText(/^Lock 1\.00 tUSD for \(you\)\. Pays out when obligation 'run-42' is settled on Ethereum Sepolia\. You can take it back after .+ if nothing happens\.$/)).toBeTruthy();
     expect(within(steps).queryByText(/COMMIT BEFORE THE EVENT|base units|Approve the gate/)).toBeNull();
-    expect(screen.getByText(/COMMIT BEFORE THE EVENT/).closest("details")).toBeTruthy();
-    // The developer drawer has the same action as an SDK snippet.
-    fireEvent.click(screen.getAllByText("Developer details").at(-1)!);
-    expect(screen.getByText(/Copy & run: the same action with the SDK/)).toBeTruthy();
+    expect(document.querySelector(".plain-sum")!.textContent).toMatch(/^Lock 1\.00 tUSD for you, paid when bill 'run-42' is settled\. You can take it back after 60 minutes if nothing happens\.$/);
   });
 
-  it("signed out, the id waits for an address and the review asks to sign in", async () => {
+  it("signed out, it asks for a wallet instead of a review", async () => {
     m.diagnoseWatch.mockResolvedValue(watchDiag() as never);
-    await mount(<LockPage />, null);
-    fireEvent.change(await screen.findByLabelText("Label"), { target: { value: "x" } });
-    expect(screen.getByText(/Connect a wallet to see your commitment id: it includes your address\./)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Review: lock the payout/ }));
-    expect(await screen.findByText(/Connect a wallet first: the commitment id is bound to the account that commits\./)).toBeTruthy();
+    await mount(<NewPayoutPage />, null);
+    expect(await screen.findByText(/Connect a wallet first: the payout is locked from your account\./)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Connect a wallet to lock" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Review: lock the payout/ })).toBeNull();
   });
 });
 
-describe("Net page (read-only, Soon)", () => {
+describe("Net page", () => {
   const ledger = {
     ledger: D.clearing.baseSepolia.ledger, token: D.live.baseSepolia.testUsd, clearer: ME, vault: D.clearing.baseSepolia.vault, vaultBound: true,
     maxObligationsPerEpoch: 16n, maxParticipants: 8n, minAmount: 1_000_000n, currentEpoch: 3n, currentEpochCount: 2n, currentEpochParticipants: 3n, openClosableAt: 1_800_000_000n,
@@ -120,16 +117,16 @@ describe("Net page (read-only, Soon)", () => {
       engine: { engine: D.clearing.lasna.engine, originChainId: 84532n, ledger: ledger.ledger, destinationChainId: 84532n, vault: ledger.vault, seen: 9n, epochsCleared: 2n, epochsFailed: 1n, maxParticipants: 8n, health },
     } as never);
   }
-  it("shows the ledger's limits and failed epochs, says Soon, and offers no write", async () => {
+  it("shows the ledger's limits and failed epochs, and offers to add a debt", async () => {
     setup();
     await mount(<NetPage />);
     const card = (await screen.findByText("Ledger (Base Sepolia)")).closest("section")!;
     expect(within(card).getByText("3 of max 8")).toBeTruthy();
-    expect(within(card).getByText(/^1 tUSDC$/)).toBeTruthy();
+    expect(within(card).getByText(/^1 tUSD/)).toBeTruthy();
     expect(screen.getByText("2 / 1")).toBeTruthy();
-    expect(screen.getByText("Soon")).toBeTruthy();
     expect(screen.getByText(/Epoch 1 is closed but has not settled/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Review:/ })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Add a debt you owe" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Check what it takes" })).toBeTruthy();
   });
   it("an unbound vault says registration is impossible", async () => {
     setup({ bound: false });

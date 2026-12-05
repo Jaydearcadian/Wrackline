@@ -38,17 +38,18 @@ export const MAX_GATE_TOP_UP = parseEther("1");
 
 /**
  * A key is the origin event's topic1. Accept it raw, or derive it from a label and the party that will settle or end it,
- * exactly as the desk does: `SettlementDesk.obligationIdOf(debtor, label)` for a settlement (kind 1),
+ * exactly as the desk does: `SettlementDesk.obligationIdOf(debtor, creditor, TestUSD, label)` for a settlement (kind 1),
  * `SagaDesk.sagaIdOf(agent, label)` for a saga (kinds 2 and 3). Only that party can ever produce the event.
  */
-export function keyFor(origin: Pick<WatchOriginInfo, "kind" | "emitter" | "chainId">, input: string, party?: Address): Hex {
+export function keyFor(origin: Pick<WatchOriginInfo, "kind" | "emitter" | "chainId">, input: string, party?: Address, creditor?: Address): Hex {
   const t = input.trim();
   if (!t) throw new InputError("key: enter a label or a bytes32 key");
   if (isHex(t)) return parseBytes32(t, "key");
   if (!party) throw new InputError("who settles it: a label needs the debtor or agent's address");
   if (new TextEncoder().encode(t).length > 31) throw new InputError("label: at most 31 bytes");
   const p = { desk: origin.emitter, label: t, chainId: Number(origin.chainId) };
-  return origin.kind === 1 ? obligationIdOf({ ...p, debtor: party }) : sagaIdOf({ ...p, agent: party });
+  if (origin.kind === 1 && !creditor) throw new InputError("creditor: a bill's id names who the debtor pays");
+  return origin.kind === 1 ? obligationIdOf({ ...p, debtor: party, creditor: creditor!, token: DEPLOYMENTS.live.sepolia.testUsd }) : sagaIdOf({ ...p, agent: party });
 }
 
 /** The commitment ids this browser committed, so they are listed even before (or without) the log walk. */

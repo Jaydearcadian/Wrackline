@@ -7,7 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keccak256, toHex, type Address, type Hex } from "viem";
 import * as sdk from "@wrackline/sdk";
 import type { Clients, Commitment, WatchOriginInfo } from "@wrackline/sdk";
-import { lockParams, minReclaimMinutes, originFor } from "../src/pages/release/Lock";
+import { commitParams, DEMO_CREDITOR, newDraft, payoutSentence, resolveDraft } from "../src/pages/payouts/model";
+import { minMinutesFor } from "../src/pages/payouts/NewPayout";
 import { CommitmentCard } from "../src/pages/release/CommitmentCard";
 import { flowOf, stepperOf } from "../src/pages/release";
 import { AppProvider, fakeWallet } from "./providers";
@@ -59,31 +60,29 @@ describe("flowOf: the release state machine", () => {
   });
 });
 
-describe("lockParams: what the Lock form commits", () => {
-  const origins: WatchOriginInfo[] = [
-    { chainId: 11155111n, emitter: D.live.sepolia.settlementDesk, kind: 1, topic0: sdk.TOPICS.settlementExecuted, minOriginAmount: 0n },
-    { chainId: 84532n, emitter: D.live.baseSepolia.sagaDesk, kind: 2, topic0: sdk.TOPICS.sagaRecovered, minOriginAmount: 0n },
-  ];
-  const form = { source: "saga" as const, keyMode: "label" as const, key: "run-7", party: "", toMe: true, beneficiary: "", amount: "1.5", outcome: "recovered" as const, minutes: "" };
-  const ctx = { origins, account: ME, minDelay: 600n, decimals: 6, nowSeconds: 1_800_000_000 };
-  it("derives the key the way the desk does, binds the sponsor, defaults the beneficiary to me", () => {
-    const p = lockParams(form, ctx);
-    expect(p).toMatchObject({ originChainId: 84532n, originContract: D.live.baseSepolia.sagaDesk, key: sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: "run-7" }), sponsor: ME, beneficiary: ME, token: D.live.baseSepolia.testUsd, amount: 1_500_000n, requiredTopic0: sdk.TOPICS.sagaRecovered });
+describe("the payout model: what Create a payout commits", () => {
+  const base = { ...newDraft("job"), label: "run-7", amount: "1.5", outcome: "recovered" as const };
+  it("derives the ids the way the desks do, binds the sponsor, defaults the recipient to me", () => {
+    const r = resolveDraft(base, ME);
+    const p = commitParams(r, ME, 15, 1_800_000_000);
+    expect(p).toMatchObject({ originChainId: 84532, originContract: D.live.baseSepolia.sagaDesk, key: sdk.sagaIdOf({ desk: D.live.baseSepolia.sagaDesk, agent: ME, label: "run-7" }), sponsor: ME, beneficiary: ME, token: D.live.baseSepolia.testUsd, amount: 1_500_000n, requiredTopic0: sdk.TOPICS.sagaRecovered });
     expect(p.reclaimAfter).toBe(BigInt(1_800_000_000 + 15 * 60));
-    expect(lockParams({ ...form, source: "settlement" }, ctx)).toMatchObject({ key: sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, label: "run-7" }), requiredTopic0: sdk.ANY_OUTCOME });
+    const bill = resolveDraft({ ...base, trigger: "bill", billAmount: "2.50" }, ME);
+    expect(bill.key).toBe(sdk.obligationIdOf({ desk: D.live.sepolia.settlementDesk, debtor: ME, creditor: DEMO_CREDITOR, token: D.live.sepolia.testUsd, label: "run-7" }));
+    expect(commitParams(bill, ME, 15, 0)).toMatchObject({ requiredTopic0: sdk.ANY_OUTCOME, minOriginAmount: 2_500_000n });
+    expect(payoutSentence(bill)).toBe("when bill 'run-7' is settled");
+    expect(payoutSentence(r)).toBe("when job 'run-7' is recovered");
   });
-  it("refuses what the gate would revert, before review", () => {
-    expect(() => lockParams(form, { ...ctx, account: undefined })).toThrow(/bound to the account that commits/);
-    expect(() => lockParams({ ...form, minutes: "9" }, ctx)).toThrow(/at least 10 min/);
-    expect(() => lockParams({ ...form, keyMode: "raw", key: "run-7" }, ctx)).toThrow(/paste 0x/);
-    expect(() => lockParams({ ...form, toMe: false, beneficiary: "0x123" }, ctx)).toThrow(/beneficiary/);
-    expect(() => lockParams({ ...form, amount: "1e6" }, ctx)).toThrow(/positive decimal/);
+  it("refuses what the desks or the gate would refuse, before review", () => {
+    expect(() => resolveDraft(base, undefined)).toThrow(/Connect a wallet first/);
+    expect(() => resolveDraft({ ...base, label: "x".repeat(32) }, ME)).toThrow(/at most 31/);
+    expect(() => resolveDraft({ ...base, beneficiary: "0x123" }, ME)).toThrow(/recipient/);
+    expect(() => resolveDraft({ ...base, amount: "0" }, ME)).toThrow(/more than zero/);
+    expect(() => resolveDraft({ ...base, trigger: "bill", creditor: ME }, ME)).toThrow(/can't pay themselves/);
   });
-  it("the reclaim minimum is the gate's delay plus five minutes, and origins map by kind", () => {
-    expect(minReclaimMinutes(600n)).toBe(15);
-    expect(minReclaimMinutes(3601n)).toBe(66);
-    expect(originFor(origins, "settlement")?.kind).toBe(1);
-    expect(originFor(origins, "saga")?.kind).toBe(2);
+  it("the take-back minimum is the gate's delay plus five minutes", () => {
+    expect(minMinutesFor(600n)).toBe(15);
+    expect(minMinutesFor(3601n)).toBe(66);
   });
 });
 

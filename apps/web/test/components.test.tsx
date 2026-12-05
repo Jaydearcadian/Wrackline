@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Clients, MonitorReport, PreparedTx } from "@wrackline/sdk";
 import * as sdk from "@wrackline/sdk";
@@ -6,6 +6,7 @@ import { TxRunner } from "../src/components/TxRunner";
 import { InputError } from "../src/lib/format";
 import { resetBaseline } from "../src/lib/baseline";
 import { OverviewPage } from "../src/pages/Overview";
+import { HelpPage } from "../src/pages/Help";
 import { AppProvider, fakeWallet } from "./providers";
 
 vi.mock("@wrackline/sdk", async (orig) => {
@@ -176,13 +177,17 @@ describe("Overview dashboard", () => {
     expect(link.href).toBe(`https://lasna.reactscan.net/address/${engine}`);
   });
 
-  it("lists all nine limits and says who holds the keys", async () => {
+  it("Home has no About card; Help lists all nine limits and says who holds the keys", async () => {
     m.monitorAll.mockResolvedValue(report("ok", []));
     m.diagnoseWatch.mockResolvedValue(watchDiag(1n) as never);
     renderOverview();
-    const about = screen.getByRole("region", { name: "About this app" });
-    expect(within(about).getAllByRole("listitem").length).toBeGreaterThanOrEqual(sdk.LIMITS.length + 4);
-    expect(within(about).getByText(/Wrackline holds no keys and signs nothing on a server/)).toBeTruthy();
-    expect(within(about).getByText(/your key is a passkey on your device/)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "About this app" })).toBeNull();
+    cleanup();
+    render(<AppProvider clients={{} as Clients} provider={null} rules={[]}><HelpPage /></AppProvider>);
+    const keys = screen.getByRole("heading", { name: "Who holds the keys" }).closest("section")!;
+    expect(within(keys).getByText(/No server holds a key or signs anything/)).toBeTruthy();
+    expect(within(keys).getByText(/your key is a passkey on your device/)).toBeTruthy();
+    const limits = screen.getByRole("heading", { name: "What it does not guarantee" }).closest("section")!;
+    expect(within(limits).getAllByRole("listitem").length).toBe(sdk.LIMITS.length);
   });
 });

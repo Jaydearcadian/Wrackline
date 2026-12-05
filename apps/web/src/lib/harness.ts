@@ -1,5 +1,5 @@
 import { decodeFunctionData, encodeFunctionData, parseAbi, type Address } from "viem";
-import { CHAINS, DEPLOYMENTS, abis, compileRules, defaultRelayRules, type CompiledRule, type PreparedTx, type RelayRule } from "@wrackline/sdk";
+import { CHAINS, DEPLOYMENTS, TEST_USD_MAX_MINT, abis, compileRules, defaultRelayRules, prepareMintTestUsd, type CompiledRule, type PreparedTx, type RelayRule } from "@wrackline/sdk";
 import { InputError } from "./format";
 
 /**
@@ -25,7 +25,6 @@ export const metricEmitterAbi = parseAbi([
 
 /** The web-only functions added to an SDK relay rule, by (chain, address). */
 const WEB_ONLY: { chain: string; address: () => string; functions: string[]; label?: string; abi?: unknown }[] = [
-  { chain: "baseSepolia", address: () => DEPLOYMENTS.live.baseSepolia.testUsd, functions: ["mint"], label: "TestUSD (approve; open test mint)", abi: abis.testUsdAbi },
   { chain: "sepolia", address: () => DEPLOYMENTS.breaker.sepolia.controller, functions: ["transferOwnership"] },
   { chain: "baseSepolia", address: () => DEPLOYMENTS.breaker.baseSepolia.receiver, functions: ["setGuardian"] },
   { chain: "baseSepolia", address: () => DEPLOYMENTS.detection.baseSepolia.receiver, functions: ["setGuardian"] },
@@ -43,8 +42,8 @@ export function webRules(): RelayRule[] {
 let compiled: CompiledRule[] | undefined;
 export const WEB_RULES = (): CompiledRule[] => (compiled ??= compileRules(webRules()));
 
-/** Largest test-USDC mint the app builds or sends in one step: 1,000,000 tokens at 6 decimals. */
-export const MAX_HARNESS_MINT = 1_000_000n * 10n ** 6n;
+/** Largest tUSD mint the app builds or sends in one step: TestUSD's own per-call cap, 10,000 tUSD. */
+export const MAX_HARNESS_MINT = TEST_USD_MAX_MINT;
 
 /**
  * Argument checks the web app adds on top of the (chain, contract, function) allowlist for the demo harness writes.
@@ -56,8 +55,8 @@ export const MAX_HARNESS_MINT = 1_000_000n * 10n ** 6n;
  * bundle. The boundary is the wallet prompt. Returns the reasons a step is refused; empty means allowed.
  */
 export function harnessPolicyReasons(tx: Pick<PreparedTx, "chain" | "to" | "data">, from: Address): string[] {
-  const token = DEPLOYMENTS.live.baseSepolia.testUsd.toLowerCase();
-  if (tx.chain !== "baseSepolia" || tx.to.toLowerCase() !== token) return [];
+  const token = (tx.chain === "baseSepolia" ? DEPLOYMENTS.live.baseSepolia.testUsd : tx.chain === "sepolia" ? DEPLOYMENTS.live.sepolia.testUsd : "").toLowerCase();
+  if (!token || tx.to.toLowerCase() !== token) return [];
   let dec;
   try {
     dec = decodeFunctionData({ abi: abis.testUsdAbi, data: tx.data });
@@ -68,18 +67,14 @@ export function harnessPolicyReasons(tx: Pick<PreparedTx, "chain" | "to" | "data
   const [to, amount] = dec.args as readonly [Address, bigint];
   const out: string[] = [];
   if (to.toLowerCase() !== from.toLowerCase()) out.push(`the demo mint goes only to the connected account (${from}), not ${to}`);
-  if (amount > MAX_HARNESS_MINT) out.push(`the demo mint is capped at ${MAX_HARNESS_MINT} base units (1,000,000 tokens)`);
+  if (amount > MAX_HARNESS_MINT) out.push(`the demo mint is capped at ${MAX_HARNESS_MINT} base units (10,000 tUSD)`);
   return out;
 }
 
-export function prepareMintTestUsdc(to: Address, amount: bigint): PreparedTx {
-  if (amount > MAX_HARNESS_MINT) throw new InputError("amount: at most 1,000,000 tUSD per mint");
-  return {
-    chain: "baseSepolia", chainId: CHAINS.baseSepolia.chain.id, to: DEPLOYMENTS.live.baseSepolia.testUsd, value: 0n,
-    data: encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [to, amount] }),
-    description: `DEMO HARNESS. Mint ${amount} units of TestUSD (open mint) to ${to}. Worthless testnet tokens.`,
-    requires: ["None: the test token lets anyone mint."],
-  };
+export function prepareMintTestUsdc(to: Address, amount: bigint, chain: "baseSepolia" | "sepolia" = "baseSepolia"): PreparedTx {
+  if (amount > MAX_HARNESS_MINT) throw new InputError("amount: at most 10,000 tUSD per mint");
+  if (amount <= 0n) throw new InputError("amount: more than 0");
+  return prepareMintTestUsd({ chain, token: DEPLOYMENTS.live[chain].testUsd, to, amount });
 }
 
 export function prepareEmitMetric(account: Address, amount: bigint): PreparedTx {

@@ -1,4 +1,4 @@
-import { decodeFunctionData, erc20Abi, formatUnits, parseAbi, type Abi, type Address, type Hex } from "viem";
+import { decodeFunctionData, erc20Abi, formatUnits, hexToString, parseAbi, type Abi, type Address, type Hex } from "viem";
 import { abis, CHAIN_BY_ID, CHAINS, DEPLOYMENTS, TOPICS, type ChainKey, type PreparedTx } from "@wrackline/sdk";
 import { CHAIN_LABEL, chainLabelOf } from "./format";
 import { metricEmitterAbi } from "./harness";
@@ -46,6 +46,7 @@ const D = DEPLOYMENTS;
 /** Tokens the app uses. TestUSD (open mint, 6 decimals) is the release payout token. */
 const KNOWN_TOKENS: Record<string, TokenMeta> = {
   [lc(D.live.baseSepolia.testUsd)]: { name: "tUSD", decimals: 6 },
+  [lc(D.live.sepolia.testUsd)]: { name: "tUSD", decimals: 6 },
 };
 
 /** Contracts by address, with a plain name and the ABI to read their calldata. */
@@ -53,6 +54,14 @@ const depositToAbi = parseAbi(["function depositTo(address)"]);
 const CONTRACTS: Record<string, { name: string; abi: Abi }> = Object.fromEntries(([
   [D.live.baseSepolia.gate, "the Wrackline gate", abis.wracklineGateAbi],
   [D.live.baseSepolia.testUsd, "the TestUSD token", abis.testUsdAbi],
+  [D.live.sepolia.testUsd, "the TestUSD token on Ethereum Sepolia", abis.testUsdAbi],
+  [D.live.sepolia.settlementDesk, "the SettlementDesk", abis.settlementDeskAbi],
+  [D.live.baseSepolia.sagaDesk, "the SagaDesk", abis.sagaDeskAbi],
+  [D.playground?.sepolia.tripper, "the playground breaker", abis.playgroundTripperAbi],
+  [D.playground?.baseSepolia.guardian, "the playground breaker's unfreeze", abis.playgroundGuardianAbi],
+  [D.playground?.baseSepolia.vault, "the playground vault", abis.freezableVaultAbi],
+  [D.playground?.baseSepolia.receiver, "the playground receiver", abis.breakerReceiverAbi],
+  [D.playground?.lasna.watch, "the playground watch", abis.breakerWatchAbi],
   [D.live.lasna.watch, "the release watch", abis.wracklineWatchAbi],
   [D.infrastructure.system, "Reactive's system contract", depositToAbi],
   [D.infrastructure.callbackProxy.baseSepolia, "the Base Sepolia callback proxy", depositToAbi],
@@ -71,7 +80,8 @@ const CONTRACTS: Record<string, { name: string; abi: Abi }> = Object.fromEntries
 
 /** Every ABI, for calldata sent to an address this module does not know (another stack). */
 const ALL_ABIS: Abi[] = [erc20Abi as Abi, abis.wracklineGateAbi, abis.testUsdAbi, depositToAbi, abis.guardianControllerAbi, abis.breakerReceiverAbi, abis.freezableVaultAbi,
-  abis.breakerWatchAbi, abis.detectionWatchAbi, metricEmitterAbi, abis.obligationLedgerAbi, abis.settlementVaultAbi] as Abi[];
+  abis.breakerWatchAbi, abis.detectionWatchAbi, metricEmitterAbi, abis.obligationLedgerAbi, abis.settlementVaultAbi, abis.settlementDeskAbi, abis.sagaDeskAbi,
+  abis.playgroundTripperAbi, abis.playgroundGuardianAbi] as Abi[];
 
 function decode(tx: Pick<PreparedTx, "to" | "data">): { fn: string; args: readonly unknown[] } | undefined {
   const known = CONTRACTS[lc(tx.to)];
@@ -182,6 +192,29 @@ function describe(tx: PreparedTx, ctx: PlainCtx): PlainStep {
       ? { text: [`Add ${native(tx)} to the gas balance of ${what} `, { addr: target, chain: "lasna" }, " on Reactive Lasna. It pays off any debt first. Events missed while it was short are not replayed."] }
       : { text: [`Add ${native(tx)} to the callback gas of ${what} `, { addr: target, chain: c }, ` on ${CHAIN_LABEL[c]}. It pays off any debt first.`] };
   }
+  if (t("settle")) {
+    const [label, creditor, token, amount] = a as [Hex, Address, Address, bigint];
+    return { text: [`Settle bill '${labelText(label)}': pay ${amountOf(amount, token, ctx)} to `, ...who(creditor, c, ctx), ` on Ethereum Sepolia. Any payout locked on this bill is then released.`] };
+  }
+  if (t("open")) {
+    const [label, token, amount, timeout] = a as [Hex, Address, bigint, bigint];
+    return { text: [`Start job '${labelText(label)}': put ${amountOf(amount, token, ctx)} in escrow on Base Sepolia for at most ${Math.round(Number(timeout) / 60)} minutes. You are its agent: you decide how it ends.`] };
+  }
+  if (t("recover") || t("rollBack")) {
+    const how = t("recover") ? "recovered" : "rolled back";
+    return { text: [`End this job as ${how}. Its escrow goes back to you, and payouts locked on "${how}" (or on either outcome) can be released.`] };
+  }
+  if (t("complete")) {
+    const [, rcpt] = a as [Hex, Address];
+    return { text: ["End this job as completed: its escrow goes to ", ...who(rcpt, c, ctx), ". This releases no payout: Wrackline watches only recovered and rolled back."] };
+  }
+  if (t("trip") && d?.args.length === 1) {
+    const [reason] = a as [string];
+    return { text: [`Freeze the playground vault on Base Sepolia, with the reason "${String(reason).slice(0, 120)}". Anyone can unfreeze it again after a 10-minute timelock.`] };
+  }
+  if (t("requestUnfreeze") && d?.args.length === 0) return { text: ["Start the 10-minute timer to unfreeze the playground vault. Nothing unfreezes yet."] };
+  if (t("executeUnfreeze") && d?.args.length === 0) return { text: ["Unfreeze the playground vault now that the timer has run."] };
+  if (t("requestClearing")) return { text: ["Close this clearing round. Reactive Network nets every registered debt, and only the difference moves."] };
   if (t("trip")) {
     const [, reason] = a as [Hex, string];
     return { text: [`Freeze the chosen scope on every guarded chain, with the reason "${String(reason).slice(0, 120)}". There is no remote undo: each chain's guardian unfreezes locally after a timelock.`] };
@@ -220,6 +253,14 @@ function describe(tx: PreparedTx, ctx: PlainCtx): PlainStep {
   return {
     text: [d ? `Call ${d.fn} on ${place ?? "the contract "}` : `Send a transaction to ${place ?? "the contract "}`, ...(place ? [] : [{ addr: to, chain: c } as Seg]), "."],
   };
+}
+
+/** A bytes32 label as text ("rent-12"), or a short hex if it is not printable. */
+function labelText(label: Hex): string {
+  try {
+    const t = hexToString(label, { size: 32 }).replace(/\0+$/, "");
+    return /^[\x20-\x7e]{1,31}$/.test(t) ? t : `${label.slice(0, 10)}…`;
+  } catch { return `${label.slice(0, 10)}…`; }
 }
 
 /** The plain sentence as text, for tests, titles and screen-reader labels. */

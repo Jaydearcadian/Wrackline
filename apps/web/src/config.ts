@@ -67,7 +67,7 @@ export const MONITOR_INTERVAL_MS = 30_000;
 
 /** What changed recently, for the sidebar card. Plain facts, newest first. */
 export const WHATS_NEW = [
-  "Every contract was redeployed after the internal audit (2026-12-04).",
-  "No wallet yet? Create one with a passkey (Coinbase Smart Wallet).",
-  "The docs site is up: guides, reference and the recorded runs.",
+  "Create a payout and play both sides: settle the bill or end the job yourself.",
+  "Anyone can trip the playground breaker and unfreeze it again.",
+  "Free tUSD on both chains, one click each, from Home.",
 ] as const;

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { DEPLOYMENTS, diagnoseWatch, LIMITS, type ComponentReport, type ComponentStatus, type MonitorReport } from "@wrackline/sdk";
+import { DEPLOYMENTS, diagnoseWatch, getTestUsdBalance, type ComponentReport, type ComponentStatus, type MonitorReport } from "@wrackline/sdk";
 import { ExtMark, Icon, Pip, StatusPill, type PipPose } from "../components/art";
 import { OverTimeChart } from "../components/Chart";
 import { Addr, Badge, Findings, ReadState } from "../components/ui";
@@ -11,7 +11,9 @@ import { chainOfRole, fmtAmount } from "../lib/format";
 import { hourlySeries, stateCounts, type CommitmentState } from "../lib/gateLog";
 import { monitorWithRetry, retryOnce } from "../lib/monitor";
 import { useAsync } from "../lib/useAsync";
-import { href } from "../routes";
+import { href, type RoutePath } from "../routes";
+import { TxRunner } from "../components/TxRunner";
+import { prepareMintTestUsdc } from "../lib/harness";
 import { PageHead, Progress } from "./common";
 
 export { MONITOR_INTERVAL_MS };
@@ -57,13 +59,20 @@ export function OverviewPage() {
 
   return (
     <div>
-      <PageHead kicker="Overview" title="When it happens there, it happens here.">
-        <ReadState loading={mon.loading} error={mon.error} updatedAt={mon.updatedAt} onRefresh={() => { mon.refresh(); watch.refresh(); }} />
-      </PageHead>
+      <PageHead kicker="Home" title="When it happens there, it happens here."
+        lede="Wrackline makes one chain react to another, with no bot to run. Pay someone when a bill is settled or a job ends, freeze vaults across chains in seconds, and net debts so only the difference moves. Everything here is on testnets, with free test money." />
 
       <div className="grid-top">
-        <GetStarted />
-        <div className="metrics-grid">
+        <Setup />
+        <UseCards />
+      </div>
+
+      <div className="section-head">
+        <h2 className="h2">Live network</h2>
+        <ReadState loading={mon.loading} error={mon.error} updatedAt={mon.updatedAt} onRefresh={() => { mon.refresh(); watch.refresh(); }} />
+      </div>
+      <div className="grid-top">
+        <div className="metrics-grid wide">
           <Metric label="Payouts released" value={released?.toString()} sub="by the live gate since the redeploy" unverified={!!report && !ok(live)}
             delta={deltaOf("released", released, monAt)} loading={!report && mon.loading} />
           <Metric label="REACT fuel left" value={fuel === undefined ? undefined : fmtAmount(fuel, 18, 4)} unit="REACT"
@@ -84,7 +93,6 @@ export function OverviewPage() {
         <CommitmentStates />
       </div>
 
-      <About />
     </div>
   );
 }
@@ -109,38 +117,65 @@ function Metric(props: { label: string; value?: string; unit?: string; sub: stri
 }
 
 /** "Get started": three steps that tick from real state (signed in, a Base Sepolia balance, a commitment). */
-function GetStarted() {
+const USES: { title: string; text: string; go: string; to: RoutePath; icon: "release" | "freeze" | "net" }[] = [
+  { title: "Payouts", text: "Lock tUSD that pays someone when a bill is settled on Ethereum Sepolia, or when a job ends on Base Sepolia. You can play both sides.", go: "Create a payout", to: "payouts/new", icon: "release" },
+  { title: "Freeze", text: "Trip a circuit breaker on Sepolia and watch a vault on Base Sepolia stop withdrawals within seconds. Anyone can try the playground breaker.", go: "Try a freeze", to: "freeze", icon: "freeze" },
+  { title: "Net", text: "Register a debt with its collateral. When the round closes, Reactive Network nets every debt and only the difference moves.", go: "Add a debt", to: "net", icon: "net" },
+];
+
+function UseCards() {
+  return (
+    <section className="uses" aria-label="What you can do">
+      {USES.map((u) => (
+        <a key={u.to} className="card use-card" href={href(u.to)}>
+          <span className="use-ic" aria-hidden="true"><Icon name={u.icon} /></span>
+          <h2>{u.title}</h2>
+          <p>{u.text}</p>
+          <span className="use-go">{u.go}</span>
+        </a>
+      ))}
+    </section>
+  );
+}
+
+/**
+ * The setup checklist. It ticks itself from chain reads: a wallet, a little test ETH on both chains, and tUSD on both
+ * chains (one click each, from TestUSD's open mint). Nothing here is required to look around.
+ */
+function Setup() {
   const { clients, account, connect } = useApp();
-  const gate = useGateData();
-  const bal = useAsync(() => (account ? clients.baseSepolia.getBalance({ address: account }) : Promise.resolve(undefined)), [clients, account], { intervalMs: 60_000 });
-  const hasCommit = !!account && gate.mine(account).some((c) => c.sponsor.toLowerCase() === account.toLowerCase());
+  const r = useAsync(async () => {
+    if (!account) return undefined;
+    const [ethS, ethB, usdS, usdB] = await Promise.all([
+      clients.sepolia.getBalance({ address: account }).catch(() => undefined),
+      clients.baseSepolia.getBalance({ address: account }).catch(() => undefined),
+      getTestUsdBalance(clients, "sepolia", DEPLOYMENTS.live.sepolia.testUsd, account).catch(() => undefined),
+      getTestUsdBalance(clients, "baseSepolia", DEPLOYMENTS.live.baseSepolia.testUsd, account).catch(() => undefined),
+    ]);
+    return { ethS, ethB, usdS, usdB };
+  }, [clients, account], { intervalMs: 30_000 });
+  const b = r.data;
+  const eth = (v: bigint | undefined, chain: "sepolia" | "baseSepolia") => v === undefined ? (account ? "Reading…" : "Gas for your transactions, free from a faucet.")
+    : v > 0n ? `You have ${fmtAmount(v, 18, 5)} ETH.`
+      : chain === "baseSepolia" ? <>Empty. <a href={FAUCETS.baseSepolia.url} target="_blank" rel="noreferrer">Base Sepolia faucets <ExtMark /></a></> : "Empty. Get Sepolia ETH from any public Sepolia faucet.";
+  const usd = (v: bigint | undefined, chain: "sepolia" | "baseSepolia") => !account ? "A free test dollar, minted by you." : v === undefined ? "Reading…" : (
+    <>You have {fmtAmount(v, 6)} tUSD.{" "}
+      {v < 10_000_000n && <TxRunner label={`get 100 tUSD on ${chain === "sepolia" ? "Ethereum Sepolia" : "Base Sepolia"}`} build={() => [prepareMintTestUsdc(account, 100_000_000n, chain)]} onDone={r.refresh} />}
+    </>
+  );
   const steps: { done: boolean; title: string; body: ReactNode }[] = [
-    {
-      done: !!account,
-      title: "Connect a wallet",
-      body: account ? "Wallet connected."
-        : <>No wallet yet? Create one with a passkey, or use a browser wallet. <button className="link" onClick={connect}>Connect wallet</button></>,
-    },
-    {
-      done: !!bal.data && bal.data > 0n,
-      title: "Get test ETH (Base Sepolia)",
-      body: !account ? "Gas for your transactions, free from a faucet."
-        : bal.data === undefined ? (bal.error ? "Couldn't read your balance." : "Reading your balance…")
-        : bal.data > 0n ? `You have ${fmtAmount(bal.data, 18, 6)} ETH on Base Sepolia.`
-        : <>Your wallet is empty. <a href={FAUCETS.baseSepolia.url} target="_blank" rel="noreferrer">Base Sepolia faucets <ExtMark /></a></>,
-    },
-    {
-      done: hasCommit,
-      title: "Lock a payout",
-      body: hasCommit ? "You have a commitment on the gate." : <>Commit tUSD against an event on another chain. <a href={href("release/lock")}>Lock a payout</a></>,
-    },
+    { done: !!account, title: "Connect a wallet", body: account ? "Connected." : <>Create one with a passkey, or use a browser wallet such as MetaMask or Rabby. <button className="link" onClick={connect}>Connect wallet</button></> },
+    { done: !!b?.ethB && b.ethB > 0n, title: "Test ETH on Base Sepolia", body: eth(b?.ethB, "baseSepolia") },
+    { done: !!b?.ethS && b.ethS > 0n, title: "Test ETH on Ethereum Sepolia", body: <>{eth(b?.ethS, "sepolia")} <span className="muted">Only for settling bills and tripping the playground breaker.</span></> },
+    { done: !!b?.usdB && b.usdB >= 10_000_000n, title: "tUSD on Base Sepolia", body: usd(b?.usdB, "baseSepolia") },
+    { done: !!b?.usdS && b.usdS >= 10_000_000n, title: "tUSD on Ethereum Sepolia", body: usd(b?.usdS, "sepolia") },
   ];
   const doneCount = steps.filter((s) => s.done).length;
   return (
     <section className="card get-started" aria-labelledby="gs-h">
       <header className="card-head">
-        <h2 id="gs-h">Get started</h2>
-        <span className="chip">{doneCount} of 3 done</span>
+        <h2 id="gs-h">Get set up</h2>
+        <span className="chip">{doneCount} of {steps.length} done</span>
       </header>
       <ol className="gs-steps">
         {steps.map((s, i) => (
@@ -148,7 +183,7 @@ function GetStarted() {
             <span className="gs-check" aria-hidden="true">{s.done ? <Icon name="check" size={16} /> : i + 1}</span>
             <div>
               <h3>{s.title} <span className="sr-only">{s.done ? "(done)" : "(to do)"}</span></h3>
-              <p>{s.body}</p>
+              <div className="gs-body">{s.body}</div>
             </div>
           </li>
         ))}
@@ -291,25 +326,3 @@ function CommitmentStates() {
   );
 }
 
-function About() {
-  return (
-    <section className="card wide about" aria-labelledby="about-h">
-      <header className="card-head"><h2 id="about-h">About this app</h2></header>
-      <div className="about-grid">
-        <div>
-          <h3>Who holds the keys</h3>
-          <ul className="plain">
-            <li>Wrackline holds no keys and signs nothing on a server. This is a static page: it reads public RPCs and asks your wallet to sign.</li>
-            <li>With Coinbase Smart Wallet, your key is a passkey on your device and Coinbase's popup shows every transaction.</li>
-            <li>With a browser wallet nothing changes: your extension holds the key and shows every transaction.</li>
-            <li>Every write is simulated in your browser first, and you review it before your wallet sees it.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>What this does not guarantee</h3>
-          <ol className="limits">{LIMITS.map((l) => <li key={l.id}>{l.text}</li>)}</ol>
-        </div>
-      </div>
-    </section>
-  );
-}
