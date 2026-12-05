@@ -23,9 +23,8 @@ and *freezes*. Testnet, unaudited.
   fans out the same authenticated freeze callback, so the receiver, `Guardable` and the rest are reused unchanged. It
   latches after one trip and the owner re-arms, so a persistent condition cannot freeze-unfreeze in a costly loop. Bounded
   by the primitive: Reactive matches exact values, so the threshold is computed inside `react()`, and it can never react
-  to something *not* happening (a stopped price feed, a missed heartbeat). Proven live in `docs/EVIDENCE.md` Run H, on the
-  pre-audit deployment. It is
-  an EXPERIMENT on the `experiments` branch. The rule is fixed at deployment: there is no setter, so a new rule is a new
+  to something *not* happening (a stopped price feed, a missed heartbeat). Run live on 2026-12-05 (detection-d1 in
+  [EVIDENCE.md](EVIDENCE.md#freeze-runs)) and earlier in Run H. The rule is fixed at deployment: there is no setter, so a new rule is a new
   watch.
 - **Detection trusts its metric, and the latch is a blind spot (audit C-09).** Whoever can emit the watched event can trip
   the scope. With a permissionless metric (an ERC-20 `Transfer`, a flash-loaned amount, a self-transfer) anyone can force
@@ -44,8 +43,8 @@ and *freezes*. Testnet, unaudited.
 - **One decision freezes every guarded contract on a chain at once.** The receiver holds one `frozen[scope]` flag and
   every `Guardable` contract reads it (a pull), so there is no per-contract message and no limit on how many are protected.
 - **Protocols opt in.** A contract becomes freezable by inheriting `Guardable` and putting `whenNotFrozen` on the
-  functions that must stop. Nothing can be frozen without having been built to be. That is why Talos and Cleara were not
-  modified: freezing them would need a freeze hook they do not have.
+  functions that must stop. Nothing can be frozen without having been built to be. The demo targets are
+  `FreezableVault`s holding TestUSD.
 - **Freezing is fast and cross-chain; unfreezing is slow and local.** A compromised guardian on Sepolia can freeze Base,
   but can never unfreeze it. Unfreezing needs a local guardian on the destination chain, a timelock delay of at least
   `MIN_UNFREEZE_DELAY` (10 minutes; at most 30 days), then a second local call. Point the local guardian at a multisig in
@@ -94,14 +93,21 @@ Until step 4, a decision is counted and skipped as not-configured, never acted o
 
 ## Live proof
 
-See [`docs/EVIDENCE.md`](EVIDENCE.md) Run G, on the pre-audit deployment: a real decision on Sepolia froze a real vault
-on Base Sepolia in under 15 seconds, the frozen vault rejected a withdrawal while still accepting a deposit, and the
-local timelocked unfreeze brought it back.
+The current stacks were deployed on 2026-12-05 (`deployments/breaker.env`, `deployments/detection.env`;
+`DEPLOYMENTS.breaker` and `DEPLOYMENTS.detection` in the SDK). The decision scope is `keccak256("breaker.vault.base")`,
+the detection scope `keccak256("detection.vault.base")`. Both vaults hold TestUSD and have a 600 s unfreeze delay.
+Runs on 2026-12-05 ([EVIDENCE.md](EVIDENCE.md#freeze-runs)):
 
-The breaker and detection stacks were redeployed with the audit fixes on 2026-12-04 (`deployments/breaker.env`,
-`deployments/detection.env`; `DEPLOYMENTS.breaker` and `DEPLOYMENTS.detection` in the SDK). The decision stack's scope
-is now `keccak256("breaker.vault.base")`; the detection scope is unchanged. Runs G and H used the pre-audit contracts
-(`PRE_AUDIT_DEPLOYMENTS` in the SDK).
+- **Decision (breaker-b1).** A `trip` from a non-guardian reverted `NotGuardian` on-chain. The guardian's `trip` on
+  Sepolia froze the vault on Base Sepolia 1 s later (origin block to freeze block). A `withdraw` while frozen reverted
+  `Frozen`. `requestUnfreeze` started the 600 s timelock.
+- **Detection (detection-d1).** A metric event from a non-owner reverted `NotOwner`. The owner's `Withdrawal` of
+  2,500,000 units, over the 1,000,000 cap, tripped the detector on Lasna, which froze its vault 2 s later. The detector
+  latched.
+
+Earlier runs on the pre-audit contracts: Run G (a decision froze a vault within the first 15-second poll; the frozen vault
+rejected a withdrawal and accepted a deposit; the local timelocked unfreeze brought it back) and Run H (detection). Their
+addresses are in `RETIRED_DEPLOYMENTS.preAudit`.
 
 ## Tests
 
