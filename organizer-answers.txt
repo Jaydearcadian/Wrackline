@@ -1,68 +1,61 @@
-1. Deployed contract addresses, and which network (Reactive mainnet or Lasna)?
+=== ANSWER 1 (796 characters) ===
+Reactive Lasna (testnet), not mainnet. Reactive contracts are on Lasna; callbacks land on Base Sepolia; origin events come from Ethereum Sepolia and Base Sepolia.
 
-Reactive Lasna (the testnet), not mainnet. The reactive contracts are on Lasna. The callbacks land on Base Sepolia, and the origin events come from Ethereum Sepolia and Base Sepolia.
+Lasna:
+WracklineWatch 0x1D784B10677e87E3E934a3aa688E86fB536c382d
+BreakerWatch 0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6
+DetectionWatch 0xe5327f254394a0BDC40C3E29490387b3549A1Fc4
+ClearingEngine 0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8
 
-Lasna (reactive contracts):
-- WracklineWatch 0x1D784B10677e87E3E934a3aa688E86fB536c382d
-- BreakerWatch 0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6
-- DetectionWatch 0xe5327f254394a0BDC40C3E29490387b3549A1Fc4
-- ClearingEngine 0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8
+Base Sepolia:
+WracklineGate 0x019456E316cEb84FC733570fA567c34fb2E4d183
+BreakerReceiver 0x04584825dccA685a75878D50a8a6E456862d8d01
+FreezableVault 0xBB546d8626549c93977a046543596835fe311e31
 
-Base Sepolia (destinations):
-- WracklineGate 0x019456E316cEb84FC733570fA567c34fb2E4d183
-- BreakerReceiver 0x04584825dccA685a75878D50a8a6E456862d8d01
-- FreezableVault 0xBB546d8626549c93977a046543596835fe311e31
-- PlaygroundGuardian 0x71BCfe083D0A932B1536d6aeDb418a3533f802c7
-- SettlementVault 0xB431eA3223aeccd0DDbC8B526EFce2F5A4f2004E
-- ObligationLedger 0x1954AFBDAd9e39FE71B5d3E2A8C0fDDAFC8f4A0D
-- SagaDesk 0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF
+Ethereum Sepolia:
+SettlementDesk 0x2e8Df9faa9Ba703fa63fCF055c53E36105718376
+PlaygroundTripper 0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A
 
-Ethereum Sepolia (origins):
-- SettlementDesk 0x2e8Df9faa9Ba703fa63fCF055c53E36105718376
-- PlaygroundTripper 0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A
-- GuardianController 0x82011457639FB52Ca248239F01EdAAe3DccF5693
+Full list: docs/SUBMISSION.md in github.com/Jaydearcadian/Wrackline
 
-Full list: docs/SUBMISSION.md in the repo, https://github.com/Jaydearcadian/Wrackline
+=== ANSWER 2 (876 characters) ===
+All recorded 2026-12-05. Each loop: origin (Ethereum Sepolia), reactive (Lasna), callback (Base Sepolia).
 
+Freeze, playground-p1:
+0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00
+0x8c5ae3c78f5ca37386591af75a0c34f3028a889c587de358937db17b56b43978
+0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f
 
-2. Transaction hashes showing the full loop, from origin event to callback.
+Freeze with no human decision, detection-d2:
+0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5
+0x7634b9ab729b4c0e7ab7302648876a10d1918ad3c701728d7c7f40e7ec5e069f
+0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb
 
-Freeze (playground-p1): origin on Ethereum Sepolia 0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00, reactive on Lasna 0x8c5ae3c78f5ca37386591af75a0c34f3028a889c587de358937db17b56b43978, callback on Base Sepolia 0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f. A withdrawal while frozen then reverted: 0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388.
+Payout, settle-n7:
+0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb
+0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e
+0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5
 
-Freeze with no human decision (detection-d2): origin 0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5, reactive 0x7634b9ab729b4c0e7ab7302648876a10d1918ad3c701728d7c7f40e7ec5e069f, callback 0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb. The under-cap control, which froze nothing, is 0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647.
+Netting and 3 more loops, with explorer links, are in the Build description.
 
-Net (clearing epoch 0): round close on Base Sepolia 0x9b9d99160ba91e4e071c98285b2df2d9ae16b7949f998e6bc9a515a6ce790773, reactive 0x8ecb966afd801b4f78eff16425ad34ae70c791d9eabb9eca0c8659ed5fd5ec91, settlement callback 0x6f0b0b525985546f0cfcb1147fcaeda7dcf560984bf800ad0cd82d139e76eab1.
+=== ANSWER 3 (711 characters) ===
+Origin block to callback block, not the whole loop from a user pressing send. I subtracted the origin transaction's block timestamp from the callback transaction's block timestamp, read from the chains (1 s resolution).
 
-Payout (settle-n7): origin 0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb, reactive 0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e, callback 0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5, release 0xc5cd3d06624db381d4411a4023403f2486d9b12f12b9ee6940c679c2040bdc55.
+Results: freeze 1 s (playground), 2 s (detection, no human decision), 1.5 s median over the guardian-decision runs; netting 1 s; payout proof 2 s median (settlement) and 1 s (saga).
 
-All were recorded on 2026-12-05. Six loops with every hash and explorer link are in the Build description.
+It leaves out the time to get the origin transaction mined (an Ethereum Sepolia block is about 12 s). Chain clocks also differ by about a second. Because Base Sepolia has 200 ms blocks, all timers use timestamps in seconds: 600 s unfreeze timelock, 600 s minimum take-back delay, 3,600 s settlement timeout.
 
-
-3. For Every Second Counts: what full-loop latency did you measure, and how?
-
-We measured origin block to callback block, which is not the whole loop from a user pressing send. We read the block timestamp of the origin transaction and of the callback transaction from the chains, and subtracted. Timestamps have 1-second resolution.
-
-Results: freeze 1 s (playground), 1.5 s median over the guardian-decision runs (max 2 s), 2 s (detection); netting 1 s; payout proof 2 s median over the settlement runs and 1 s median over the saga runs.
-
-What the number leaves out: the time for the origin transaction to get into a block (an Ethereum Sepolia block takes about 12 s). The chains' clocks also differ by about a second, so a Lasna block can read one second earlier than its origin block. Because Base Sepolia now has 200 ms blocks, every timer uses timestamps in seconds, not block counts: the 600 s unfreeze timelock, the 600 s minimum take-back delay and the 3,600 s settlement timeout.
-
-
-4. Was this your first time building with Reactive? Your first smart contract?
-
+=== ANSWER 4 (117 characters) ===
 [YOURS TO FILL IN: yes or no for each. If it applies, say plainly that the code was written with an AI coding agent.]
 
+=== ANSWER 5 (680 characters) ===
+1) The first callback parameter is reserved: the network overwrites the first 160 bits of the payload with the reactive contract's ID. The gate's route function and our test harness had to be built around it.
 
-5. What was the hardest part of building with Reactive?
+2) The standard test library models only the deprecated Callback event and has no requestCallbackV_1_0, so I wrote my own harness plus fork tests.
 
-The first parameter of a callback is reserved: the network overwrites the first 160 bits of the payload with the reactive contract's ID. We had to design the gate's route function around it, and our test harness had to reproduce the overwrite.
+3) Failures are silent. An unfunded watch drops events, and a reverting react() is billed in full. So react() never reverts, counts events before filtering, and there are health checks.
 
-The standard test library models only the deprecated Callback event and has no requestCallbackV_1_0, so we wrote our own harness plus fork tests.
+4) Delivery isn't acknowledged and getCallbacks came back empty, so every claim is read back from the receipt on the destination chain.
 
-Failures are silent. An unfunded watch drops events and a reverting react() is billed in full, so react() never reverts, counts events before any filtering, and we added health checks.
-
-The network doesn't acknowledge delivery and getCallbacks came back empty, so every claim is read back from the receipt on the destination chain.
-
-
-6. How did you hear about the buildathon?
-
+=== ANSWER 6 (18 characters) ===
 [YOURS TO FILL IN]
