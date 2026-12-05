@@ -1,48 +1,64 @@
 # Pre-audit runs
 
-> The first live runs, 2026-12-03 to 2026-12-04, on the contracts from before the audit. Kept as history. Run E, the silent failure, is only here.
+> The earliest live runs, 2026-12-03 to 2026-12-04, on the contracts from before the audit and the first origins. Kept as history. Run E, the silent failure, is only here.
 
-These runs used the **pre-audit** contracts, now retired (`PRE_AUDIT_DEPLOYMENTS` on
-[Deployments](../reference/deployments.md#pre-audit)). Their gate paid inside the callback, so a single destination
-transaction carried `Wracklined`; the current gate records a proof and a separate release pays. This SDK's ABIs don't
-fit those contracts: use them only to check this record on an explorer. Transcribed from
-[`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md).
+These runs used the **pre-audit** contracts, now retired (`RETIRED_DEPLOYMENTS.preAudit` on
+[Deployments](../reference/deployments.md#pre-audit)), which carry the bugs listed in [Security](../learn/security.md).
+Their gate paid inside the callback, so a single destination transaction carried `Wracklined`; the current gate records
+a proof and a separate release pays. The origins were the first settlement origin on Ethereum Sepolia and the first saga
+origin on Base Sepolia, earlier contracts that Wrackline did not write
+([the first origins](../reference/contracts/origins.md#first-origins)). This SDK's ABIs don't fit any of these contracts:
+use them only to check this record on an explorer. Transcribed from the History section of
+[`docs/EVIDENCE.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/EVIDENCE.md). The current evidence is [Native runs](native.md).
 
-> **Same operator.** Real origin code, freshly deployed, and not independent: one person controls Wrackline, Cleara and Talos. Testnet.
+> **Same operator.** Not independent: one operator deployed and drove Wrackline and both first origins. Testnet, test tokens.
+
+| Contract | Chain | Address | Deploy tx |
+|---|---|---|---|
+| the first settlement origin's token (18 decimals) | Ethereum Sepolia | [`0x705c29c0…6b94`](https://sepolia.etherscan.io/address/0x705c29c04322C65a3F3DB742abf85d3288136b94) | [`0xcac16f94…a878`](https://sepolia.etherscan.io/tx/0xcac16f94daf24a318d57ba053008073179b40bc501f497e6a91ccab7d876a878) |
+| the first settlement origin | Ethereum Sepolia | [`0x52Ee91dF…4316`](https://sepolia.etherscan.io/address/0x52Ee91dF05783B31d5a12a8636C350499FAb4316) | [`0xed07eb7d…ecc0`](https://sepolia.etherscan.io/tx/0xed07eb7d7a20be4ca51588d97a4cc55df6f8c9fd3ee3d92e38016c417b1fecc0) |
+| the first origins' test token (6 decimals, also the payout token) | Base Sepolia | [`0x798f07d2…a271`](https://sepolia.basescan.org/address/0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271) | [`0x018ea2bc…abd4`](https://sepolia.basescan.org/tx/0x018ea2bc2f8d47e9eed50614275b5f13e76f73343b80e05d597e8ab935d3abd4) |
+| the first saga origin | Base Sepolia | [`0x3E371D82…7EFe`](https://sepolia.basescan.org/address/0x3E371D82d91c9919A41d3e371eDF711acF207EFe) | [`0x3b78ec3e…96d6`](https://sepolia.basescan.org/tx/0x3b78ec3e9c9294139b6018bd39e4b9ddce53c300ecb243891227f673818e96d6) |
+| `WracklineWatch` | Reactive Lasna | [`0x798f07d2…a271`](https://lasna.reactscan.net/address/0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271) | [`0x49733eab…2ff5`](https://lasna.reactscan.net/tx/0x49733eabd222e92036a542e0580498fcae6b2b32b05eac91c4a962c4b0d92ff5) |
+| `WracklineGate` | Base Sepolia | [`0xab242cDf…5D92`](https://sepolia.basescan.org/address/0xab242cDf96b5826A495fD648c03e66713F265D92) | [`0x8f098805…009b`](https://sepolia.basescan.org/tx/0x8f0988055c8579cb1e2f1524eef91d65d087d4b4776b74a23e889608ba49009b) |
 
 Addresses repeat across chains because the same deployer key sent the same nonce on each. They are different contracts
-on different chains: for example the Talos token on Base Sepolia and the pre-audit watch on Lasna share
+on different chains: for example the first origins' test token on Base Sepolia and the pre-audit watch on Lasna share
 `0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271`.
 
-## Run 1: real Cleara settlement releases a payout
+## Run 1: a settlement releases a payout
 
 | Hop | Chain | Transaction |
 |---|---|---|
-| Sponsor commits 1.50 test USDC, key = `obligationId` (before the event) | Base Sepolia | [`0x972a13cd…1e90`](https://sepolia.basescan.org/tx/0x972a13cdf77ca94a1bcbd5089be4438eede7a3d73f1dc14fb272e4091f2a1e90) |
-| Real Cleara `SettlementExecuted`, block 12264948 | Ethereum Sepolia | [`0x062988f8…e846`](https://sepolia.etherscan.io/tx/0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846) |
+| Sponsor commits 1.50 units of the first origins' test token, key = `obligationId` (before the event) | Base Sepolia | [`0x972a13cd…1e90`](https://sepolia.basescan.org/tx/0x972a13cdf77ca94a1bcbd5089be4438eede7a3d73f1dc14fb272e4091f2a1e90) |
+| `SettlementExecuted` from the first settlement origin, block 12264948 | Ethereum Sepolia | [`0x062988f8…e846`](https://sepolia.etherscan.io/tx/0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846) |
 | `react()` on the watch (`Seen`, `Requested`), block 9877815 | Reactive Lasna | [`0x16bfade2…2b63`](https://lasna.reactscan.net/tx/0x16bfade2f68f097956593007c92285660daeb069675d0ad071dd70de7abc2b63) |
 | Network delivery to the gate, `Wracklined`, block 67024789 | Base Sepolia | [`0x023c5f8a…627d`](https://sepolia.basescan.org/tx/0x023c5f8ab3dd4377b285b623115456dad7fd07875863f7ad60ee1862817a627d) |
 
 The origin reported 340,000 at 18 decimals; the payout was 1,500,000 (1.50 at 6 decimals). The beneficiary's balance
 went from 0 to 1,500,000. Origin to payout: under 15 seconds (the first poll).
 
-## Run 2: real Talos recovery releases a payout
+## Run 2: a saga recovery releases a payout
 
 Initiate, dispatch, a forward effect (180 units of 300, fee 6), then a full unwind of the remaining 114, emitting
 `SagaRecovered`.
 
 | Hop | Chain | Transaction |
 |---|---|---|
-| Sponsor commits 2.00 test USDC, key = `sagaId` | Base Sepolia | [`0x114c30fd…58bd`](https://sepolia.basescan.org/tx/0x114c30fd608ef708c517a722e8b1ddd80af557dc9d18a69d41409505eca858bd) |
-| Real Talos `SagaRecovered`, block 67025591 | Base Sepolia | [`0xd2cb4b9c…71d2`](https://sepolia.basescan.org/tx/0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2) |
+| Sponsor commits 2.00 units of the first origins' test token, key = `sagaId` | Base Sepolia | [`0x114c30fd…58bd`](https://sepolia.basescan.org/tx/0x114c30fd608ef708c517a722e8b1ddd80af557dc9d18a69d41409505eca858bd) |
+| `SagaRecovered` from the first saga origin, block 67025591 | Base Sepolia | [`0xd2cb4b9c…71d2`](https://sepolia.basescan.org/tx/0xd2cb4b9c98ffd749fea8f86aa3f3a02e2fa277453826c960e271524c980671d2) |
 | `react()` on the watch, block 9877965 | Reactive Lasna | [`0x9e019557…2845`](https://lasna.reactscan.net/tx/0x9e0195572fb4a378f3b248401d3cdc11274bfa105bb31c21f8de0f98ccdd2845) |
 | Network delivery to the gate, `Wracklined`, block 67025598 | Base Sepolia | [`0x73f2a27b…23e5`](https://sepolia.basescan.org/tx/0x73f2a27bec38d1fdf4231c9831e5c6fbe131cc62c6e5aa5f8bbf4fec056223e5) |
 
-The origin reported 114,000,000 (the vault's returned amount); the payout was 2,000,000.
+The origin reported 114,000,000 (the amount the saga origin returned); the payout was 2,000,000. The beneficiary's
+balance went from 1,500,000 to 3,500,000.
+
+Raw `evidence.sh` output of the time for both runs:
+[`run-1-settlement.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-1-settlement.txt) and [`run-2-saga.txt`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-2-saga.txt).
 
 ## Run D: reclaim, the only recovery when no event comes
 
-A commitment keyed to a Cleara obligation that was never created, funded with the gate's one-hour minimum delay.
+A commitment keyed to an obligation that was never created, funded with the gate's one-hour minimum delay.
 
 | Step | Chain | Transaction |
 |---|---|---|
@@ -54,8 +70,8 @@ beneficiary trying to reclaim reverted `NotSponsor`; a second reclaim reverted `
 
 ## Run E: the silent failure, live
 
-> **An unfunded watch went silent.** A second watch was deployed with **0 REACT** and bound to its own gate. Three real Cleara settlements went through the
-> same adapter. The healthy watch from Runs 1 and 2 saw all three.
+> **An unfunded watch went silent.** A second watch was deployed with **0 REACT** and bound to its own gate. Three settlements went through the first
+> settlement origin. The healthy watch from Runs 1 and 2 saw all three.
 
 | What | Chain | Address or transaction |
 |---|---|---|
@@ -100,7 +116,7 @@ Event 2 has none, because no destination transaction happened.
 | Step | What happened |
 |---|---|
 | Start | `wrackline-api` on `127.0.0.1:28788`; `/healthz` reported `signs:false, holdsKeys:false, writes: enabled` |
-| Prepare | `approve(gate, 0)` on the Talos demo USDC: a no-op by design that proves the path and moves nothing |
+| Prepare | `approve(gate, 0)` on the first origins' test token: a no-op by design that proves the path and moves nothing |
 | Simulate | `POST /v1/transactions/simulate`: `ok:true, allowed:true`, gas estimate 26,523, nonce 26 |
 | Sign | `cast mktx`, locally, with the deployer keystore. `mktx` never sends; the API never saw a key |
 | Send | `POST /v1/transactions/send`: outcome `submitted`, status `success` ([`0x1c69cec8…7693`](https://sepolia.basescan.org/tx/0x1c69cec841125209964ec9d9591c437f9bc1e69aed7aa94078328c50176e7693), block 67067926) |
@@ -126,7 +142,7 @@ seconds.)
 
 ## Run H: automatic detection
 
-Rule: per-event cap 1,000,000 (1 tUSDC), no cumulative cap.
+Rule: per-event cap 1,000,000 units (1 unit of the 6-decimal test token), no cumulative cap.
 
 | Hop | Chain | Transaction | Result |
 |---|---|---|---|
@@ -139,7 +155,7 @@ transaction. That pre-audit detector was left latched and its vault frozen.
 
 ## Run I: reactive multilateral clearing
 
-Three participants in a ring, each with 500 tUSDC deposited: A owes B 100, B owes C 80, C owes A 60.
+Three participants in a ring, each with 500 units of the first origins' test token deposited: A owes B 100, B owes C 80, C owes A 60.
 
 | Hop | Chain | Transaction | Result |
 |---|---|---|---|
@@ -148,14 +164,14 @@ Three participants in a ring, each with 500 tUSDC deposited: A owes B 100, B owe
 | Settlement applied | Base Sepolia | [`0xb60056c1…35dd`](https://sepolia.basescan.org/tx/0xb60056c1d788d4a19b2f625335e744bc784e69ebb423a2baa1fd776fe82735dd) | A→B 20, A→C 20 |
 
 Final balances A 460, B 520, C 520 (from 500 each): the sum is unchanged at 1,500, every participant fully cleared, and
-40 moved against 240 gross. That vault had a shortfall path; the current one locks collateral at registration
-([Run Ib](post-audit.md#run-ib)).
+40 moved against 240 gross. That vault had a shortfall path; the vaults since the audit lock collateral at registration
+([post-audit Run Ib](post-audit.md#run-ib), [native clearing epochs](native.md#net)).
 
 ## What the pre-audit runs established
 
 | Claim | Established by |
 |---|---|
-| The watch's decoders work on logs the real contracts emit | Runs 1 and 2 |
+| The watch's decoders work on logs the first origins emitted | Runs 1 and 2 |
 | The real Reactive Network delivered the callback | `evidence.sh`'s "delivered through the callback proxy" row: the destination transaction went to the proxy `0x476F…3585` calling `deliverCallback(uint8,bytes)`, sent by Reactive's relayer, with the 400,000 gas the watch requested |
 | The gate paid the right beneficiary, once, the committed amount | the state-delta row, and `releasedCount` = 2 |
 | The payout is not the origin amount | the "origin amount reported" rows |

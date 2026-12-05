@@ -26,8 +26,8 @@ types are viem's types. Node 20+ or a modern browser. ESM and CommonJS are both 
 
 | Import | What |
 |---|---|
-| `@wrackline/sdk` | Everything. Release is exported at the root and as `wrackline`; the other slices are namespaces: `breaker`, `clearing`, `talos`, `cleara` |
-| `@wrackline/sdk/breaker`, `/clearing`, `/talos`, `/cleara` | One slice each |
+| `@wrackline/sdk` | Everything. Release is exported at the root and as `wrackline`; the other slices are namespaces: `breaker`, `clearing`, `settlement`, `saga` |
+| `@wrackline/sdk/breaker`, `/clearing`, `/settlement`, `/saga` | One slice each |
 | `@wrackline/sdk/errors` | `WracklineError`, `isWracklineError`, `describeError`, the JSON helpers |
 | `@wrackline/sdk/abis` | The generated contract ABIs |
 
@@ -53,7 +53,7 @@ const scoped = createClients({ signal: ctl.signal });              // ctl.abort(
 ## Read and diagnose {#read}
 
 ```ts
-import { createClients, diagnoseWatch, getCommitment, clearaObligationKey, DEPLOYMENTS } from "@wrackline/sdk";
+import { createClients, diagnoseWatch, getCommitment, obligationIdOf, DEPLOYMENTS } from "@wrackline/sdk";
 
 const clients = createClients();
 const d = await diagnoseWatch(clients, DEPLOYMENTS.live.lasna.watch, DEPLOYMENTS.live.baseSepolia.gate);
@@ -61,11 +61,12 @@ d.healthy;                  // false if anything is warning or critical
 d.findings;                 // [{ severity, code, message, fix? }]
 d.estimatedEventsRemaining; // an estimate from live measurements, about 0.02 REACT per event
 
+const desk = DEPLOYMENTS.live.sepolia.settlementDesk;
 const c = await getCommitment(clients, {
   gate: DEPLOYMENTS.live.baseSepolia.gate,
   originChainId: 11155111,
-  originContract: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter,
-  key: clearaObligationKey("live-1"),  // a Cleara obligationId; Talos uses talosSagaKey
+  originContract: desk,
+  key: obligationIdOf({ desk, debtor, label: "n1" }),  // for a saga: sagaIdOf({ desk: sagaDesk, agent, label })
   sponsor,                             // the account that sent commit: ids are sponsor-bound
   requiredTopic0: 0n,                  // what it committed with (0 = any outcome)
 });
@@ -84,19 +85,21 @@ Every `prepare*` function returns a `PreparedTx`: `{ chain, chainId, to, data, v
 for it to succeed.
 
 ```ts
-import { TOPICS, commitmentIdForParams, prepareCommit, prepareReclaim, DEPLOYMENTS } from "@wrackline/sdk";
+import { TOPICS, commitmentIdForParams, prepareCommit, prepareReclaim, sagaIdOf, DEPLOYMENTS } from "@wrackline/sdk";
 
 const gate = DEPLOYMENTS.live.baseSepolia.gate;
+const sagaDesk = DEPLOYMENTS.live.baseSepolia.sagaDesk;
+const key = sagaIdOf({ desk: sagaDesk, agent, label: "s1" });   // the origin event's topic1
 const params = {
   originChainId: 84532,
-  originContract: DEPLOYMENTS.live.baseSepolia.talosSagaVault,
-  key,                         // the origin event's topic1
+  originContract: sagaDesk,
+  key,
   sponsor: me,                 // the account that will SIGN the commit: the id is bound to it
   beneficiary,
-  token: DEPLOYMENTS.live.baseSepolia.talosTestUsdc,   // the payout token
+  token: DEPLOYMENTS.live.baseSepolia.testUsd,         // the payout token (TestUSD, 6 decimals)
   amount: 1_500_000n,          // in the TOKEN's units, never the origin's reported amount
   reclaimAfter: BigInt(Math.floor(Date.now() / 1000) + 3600 + 60),  // >= chain time + the gate's minimum delay
-  requiredTopic0: TOPICS.talosSagaRecovered,           // optional: only this outcome releases it
+  requiredTopic0: TOPICS.sagaRecovered,                // optional: only this outcome releases it
 };
 const [approve, commit] = prepareCommit(gate, params);
 const id = commitmentIdForParams(params);
@@ -118,6 +121,35 @@ if (s.match) {
   const tx = prepareRelease(gate, id, s.match.proof.eventId);   // anyone may send it; it pays only the beneficiary
 }
 ```
+
+## Drive the origins {#origins}
+
+The `settlement` and `saga` namespaces cover Wrackline's two origin desks. Each id is bound to the debtor or agent, so
+only that account can produce its event. Reference: [Settlement and saga origins](page:reference/sdk/origins).
+
+```ts
+import { settlement, saga, DEPLOYMENTS } from "@wrackline/sdk";
+const L = DEPLOYMENTS.live;
+
+// Settlement (Ethereum Sepolia)
+const obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, label: "n1" });
+const o = await settlement.getObligation(clients, L.sepolia.settlementDesk, obligationId);   // { settled, settledAt }
+const approve = settlement.prepareApproveSettlement(L.sepolia.testUsd, L.sepolia.settlementDesk, 2_500_000n);
+const settle  = settlement.prepareSettle(L.sepolia.settlementDesk, { label: "n1", creditor, token: L.sepolia.testUsd, amount: 2_500_000n });
+
+// Saga (Base Sepolia)
+const sagaId = saga.sagaIdOf({ desk: L.baseSepolia.sagaDesk, agent, label: "s1" });
+const g = await saga.getSaga(clients, L.baseSepolia.sagaDesk, sagaId);
+g.status;    // one of saga.SAGA_STATUS: "NONE" | "OPEN" | "COMPLETED" | "RECOVERED" | "ROLLED_BACK"
+saga.prepareOpenSaga(L.baseSepolia.sagaDesk, { label: "s1", token: L.baseSepolia.testUsd, amount: 3_000_000n, timeoutSeconds: 86_400n });
+saga.prepareRecoverSaga(L.baseSepolia.sagaDesk, sagaId, "job failed, funds recovered");    // emits SagaRecovered
+saga.prepareRollBackSaga(L.baseSepolia.sagaDesk, sagaId, "abandoned");                     // emits SagaRolledBack
+```
+
+A label is UTF-8, at most 31 bytes, right-padded to `bytes32`; `labelBytes` throws `INVALID_ARGUMENT` otherwise.
+`obligationIdOf`, `sagaIdOf` and `labelBytes` are also exported at the root. `TOPICS.settlementExecuted`,
+`TOPICS.sagaRecovered` and `TOPICS.sagaRolledBack` are the three watched topic0 values. After a saga's deadline anyone
+may roll it back, so an escrow is never stuck.
 
 ## The write path: simulate, sign, send {#write}
 
@@ -162,7 +194,7 @@ second one with a new nonce would run the action twice. The full allowlist is in
 ## Verify a run {#verify}
 
 `verifyRun` checks a whole release from its transaction hashes and trusts nothing you pass. The
-[Quickstart](page:get-started/quickstart#verify) runs it on Run 1b. `findWracklined` finds receipts without guessing
+[Quickstart](page:get-started/quickstart#verify) runs it on the native run settle-n1. `findWracklined` finds receipts without guessing
 block windows: Base Sepolia makes about 5 blocks a second and its public RPC allows 200 blocks per query, so one query
 covers about 40 seconds. Its result says whether the scan was `complete`, and if not, why (`truncated`).
 

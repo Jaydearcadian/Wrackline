@@ -68,7 +68,7 @@ Read-only: no key, no transaction.
 
 | Command | Checks |
 |---|---|
-| `preflight.sh origins` | External facts only: the Cleara and Talos origins and the Reactive infrastructure. Runs before anything of yours is deployed |
+| `preflight.sh origins` | The chains' ids, the Reactive infrastructure, the `SettlementDesk` and `SagaDesk` (code, and that the bytecode contains each watched topic0), and TestUSD on Base Sepolia. Read from `deployments/origins.env`, before the watch and gate are deployed |
 | `preflight.sh gate` | Your gate: code, immutables, and that the watch points back at it |
 | `preflight.sh health` | Your watch and gate: balance, reserves, debt, counters, paused |
 | `preflight.sh breaker` | A breaker or detection stack: watch active and funded, receiver bound, unfreeze delay at least 600 s, pending handovers, the metric emitter's owner |
@@ -78,7 +78,7 @@ Read-only: no key, no transaction.
 Addresses come from the environment (`WATCH`, `GATE`, `BREAKER_WATCH`, `RECEIVER`, `CONTROLLER`, `METRIC_EMITTER`,
 `LEDGER`, `VAULT`, `ENGINE`). Exit 0 means every check passed, 1 a check failed, 2 a usage or tooling error. A check that
 can't run yet is `SKIP`, never `FAIL`; `WARN` is state to act on and does not fail the run. On the post-audit release
-stack, `preflight.sh all` gave 22 passed, 0 failed.
+stack of 2026-12-04, `preflight.sh all` gave 22 passed, 0 failed.
 
 ## Reading the watch's counters {#counters}
 

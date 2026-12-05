@@ -2,7 +2,7 @@
 title: Glossary
 kicker: More
 description: The words these docs use, each in a sentence or two, with a link to where it is explained.
-sources: docs/SPEC.md, docs/BREAKER.md, docs/CLEARING_DESIGN.md, docs/DEVELOPERS.md
+sources: docs/SPEC.md, docs/ORIGINS.md, docs/BREAKER.md, docs/CLEARING_DESIGN.md, docs/DEVELOPERS.md
 ---
 
 ## Release {#release}
@@ -16,9 +16,11 @@ sources: docs/SPEC.md, docs/BREAKER.md, docs/CLEARING_DESIGN.md, docs/DEVELOPERS
 | **Escrow** | Where a payout goes if the token transfer fails in `release`. The beneficiary withdraws it with `claim(token)`. |
 | **Event id** | `keccak256(abi.encode(originChainId, originContract, txHash, logIndex))`: one origin log. |
 | **Gate** | `WracklineGate` on Base Sepolia. Holds commitments, records proofs, releases, reclaims. |
-| **Key** | The origin event's `topic1`: Cleara's `obligationId` or Talos' `sagaId`. |
+| **Key** | The origin event's `topic1`: the `SettlementDesk` obligation id or the `SagaDesk` saga id. |
 | **Key id** | `keccak256(abi.encode(originChainId, originContract, key))`. Every commitment and proof for one key share it. |
-| **Origin** | The contract and event a watch listens to: Cleara `SettlementExecuted`, Talos `SagaRecovered` or `SagaRolledBack`. |
+| **Label** | A short UTF-8 string (at most 31 bytes, padded to `bytes32`) that a debtor or agent picks to name an obligation or saga. The desk derives the id from the sender and the label. |
+| **Obligation id** | `keccak256(abi.encode(chainId, desk, debtor, label))`, computed by `SettlementDesk`. Only that debtor can settle it. [Origins](page:reference/contracts/origins#ids) |
+| **Origin** | The contract and event a watch listens to: `SettlementExecuted` from `SettlementDesk`, or `SagaRecovered` / `SagaRolledBack` from `SagaDesk`. [Origins](page:reference/contracts/origins) |
 | **Origin amount** | The amount the origin event reports, in the origin's own units. Never the payout. |
 | **Proof** | The gate's record of one delivered origin log (`Proven`). It moves no money. |
 | **`Proven`** | The gate's event in the callback transaction: proof the callback landed. |
@@ -26,6 +28,8 @@ sources: docs/SPEC.md, docs/BREAKER.md, docs/CLEARING_DESIGN.md, docs/DEVELOPERS
 | **`ReleasableByProof`** | What `reclaim` reverts with when a recorded proof would release the commitment (audit R-01). |
 | **Release** | `release(commitmentId, eventId)`: anyone pays a funded commitment against a matching proof. |
 | **`requiredTopic0`** | The one origin event signature that may release a commitment, or 0 for any. |
+| **Saga** | An escrow an agent opens on `SagaDesk` for a multi-step job. It ends completed, recovered or rolled back; anyone may roll it back after its deadline. |
+| **Saga id** | `keccak256(abi.encode(chainId, desk, agent, label))`, computed by `SagaDesk`. Only that agent can open and end it. |
 | **Sponsor** | The account that sent `commit`. Only the sponsor can reclaim. |
 | **Watch** | `WracklineWatch`, the reactive contract on Lasna that hears origin events and requests callbacks. |
 | **`Wracklined`** | The receipt: the gate's event in the release transaction, naming the commitment, the proof and the payout. |
@@ -56,7 +60,7 @@ sources: docs/SPEC.md, docs/BREAKER.md, docs/CLEARING_DESIGN.md, docs/DEVELOPERS
 | **Free balance** | Vault balance that is not locked: withdrawable. |
 | **Ledger** | `ObligationLedger` on Base Sepolia, where debtors register what they owe. |
 | **Lock** | Collateral a registration takes from the debtor's free balance for the epoch. |
-| **Net, gross** | Gross is everything owed; net is what actually has to move. Run Ib: 240 gross, 40 moved. |
+| **Net, gross** | Gross is everything owed; net is what actually has to move. Clearing epoch 0 of the native runs: 240 gross, 40 moved. |
 | **Settlement vault** | `SettlementVault`: holds deposits and locks, and applies the engine's netting. |
 | **Unwind** | Returning every lock of an epoch whose settlement missed its deadline. Anyone may call it. |
 
@@ -77,5 +81,6 @@ sources: docs/SPEC.md, docs/BREAKER.md, docs/CLEARING_DESIGN.md, docs/DEVELOPERS
 | **Relay** | The SDK's broadcast path for signed transactions, limited to an allowlist of this stack's functions. |
 | **Reserves** | REACT credited to a reactive contract at the system contract after a deposit. |
 | **System contract** | `0x8888…8888` on Lasna: subscriptions, debt and reserves. |
+| **TestUSD (tUSD)** | Wrackline's test dollar: 6 decimals, open mint up to 10,000 per call, no value. One copy on Sepolia, one on Base Sepolia. |
 | **Unverified (`unknown`)** | A component whose reads failed. Never shown as healthy, and ranked worse than a warning. |
 | **Wrack line** | The line a tide leaves on the beach: proof the water got there. The name. |

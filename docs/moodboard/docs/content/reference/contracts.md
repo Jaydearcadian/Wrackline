@@ -15,9 +15,9 @@ which are generated from the compiled contracts, so they can't drift. Addresses 
 | [Release stack](page:reference/contracts/release) | `WracklineWatch`, `WracklineGate` | Lasna, Base Sepolia |
 | [Breaker](page:reference/contracts/breaker) | `GuardianController`, `BreakerWatch`, `DetectionWatch`, `BreakerReceiver`, `FreezableVault` (a `Guardable`) | Sepolia, Lasna, Base Sepolia |
 | [Clearing](page:reference/contracts/clearing) | `ObligationLedger`, `ClearingEngine`, `SettlementVault` | Base Sepolia, Lasna |
-| [Origins](page:reference/contracts/origins) | Cleara `SettlementAdapterV2` and its `MockERC20`, Talos `TalosSagaVault` and `TestUsdc` (the owner's code, unmodified) | Sepolia, Base Sepolia |
+| [Origins](page:reference/contracts/origins) | `SettlementDesk`, `SagaDesk` and `TestUSD` (Wrackline's own demo origins and test dollar) | Sepolia, Base Sepolia |
 
-Not in the SDK's ABIs: the test harnesses `WracklineEmitter` (a mock Cleara-shaped origin) and `MetricEmitter` (the demo
+Not in the SDK's ABIs: the test harnesses `WracklineEmitter` (a mock origin that emits the same `SettlementExecuted` signature and settles nothing) and `MetricEmitter` (the demo
 metric for the detector). Both are owner-only; the SDK reads the emitter's owner with `breaker.emitterOwnerAbi`.
 
 ## Ids {#ids}
@@ -35,12 +35,13 @@ eventId      = keccak256(abi.encode(uint256 originChainId, address originContrac
 // Breaker scopes: the live deployments use keccak256(label). bytes32(0) is GLOBAL.
 scope        = keccak256(bytes(label));
 
-// Origin keys, as origins/origins.sh derives them from a label (SDK: clearaObligationKey, talosSagaKey)
-obligationId = keccak256("wrackline-cleara-" + label);
-sagaId       = keccak256("wrackline-talos-" + label);
+// Origin keys, computed by the desks from msg.sender and a bytes32 label (SDK: obligationIdOf, sagaIdOf)
+obligationId = keccak256(abi.encode(uint256 chainId, address settlementDesk, address debtor, bytes32 label));
+sagaId       = keccak256(abi.encode(uint256 chainId, address sagaDesk, address agent, bytes32 label));
 ```
 
-`key` is the origin event's `topic1`: Cleara's `obligationId` or Talos' `sagaId`. The transaction hash is taken as a
+`key` is the origin event's `topic1`: the `SettlementDesk` obligation id or the `SagaDesk` saga id. Because the desk
+derives it from the sender, only the debtor or agent can emit an event with that key. The transaction hash is taken as a
 `uint256`, as Reactive delivers it. Gates from before the audit derived the commitment id from the chain, contract and
 key only; ids of commitments on those gates don't match this.
 

@@ -2,7 +2,7 @@
 
 > Wrackline is one reactive stack on Reactive Network used three ways: an event proven on one chain releases a pre-funded payout on another, a decision or a detector freezes guarded contracts cross-chain, and obligations are netted on Lasna so only the difference moves. Testnet only (Ethereum Sepolia, Base Sepolia, Reactive Lasna), not independently audited, and one operator controls every contract.
 
-These docs are built from the `devtools-webapp` branch at 3725f67. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
+These docs are built from the `devtools-webapp` branch at 496da30. Every page has a Markdown twin (the links below); llms-full.txt has all of them in one file. The SDK, MCP server and HTTP API never sign or hold a key: writes come back as unsigned transactions.
 
 ## Get started
 
@@ -34,8 +34,8 @@ These docs are built from the `devtools-webapp` branch at 3725f67. Every page ha
 - [Release stack](reference/contracts/release.md): WracklineWatch on Reactive Lasna and WracklineGate on Base Sepolia. Functions, events, errors and structs from the generated ABIs.
 - [Breaker contracts](reference/contracts/breaker.md): GuardianController, BreakerWatch, DetectionWatch, BreakerReceiver and the FreezableVault demo. Functions, events and errors from the generated ABIs.
 - [Clearing contracts](reference/contracts/clearing.md): ObligationLedger, ClearingEngine and SettlementVault. Functions, events and errors from the generated ABIs.
-- [Origin contracts](reference/contracts/origins.md): The owner's Cleara settlement adapter and Talos saga vault, with their test tokens. Unmodified code, deployed by the same operator who runs Wrackline.
-- [Deployments](reference/deployments.md): Every address the SDK records, with explorer links, and the retired pre-audit contracts.
+- [Origin contracts](reference/contracts/origins.md): SettlementDesk on Ethereum Sepolia, SagaDesk on Base Sepolia and the TestUSD token. Wrackline's own demo origins, deployed and driven by one operator.
+- [Deployments](reference/deployments.md): Every address the SDK records, with explorer links, and the retired contracts.
 - [SDK API](reference/sdk.md): Every documented export of @wrackline/sdk, grouped by module, from its TSDoc.
 - [Release](reference/sdk/release.md): SDK reference: wrackline.ts.
 - [Evidence and receipts](reference/sdk/evidence.md): SDK reference: evidence.ts.
@@ -43,7 +43,7 @@ These docs are built from the `devtools-webapp` branch at 3725f67. Every page ha
 - [Monitoring and funding](reference/sdk/monitor.md): SDK reference: monitor.ts, reactive.ts.
 - [Breaker](reference/sdk/breaker.md): SDK reference: breaker.ts.
 - [Clearing](reference/sdk/clearing.md): SDK reference: clearing.ts.
-- [Talos and Cleara](reference/sdk/talos-cleara.md): SDK reference: talos.ts, cleara.ts.
+- [Settlement and saga origins](reference/sdk/origins.md): SDK reference: settlement.ts, saga.ts.
 - [Clients and chains](reference/sdk/clients-chains.md): SDK reference: clients.ts, chains.ts.
 - [Deployments and configuration](reference/sdk/deployments-config.md): SDK reference: deployments.ts, config.ts, targets.ts.
 - [Events and ids](reference/sdk/events-ids.md): SDK reference: events.ts, ids.ts.
@@ -54,9 +54,10 @@ These docs are built from the `devtools-webapp` branch at 3725f67. Every page ha
 
 ## Evidence
 
-- [Post-audit runs](evidence/post-audit.md): The live runs on the current contracts, 2026-12-04. Every transaction links to its explorer. Read back from the chains by script/evidence.sh.
-- [Pre-audit runs](evidence/pre-audit.md): The first live runs, 2026-12-03 to 2026-12-04, on the contracts from before the audit. Kept as history. Run E, the silent failure, is only here.
-- [Raw evidence.sh outputs](evidence/raw-outputs.md): The unedited readback of the post-audit Cleara and Talos runs.
+- [Native runs](evidence/native.md): The live campaign of 2026-12-05 on Wrackline's own origins, SettlementDesk and SagaDesk. Every transaction links to its explorer.
+- [Post-audit runs](evidence/post-audit.md): The live runs of 2026-12-04 on the post-audit contracts and the first origins. Retired since the 2026-12-05 redeployment. Every transaction links to its explorer.
+- [Pre-audit runs](evidence/pre-audit.md): The earliest live runs, 2026-12-03 to 2026-12-04, on the contracts from before the audit and the first origins. Kept as history. Run E, the silent failure, is only here.
+- [Raw evidence.sh outputs](evidence/raw-outputs.md): The unedited readback of every settlement, saga and reclaim run, native and earlier.
 
 ## Optional
 

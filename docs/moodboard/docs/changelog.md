@@ -2,11 +2,62 @@
 
 > What changed in @wrackline/sdk, from its CHANGELOG.md.
 
-Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737) (devtools-webapp, 2026-12-04).
+Generated from [`packages/sdk/CHANGELOG.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/CHANGELOG.md) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
 
 All notable changes to `@wrackline/sdk`. Semver within 0.x: a minor version may change the API, a patch version does
 not. The recorded deployment addresses (`DEPLOYMENTS`) are data: a redeploy ships as a minor version, and its entry
 lists the changed addresses.
+
+## Unreleased: native origins (2026-12-05)
+
+Wrackline now ships its own origin contracts (`SettlementDesk` on Ethereum Sepolia, `SagaDesk` on Base Sepolia) and
+`TestUSD` (6 decimals) on both chains. The earlier origin contracts are no longer watched, and the SDK slices for them
+are gone. Every stack was redeployed on these origins. Breaking changes are marked (breaking).
+
+### Origins
+
+- (breaking) New `settlement` namespace: `labelBytes`, `obligationIdOf`, `getObligation`, `prepareApproveSettlement`,
+  `prepareSettle`. `obligationIdOf({ desk, debtor, label, chainId? })` equals `SettlementDesk.obligationIdOf`:
+  keccak256(abi.encode(chainId, desk, debtor, label)), so only that debtor can produce the event.
+- (breaking) New `saga` namespace: `sagaIdOf`, `getSaga`, `SAGA_STATUS`, `prepareApproveSaga`, `prepareOpenSaga`,
+  `prepareRecoverSaga`, `prepareRollBackSaga`. `sagaIdOf({ desk, agent, label, chainId? })` equals
+  `SagaDesk.sagaIdOf`. `getSaga` returns `status`, `emitted` (`SagaRecovered`, `SagaRolledBack` or null), `agent`,
+  `token`, `amount` and `deadline`, and throws `READ_FAILED` when the read fails.
+- `obligationIdOf`, `sagaIdOf` and `labelBytes` are also exported at the root. A label is UTF-8, at most 31 bytes,
+  right-padded to bytes32; a longer or empty label throws `INVALID_ARGUMENT`.
+- (breaking) The two earlier origin namespaces, their label-to-key helpers, the settlement-authorization signing helpers
+  and their ABIs are removed. The SDK no longer has any signing helper.
+- (breaking) `TOPICS` and `EVENT_SIGNATURES` have `settlementExecuted` (now
+  `SettlementExecuted(bytes32,address,address,address,uint256)`), `sagaRecovered` and `sagaRolledBack`. The earlier
+  origin keys, including the unwatched partial-unwind event, are removed. `WATCHED_ORIGIN_TOPICS` lists the three new
+  topics.
+- New ABIs: `settlementDeskAbi`, `sagaDeskAbi`, `testUsdAbi`.
+- `verifyRun` labels an origin `REAL ORIGIN` when its emitter is the recorded `SettlementDesk` or `SagaDesk`.
+
+### Deployments (redeployed 2026-12-05)
+
+- (breaking) `DEPLOYMENTS.recordedAt` is `"2026-12-05"`. `live.sepolia` is `{ testUsd, settlementDesk }`,
+  `live.baseSepolia` is `{ testUsd, sagaDesk, gate }`, and `live.gateDeployedAtBlock` (67680558) is new. The earlier
+  origin and token keys of `live` are removed.
+  - `live`: gate `0x116F…9B07` -> `0xFebD…7BC5`; watch `0x5374…28a2` -> `0x6E64…6187`. TestUSD `0x0b2B…40EE`
+    (Sepolia) and `0x0CDB…CF38` (Base Sepolia); SettlementDesk `0x7756…b637`; SagaDesk `0xBBf2…68EF`.
+  - `breaker`: controller -> `0x8201…5693`, watch -> `0xA554…Edd6`, receiver -> `0x0458…8d01`, vault -> `0xBB54…1e31`;
+    `scope` unchanged.
+  - `detection`: emitter -> `0x4AF5…42Ad`, watch -> `0xe532…1Fc4`, receiver -> `0x8Df7…1D42`, vault -> `0x290f…Eb6d`;
+    `scope` unchanged.
+  - `clearing`: ledger -> `0x1954…4A0D`, vault -> `0xB431…004E`, engine -> `0x85f3…0Fc8` (on Lasna; the same address
+    was the pre-audit breaker vault on Base Sepolia); `ledgerDeployedAtBlock` -> `67681831`.
+- (breaking) `RETIRED_DEPLOYMENTS` replaces `PRE_AUDIT_DEPLOYMENTS`. It holds `postAudit` (2026-12-04) and `preAudit`
+  (2026-12-03). Do not drive either with this SDK.
+- The relay's default allowlist covers `approve` on both TestUSD copies, `settle` on the SettlementDesk, and `open`,
+  `complete`, `recover` and `rollBack` on the SagaDesk. It still refuses every mint.
+
+### MCP server and API (same repository)
+
+- `saga_get` and `settlement_get_obligation` replace the two earlier origin tools; `GET /v1/origins/saga` and
+  `GET /v1/origins/obligation` replace their routes.
+- `wrackline_get_commitment` and `GET /v1/commitment` take `origin=settlement|saga`, `label`, `party` (the debtor or
+  agent) and `sponsor`. `requiredTopic0` names are `sagaRecovered`, `sagaRolledBack`, `settlementExecuted` or `any`.
 
 ## Unreleased: contract audit fixes
 
@@ -17,9 +68,9 @@ changes are marked (breaking).
 ### Deployments (redeployed 2026-12-04)
 
 - (breaking) Every Wrackline contract was redeployed with the fixes, and `DEPLOYMENTS` names the new ones
-  (`recordedAt: "2026-12-04"`; records in `deployments/*.env`). The Cleara and Talos origins did not change.
-  - `live`: gate `0xab24…5D92` -> `0x116F…9B07`; watch (Lasna) `0x798f…a271` -> `0x5374…28a2`. `talosTestUsdc` on
-    Base Sepolia is still `0x798f…a271`.
+  (`recordedAt: "2026-12-04"`; records in `deployments/*.env`). The earlier origin contracts did not change.
+  - `live`: gate `0xab24…5D92` -> `0x116F…9B07`; watch (Lasna) `0x798f…a271` -> `0x5374…28a2`. The earlier saga origin's
+    token on Base Sepolia is still `0x798f…a271`.
   - `breaker`: controller `0xcD2d…3482` -> `0xC8AA…C0Ee`, watch `0x4CAc…da77` -> `0x8de9…3D43`, receiver
     `0x39Cb…2b6D` -> `0xC1Ab…8799`, vault `0x85f3…0Fc8` -> `0x5f53…E757`; `scope` is now
     `keccak256("breaker.vault.base")` = `0x6206…9f40`.
@@ -115,8 +166,8 @@ First publishable version. Testnet only, unaudited.
   resolve to the shipped `src/`. `exports` has `import` and `require` conditions with `types` first, plus
   `./package.json`.
 - `viem` is a peer dependency (`^2.21.0`).
-- `sideEffects: false`. Subpath entry points: `@wrackline/sdk/abis`, `/breaker`, `/clearing`, `/talos`, `/cleara`,
-  `/errors`.
+- `sideEffects: false`. Subpath entry points: `@wrackline/sdk/abis`, `/breaker`, `/clearing`, `/errors`, and one
+  for each of the two earlier origin slices (removed in the native-origins entry above).
 - `prepack` does a clean build; `prepublishOnly` builds, checks TSDoc coverage and runs the tests.
 
 ### Added
@@ -137,7 +188,8 @@ First publishable version. Testnet only, unaudited.
 
 - `getTransactionStatus` throws `READ_FAILED` when the node cannot be asked, instead of returning `not-found`.
   `sendSignedTransaction` reports `status: "unknown"` if every status read after a good broadcast failed.
-- `cleara.getAuthorization` returns `NONE` only for `UnknownAuthorization`; other failures throw `READ_FAILED`.
+- The earlier settlement origin's `getAuthorization` returned `NONE` only for `UnknownAuthorization`; other failures
+  threw `READ_FAILED`.
 - `inspectSignedTransaction` refuses high-s signatures, validates input before hashing (`txHash: "0x"` for non-hex),
   and returns `to` checksummed.
 - `compileRules` throws `CONFIG_ERROR` for an overloaded bare function name and for duplicate (chain, address) rules.

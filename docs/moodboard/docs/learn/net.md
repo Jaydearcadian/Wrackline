@@ -4,7 +4,7 @@
 
 Clearing reduces a set of reciprocal obligations to the smaller set of payments that actually has to move. If A owes B
 100, B owes C 80 and C owes A 60, the gross is 240 but only 40 has to cross. Wrackline puts the netting itself on Reactive
-Network: the reactive contract is the clearing engine. It borrows only the idea from Cleara, not its code.
+Network: the reactive contract is the clearing engine.
 
 | Contract | Chain | Role |
 |---|---|---|
@@ -12,7 +12,7 @@ Network: the reactive contract is the clearing engine. It borrows only the idea 
 | `ClearingEngine` | Lasna | Hears every registration and the close, nets the epoch, requests one settlement |
 | `SettlementVault` | Base Sepolia | Holds deposits, locks collateral per epoch, applies the netting, returns what is left |
 
-One token per ledger (the recorded stack uses Talos' 6-decimal test USDC). Netting never crosses chains or tokens: that
+One token per ledger (the recorded stack uses TestUSD, 6 decimals). Netting never crosses chains or tokens: that
 would need a price and a bridge.
 
 ## An epoch, step by step
@@ -24,8 +24,10 @@ would need a price and a bridge.
 5. **The vault settles from the locks.** The engine's one settlement callback reaches `applyNetting`. The vault pays each net payer's locked collateral to the net receiver's free balance, then returns every participant's unused lock (`Settled(epoch, payments, unlocked)`).
 6. **Withdraw.** Receivers withdraw their free balance whenever they choose.
 
-Run Ib did exactly this live. A owed B 100, B owed C 80, C owed A 60. After settlement A paid 20 to B and 20 to C, every
-lock was returned, and nothing stayed locked: 40 moved against 240 gross. The SDK's `clearing.previewClearing` runs the
+The native clearing runs did exactly this, three epochs in a row. In epoch 0, A owed B 100, B owed C 80 and C owed A 60
+(tUSD). The vault settled only the net, every lock was returned, and nothing stayed locked: 40 moved against 240 gross.
+Epoch 1 moved 30 against 70, and epoch 2 moved 50 against 60. Each settlement callback landed 1 second after the close
+([clearing epochs](../evidence/native.md#net)). The SDK's `clearing.previewClearing` runs the
 engine's netting offline and gives the same answer.
 
 ## Why collateral is locked at registration

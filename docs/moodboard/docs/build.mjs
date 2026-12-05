@@ -38,7 +38,7 @@ const REPO = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: HERE, 
 
 // ================================================================ Sources
 /** The developer branch the generated pages come from. Change `commit` to rebuild against a newer one. */
-const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "3725f67aca107c2b218ce78dc92f2d83b28a3737" };
+const SOURCE = { repo: "Jaydearcadian/Wrackline", branch: "devtools-webapp", commit: "496da30ac3bded2bf07b41afc40854d8538879aa" };
 /** Every "source" link points here. On devtools-webapp until PR #2 merges, then main (skill decision A4). */
 export const SOURCE_BASE = `https://github.com/${SOURCE.repo}/blob/${SOURCE.branch}/`;
 const COMMIT_URL = `https://github.com/${SOURCE.repo}/tree/${SOURCE.commit}`;
@@ -106,10 +106,10 @@ const ABIS = {};
 {
   const src = read("packages/sdk/src/abis.ts");
   for (const m of src.matchAll(/^export const (\w+Abi) = (\[[\s\S]*?^\]) as const;/gm)) ABIS[m[1]] = JSON.parse(m[2]);
-  if (Object.keys(ABIS).length < 14) fail("could not read the ABIs from abis.ts");
+  if (Object.keys(ABIS).length < 13) fail("could not read the ABIs from abis.ts");
 }
 
-/** DEPLOYMENTS and PRE_AUDIT_DEPLOYMENTS, evaluated from the TypeScript source (the address strings are kept verbatim). */
+/** DEPLOYMENTS and RETIRED_DEPLOYMENTS, evaluated from the TypeScript source (the address strings are kept verbatim). */
 function loadDeployments() {
   const src = read("packages/sdk/src/deployments.ts");
   const grab = (re) => { const m = src.match(re); if (!m) fail("deployments.ts layout changed"); return m[1]; };
@@ -120,7 +120,7 @@ function loadDeployments() {
   for (const m of src.matchAll(/(\w+): a\("(0x[0-9a-fA-F]{40})"\),?\s*\/\/\s*([^\n]+)/g)) comments[m[2]] = m[3].trim();
   return {
     current: evalObj(grab(/export const DEPLOYMENTS = (\{[\s\S]*?\n\}) as const;/)),
-    pre: evalObj(grab(/export const PRE_AUDIT_DEPLOYMENTS = deepFreeze\((\{[\s\S]*?\n\})\s*as const\);/)),
+    retired: evalObj(grab(/export const RETIRED_DEPLOYMENTS = deepFreeze\((\{[\s\S]*?\n\})\s*as const\);/)),
     comments,
     literals: [...src.matchAll(/a\("(0x[0-9a-fA-F]{40})"\)/g)].map((m) => m[1]),
   };
@@ -275,7 +275,7 @@ const SDK_PAGES = [
   { slug: "reference/sdk/monitor", title: "Monitoring and funding", files: ["monitor.ts", "reactive.ts"], use: "Exported at the root." },
   { slug: "reference/sdk/breaker", title: "Breaker", files: ["breaker.ts"], use: "The `breaker` namespace (`import { breaker } from \"@wrackline/sdk\"`, then `breaker.diagnoseBreaker`), or the subpath `@wrackline/sdk/breaker`." },
   { slug: "reference/sdk/clearing", title: "Clearing", files: ["clearing.ts"], use: "The `clearing` namespace, or the subpath `@wrackline/sdk/clearing`." },
-  { slug: "reference/sdk/talos-cleara", title: "Talos and Cleara", files: ["talos.ts", "cleara.ts"], use: "The `talos` and `cleara` namespaces, or the subpaths `@wrackline/sdk/talos` and `@wrackline/sdk/cleara`." },
+  { slug: "reference/sdk/origins", title: "Settlement and saga origins", files: ["settlement.ts", "saga.ts"], use: "The `settlement` and `saga` namespaces, or the subpaths `@wrackline/sdk/settlement` and `@wrackline/sdk/saga`." },
   { slug: "reference/sdk/clients-chains", title: "Clients and chains", files: ["clients.ts", "chains.ts"], use: "Exported at the root." },
   { slug: "reference/sdk/deployments-config", title: "Deployments and configuration", files: ["deployments.ts", "config.ts", "targets.ts"], use: "Exported at the root." },
   { slug: "reference/sdk/events-ids", title: "Events and ids", files: ["events.ts", "ids.ts"], use: "Exported at the root." },
@@ -346,7 +346,7 @@ function genSdkIndex() {
     "| Import | What |",
     "|---|---|",
     "| `@wrackline/sdk` | Everything below. A bundler drops what you do not import (`sideEffects: false`). |",
-    "| `@wrackline/sdk/breaker`, `/clearing`, `/talos`, `/cleara` | One slice each, for smaller imports. The same functions as the namespaces. |",
+    "| `@wrackline/sdk/breaker`, `/clearing`, `/settlement`, `/saga` | One slice each, for smaller imports. The same functions as the namespaces. |",
     "| `@wrackline/sdk/errors` | `WracklineError`, `isWracklineError`, `describeError` and the JSON helpers. |",
     "| `@wrackline/sdk/abis` | The generated contract ABIs (also the `abis` namespace). They follow the contracts and can change in any 0.x release. |",
     "",
@@ -390,14 +390,13 @@ function genLimits() {
 
 // Deployments.
 const LABEL = {
-  "live.sepolia.clearaMockToken": "Cleara MockERC20", "live.sepolia.clearaSettlementAdapter": "Cleara SettlementAdapterV2 (origin)",
-  "live.baseSepolia.talosTestUsdc": "Talos TestUsdc", "live.baseSepolia.talosSagaVault": "Talos TalosSagaVault (origin)",
+  "live.sepolia.testUsd": "TestUSD (tUSD, 6 decimals)", "live.sepolia.settlementDesk": "SettlementDesk (origin)",
+  "live.baseSepolia.testUsd": "TestUSD (tUSD, 6 decimals)", "live.baseSepolia.sagaDesk": "SagaDesk (origin)",
   "live.baseSepolia.gate": "WracklineGate", "live.lasna.watch": "WracklineWatch",
   "failureDemo.baseSepolia.gate": "WracklineGate (failure demo, Run E)", "failureDemo.lasna.watch": "WracklineWatch (failure demo, Run E)",
   "breaker.sepolia.controller": "GuardianController", "breaker.lasna.watch": "BreakerWatch", "breaker.baseSepolia.receiver": "BreakerReceiver", "breaker.baseSepolia.vault": "FreezableVault",
   "detection.sepolia.metricEmitter": "MetricEmitter (demo metric)", "detection.lasna.watch": "DetectionWatch", "detection.baseSepolia.receiver": "BreakerReceiver", "detection.baseSepolia.vault": "FreezableVault",
   "clearing.baseSepolia.ledger": "ObligationLedger", "clearing.baseSepolia.vault": "SettlementVault", "clearing.lasna.engine": "ClearingEngine",
-  "preExisting.sepolia.clearaSettlementAdapter": "Cleara SettlementAdapterV2 (earlier)", "preExisting.baseSepolia.talosSagaVault": "Talos TalosSagaVault (earlier)", "preExisting.baseSepolia.talosTestUsdc": "Talos TestUsdc (earlier)",
   "infrastructure.system": "Reactive system contract", "infrastructure.callbackProxy.baseSepolia": "Callback proxy", "infrastructure.callbackProxy.sepolia": "Callback proxy",
   "infrastructure.reactFaucetSepolia": "REACT faucet (send Sepolia ETH, at most 5 ETH per transaction)",
 };
@@ -411,7 +410,7 @@ function addressRows(obj, root) {
         const key = p.split(".").find((x) => SDK_CHAIN[x]);
         const chain = SDK_CHAIN[key] ?? { "infrastructure.system": "lasna", "infrastructure.reactFaucetSepolia": "sepolia" }[p] ?? fail(`no chain for ${p}`);
         const note = DEP.comments[v] ? ` (${DEP.comments[v]})` : "";
-        rows.push(`| ${LABEL[p] ?? p}${note} | [[chain:${chain}]] | [\`${v}\`](addr:${chain}:${v}) | \`${root}.${p}\` |`);
+        rows.push(`| ${LABEL[p] ?? LABEL[p.replace(/^(postAudit|preAudit)\./, "")] ?? p}${note} | [[chain:${chain}]] | [\`${v}\`](addr:${chain}:${v}) | \`${root}.${p}\` |`);
       } else if (v && typeof v === "object") walk(v, p);
     }
   };
@@ -419,27 +418,34 @@ function addressRows(obj, root) {
   return rows;
 }
 function genDeployments() {
-  const D = DEP.current, P = DEP.pre;
+  const D = DEP.current, R = DEP.retired;
   const sec = (title, key, intro) => [`## ${title} {#${key}}`, "", intro, "", "| Contract | Chain | Address | SDK path |", "|---|---|---|---|", ...addressRows({ [key]: D[key] }, "DEPLOYMENTS"), ""].join("\n");
-  const preRows = addressRows(Object.fromEntries(Object.entries(P).filter(([k]) => k !== "recordedAt")), "PRE_AUDIT_DEPLOYMENTS");
+  const retired = (key) => addressRows(Object.fromEntries(Object.entries(R[key]).filter(([k]) => k !== "recordedAt")), `RETIRED_DEPLOYMENTS.${key}`);
   return [
     srcNote(["packages/sdk/src/deployments.ts"]),
     "",
     `\`DEPLOYMENTS.recordedAt\` is \`${D.recordedAt}\` and \`network\` is \`${D.network}\`. Every address below is a testnet contract. None has had an independent audit. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.`,
     "",
-    sec("Release stack", "live", `\`DEPLOYMENTS.live.independent\` is \`${D.live.independent}\`: Cleara and Talos are the owner's unmodified code, deployed by the same operator who runs Wrackline. The origins were not redeployed after the audit.`),
+    sec("Release stack", "live", `The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so \`DEPLOYMENTS.live.independent\` is \`${D.live.independent}\`. \`gateDeployedAtBlock\` is \`${D.live.gateDeployedAtBlock}\` (no gate log can be older).`),
     sec("Breaker: guardian decision", "breaker", `A guardian trips the scope on Sepolia; the watch on Lasna freezes it on Base Sepolia. Scope \`${D.breaker.scope}\`.`),
     sec("Breaker: automatic detection", "detection", `A \`Withdrawal\` over the per-event cap on Sepolia trips the detector on Lasna. Scope \`${D.detection.scope}\`.`),
     sec("Clearing", "clearing", `Ledger and settlement vault on Base Sepolia, engine on Lasna. \`ledgerDeployedAtBlock\` is \`${D.clearing.ledgerDeployedAtBlock}\` (no obligation log can be older).`),
     sec("Reactive infrastructure", "infrastructure", `Not Wrackline contracts. The watches request callbacks with \`callbackGasLimit\` \`${D.callbackGasLimit}\`.`),
-    sec("Earlier deployments found on-chain", "preExisting", "Their operator keys are not held here, so they cannot be driven. `script/preflight.sh origins` reads them by default."),
-    "## Retired: pre-audit deployments {#pre-audit}",
+    "## Retired: first origins {#post-audit}",
     "",
-    `\`PRE_AUDIT_DEPLOYMENTS\` (recorded \`${P.recordedAt}\`): the contracts of the first live runs, kept so the [pre-audit evidence](page:evidence/pre-audit) stays checkable on an explorer. **Do not drive them with this SDK**: their ABIs differ and they carry the bugs listed in [Security](page:learn/security).`,
+    `\`RETIRED_DEPLOYMENTS.postAudit\` (recorded \`${R.postAudit.recordedAt}\`): the audited contracts as first redeployed, watching the first settlement and saga origins. Kept so the [post-audit evidence](page:evidence/post-audit) stays checkable. **Do not drive them with this SDK**: they watch origins and a token this SDK no longer describes.`,
     "",
     "| Contract | Chain | Address | SDK path |",
     "|---|---|---|---|",
-    ...preRows,
+    ...retired("postAudit"),
+    "",
+    "## Retired: pre-audit deployments {#pre-audit}",
+    "",
+    `\`RETIRED_DEPLOYMENTS.preAudit\` (recorded \`${R.preAudit.recordedAt}\`): the contracts of the first live runs, kept so the [pre-audit evidence](page:evidence/pre-audit) stays checkable on an explorer. **Do not drive them with this SDK**: their ABIs differ and they carry the bugs listed in [Security](page:learn/security).`,
+    "",
+    "| Contract | Chain | Address | SDK path |",
+    "|---|---|---|---|",
+    ...retired("preAudit"),
     "",
   ].join("\n");
 }
@@ -526,10 +532,14 @@ function genErrors() {
   return out.join("\n");
 }
 function genEvidenceRaw() {
+  const native = [...TREE].filter((p) => p.startsWith("docs/evidence/native/") && p.endsWith(".txt")).sort();
   const files = [...TREE].filter((p) => p.startsWith("docs/evidence/post-audit/") && p.endsWith(".txt")).sort();
   const pre = [...TREE].filter((p) => /^docs\/evidence\/[^/]+\.txt$/.test(p)).sort();
-  const out = [srcNote(files), "",
-    "The unedited output of `script/evidence.sh` for the post-audit Cleara and Talos runs. The script reads every hop back from the chains and exits 0 only if every gating row verifies. `NOTE` rows never gate. Re-run it with the command on [Post-audit runs](page:evidence/post-audit#reproduce).", ""];
+  const out = [srcNote([...native, ...files]), "",
+    "The unedited output of `script/evidence.sh`. The script reads every hop back from the chains and exits 0 only if every gating row verifies. `NOTE` rows never gate.", "",
+    "## Native runs {#native}", "", "The runs on Wrackline's own origins, 2026-12-05. Listed in [Native runs](page:evidence/native).", ""];
+  for (const f of native) out.push(`## ${posix.basename(f)} {#${slugify(posix.basename(f, ".txt"))}}`, "", `[Source](src:${f})`, "", "```text", read(f).trimEnd(), "```", "");
+  out.push("## First origins, post-audit {#post-audit}", "", "The runs of 2026-12-04 on the first settlement and saga origins. Re-run them with the command on [Post-audit runs](page:evidence/post-audit#reproduce).", "");
   for (const f of files) out.push(`## ${posix.basename(f)} {#${slugify(posix.basename(f, ".txt"))}}`, "", `[Source](src:${f})`, "", "```text", read(f).trimEnd(), "```", "");
   out.push("## Pre-audit outputs {#pre-audit}", "", "The same tool's output for the pre-audit runs, on GitHub:", "", ...pre.map((f) => `- [\`${f}\`](src:${f})`), "");
   return out.join("\n");
@@ -575,17 +585,17 @@ const NAV = [
     "reference/sdk", SDK.map((p) => p.slug),
     "reference/mcp-tools", "reference/api-routes", "reference/errors",
   ] },
-  { title: "Evidence", pages: ["evidence/post-audit", "evidence/pre-audit", "evidence/raw-outputs"] },
+  { title: "Evidence", pages: ["evidence/native", "evidence/post-audit", "evidence/pre-audit", "evidence/raw-outputs"] },
   { title: "More", pages: ["changelog", "glossary"] },
 ];
 const GENERATED = [
-  G("reference/deployments", "deployments", { title: "Deployments", description: "Every address the SDK records, with explorer links, and the retired pre-audit contracts.", kicker: "Reference", sources: ["packages/sdk/src/deployments.ts"] }),
+  G("reference/deployments", "deployments", { title: "Deployments", description: "Every address the SDK records, with explorer links, and the retired contracts.", kicker: "Reference", sources: ["packages/sdk/src/deployments.ts"] }),
   G("reference/sdk", "sdk-index", { title: "SDK API", nav: "SDK API", description: "Every documented export of @wrackline/sdk, grouped by module, from its TSDoc.", kicker: "Reference", sources: ["packages/sdk/src/index.ts"] }),
   ...SDK.map((p) => G(p.slug, null, { title: p.title, description: `SDK reference: ${p.files.join(", ")}.`, kicker: "SDK API", sources: p.files.map((f) => `packages/sdk/src/${f}`), md: () => genSdkPage(p) })),
   G("reference/mcp-tools", "mcp-tools", { title: "MCP tools", description: `All ${TOOLS.length} tool definitions of @wrackline/mcp, with their inputs.`, kicker: "Reference", sources: ["packages/mcp/src/tools.ts", "packages/api/openapi.json"] }),
   G("reference/api-routes", "api-routes", { title: "API routes", description: `All ${OPS.length} operations of @wrackline/api, from its OpenAPI document.`, kicker: "Reference", sources: ["packages/api/openapi.json"] }),
   G("reference/errors", "errors", { title: "Errors", description: "SDK error codes, safe error classes, API error codes and every contract custom error.", kicker: "Reference", sources: ["packages/sdk/src/errors.ts", "packages/api/openapi.json", "packages/sdk/src/abis.ts"] }),
-  G("evidence/raw-outputs", "evidence-raw", { title: "Raw evidence.sh outputs", nav: "Raw outputs", description: "The unedited readback of the post-audit Cleara and Talos runs.", kicker: "Evidence", sources: ["docs/evidence/post-audit/"] }),
+  G("evidence/raw-outputs", "evidence-raw", { title: "Raw evidence.sh outputs", nav: "Raw outputs", description: "The unedited readback of every settlement, saga and reclaim run, native and earlier.", kicker: "Evidence", sources: ["docs/evidence/native/", "docs/evidence/post-audit/"] }),
   G("changelog", "changelog", { title: "SDK changelog", nav: "Changelog", description: "What changed in @wrackline/sdk, from its CHANGELOG.md.", kicker: "More", sources: ["packages/sdk/CHANGELOG.md"] }),
 ];
 
@@ -808,7 +818,7 @@ function navHtml(slug) {
 r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="${link("get-started/quickstart")}">Quickstart <span data-arrow></span></a></div></div></div>`
     : `<div class="np" id="np-${id}" role="region" aria-label="${m.label}"><div class="np-grid one">${m.items.map(mi).join("")}</div></div>`;
   const cur = sectionOf(slug);
-  const all = [["get-started/what-is-wrackline", "Release", "Get started", "What it is, a quickstart, run it yourself."], ["learn/release", "Reactive", "Learn", "Release, freeze, net, and the limits."], ["build/sdk", "Chain", "Build", "SDK, MCP, API, skill, deploy, monitor."], ["reference/contracts", "Explorer", "Reference", "Contracts, deployments, SDK, tools, routes."], ["evidence/post-audit", "Evidence", "Evidence", "Every run, every hash."]];
+  const all = [["get-started/what-is-wrackline", "Release", "Get started", "What it is, a quickstart, run it yourself."], ["learn/release", "Reactive", "Learn", "Release, freeze, net, and the limits."], ["build/sdk", "Chain", "Build", "SDK, MCP, API, skill, deploy, monitor."], ["reference/contracts", "Explorer", "Reference", "Contracts, deployments, SDK, tools, routes."], ["evidence/native", "Evidence", "Evidence", "Every run, every hash."]];
   return `<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
 <div class="nav-wrap">
   <nav class="nav drop" id="nav" aria-label="Main">
@@ -821,7 +831,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
         <span class="hl"></span>
         <a href="${link("get-started/what-is-wrackline")}" data-nav${cur === "Get started" ? ' data-current' : ""}>Get started</a>
         ${Object.entries(MENUS).map(([id, m]) => `<button type="button" class="trig" data-menu="${id}" aria-expanded="false" aria-controls="np-${id}"${cur === m.label ? " data-current" : ""}>${m.label}${CHEV}</button>`).join("\n        ")}
-        <a href="${link("evidence/post-audit")}" data-nav${cur === "Evidence" ? " data-current" : ""}>Evidence</a>
+        <a href="${link("evidence/native")}" data-nav${cur === "Evidence" ? " data-current" : ""}>Evidence</a>
       </div>
       <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">${SEARCH_ICON}<span class="ns-t">Search</span><kbd>/</kbd></button>
       <a class="gh" href="${GITHUB}" aria-label="Wrackline on GitHub">${GH_ICON}</a>

@@ -18,7 +18,7 @@ A **wrack line** is the line a tide leaves on the beach: proof the water got the
 - [Learn](page:learn/release) How release, freeze and net work, what Reactive Network does in the middle, and the {{limits.count}} limits.
 - [Build](page:build/sdk) The SDK, the MCP server, the HTTP API, the agent skill, deploying your own stack, and monitoring it.
 - [Reference](page:reference/contracts) Contracts, deployments, every SDK export, all {{mcp.total}} MCP tools, all {{api.operations}} API routes, every error.
-- [Evidence](page:evidence/post-audit) Every live testnet run, with each transaction linked to its explorer and the raw readback.
+- [Evidence](page:evidence/native) Every live testnet run, with each transaction linked to its explorer and the raw readback.
 :::
 
 ## Release in six steps {#release-steps}
@@ -27,7 +27,7 @@ The same pattern runs all three uses: watch an event on one chain, act on anothe
 
 :::steps
 1. **Commit.** A sponsor locks a payout in `WracklineGate` on Base Sepolia, against the key of an event that has not happened yet.
-2. **The event happens there.** Cleara's `SettlementExecuted` on Ethereum Sepolia, or Talos' `SagaRecovered` or `SagaRolledBack` on Base Sepolia.
+2. **The event happens there.** `SettlementExecuted` from `SettlementDesk` on Ethereum Sepolia, or `SagaRecovered` or `SagaRolledBack` from `SagaDesk` on Base Sepolia.
 3. **The watch reacts.** `WracklineWatch.react()` on Reactive Lasna checks the origin and the amount, then asks Reactive Network for a callback.
 4. **Proven.** The callback reaches the gate through Reactive's callback proxy. The gate checks the proxy and the watch, then records a proof (`Proven`). No money moves yet.
 5. **Release.** Anyone sends `release(commitmentId, eventId)`. It can only pay the beneficiary, and it emits `Wracklined`: the receipt.
@@ -81,5 +81,5 @@ Every result from the SDK, the MCP server and the API carries these. [All {{limi
 - Debt is silent. A reactive contract that owes REACT hears nothing, and missed events are never replayed.
 - The payout is the committed amount in the committed token, never the origin's own amount.
 - Testnet only, and not independently audited. Not for real funds.
-- Not independent: one operator deployed and controls every contract, including the Cleara and Talos origins.
+- Not independent: the origins, `SettlementDesk` and `SagaDesk`, are Wrackline's own demo contracts, and one operator deployed and drives every contract.
 :::

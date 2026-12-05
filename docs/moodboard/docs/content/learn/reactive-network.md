@@ -59,8 +59,8 @@ A reactive contract that owes REACT **stops receiving events, with no error anyw
 new events only. **Missed events are never replayed.**
 :::
 
-Run E showed this live, on the pre-audit deployment. A second watch was deployed with 0 REACT, and three real Cleara
-settlements were driven through it:
+Run E showed this live, on the pre-audit deployment. A second watch was deployed with 0 REACT, and three settlements
+on the first settlement origin were driven through it:
 
 | Step | What happened |
 |---|---|

@@ -24,7 +24,7 @@ receipt. No owner, no pause, no rescue: the external surface is exactly 22 funct
 Gas: `route` about 166,000 for a fresh proof and about 33,000 for a duplicate; `release` up to about 202,000 with a token
 that burns its whole 100,000 allowance. The watch requests 400,000 for the callback.
 
-Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737).
+Generated from `wracklineGateAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa).
 
 **Constructor:** `constructor(address callbackProxy_, address callbackSender_, uint64 minReclaimDelay_)` payable. Accepts plain ETH (`receive`).
 
@@ -112,7 +112,7 @@ callback to the gate per accepted event. `react()` never reverts.
 - Callback payload: `route(address(0), chainId, emitter, key, log.topic0, amount, txHash, logIndex)`. Reactive Network
   overwrites the first slot with the watch's address.
 
-Generated from `wracklineWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737).
+Generated from `wracklineWatchAbi` in [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa).
 
 **Constructor:** `constructor(Origin[] origins_, uint256 destinationChainId_, uint64 callbackGasLimit_)` payable. Accepts plain ETH (`receive`).
 

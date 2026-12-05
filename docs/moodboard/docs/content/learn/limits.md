@@ -18,14 +18,14 @@ observed or enforced, not hypothetical. Repeat them in your own product.
 | Limit | In practice | Where it shows |
 |---|---|---|
 | `routed-not-settled` | A `Wracklined` receipt means an origin event was proven and a payout moved. Whether the obligation behind that event is complete is outside what the gate can see | [How release works](page:learn/release) |
-| `no-absence-detection` | Nothing fires when an event does not happen. Set `reclaimAfter` so the sponsor can take the payout back | Run Db: a commitment no event could match, reclaimed after its delay |
+| `no-absence-detection` | Nothing fires when an event does not happen. Set `reclaimAfter` so the sponsor can take the payout back | [Native runs](page:evidence/native#reclaim-no-event): three commitments no event matched, reclaimed after their delay |
 | `no-delivery-ack` | Read the destination chain. `Proven` in the callback means it landed; `Wracklined` in the release means it paid | `verifyRun` checks both |
 | `commit-before-event` | Fund the commitment first. A proof recorded before the commit reverts `ProvenBeforeCommit` forever | One counter orders commits and proofs exactly |
-| `release-race` | Leave the delivery latency between the expected event and `reclaimAfter`. Once the proof is on the gate, `reclaim` reverts `ReleasableByProof` | Run 1b simulated that revert live |
-| `debt-is-silent` | Fund every reactive contract and destination, then keep reading them. A failed read is `unknown`, never healthy | Run E: one event lost with no error, never replayed |
-| `payout-not-origin-amount` | Commit the amount you mean to pay, in the token's units. Run 1b's origin reported 340,000 at 18 decimals; the payout was 1.50 test USDC at 6 | The receipt shows both |
+| `release-race` | Leave the delivery latency between the expected event and `reclaimAfter`. Once the proof is on the gate, `reclaim` reverts `ReleasableByProof` | [reclaim-after-proof-r3](page:evidence/native#reclaim-after-proof) sent that reclaim on-chain and it reverted |
+| `debt-is-silent` | Fund every reactive contract and destination, then keep reading them. A failed read is `unknown`, never healthy | [Run E](page:evidence/pre-audit#run-e): one event lost with no error, never replayed |
+| `payout-not-origin-amount` | Commit the amount you mean to pay, in the token's units. In the native settlement runs the origin reported 2,500,000 (2.5 tUSD) and the payout was 1,000,000 (1 tUSD) | The receipt shows both |
 | `testnet-unaudited` | Ethereum Sepolia, Base Sepolia and Reactive Lasna, test tokens only. An internal review found and fixed issues; none of it is an independent audit | [Security](page:learn/security) |
-| `not-independent` | One operator deployed and controls every contract here, including the Cleara and Talos origins. The runs show the pieces working together | [Evidence](page:evidence/post-audit) |
+| `not-independent` | The origins, `SettlementDesk` and `SagaDesk`, are Wrackline's own demo contracts. One operator deployed and drives every contract here. The runs show the pieces working together | [Native runs](page:evidence/native) |
 
 ## Limits of the other two uses {#other-uses}
 

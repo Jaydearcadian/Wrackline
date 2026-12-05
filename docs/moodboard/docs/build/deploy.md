@@ -72,6 +72,7 @@ It runs on bash 3.2 (stock macOS), with `gtimeout` or perl for timeouts and `sha
 
 | Script | Chain | Does |
 |---|---|---|
+| `script/drive.sh deploy-origins` (or `DeployOrigins.s.sol`) | Sepolia, Base Sepolia | `TestUSD` and `SettlementDesk` on Sepolia, `TestUSD` and `SagaDesk` on Base Sepolia. First: the watch's origins are immutable |
 | `DeployWatch.s.sol` | Lasna | `WracklineWatch` with `ORIGIN_MODE=real` (or `mock` for a separate mock run; `both` no longer exists) |
 | `DeployGate.s.sol` | Base Sepolia | `WracklineGate` with `CALLBACK_SENDER=<watch>` and `RECLAIM_DELAY` of at least 600 |
 | `SetGate.s.sol` | Lasna | `watch.setGate(gate)`, once |

@@ -62,31 +62,34 @@ One read, made while this page was written. Your statuses and numbers will diffe
 
 ```text
 overall: warning
-ok Wrackline (live) - Watching 3 origin events. 2 payouts released.
-ok Breaker (guardian decision) - Armed. Vault open. 1 decisions seen.
+ok Wrackline (live) - Watching 3 origin events. 11 payouts released.
+warning Breaker (guardian decision) - The guarded vault is FROZEN. Withdrawals revert until a local guardian unfreezes it.
 warning Breaker (automatic detection) - The detector has tripped and is latched. It will not trip again until the owner re-arms it.
-ok Clearing (multilateral netting) - 1 epoch(s) cleared, 0 failed. Epoch 1 open with 0 obligation(s) and 0 participant(s).
-healthy: true [ 'ok watch-funded' ] events left: 15n
-frozen: false
+ok Clearing (multilateral netting) - 3 epoch(s) cleared, 0 failed. Epoch 3 open with 0 obligation(s) and 0 participant(s).
+healthy: true [ 'ok watch-funded' ] events left: 21n
+frozen: true
 gross: 240n moved: 40n [ ... two payments of 20n from A ... ]
 ```
 
-The detection breaker reads `warning` because Run Hb left it tripped and latched on purpose
-([Evidence](page:evidence/post-audit#run-hb)). The ring is the same one as Run Ib: 240 owed, 40 moved.
+Both breakers read `warning` because the native runs left them that way on purpose: a breaker run freezes the decision
+vault until its 600-second unfreeze timelock has run out, and a detection run trips and latches the detector
+([Native runs](page:evidence/native#freeze)). A component whose reads fail shows `unknown` instead; Base Sepolia's public
+RPC sometimes answers with HTTP 429, so run it again. The ring is the same one as clearing epoch 0: 240 owed, 40 moved.
 
 ## 3. Verify a recorded run {#verify}
 
-`verifyRun` reads a whole release back from three chains and trusts nothing you pass. These are the hashes of Run 1b.
+`verifyRun` reads a whole release back from three chains and trusts nothing you pass. These are the hashes of the
+native run settle-n1 ([Native runs](page:evidence/native#release)).
 
 ```js
 import { createClients, verifyRun, DEPLOYMENTS } from "@wrackline/sdk";
 
 const v = await verifyRun(createClients({ batch: true }), {
-  originTx: "0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998", // Cleara executeSettlement, Sepolia
+  originTx: "0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d", // SettlementDesk settle, Sepolia
   originChain: "sepolia",
-  reactiveTx: "0x0b30e69db0651fb1300209a3b486de157e688d07957cdb285f552b41e530cb0f", // react() on Lasna
-  destTx: "0xd487359920b4f0602f68f921ba2f1090037cece15a99faa3cd13c61f645813fb", // the callback: Proven
-  releaseTx: "0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9", // the release: Wracklined
+  reactiveTx: "0xcf67a3b43a51fc1a4727b5043d8a28cc196fe58f02100f54820e974ac61a0ffc", // react() on Lasna
+  destTx: "0x7d1e09da0b69332fbd826a1753ebc90dbfd13ae84c9b61bd051185e8fdf209c6", // the callback: Proven
+  releaseTx: "0x99fa93176eba204254cc86449c95738c7f433614ab47cb873d28a93f920ccfa0", // the release: Wracklined
   gate: DEPLOYMENTS.live.baseSepolia.gate,
   watch: DEPLOYMENTS.live.lasna.watch,
 });
@@ -110,7 +113,7 @@ npm install /path/to/Wrackline/wrackline-sdk-0.1.0.tgz viem
 ```
 
 ESM and CommonJS are both shipped, each with its own types. Smaller imports: `@wrackline/sdk/breaker`, `/clearing`,
-`/talos`, `/cleara`, `/errors`, `/abis`.
+`/settlement`, `/saga`, `/errors`, `/abis`.
 
 ## Next {#next}
 

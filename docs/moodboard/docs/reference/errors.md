@@ -2,7 +2,7 @@
 
 > SDK error codes, safe error classes, API error codes and every contract custom error.
 
-Generated from [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json), [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737) (devtools-webapp, 2026-12-04).
+Generated from [`packages/sdk/src/errors.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/errors.ts), [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json), [`packages/sdk/src/abis.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/abis.ts) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
 
 ## WracklineError codes
 
@@ -49,14 +49,6 @@ From the generated ABIs. A simulation (`simulateTransaction`, the `wrackline_sim
 
 `AlreadyPaused()` · `DestinationsAlreadySet()` · `DestinationsNotSet()` · `InsufficientFunds(uint256 required_, uint256 available_)` · `InvalidConfig()` · `NotAuthorized(address sender_, address provider_)` · `NotOwner(address caller)` · `NotPaused()` · `TransferFailed()`
 
-### ClearaMockToken
-
-`ERC20InsufficientAllowance(address spender, uint256 allowance, uint256 needed)` · `ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)` · `ERC20InvalidApprover(address approver)` · `ERC20InvalidReceiver(address receiver)` · `ERC20InvalidSender(address sender)` · `ERC20InvalidSpender(address spender)`
-
-### ClearaSettlementAdapter
-
-`AuthorizationAlreadyExists(bytes32 obligationId)` · `AuthorizationExpired(bytes32 obligationId, uint64 expiresAt)` · `ECDSAInvalidSignature()` · `ECDSAInvalidSignatureLength(uint256 length)` · `ECDSAInvalidSignatureS(bytes32 s)` · `InvalidAuthorization()` · `InvalidAuthorizationSignature()` · `InvalidAuthorizationState(bytes32 obligationId, uint8 status)` · `InvalidShortString()` · `InvalidTokenTransfer()` · `ResidualAlreadyBound(bytes32 residualId, bytes32 obligationId)` · `SafeERC20FailedOperation(address token)` · `SettlementAlreadyBound(bytes32 settlementId, bytes32 obligationId)` · `StringTooLong(string str)` · `UnauthorizedAuthorizationAdmin(address caller)` · `UnauthorizedDebtor(address caller, address debtor)` · `UnknownAuthorization(bytes32 obligationId)` · `UnsupportedToken(address token)`
-
 ### ClearingEngine
 
 `AmountTooLarge()` · `InsufficientFunds(uint256 required_, uint256 available_)` · `InvalidConfig()` · `NotAuthorized(address sender_, address provider_)` · `TooManyParticipants()` · `TransferFailed()`
@@ -77,13 +69,21 @@ From the generated ABIs. A simulation (`simulateTransaction`, the `wrackline_sim
 
 `AmountTooLarge(uint256 amount)` · `AmountTooSmall(uint256 amount, uint256 minimum)` · `EpochFull()` · `InvalidConfig()` · `NotClearer(address caller)` · `NotDeployer(address caller)` · `NothingToClear()` · `SelfDebt()` · `TooManyParticipants()` · `VaultAlreadyBound(address vault)` · `VaultNotBound()` · `ZeroAmount()` · `ZeroParty()`
 
+### SagaDesk
+
+`AlreadyOpened(bytes32 sagaId)` · `InvalidSaga()` · `NotAgent(address caller)` · `NotOpen(bytes32 sagaId)` · `ReasonTooLong()` · `TransferFailed()`
+
+### SettlementDesk
+
+`AlreadySettled(bytes32 obligationId)` · `InvalidSettlement()` · `TransferFailed()`
+
 ### SettlementVault
 
 `AlreadyFinal(uint256 epoch)` · `CallbackNotAuthorized(address sender_, address expectedSender_)` · `EpochNotOpen(uint256 epoch)` · `InsufficientBalance()` · `InsufficientFunds(uint256 required_, uint256 available_)` · `InvalidConfig()` · `LengthMismatch()` · `NotAuthorized(address sender_, address provider_)` · `NotClosed(uint256 epoch)` · `NotLedger(address caller)` · `Reentrancy()` · `TokenCallFailed()` · `TooEarly(uint256 epoch, uint64 unwindableAt)` · `TransferFailed()` · `ZeroAddress()` · `ZeroAmount()`
 
-### TalosSagaVault
+### TestUsd
 
-`DeadlineNotExceeded()` · `EvidenceRequired()` · `ForwardEffectExceedsEscrow()` · `InvalidAmount()` · `InvalidRecipient()` · `InvalidRoute()` · `InvalidSagaState()` · `InvalidToken()` · `InvalidUnwindParams()` · `Reentrancy()` · `SagaAlreadyExists()` · `TransferFailed()` · `Unauthorized()` · `UnexpectedTokenAmount()`
+`InsufficientAllowance(uint256 allowance, uint256 needed)` · `InsufficientBalance(uint256 balance, uint256 needed)` · `MintTooLarge(uint256 amount, uint256 max)` · `ZeroAddress()`
 
 ### WracklineGate
 

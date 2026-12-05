@@ -4,7 +4,7 @@
 
 Exported at the root.
 
-9 documented exports. Generated from [`packages/sdk/src/evidence.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737) (devtools-webapp, 2026-12-04).
+9 documented exports. Generated from [`packages/sdk/src/evidence.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/evidence.ts) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
 
 ## evidence.ts
 
@@ -29,7 +29,7 @@ Sepolia, and the `release` that pays (`Wracklined`).
 | `releaseTx?: Hex` | The `release` transaction on Base Sepolia, which carries the `Wracklined` receipt. Without it the payout is UNVERIFIED: the callback only records a proof. Find it with `findWracklined`. |
 | `gate: Address` |   |
 | `watch: Address` |   |
-| `mock?: boolean` | Your assertion that the origin was the mock emitter. It never makes a run look more real: the label is derived from the origin log's emitter. `true` labels an unrecognised-but-configured emitter MOCK, and contradicting a recorded live Cleara or Talos emitter is a FAIL row. |
+| `mock?: boolean` | Your assertion that the origin was the mock emitter. It never makes a run look more real: the label is derived from the origin log's emitter. `true` labels an unrecognised-but-configured emitter MOCK, and contradicting a recorded recorded origin (SettlementDesk or SagaDesk) is a FAIL row. |
 
 ### RunVerification
 
@@ -44,7 +44,7 @@ The result of [`verifyRun`](evidence.md#verifyRun).
 | Member | Description |
 |---|---|
 | `verified: boolean` | True only if no row is FAIL or UNVERIFIED. NOTE rows never gate. |
-| `origin: "REAL ORIGIN" \| "MOCK ORIGIN" \| "UNVERIFIED ORIGIN"` | Derived from the origin log's EMITTER, not from the caller. REAL: the emitter is a recorded live Cleara/Talos deployment, or a configured origin of the watch (see the NOTE row for the latter). MOCK: you said mock and the emitter is not a recorded live origin. UNVERIFIED: no origin log, or the emitter is not a configured origin of the watch. |
+| `origin: "REAL ORIGIN" \| "MOCK ORIGIN" \| "UNVERIFIED ORIGIN"` | Derived from the origin log's EMITTER, not from the caller. REAL: the emitter is a recorded SettlementDesk/SagaDesk deployment, or a configured origin of the watch (see the NOTE row for the latter). MOCK: you said mock and the emitter is not a recorded live origin. UNVERIFIED: no origin log, or the emitter is not a configured origin of the watch. |
 | `originEmitter?: Address` | The address that emitted the origin event, when one was found. |
 | `rows: CheckRow[]` |   |
 | `notice?: string` |   |
@@ -57,7 +57,7 @@ The result of [`verifyRun`](evidence.md#verifyRun).
 function knownOriginLabel(chain: "sepolia" | "baseSepolia", emitter: Address, deployments: Deployment = resolveDeployment()): string | undefined
 ```
 
-The origin contracts recorded in DEPLOYMENTS (Cleara settlement adapters on Sepolia, Talos vaults on Base Sepolia).
+The origin contracts recorded in DEPLOYMENTS (SettlementDesk on Sepolia, SagaDesk on Base Sepolia).
 
 ### CALLBACK_REQUEST_TOPIC
 

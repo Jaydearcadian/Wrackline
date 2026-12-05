@@ -20,21 +20,18 @@ gone. Every Wrackline result leaves an on-chain event you can check.
 
 | Use | There: the event | In the middle (Reactive Lasna) | Here: the effect | Live runs |
 |---|---|---|---|---|
-| [Release](../learn/release.md) | Cleara `SettlementExecuted` on Ethereum Sepolia, or Talos `SagaRecovered` / `SagaRolledBack` on Base Sepolia | `WracklineWatch` | `WracklineGate` on Base Sepolia records a proof; anyone then releases the pre-funded payout, which emits `Wracklined` | [1b, 2b, Db](../evidence/post-audit.md) |
-| [Freeze](../learn/freeze.md) | A guardian's `trip` on `GuardianController` (Sepolia), or a `Withdrawal` over a cap from a watched contract | `BreakerWatch` or `DetectionWatch` | `BreakerReceiver` on Base Sepolia freezes the scope; guarded functions revert until a local, timelocked unfreeze | [Gb, Hb](../evidence/post-audit.md#run-gb) |
-| [Net](../learn/net.md) | `ObligationRegistered` and `ClearingRequested` from `ObligationLedger` on Base Sepolia | `ClearingEngine` | `SettlementVault` moves only the net, out of collateral locked at registration | [Ib](../evidence/post-audit.md#run-ib) |
+| [Release](../learn/release.md) | `SettlementExecuted` from `SettlementDesk` on Ethereum Sepolia, or `SagaRecovered` / `SagaRolledBack` from `SagaDesk` on Base Sepolia | `WracklineWatch` | `WracklineGate` on Base Sepolia records a proof; anyone then releases the pre-funded payout, which emits `Wracklined` | [5 settlement, 5 saga, reclaims](../evidence/native.md#release) |
+| [Freeze](../learn/freeze.md) | A guardian's `trip` on `GuardianController` (Sepolia), or a `Withdrawal` over a cap from a watched contract | `BreakerWatch` or `DetectionWatch` | `BreakerReceiver` on Base Sepolia freezes the scope; guarded functions revert until a local, timelocked unfreeze | [breaker and detection runs](../evidence/native.md#freeze) |
+| [Net](../learn/net.md) | `ObligationRegistered` and `ClearingRequested` from `ObligationLedger` on Base Sepolia | `ClearingEngine` | `SettlementVault` moves only the net, out of collateral locked at registration | [3 clearing epochs](../evidence/native.md#net) |
 
 The three share every piece: an event on one chain, a reactive contract that must stay funded, an authenticated callback,
 and the same silent failure when the reactive contract runs out of REACT.
 
 ## What it is not
 
-- **`cleara` is Cleara's source-chain settlement adapter, not Cleara's clearing engine.** Cleara's own clearing runs on
-  Creditcoin and is not part of anything here. The `clearing` slice is a separate netting engine designed on Reactive
-  Network.
-- **The live Cleara and Talos contracts are not independent.** They are the owner's unmodified code, freshly deployed by
-  the same operator who runs Wrackline. A run against them shows the pieces working together, not an unrelated party's
-  event releasing a payout.
+- **The origins are not independent.** `SettlementDesk`, `SagaDesk` and the `TestUSD` token are Wrackline's own demo
+  contracts, deployed and driven by the same operator who runs Wrackline. A run against them shows the pieces working
+  together, not an unrelated party's event releasing a payout.
 - **It is not a general financial toolkit.** It is a typed, tested way to use these specific contracts.
 - **It does not prevent an exploit that finishes in one transaction.** A freeze contains what comes next, on other chains.
 
@@ -54,11 +51,13 @@ transaction for your own wallet. The SDK is installed from the repository for no
 
 ## Status, plainly
 
-- **Testnet only:** Ethereum Sepolia (11155111), Base Sepolia (84532) and Reactive Lasna (5318007). Test tokens only.
+- **Testnet only:** Ethereum Sepolia (11155111), Base Sepolia (84532) and Reactive Lasna (5318007). Test tokens only
+  (TestUSD, tUSD, 6 decimals, no value).
 - **Internal review only.** An AI-run internal review found a Critical and a High in clearing, among others. They are
-  fixed and every Wrackline contract was redeployed on 2026-12-04. Nothing here has had an independent audit. See
-  [Security](../learn/security.md).
+  fixed in the contracts deployed since 2026-12-04. Every stack was redeployed again on 2026-12-05 on Wrackline's own
+  origins. Nothing here has had an independent audit. See [Security](../learn/security.md).
 - **One operator** deployed and controls every contract, including the origins.
-- **Live runs** on the current contracts are recorded with every transaction hash on [Evidence](../evidence/post-audit.md).
+- **Live runs** on the current contracts are recorded with every transaction hash on
+  [Native runs](../evidence/native.md).
 
 Next: [read the live deployments in five minutes](quickstart.md).

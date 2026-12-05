@@ -51,8 +51,8 @@ Start any health question with `wrackline_monitor`. Every tool, with its inputs:
 | [`wrackline_get_commitment`](../reference/mcp-tools.md#wrackline_get_commitment) | Read a commitment |
 | [`wrackline_verify_run`](../reference/mcp-tools.md#wrackline_verify_run) | Verify an end-to-end run from chain state |
 | [`wrackline_find_receipts`](../reference/mcp-tools.md#wrackline_find_receipts) | Find Wracklined receipts on a gate |
-| [`talos_get_saga`](../reference/mcp-tools.md#talos_get_saga) | Read a Talos saga (recoverability slice) |
-| [`cleara_get_authorization`](../reference/mcp-tools.md#cleara_get_authorization) | Read a Cleara settlement authorization (settlement slice) |
+| [`saga_get`](../reference/mcp-tools.md#saga_get) | Read a saga on the SagaDesk |
+| [`settlement_get_obligation`](../reference/mcp-tools.md#settlement_get_obligation) | Read an obligation on the SettlementDesk |
 | [`wrackline_simulate_transaction`](../reference/mcp-tools.md#wrackline_simulate_transaction) | Simulate a transaction before anyone signs it |
 | [`wrackline_get_transaction`](../reference/mcp-tools.md#wrackline_get_transaction) | Status of a transaction |
 | [`wrackline_monitor`](../reference/mcp-tools.md#wrackline_monitor) | Monitor every component (silent-failure board) |

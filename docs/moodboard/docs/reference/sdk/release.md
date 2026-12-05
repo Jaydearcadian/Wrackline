@@ -4,7 +4,7 @@
 
 Exported at the root (`import { prepareCommit } from "@wrackline/sdk"`) and as the `wrackline` namespace.
 
-39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737) (devtools-webapp, 2026-12-04).
+39 documented exports. Generated from [`packages/sdk/src/wrackline.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/wrackline.ts) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
 
 ## wrackline.ts
 
@@ -96,8 +96,8 @@ async function getCommitment(
 ): Promise<Commitment>
 ```
 
-Read one commitment from the gate by its origin key and sponsor. `key` is the origin event's topic1: a Cleara
-obligationId or a Talos sagaId. `sponsor` is the account that sent `commit`; `requiredTopic0` is what it committed
+Read one commitment from the gate by its origin key and sponsor. `key` is the origin event's topic1: a SettlementDesk
+obligation id or a SagaDesk saga id. `sponsor` is the account that sent `commit`; `requiredTopic0` is what it committed
 with (default 0, any outcome).
 
 ### getCommitmentById
@@ -292,14 +292,14 @@ Parameters of [`prepareCommit`](release.md#prepareCommit).
 |---|---|
 | `originChainId: number \| bigint` |   |
 | `originContract: Address` |   |
-| `key: Hex` | The origin event's topic1: a Cleara obligationId or a Talos sagaId. |
+| `key: Hex` | The origin event's topic1: a SettlementDesk obligation id or a SagaDesk saga id. |
 | `sponsor: Address` | The account that will SIGN and send the commit (the connected wallet). The gate binds the commitment id to it, so a different sender creates a different commitment than the id this returns. |
 | `beneficiary: Address` |   |
 | `token: Address` |   |
 | `amount: bigint` | Payout in the token's own units. NOT the origin's reported amount. |
 | `minOriginAmount?: bigint` | Release only if the origin event reports at least this, in the ORIGIN's own units. Default 0. |
 | `reclaimAfter: bigint` | Unix seconds. Must be at least now + the gate's MIN_RECLAIM_DELAY, or the commit reverts. |
-| `requiredTopic0?: bigint \| Hex` | Only this origin event signature may release the commitment, for example `TOPICS.talosSagaRecovered` so a rolled-back saga cannot pay. 0 (default) accepts any event the watch delivers for the key. |
+| `requiredTopic0?: bigint \| Hex` | Only this origin event signature may release the commitment, for example `TOPICS.sagaRecovered` so a rolled-back saga cannot pay. 0 (default) accepts any event the watch delivers for the key. |
 
 ### outcomeLabel
 

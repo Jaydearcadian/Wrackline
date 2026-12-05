@@ -30,10 +30,12 @@ R-02 is counted as documented in that table and as open under [What is still ope
   fails**. `test/review/` holds the second review's tests.
 - Probes against the live testnets and a local API and MCP server; headless Chromium with axe-core for the web app and
   the landing page.
-- After the redeploy, the C-01, C-03 and R-01 attacks were simulated against the live contracts. Each reverts:
-  `AmountTooLarge`, `InsufficientBalance`, `ReleasableByProof`.
+- After the 2026-12-04 redeploy, the C-01, C-03 and R-01 attacks were simulated against the live contracts. Each
+  reverts: `AmountTooLarge`, `InsufficientBalance`, `ReleasableByProof`. In the 2026-12-05 native runs the same three
+  attacks were sent as real transactions, and each was mined and reverted with the same error
+  ([attacks](../evidence/native.md#attacks)).
 
-Results recorded on 2026-12-04, from AUDIT.md:
+Results recorded on 2026-12-04, after the fixes and the redeploy, from AUDIT.md:
 
 | Check | Result |
 |---|---|
@@ -42,29 +44,43 @@ Results recorded on 2026-12-04, from AUDIT.md:
 | The same, live (`WRACKLINE_LIVE=1`) | 379 passed, 1 failed on a public-RPC rate limit; that file passes 88 of 88 on a re-run |
 | Web app browser smoke test | 17 of 17, 0 axe violations, 0 CSP violations, nothing broadcast |
 | `script/preflight.sh all` on the new release stack | 22 passed, 0 failed |
-| `script/evidence.sh` on the post-audit Cleara and Talos runs | exit 0, every hop verified, REAL ORIGIN |
+| `script/evidence.sh` on the post-audit settlement and saga runs (Runs 1b, 2b) | exit 0, every hop verified, REAL ORIGIN |
 | `npm audit` | 0 vulnerabilities (was 7) |
+
+Re-run on 2026-12-05, after the native-origin redeploy (offline suites only):
+
+| Check | Result |
+|---|---|
+| `forge test` | 249 passed, 0 failed, 11 skipped (fork tests that need an RPC) |
+| `npm test`: SDK, API, MCP and skill | 335 passed, 43 skipped (live tests) |
+| `npm test`: web app | 136 passed, 5 skipped |
+| `script/evidence.sh` on the 11 native-origin release runs | exit 0 each, REAL ORIGIN ([Native runs](../evidence/native.md#release)) |
 
 ## The serious findings
 
 | ID | Severity | Issue | Fix |
 |---|---|---|---|
 | C-01 | **Critical** | An unchecked `uint256` to `int256` cast in netting: anyone could forge a debt and take any depositor's balance, and amounts of 2^255 or more bricked the epoch | Amounts capped at 2^128 − 1 in the ledger (`AmountTooLarge`), a checked cast, out-of-range amounts rejected by the engine without reverting, and the netting run in a try/catch self-call that fails the epoch instead of `react()` |
-| C-03 | **High** | A throwaway address with no deposit registered an IOU to a debtor, netting away the debtor's real debt | `register` locks the debtor's amount in the vault (`InsufficientBalance` if short); `applyNetting` pays only from locks. Shown live in Run Ib |
+| C-03 | **High** | A throwaway address with no deposit registered an IOU to a debtor, netting away the debtor's real debt | `register` locks the debtor's amount in the vault (`InsufficientBalance` if short); `applyNetting` pays only from locks. Sent on-chain in clearing-e0: a `register` with no deposit reverted `InsufficientBalance` |
 | C-02 | Medium | The participant cap was enforced only inside `react()`, so epochs could be filled with spam | The ledger enforces it at registration. The residual is R-02 |
 | C-04 | Medium | A redelivered `ObligationRegistered` was counted twice and the real one dropped | Stored per `(epoch, seq)`; duplicates ignored |
 | C-05 | Medium | Commitment keys could be squatted, blocking the real sponsor | The commitment id includes the sponsor; the callback records a proof and anyone sends `release` |
-| R-01 | Medium | With proof and payout in separate transactions, a sponsor could reclaim a commitment whose event had been proven, if nobody had released it yet | The gate keeps every proof per key and `reclaim` reverts `ReleasableByProof` while one would release the commitment. Simulated live in Run 1b |
+| R-01 | Medium | With proof and payout in separate transactions, a sponsor could reclaim a commitment whose event had been proven, if nobody had released it yet | The gate keeps every proof per key and `reclaim` reverts `ReleasableByProof` while one would release the commitment. Sent on-chain in reclaim-after-proof-r3: it reverted `ReleasableByProof` |
 
 The Low and Info findings (C-06 to C-16, R-03, R-05) are in [`docs/AUDIT.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md). What each change
 means for callers is in [`docs/audit/CONTRACT_CHANGES.md`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/audit/CONTRACT_CHANGES.md).
 
 ## The redeploy
 
-Every Wrackline contract changed and was redeployed on 2026-12-04, from commit `d11f556`. The Cleara and Talos origins
-were not redeployed: the fixes are all in Wrackline's own contracts. The live runs were repeated on the new contracts
-([Post-audit runs](../evidence/post-audit.md)). The SDK's `DEPLOYMENTS` names the new contracts, and the pre-audit ones
-are kept as `PRE_AUDIT_DEPLOYMENTS` for the historical evidence only ([Deployments](../reference/deployments.md)).
+Every Wrackline contract changed and was redeployed on 2026-12-04, from commit `d11f556`, and the live runs were
+repeated on the new contracts ([Post-audit runs](../evidence/post-audit.md)). Those runs still used the first settlement
+origin and the first saga origin, earlier contracts Wrackline did not write.
+
+On 2026-12-05 Wrackline's own `SettlementDesk`, `SagaDesk` and `TestUSD` replaced those origins, and every stack was
+redeployed on them ([Native runs](../evidence/native.md)). The audit findings were not re-reviewed for the new origin
+contracts. The SDK's `DEPLOYMENTS` names the 2026-12-05 contracts. The earlier sets are kept as
+`RETIRED_DEPLOYMENTS.postAudit` and `RETIRED_DEPLOYMENTS.preAudit` for the historical evidence only
+([Deployments](../reference/deployments.md)).
 
 ## What is still open
 
@@ -75,7 +91,9 @@ From AUDIT.md, before mainnet or any public deployment:
    monitoring the engine's and vault's funding. [How net works](net.md#griefing).
 3. **F-13, F-17:** inline styles under the landing page's CSP, and the hero scene's first-frame cost on real devices.
 4. **S-23:** strip `internalType` from the generated ABIs to cut bundle size.
-5. **Independence.** The origins are the owner's code, run by the same operator.
+5. **Independence.** The origins are Wrackline's own demo contracts, run by the same operator: the runs show the pieces
+   work together, not an independent third party's settlement.
+6. **The new origins.** `SettlementDesk`, `SagaDesk` and `TestUSD` were not part of the internal review.
 
 ## Design properties that hold
 

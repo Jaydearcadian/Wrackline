@@ -16,13 +16,15 @@ freeze on Base Sepolia through a reactive contract on Lasna.
 
 ## Two triggers
 
-**Decision.** A guardian makes a call on Sepolia. `BreakerWatch` hears `BreakerTripped` and fans out the freeze. Run Gb:
-`trip` was sent at 17:32:05 UTC and the vault on Base Sepolia read frozen at 17:32:23.
+**Decision.** A guardian makes a call on Sepolia. `BreakerWatch` hears `BreakerTripped` and fans out the freeze. In the
+native run breaker-b1, the freeze landed in a Base Sepolia block timestamped 1 second after the Sepolia block of the
+`trip` ([freeze runs](../evidence/native.md#breaker)).
 
 **Detection.** `DetectionWatch` watches a metric event and trips on its own when a rule is breached: a per-event cap,
 or a cumulative total over a tumbling window. The rule is fixed at deployment; there is no setter, so a new rule is a new
-watch. Run Hb: a 2,500,000-unit `Withdrawal` (2.5 test USDC) from the demo `MetricEmitter`, over the 1,000,000 cap,
-froze the detection vault with no human in the loop.
+watch. In the native run detection-d1, a 2,500,000-unit `Withdrawal` (2.5 tUSD) from the demo `MetricEmitter`, over the
+1,000,000 cap, froze the detection vault with no human in the loop, 2 seconds after the origin block
+([detection run](../evidence/native.md#detection)).
 
 Reactive matches exact values, so the threshold is computed inside `react()`. Windows are measured with Lasna's
 `block.timestamp` at delivery, not the origin event's time.
@@ -39,8 +41,8 @@ After a trip, `DetectionWatch` **latches**: it skips every event until its owner
 can't freeze and unfreeze in a costly loop. Re-arming does not unfreeze anything.
 
 The latch is also a blind spot. If the destination guardian unfreezes before the owner re-arms, nothing is watching in
-that gap. Make `rearm` a step of the unfreeze runbook. Run Hb left the recorded detector latched and its vault frozen,
-which is why `monitorAll` reports that breaker as `warning`.
+that gap. Make `rearm` a step of the unfreeze runbook. The native detection run left the recorded detector latched, which is
+why `monitorAll` reports that breaker as `warning`.
 
 ## Receivers and scopes
 
@@ -58,13 +60,13 @@ no per-contract message and no limit on how many contracts one decision protects
 ## Guardable: opt in
 
 A contract becomes freezable by inheriting `Guardable` and putting `whenNotFrozen` on the functions that must stop.
-Nothing can be frozen unless it was built to be. That is why Talos and Cleara were not modified.
+Nothing can be frozen unless it was built to be. The origin desks, `SettlementDesk` and `SagaDesk`, are not `Guardable`.
 
 - The breaker passed to `Guardable` must be a deployed contract (`InvalidBreaker`). The zero address is not accepted as
   "unguarded".
 - Guard the dangerous direction only. `FreezableVault` blocks `withdraw` while frozen and leaves `deposit` open, so a
-  freeze never traps value that could have stayed out. In Run Gb a withdraw simulated while frozen reverted
-  `Frozen(0x6206d45f…)`.
+  freeze never traps value that could have stayed out. In breaker-b1 and breaker-b2 a `withdraw` sent on-chain
+  while frozen reverted `Frozen(0x6206d45f…)`.
 
 ## Unfreeze: local and timelocked
 
@@ -76,8 +78,8 @@ on the destination chain and three steps:
    (2,592,000 seconds). Anything else reverts `InvalidDelay` at deployment.
 3. `executeUnfreeze(scope)`. Before the delay it reverts `UnfreezeNotReady`. `cancelUnfreeze` abandons a pending one.
 
-Run Gb: `requestUnfreeze`, then `executeUnfreeze` after 600 seconds, then a 1 test USDC withdrawal succeeded. Point the
-local guardian at a multisig in production.
+breaker-b1: `requestUnfreeze`, then `executeUnfreeze` after the 600-second delay, and the vault was open again
+([freeze runs](../evidence/native.md#breaker)). Point the local guardian at a multisig in production.
 
 ## Two-step handovers
 

@@ -2,7 +2,7 @@
 
 > All 35 operations of @wrackline/api, from its OpenAPI document.
 
-Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737) (devtools-webapp, 2026-12-04).
+Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
 
 35 operations, OpenAPI 3.0.3, `Wrackline API` 0.1.0. Default server: `http://127.0.0.1:8787` (Default local bind). Every `200` is `{ "result": …, "limits": […] }`; every error is `{ "error": { "code", "message" }, "limits": […] }`.
 
@@ -15,8 +15,8 @@ Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wr
 | [`GET /v1/commitment`](#get-v1-commitment) | `wrackline_get_commitment` | 1 |
 | [`GET /v1/receipts`](#get-v1-receipts) | `wrackline_find_receipts` | 20 |
 | [`POST /v1/runs/verify`](#post-v1-runs-verify) | `wrackline_verify_run` | 5 |
-| [`GET /v1/talos/saga`](#get-v1-talos-saga) | `talos_get_saga` | 1 |
-| [`GET /v1/cleara/authorization`](#get-v1-cleara-authorization) | `cleara_get_authorization` | 1 |
+| [`GET /v1/origins/saga`](#get-v1-origins-saga) | `saga_get` | 1 |
+| [`GET /v1/origins/obligation`](#get-v1-origins-obligation) | `settlement_get_obligation` | 1 |
 | [`POST /v1/transactions/simulate`](#post-v1-transactions-simulate) | `wrackline_simulate_transaction` | 2 |
 | [`GET /v1/transaction`](#get-v1-transaction) | `wrackline_get_transaction` | 1 |
 | [`POST /v1/transactions/send`](#post-v1-transactions-send) | `wrackline_send_signed_transaction` |   |
@@ -48,7 +48,7 @@ Generated from [`packages/api/openapi.json`](https://github.com/Jaydearcadian/Wr
 
 **Live testnet deployments and infrastructure addresses**. Operation `wrackline_get_deployments`, tag `read`, the same as the MCP tool [`wrackline_get_deployments`](mcp-tools.md#wrackline_get_deployments).
 
-Return the addresses of the live testnet deployments (Wrackline watch and gate, the Cleara settlement adapter, the Talos vault, the Reactive infrastructure). All testnet, unaudited. The Cleara and Talos origins are the owner's unmodified code freshly deployed by the same operator, so they are not independent systems.
+Return the addresses of the live testnet deployments (Wrackline watch and gate, the SettlementDesk and SagaDesk origins, TestUSD, the Reactive infrastructure). All testnet, unaudited. The origins are Wrackline's own demo contracts, deployed and driven by the same operator, so they are not independent.
 
 Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.
 
@@ -135,7 +135,7 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 
 **Read a commitment**. Operation `wrackline_get_commitment`, tag `read`, the same as the MCP tool [`wrackline_get_commitment`](mcp-tools.md#wrackline_get_commitment).
 
-Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a Cleara obligationId or a Talos sagaId) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `label` plus `origin` derive the key with the repo's convention. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.
+Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `origin`, `label` and `party` (the debtor or agent) derive the key the way the desk does. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.
 
 Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.
 
@@ -147,9 +147,10 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 | `originContract` | address | no |   |
 | `key` | bytes32 | no |   |
 | `sponsor` | address | no | The account that sent commit. Needed unless commitmentId is given. |
-| `requiredTopic0` | "any" \\| "talosSagaRecovered" \\| "talosSagaRolledBack" \\| "clearaSettlementExecuted" or bytes32 | no | Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'talosSagaRecovered', 'talosSagaRolledBack', 'clearaSettlementExecuted', or a raw 32-byte topic0. |
-| `origin` | "cleara" \\| "talos" | no | With `label`: derive the key as the repo's origins.sh does. |
-| `label` | string (1–64 chars) | no |   |
+| `requiredTopic0` | "any" \\| "sagaRecovered" \\| "sagaRolledBack" \\| "settlementExecuted" or bytes32 | no | Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'sagaRecovered', 'sagaRolledBack', 'settlementExecuted', or a raw 32-byte topic0. |
+| `origin` | "settlement" \\| "saga" | no | With `label` and `party`: derive the key as SettlementDesk.obligationIdOf / SagaDesk.sagaIdOf do. |
+| `label` | string (1–31 chars) | no |   |
+| `party` | address | no | The debtor (settlement) or agent (saga) that settles or ends it. |
 
 | Status | Meaning |
 |---|---|
@@ -190,7 +191,7 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 
 **Verify an end-to-end run from chain state**. Operation `wrackline_verify_run`, tag `read`, the same as the MCP tool [`wrackline_verify_run`](mcp-tools.md#wrackline_verify_run).
 
-Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, the CALLBACK tx on Base Sepolia (`destTx`, which carries the gate's Proven proof) and the RELEASE tx (`releaseTx`, which carries the Wracklined receipt and pays). Nothing you pass is trusted. Every hop is checked, including that the callback was a delivery through the callback proxy, that the proof's eventId and keyId recompute from the origin log, that the release used that proof, that the released commitment's id recomputes from the origin key and its recorded sponsor, and that the beneficiary's balance moved by exactly the payout in the release block. Without releaseTx the payout is UNVERIFIED. Anything it cannot confirm is UNVERIFIED, never OK. The REAL/MOCK origin label is derived from the origin log's emitter (a recorded live Cleara or Talos contract, or a configured origin of the watch), never from the caller; an emitter that is not a configured origin of the watch is a FAIL. Set mock=true if the origin was the mock emitter: it can only downgrade the label, and it is a FAIL if it contradicts a recorded live emitter.
+Read one end-to-end run back from the chains: origin tx, the watch's reactive tx on Lasna, the CALLBACK tx on Base Sepolia (`destTx`, which carries the gate's Proven proof) and the RELEASE tx (`releaseTx`, which carries the Wracklined receipt and pays). Nothing you pass is trusted. Every hop is checked, including that the callback was a delivery through the callback proxy, that the proof's eventId and keyId recompute from the origin log, that the release used that proof, that the released commitment's id recomputes from the origin key and its recorded sponsor, and that the beneficiary's balance moved by exactly the payout in the release block. Without releaseTx the payout is UNVERIFIED. Anything it cannot confirm is UNVERIFIED, never OK. The REAL/MOCK origin label is derived from the origin log's emitter (a recorded SettlementDesk or SagaDesk, or a configured origin of the watch), never from the caller; an emitter that is not a configured origin of the watch is a FAIL. Set mock=true if the origin was the mock emitter: it can only downgrade the label, and it is a FAIL if it contradicts a recorded live emitter.
 
 Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 5 unit(s) of the client's read budget by default.
 
@@ -216,19 +217,20 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 | `502` | A chain RPC call failed. |
 | `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
 
-## GET /v1/talos/saga
+## GET /v1/origins/saga
 
-**Read a Talos saga (recoverability slice)**. Operation `talos_get_saga`, tag `read`, the same as the MCP tool [`talos_get_saga`](mcp-tools.md#talos_get_saga).
+**Read a saga on the SagaDesk (Base Sepolia)**. Operation `saga_get`, tag `read`, the same as the MCP tool [`saga_get`](mcp-tools.md#saga_get).
 
-Read a Talos saga: its state, the amounts escrowed, forwarded, charged as fees and still held, its deadline, and which event its terminal state emits. SagaRecovered and SagaRolledBack are watched by Wrackline. SagaContained is deliberately not.
+Read a saga on Wrackline's SagaDesk (Base Sepolia): status (NONE, OPEN, COMPLETED, RECOVERED, ROLLED_BACK), agent, token, escrowed amount, deadline, and which watched event its end emitted (SagaRecovered or SagaRolledBack; a completed saga emits nothing watched). Identify it by sagaId, or by label and agent.
 
 Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.
 
 | Input | Type | Required | Notes |
 |---|---|---|---|
-| `vault` | address | no |   |
+| `desk` | address | no |   |
 | `sagaId` | bytes32 | no |   |
-| `label` | string (1–64 chars) | no |   |
+| `label` | string (1–31 chars) | no |   |
+| `agent` | address | no |   |
 
 | Status | Meaning |
 |---|---|
@@ -240,19 +242,20 @@ Kind: **read**. This route never signs or sends a transaction and never holds a 
 | `502` | A chain RPC call failed. |
 | `504` | deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped. |
 
-## GET /v1/cleara/authorization
+## GET /v1/origins/obligation
 
-**Read a Cleara settlement authorization (settlement slice only)**. Operation `cleara_get_authorization`, tag `read`, the same as the MCP tool [`cleara_get_authorization`](mcp-tools.md#cleara_get_authorization).
+**Read an obligation on the SettlementDesk (Ethereum Sepolia)**. Operation `settlement_get_obligation`, tag `read`, the same as the MCP tool [`settlement_get_obligation`](mcp-tools.md#settlement_get_obligation).
 
-Read a settlement authorization on Cleara's source-chain adapter (Ethereum Sepolia): status (NONE, AUTHORIZED, CONSUMED, CANCELLED), parties, token, amount in the token's own units (18 decimals for the mock), expiry, and whether it can be executed now. SCOPE: this is the settlement adapter only. Cleara's clearing engine, which nets reciprocal obligations, is on Creditcoin and is not covered.
+Read whether an obligation on Wrackline's SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label and debtor (ids are derived from the debtor, so only that debtor can settle it).
 
 Kind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.
 
 | Input | Type | Required | Notes |
 |---|---|---|---|
-| `adapter` | address | no |   |
+| `desk` | address | no |   |
 | `obligationId` | bytes32 | no |   |
-| `label` | string (1–64 chars) | no |   |
+| `label` | string (1–31 chars) | no |   |
+| `debtor` | address | no |   |
 
 | Status | Meaning |
 |---|---|
@@ -707,7 +710,7 @@ Kind: **prepare**. This route never signs or sends a transaction and never holds
 
 **Prepare unsigned approve + commit transactions (sponsor-bound id, optional required outcome)**. Operation `wrackline_prepare_commit`, tag `prepare (unsigned transactions)`, the same as the MCP tool [`wrackline_prepare_commit`](mcp-tools.md#wrackline_prepare_commit).
 
-Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet, from `sponsor`: the returned commitmentId is bound to the sponsor and the required outcome, so a different sender creates a different commitment. COMMIT BEFORE THE ORIGIN EVENT: a proof recorded before the commit can never release it. `requiredTopic0` limits which origin event may release it (for a Talos saga, 'talosSagaRecovered' so a rolled-back saga cannot pay). `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay (at least 600 s). After the origin event's callback lands, someone must RELEASE it (wrackline_prepare_release).
+Build the two UNSIGNED transactions that fund a commitment: approve the token, then commit. You sign and send them with your own wallet, from `sponsor`: the returned commitmentId is bound to the sponsor and the required outcome, so a different sender creates a different commitment. COMMIT BEFORE THE ORIGIN EVENT: a proof recorded before the commit can never release it. `requiredTopic0` limits which origin event may release it (for a saga, 'sagaRecovered' so a rolled-back saga cannot pay). `amount` is the payout in the TOKEN's units, never the origin's reported amount. `reclaimAfter` is unix seconds and must be at least the chain's time plus the gate's minimum reclaim delay (at least 600 s). After the origin event's callback lands, someone must RELEASE it (wrackline_prepare_release).
 
 Kind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.
 
@@ -719,11 +722,11 @@ Kind: **prepare**. This route never signs or sends a transaction and never holds
 | `key` | bytes32 | yes |   |
 | `sponsor` | address | yes | The account that will sign and send the commit. |
 | `beneficiary` | address | yes |   |
-| `token` | address | no | Default: Talos' 6-decimal demo USDC on Base Sepolia. |
+| `token` | address | no | Default: TestUSD (6 decimals) on Base Sepolia. |
 | `amount` | decimal string (≤ 39 digits) | yes |   |
 | `minOriginAmount` | decimal string (≤ 39 digits) | no |   |
 | `reclaimAfter` | decimal string (≤ 20 digits) | yes |   |
-| `requiredTopic0` | "any" \\| "talosSagaRecovered" \\| "talosSagaRolledBack" \\| "clearaSettlementExecuted" or bytes32 | no | Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'talosSagaRecovered', 'talosSagaRolledBack', 'clearaSettlementExecuted', or a raw 32-byte topic0. |
+| `requiredTopic0` | "any" \\| "sagaRecovered" \\| "sagaRolledBack" \\| "settlementExecuted" or bytes32 | no | Only this origin event releases the commitment: 'any' (default, any watched event for the key), 'sagaRecovered', 'sagaRolledBack', 'settlementExecuted', or a raw 32-byte topic0. |
 
 | Status | Meaning |
 |---|---|

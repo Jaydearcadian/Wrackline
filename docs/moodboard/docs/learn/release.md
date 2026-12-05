@@ -8,8 +8,8 @@ receiver, so the split is structural.
 
 ## The flow
 
-1. **Commit.** A sponsor calls `commit` on the gate with the origin chain, origin contract and `key` (the origin event's `topic1`: a Cleara `obligationId` or a Talos `sagaId`), a beneficiary, a token, an amount, a minimum origin amount, `reclaimAfter` and, optionally, `requiredTopic0`. The gate pulls exactly `amount` of the token. The sponsor is whoever sends `commit`.
-2. **The origin event.** Cleara's `SettlementExecuted` on Ethereum Sepolia, or Talos' `SagaRecovered` or `SagaRolledBack` on Base Sepolia.
+1. **Commit.** A sponsor calls `commit` on the gate with the origin chain, origin contract and `key` (the origin event's `topic1`: a `SettlementDesk` obligation id or a `SagaDesk` saga id), a beneficiary, a token, an amount, a minimum origin amount, `reclaimAfter` and, optionally, `requiredTopic0`. The gate pulls exactly `amount` of the token. The sponsor is whoever sends `commit`.
+2. **The origin event.** `SettlementExecuted` from `SettlementDesk` on Ethereum Sepolia, or `SagaRecovered` or `SagaRolledBack` from `SagaDesk` on Base Sepolia. The desk derives the key from the sender, so only the debtor or agent can emit an event with that key.
 3. **The watch reacts.** Reactive Network calls `react()` on the watch. It counts the log (`Seen`), checks it, and requests one callback to the gate (`Requested`).
 4. **Proven.** The callback reaches `route` on the gate through Reactive's callback proxy. The gate checks the caller is the proxy and that the injected sender is its watch, then records a **proof** of the origin log and emits `Proven`. It touches no token.
 5. **Release.** Anyone sends `release(commitmentId, eventId)`. The gate checks the proof against the commitment, pays the beneficiary and emits `Wracklined`, the receipt.
@@ -36,9 +36,9 @@ The order is fixed ([SPEC 3.2](https://github.com/Jaydearcadian/Wrackline/blob/d
 
 | `kind` | Event | Key (`topic1`) | Origin amount |
 |---|---|---|---|
-| 1 | Cleara `SettlementExecuted` (V2, four topics) | `obligationId` | data word 5 |
-| 2 | Talos `SagaRecovered` (three topics) | `sagaId` | data word 0 |
-| 3 | Talos `SagaRolledBack` (three topics) | `sagaId` | data word 0 |
+| 1 | `SettlementDesk.SettlementExecuted` (four topics) | `obligationId` | data word 1 |
+| 2 | `SagaDesk.SagaRecovered` (three topics) | `sagaId` | data word 0 |
+| 3 | `SagaDesk.SagaRolledBack` (three topics) | `sagaId` | data word 0 |
 
 A watch has 1 to 8 origins, fixed at construction. Each names one emitter (no wildcard) and one `topic0`. The owner can
 `setGate` once, `pause` and `resume`. The owner cannot move funds, change origins or change the destination.
@@ -65,14 +65,15 @@ the SDK's tests and the Solidity tests.
 
 ## Choosing an outcome: `requiredTopic0`
 
-A Talos saga ends either recovered or rolled back, with the same key. `requiredTopic0` lets a commitment pay on only one:
+A saga on `SagaDesk` ends either recovered or rolled back, with the same key. `requiredTopic0` lets a commitment pay on only one:
 
 - `0` (the default) accepts any watched event for the key.
-- A non-zero value accepts only that event signature. The SDK has `TOPICS.talosSagaRecovered`,
-  `TOPICS.talosSagaRolledBack` and `TOPICS.clearaSettlementExecuted`; the MCP and API inputs accept the names.
+- A non-zero value accepts only that event signature. The SDK has `TOPICS.sagaRecovered`,
+  `TOPICS.sagaRolledBack` and `TOPICS.settlementExecuted`; the MCP and API inputs accept the names.
 
-Run 2b used this live: two commitments on one saga, one recovered-only and one rolled-back-only. The saga recovered. The
-first was released; `release` on the second reverted `WrongOutcome`, and its sponsor reclaimed it.
+Every native saga run used this: two commitments on one saga, one recovered-only and one rolled-back-only. The outcome
+released its own commitment, and a `release` of the other, sent on-chain, reverted `WrongOutcome`
+([saga runs](../evidence/native.md#saga)).
 
 ## Commit before the event
 
@@ -98,9 +99,10 @@ The payout is a gas-capped (100,000) `transfer` that copies at most 32 bytes of 
 returns `false`, burns gas or returns a huge payload does not fail the release: the amount is credited to
 `escrowed[beneficiary][token]`, the receipt reports `delivered = false`, and the beneficiary calls `claim(token)`.
 
-**The payout is the committed amount in the committed token.** The origin reports its own units: Cleara's mock token
-has 18 decimals, Talos' 6. In Run 1b the origin reported 340,000,000,000,000,000,000,000 (340,000 at 18 decimals) and
-the payout was 1,500,000 (1.50 test USDC at 6 decimals).
+**The payout is the committed amount in the committed token.** The origin reports its own units. Both desks settle in
+TestUSD (6 decimals), but a payout may be in any token. In every native settlement run the origin reported 2,500,000
+(2.5 tUSD) and the payout was 1,000,000 (1 tUSD). With the first settlement origin, whose token had 18 decimals, Run 1b's
+origin reported 340,000,000,000,000,000,000,000 and the payout was 1,500,000.
 
 ## Reclaim, and `ReleasableByProof`
 
@@ -119,9 +121,10 @@ A proof from before the commit, of another outcome, or below the minimum does no
 > expected event and `reclaimAfter`. Once the proof is on the gate, the race is over. `MIN_RECLAIM_DELAY` is at least 600
 > seconds (`MIN_RECLAIM_DELAY_FLOOR`).
 
-Run 1b showed R-01 live: after `reclaimAfter`, with the proof on the gate but before the release, the sponsor's
-`reclaim` was simulated against the chain and reverted `ReleasableByProof`. Run Db showed the other side: a commitment
-no event could match, `releasingProofOf` zero, reclaimed after 660 seconds.
+The native run reclaim-after-proof-r3 showed R-01 on-chain: after `reclaimAfter`, with the proof on the gate, the
+sponsor's `reclaim` was sent as a real transaction and reverted `ReleasableByProof`; the beneficiary's release went
+through afterwards. Three other native runs showed the other side: commitments no event matched, `releasingProofOf`
+zero, reclaimed by the sponsor after `reclaimAfter` ([reclaim runs](../evidence/native.md#reclaim-after-proof)).
 
 ## When release or reclaim reverts
 
@@ -130,7 +133,7 @@ no event could match, `releasingProofOf` zero, reclaimed after 660 seconds.
 | `ReclaimLocked(reclaimAfter)` | `reclaim` | Too early by the chain's clock |
 | `NotSponsor(caller, sponsor)` | `reclaim` | Only the sponsor can reclaim |
 | `ReleasableByProof(id, eventId)` | `reclaim` | A recorded proof releases it: send `release` instead |
-| `ReclaimTooSoon` | `commit` | `reclaimAfter` is earlier than now plus `MIN_RECLAIM_DELAY`. Run Db's first attempt hit this: the time was computed at simulation, a few seconds before inclusion |
+| `ReclaimTooSoon` | `commit` | `reclaimAfter` is earlier than now plus `MIN_RECLAIM_DELAY`. Post-audit Run Db's first attempt hit this: the time was computed at simulation, a few seconds before inclusion |
 | `AlreadyCommitted` | `commit` | Same sponsor, key and `requiredTopic0` as an existing or finished commitment |
 | `NothingToClaim` | `claim` | No escrowed payout for this token |
 

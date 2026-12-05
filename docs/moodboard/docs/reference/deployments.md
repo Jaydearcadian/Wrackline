@@ -1,23 +1,23 @@
 # Deployments
 
-> Every address the SDK records, with explorer links, and the retired pre-audit contracts.
+> Every address the SDK records, with explorer links, and the retired contracts.
 
-Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`3725f67`](https://github.com/Jaydearcadian/Wrackline/tree/3725f67aca107c2b218ce78dc92f2d83b28a3737) (devtools-webapp, 2026-12-04).
+Generated from [`packages/sdk/src/deployments.ts`](https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/sdk/src/deployments.ts) at [`496da30`](https://github.com/Jaydearcadian/Wrackline/tree/496da30ac3bded2bf07b41afc40854d8538879aa) (devtools-webapp, 2026-12-05).
 
-`DEPLOYMENTS.recordedAt` is `2026-12-04` and `network` is `testnet`. Every address below is a testnet contract. None has had an independent audit. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.
+`DEPLOYMENTS.recordedAt` is `2026-12-05` and `network` is `testnet`. Every address below is a testnet contract. None has had an independent audit. The same address can be a different contract on another chain (the same deployer nonce on each chain), so always open an address on the chain named in its row.
 
 ## Release stack
 
-`DEPLOYMENTS.live.independent` is `false`: Cleara and Talos are the owner's unmodified code, deployed by the same operator who runs Wrackline. The origins were not redeployed after the audit.
+The origins are Wrackline's own contracts: SettlementDesk on Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives every contract here, so `DEPLOYMENTS.live.independent` is `false`. `gateDeployedAtBlock` is `67680558` (no gate log can be older).
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
-| Cleara MockERC20 (18 decimals) | Ethereum Sepolia | [`0x705c29c04322C65a3F3DB742abf85d3288136b94`](https://sepolia.etherscan.io/address/0x705c29c04322C65a3F3DB742abf85d3288136b94) | `DEPLOYMENTS.live.sepolia.clearaMockToken` |
-| Cleara SettlementAdapterV2 (origin) | Ethereum Sepolia | [`0x52Ee91dF05783B31d5a12a8636C350499FAb4316`](https://sepolia.etherscan.io/address/0x52Ee91dF05783B31d5a12a8636C350499FAb4316) | `DEPLOYMENTS.live.sepolia.clearaSettlementAdapter` |
-| Talos TestUsdc (6 decimals, open mint, also the payout token) | Base Sepolia | [`0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271`](https://sepolia.basescan.org/address/0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271) | `DEPLOYMENTS.live.baseSepolia.talosTestUsdc` |
-| Talos TalosSagaVault (origin) | Base Sepolia | [`0x3E371D82d91c9919A41d3e371eDF711acF207EFe`](https://sepolia.basescan.org/address/0x3E371D82d91c9919A41d3e371eDF711acF207EFe) | `DEPLOYMENTS.live.baseSepolia.talosSagaVault` |
-| WracklineGate | Base Sepolia | [`0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07`](https://sepolia.basescan.org/address/0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07) | `DEPLOYMENTS.live.baseSepolia.gate` |
-| WracklineWatch | Reactive Lasna | [`0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2`](https://lasna.reactscan.net/address/0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2) | `DEPLOYMENTS.live.lasna.watch` |
+| TestUSD (tUSD, 6 decimals) (TestUSD, 6 decimals: what settlements pay in) | Ethereum Sepolia | [`0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE`](https://sepolia.etherscan.io/address/0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE) | `DEPLOYMENTS.live.sepolia.testUsd` |
+| SettlementDesk (origin) | Ethereum Sepolia | [`0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637`](https://sepolia.etherscan.io/address/0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637) | `DEPLOYMENTS.live.sepolia.settlementDesk` |
+| TestUSD (tUSD, 6 decimals) (TestUSD, 6 decimals: payouts, vaults, clearing) | Base Sepolia | [`0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38`](https://sepolia.basescan.org/address/0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38) | `DEPLOYMENTS.live.baseSepolia.testUsd` |
+| SagaDesk (origin) | Base Sepolia | [`0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF`](https://sepolia.basescan.org/address/0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF) | `DEPLOYMENTS.live.baseSepolia.sagaDesk` |
+| WracklineGate | Base Sepolia | [`0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5`](https://sepolia.basescan.org/address/0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5) | `DEPLOYMENTS.live.baseSepolia.gate` |
+| WracklineWatch | Reactive Lasna | [`0x6E6497DAd942B340807803B5a051812c79116187`](https://lasna.reactscan.net/address/0x6E6497DAd942B340807803B5a051812c79116187) | `DEPLOYMENTS.live.lasna.watch` |
 
 ## Breaker: guardian decision
 
@@ -25,10 +25,10 @@ A guardian trips the scope on Sepolia; the watch on Lasna freezes it on Base Sep
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
-| GuardianController | Ethereum Sepolia | [`0xC8AAeb9Fb411F97B4002B3145340Ba1fD1A3c0Ee`](https://sepolia.etherscan.io/address/0xC8AAeb9Fb411F97B4002B3145340Ba1fD1A3c0Ee) | `DEPLOYMENTS.breaker.sepolia.controller` |
-| BreakerWatch | Reactive Lasna | [`0x8de9729922bfd84A594CEb6f711e5B8b22053D43`](https://lasna.reactscan.net/address/0x8de9729922bfd84A594CEb6f711e5B8b22053D43) | `DEPLOYMENTS.breaker.lasna.watch` |
-| BreakerReceiver | Base Sepolia | [`0xC1AbEF8861d0c7F1d2Beb14FB6d5faCC674a8799`](https://sepolia.basescan.org/address/0xC1AbEF8861d0c7F1d2Beb14FB6d5faCC674a8799) | `DEPLOYMENTS.breaker.baseSepolia.receiver` |
-| FreezableVault | Base Sepolia | [`0x5f5318f9957962A4B9e9bFaa9E1040CcE24CE757`](https://sepolia.basescan.org/address/0x5f5318f9957962A4B9e9bFaa9E1040CcE24CE757) | `DEPLOYMENTS.breaker.baseSepolia.vault` |
+| GuardianController | Ethereum Sepolia | [`0x82011457639FB52Ca248239F01EdAAe3DccF5693`](https://sepolia.etherscan.io/address/0x82011457639FB52Ca248239F01EdAAe3DccF5693) | `DEPLOYMENTS.breaker.sepolia.controller` |
+| BreakerWatch | Reactive Lasna | [`0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6`](https://lasna.reactscan.net/address/0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6) | `DEPLOYMENTS.breaker.lasna.watch` |
+| BreakerReceiver | Base Sepolia | [`0x04584825dccA685a75878D50a8a6E456862d8d01`](https://sepolia.basescan.org/address/0x04584825dccA685a75878D50a8a6E456862d8d01) | `DEPLOYMENTS.breaker.baseSepolia.receiver` |
+| FreezableVault | Base Sepolia | [`0xBB546d8626549c93977a046543596835fe311e31`](https://sepolia.basescan.org/address/0xBB546d8626549c93977a046543596835fe311e31) | `DEPLOYMENTS.breaker.baseSepolia.vault` |
 
 ## Breaker: automatic detection
 
@@ -36,20 +36,20 @@ A `Withdrawal` over the per-event cap on Sepolia trips the detector on Lasna. Sc
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
-| MetricEmitter (demo metric) | Ethereum Sepolia | [`0xDf3A3Fe263Cd8Fa42c556C388a0AE8Bef390ee6D`](https://sepolia.etherscan.io/address/0xDf3A3Fe263Cd8Fa42c556C388a0AE8Bef390ee6D) | `DEPLOYMENTS.detection.sepolia.metricEmitter` |
-| DetectionWatch | Reactive Lasna | [`0x616e693b880B3b6Ae171E5D14daAcF7bf91fB145`](https://lasna.reactscan.net/address/0x616e693b880B3b6Ae171E5D14daAcF7bf91fB145) | `DEPLOYMENTS.detection.lasna.watch` |
-| BreakerReceiver | Base Sepolia | [`0xE54B7edcb36bB2FB0913986659d1ee899740DF2B`](https://sepolia.basescan.org/address/0xE54B7edcb36bB2FB0913986659d1ee899740DF2B) | `DEPLOYMENTS.detection.baseSepolia.receiver` |
-| FreezableVault | Base Sepolia | [`0x797D12D1B14050a064451Ff784B2c1cFa713608e`](https://sepolia.basescan.org/address/0x797D12D1B14050a064451Ff784B2c1cFa713608e) | `DEPLOYMENTS.detection.baseSepolia.vault` |
+| MetricEmitter (demo metric) | Ethereum Sepolia | [`0x4AF51cC98162507c5Af86Cd743027f62A07242Ad`](https://sepolia.etherscan.io/address/0x4AF51cC98162507c5Af86Cd743027f62A07242Ad) | `DEPLOYMENTS.detection.sepolia.metricEmitter` |
+| DetectionWatch | Reactive Lasna | [`0xe5327f254394a0BDC40C3E29490387b3549A1Fc4`](https://lasna.reactscan.net/address/0xe5327f254394a0BDC40C3E29490387b3549A1Fc4) | `DEPLOYMENTS.detection.lasna.watch` |
+| BreakerReceiver | Base Sepolia | [`0x8Df786e15ce39a30B82bF032aA028B9D10941D42`](https://sepolia.basescan.org/address/0x8Df786e15ce39a30B82bF032aA028B9D10941D42) | `DEPLOYMENTS.detection.baseSepolia.receiver` |
+| FreezableVault | Base Sepolia | [`0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d`](https://sepolia.basescan.org/address/0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d) | `DEPLOYMENTS.detection.baseSepolia.vault` |
 
 ## Clearing
 
-Ledger and settlement vault on Base Sepolia, engine on Lasna. `ledgerDeployedAtBlock` is `67411278` (no obligation log can be older).
+Ledger and settlement vault on Base Sepolia, engine on Lasna. `ledgerDeployedAtBlock` is `67681831` (no obligation log can be older).
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
-| ObligationLedger | Base Sepolia | [`0xF004A89c3a83C8d2Ced51f7e1A0e08BE8641A689`](https://sepolia.basescan.org/address/0xF004A89c3a83C8d2Ced51f7e1A0e08BE8641A689) | `DEPLOYMENTS.clearing.baseSepolia.ledger` |
-| SettlementVault | Base Sepolia | [`0x32FE7aCF97Ee5F1cA9E27eb680FfDfA57cBFFfdb`](https://sepolia.basescan.org/address/0x32FE7aCF97Ee5F1cA9E27eb680FfDfA57cBFFfdb) | `DEPLOYMENTS.clearing.baseSepolia.vault` |
-| ClearingEngine | Reactive Lasna | [`0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482`](https://lasna.reactscan.net/address/0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482) | `DEPLOYMENTS.clearing.lasna.engine` |
+| ObligationLedger | Base Sepolia | [`0x1954AFBDAd9e39FE71B5d3E2A8C0fDDAFC8f4A0D`](https://sepolia.basescan.org/address/0x1954AFBDAd9e39FE71B5d3E2A8C0fDDAFC8f4A0D) | `DEPLOYMENTS.clearing.baseSepolia.ledger` |
+| SettlementVault | Base Sepolia | [`0xB431eA3223aeccd0DDbC8B526EFce2F5A4f2004E`](https://sepolia.basescan.org/address/0xB431eA3223aeccd0DDbC8B526EFce2F5A4f2004E) | `DEPLOYMENTS.clearing.baseSepolia.vault` |
+| ClearingEngine | Reactive Lasna | [`0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8`](https://lasna.reactscan.net/address/0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8) | `DEPLOYMENTS.clearing.lasna.engine` |
 
 ## Reactive infrastructure
 
@@ -62,34 +62,44 @@ Not Wrackline contracts. The watches request callbacks with `callbackGasLimit` `
 | Callback proxy | Ethereum Sepolia | [`0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4`](https://sepolia.etherscan.io/address/0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4) | `DEPLOYMENTS.infrastructure.callbackProxy.sepolia` |
 | REACT faucet (send Sepolia ETH, at most 5 ETH per transaction) | Ethereum Sepolia | [`0x9b9BB25f1A81078C544C829c5EB7822d747Cf434`](https://sepolia.etherscan.io/address/0x9b9BB25f1A81078C544C829c5EB7822d747Cf434) | `DEPLOYMENTS.infrastructure.reactFaucetSepolia` |
 
-## Earlier deployments found on-chain
+## Retired: first origins
 
-Their operator keys are not held here, so they cannot be driven. `script/preflight.sh origins` reads them by default.
+`RETIRED_DEPLOYMENTS.postAudit` (recorded `2026-12-04`): the audited contracts as first redeployed, watching the first settlement and saga origins. Kept so the [post-audit evidence](../evidence/post-audit.md) stays checkable. **Do not drive them with this SDK**: they watch origins and a token this SDK no longer describes.
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
-| Cleara SettlementAdapterV2 (earlier) | Ethereum Sepolia | [`0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e`](https://sepolia.etherscan.io/address/0xD9cCCdDdFAf34b6F16dB33b934a03554813A7f6e) | `DEPLOYMENTS.preExisting.sepolia.clearaSettlementAdapter` |
-| Talos TalosSagaVault (earlier) | Base Sepolia | [`0xF161e01Ff698b0ACF5A0471E0b058dF047E46294`](https://sepolia.basescan.org/address/0xF161e01Ff698b0ACF5A0471E0b058dF047E46294) | `DEPLOYMENTS.preExisting.baseSepolia.talosSagaVault` |
-| Talos TestUsdc (earlier) | Base Sepolia | [`0x6a6097Ef738C67373310Cc3EEBd867B9423750a3`](https://sepolia.basescan.org/address/0x6a6097Ef738C67373310Cc3EEBd867B9423750a3) | `DEPLOYMENTS.preExisting.baseSepolia.talosTestUsdc` |
+| WracklineGate | Base Sepolia | [`0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07`](https://sepolia.basescan.org/address/0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07) | `RETIRED_DEPLOYMENTS.postAudit.live.baseSepolia.gate` |
+| WracklineWatch | Reactive Lasna | [`0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2`](https://lasna.reactscan.net/address/0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2) | `RETIRED_DEPLOYMENTS.postAudit.live.lasna.watch` |
+| GuardianController | Ethereum Sepolia | [`0xC8AAeb9Fb411F97B4002B3145340Ba1fD1A3c0Ee`](https://sepolia.etherscan.io/address/0xC8AAeb9Fb411F97B4002B3145340Ba1fD1A3c0Ee) | `RETIRED_DEPLOYMENTS.postAudit.breaker.sepolia.controller` |
+| BreakerWatch | Reactive Lasna | [`0x8de9729922bfd84A594CEb6f711e5B8b22053D43`](https://lasna.reactscan.net/address/0x8de9729922bfd84A594CEb6f711e5B8b22053D43) | `RETIRED_DEPLOYMENTS.postAudit.breaker.lasna.watch` |
+| BreakerReceiver | Base Sepolia | [`0xC1AbEF8861d0c7F1d2Beb14FB6d5faCC674a8799`](https://sepolia.basescan.org/address/0xC1AbEF8861d0c7F1d2Beb14FB6d5faCC674a8799) | `RETIRED_DEPLOYMENTS.postAudit.breaker.baseSepolia.receiver` |
+| FreezableVault | Base Sepolia | [`0x5f5318f9957962A4B9e9bFaa9E1040CcE24CE757`](https://sepolia.basescan.org/address/0x5f5318f9957962A4B9e9bFaa9E1040CcE24CE757) | `RETIRED_DEPLOYMENTS.postAudit.breaker.baseSepolia.vault` |
+| MetricEmitter (demo metric) | Ethereum Sepolia | [`0xDf3A3Fe263Cd8Fa42c556C388a0AE8Bef390ee6D`](https://sepolia.etherscan.io/address/0xDf3A3Fe263Cd8Fa42c556C388a0AE8Bef390ee6D) | `RETIRED_DEPLOYMENTS.postAudit.detection.sepolia.metricEmitter` |
+| DetectionWatch | Reactive Lasna | [`0x616e693b880B3b6Ae171E5D14daAcF7bf91fB145`](https://lasna.reactscan.net/address/0x616e693b880B3b6Ae171E5D14daAcF7bf91fB145) | `RETIRED_DEPLOYMENTS.postAudit.detection.lasna.watch` |
+| BreakerReceiver | Base Sepolia | [`0xE54B7edcb36bB2FB0913986659d1ee899740DF2B`](https://sepolia.basescan.org/address/0xE54B7edcb36bB2FB0913986659d1ee899740DF2B) | `RETIRED_DEPLOYMENTS.postAudit.detection.baseSepolia.receiver` |
+| FreezableVault | Base Sepolia | [`0x797D12D1B14050a064451Ff784B2c1cFa713608e`](https://sepolia.basescan.org/address/0x797D12D1B14050a064451Ff784B2c1cFa713608e) | `RETIRED_DEPLOYMENTS.postAudit.detection.baseSepolia.vault` |
+| ObligationLedger | Base Sepolia | [`0xF004A89c3a83C8d2Ced51f7e1A0e08BE8641A689`](https://sepolia.basescan.org/address/0xF004A89c3a83C8d2Ced51f7e1A0e08BE8641A689) | `RETIRED_DEPLOYMENTS.postAudit.clearing.baseSepolia.ledger` |
+| SettlementVault | Base Sepolia | [`0x32FE7aCF97Ee5F1cA9E27eb680FfDfA57cBFFfdb`](https://sepolia.basescan.org/address/0x32FE7aCF97Ee5F1cA9E27eb680FfDfA57cBFFfdb) | `RETIRED_DEPLOYMENTS.postAudit.clearing.baseSepolia.vault` |
+| ClearingEngine | Reactive Lasna | [`0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482`](https://lasna.reactscan.net/address/0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482) | `RETIRED_DEPLOYMENTS.postAudit.clearing.lasna.engine` |
 
 ## Retired: pre-audit deployments
 
-`PRE_AUDIT_DEPLOYMENTS` (recorded `2026-12-03`): the contracts of the first live runs, kept so the [pre-audit evidence](../evidence/pre-audit.md) stays checkable on an explorer. **Do not drive them with this SDK**: their ABIs differ and they carry the bugs listed in [Security](../learn/security.md).
+`RETIRED_DEPLOYMENTS.preAudit` (recorded `2026-12-03`): the contracts of the first live runs, kept so the [pre-audit evidence](../evidence/pre-audit.md) stays checkable on an explorer. **Do not drive them with this SDK**: their ABIs differ and they carry the bugs listed in [Security](../learn/security.md).
 
 | Contract | Chain | Address | SDK path |
 |---|---|---|---|
-| WracklineGate | Base Sepolia | [`0xab242cDf96b5826A495fD648c03e66713F265D92`](https://sepolia.basescan.org/address/0xab242cDf96b5826A495fD648c03e66713F265D92) | `PRE_AUDIT_DEPLOYMENTS.live.baseSepolia.gate` |
-| WracklineWatch (6 decimals, open mint, also the payout token) | Reactive Lasna | [`0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271`](https://lasna.reactscan.net/address/0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271) | `PRE_AUDIT_DEPLOYMENTS.live.lasna.watch` |
-| WracklineGate (failure demo, Run E) | Base Sepolia | [`0x0119A8A24870Ce3C671233dC347458B10325340C`](https://sepolia.basescan.org/address/0x0119A8A24870Ce3C671233dC347458B10325340C) | `PRE_AUDIT_DEPLOYMENTS.failureDemo.baseSepolia.gate` |
-| WracklineWatch (failure demo, Run E) | Reactive Lasna | [`0xab242cDf96b5826A495fD648c03e66713F265D92`](https://lasna.reactscan.net/address/0xab242cDf96b5826A495fD648c03e66713F265D92) | `PRE_AUDIT_DEPLOYMENTS.failureDemo.lasna.watch` |
-| GuardianController | Ethereum Sepolia | [`0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482`](https://sepolia.etherscan.io/address/0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482) | `PRE_AUDIT_DEPLOYMENTS.breaker.sepolia.controller` |
-| BreakerWatch | Reactive Lasna | [`0x4CAc41C3e79A9c03fB24D9828e6028c9DCE7da77`](https://lasna.reactscan.net/address/0x4CAc41C3e79A9c03fB24D9828e6028c9DCE7da77) | `PRE_AUDIT_DEPLOYMENTS.breaker.lasna.watch` |
-| BreakerReceiver | Base Sepolia | [`0x39Cb6DAc813D5393B7e8Faeda07802Bd228f2b6D`](https://sepolia.basescan.org/address/0x39Cb6DAc813D5393B7e8Faeda07802Bd228f2b6D) | `PRE_AUDIT_DEPLOYMENTS.breaker.baseSepolia.receiver` |
-| FreezableVault | Base Sepolia | [`0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8`](https://sepolia.basescan.org/address/0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8) | `PRE_AUDIT_DEPLOYMENTS.breaker.baseSepolia.vault` |
-| MetricEmitter (demo metric) | Ethereum Sepolia | [`0xa321D59bFd7Df9664b1b196F6f39498130Fc888a`](https://sepolia.etherscan.io/address/0xa321D59bFd7Df9664b1b196F6f39498130Fc888a) | `PRE_AUDIT_DEPLOYMENTS.detection.sepolia.metricEmitter` |
-| DetectionWatch | Reactive Lasna | [`0x0197f535f1B2d03243e01F081D0C796223ad62Ee`](https://lasna.reactscan.net/address/0x0197f535f1B2d03243e01F081D0C796223ad62Ee) | `PRE_AUDIT_DEPLOYMENTS.detection.lasna.watch` |
-| BreakerReceiver | Base Sepolia | [`0x938572Fac88015EE5C3752D464D5355D12a871cD`](https://sepolia.basescan.org/address/0x938572Fac88015EE5C3752D464D5355D12a871cD) | `PRE_AUDIT_DEPLOYMENTS.detection.baseSepolia.receiver` |
-| FreezableVault | Base Sepolia | [`0x116e9c780f25e59e2548778201e3551450aBe5B8`](https://sepolia.basescan.org/address/0x116e9c780f25e59e2548778201e3551450aBe5B8) | `PRE_AUDIT_DEPLOYMENTS.detection.baseSepolia.vault` |
-| ObligationLedger | Base Sepolia | [`0x3fE7a43Da7FD805f42fad4Ad47B38eF9DDC643D5`](https://sepolia.basescan.org/address/0x3fE7a43Da7FD805f42fad4Ad47B38eF9DDC643D5) | `PRE_AUDIT_DEPLOYMENTS.clearing.baseSepolia.ledger` |
-| SettlementVault | Base Sepolia | [`0x7AE9D6887681B9187bC41627187306d65D62b40d`](https://sepolia.basescan.org/address/0x7AE9D6887681B9187bC41627187306d65D62b40d) | `PRE_AUDIT_DEPLOYMENTS.clearing.baseSepolia.vault` |
-| ClearingEngine | Reactive Lasna | [`0xa2509cd51B69da47837DfeF553231A3033efcB3B`](https://lasna.reactscan.net/address/0xa2509cd51B69da47837DfeF553231A3033efcB3B) | `PRE_AUDIT_DEPLOYMENTS.clearing.lasna.engine` |
+| WracklineGate | Base Sepolia | [`0xab242cDf96b5826A495fD648c03e66713F265D92`](https://sepolia.basescan.org/address/0xab242cDf96b5826A495fD648c03e66713F265D92) | `RETIRED_DEPLOYMENTS.preAudit.live.baseSepolia.gate` |
+| WracklineWatch | Reactive Lasna | [`0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271`](https://lasna.reactscan.net/address/0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271) | `RETIRED_DEPLOYMENTS.preAudit.live.lasna.watch` |
+| WracklineGate (failure demo, Run E) | Base Sepolia | [`0x0119A8A24870Ce3C671233dC347458B10325340C`](https://sepolia.basescan.org/address/0x0119A8A24870Ce3C671233dC347458B10325340C) | `RETIRED_DEPLOYMENTS.preAudit.failureDemo.baseSepolia.gate` |
+| WracklineWatch (failure demo, Run E) | Reactive Lasna | [`0xab242cDf96b5826A495fD648c03e66713F265D92`](https://lasna.reactscan.net/address/0xab242cDf96b5826A495fD648c03e66713F265D92) | `RETIRED_DEPLOYMENTS.preAudit.failureDemo.lasna.watch` |
+| GuardianController | Ethereum Sepolia | [`0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482`](https://sepolia.etherscan.io/address/0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482) | `RETIRED_DEPLOYMENTS.preAudit.breaker.sepolia.controller` |
+| BreakerWatch | Reactive Lasna | [`0x4CAc41C3e79A9c03fB24D9828e6028c9DCE7da77`](https://lasna.reactscan.net/address/0x4CAc41C3e79A9c03fB24D9828e6028c9DCE7da77) | `RETIRED_DEPLOYMENTS.preAudit.breaker.lasna.watch` |
+| BreakerReceiver | Base Sepolia | [`0x39Cb6DAc813D5393B7e8Faeda07802Bd228f2b6D`](https://sepolia.basescan.org/address/0x39Cb6DAc813D5393B7e8Faeda07802Bd228f2b6D) | `RETIRED_DEPLOYMENTS.preAudit.breaker.baseSepolia.receiver` |
+| FreezableVault | Base Sepolia | [`0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8`](https://sepolia.basescan.org/address/0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8) | `RETIRED_DEPLOYMENTS.preAudit.breaker.baseSepolia.vault` |
+| MetricEmitter (demo metric) | Ethereum Sepolia | [`0xa321D59bFd7Df9664b1b196F6f39498130Fc888a`](https://sepolia.etherscan.io/address/0xa321D59bFd7Df9664b1b196F6f39498130Fc888a) | `RETIRED_DEPLOYMENTS.preAudit.detection.sepolia.metricEmitter` |
+| DetectionWatch | Reactive Lasna | [`0x0197f535f1B2d03243e01F081D0C796223ad62Ee`](https://lasna.reactscan.net/address/0x0197f535f1B2d03243e01F081D0C796223ad62Ee) | `RETIRED_DEPLOYMENTS.preAudit.detection.lasna.watch` |
+| BreakerReceiver | Base Sepolia | [`0x938572Fac88015EE5C3752D464D5355D12a871cD`](https://sepolia.basescan.org/address/0x938572Fac88015EE5C3752D464D5355D12a871cD) | `RETIRED_DEPLOYMENTS.preAudit.detection.baseSepolia.receiver` |
+| FreezableVault | Base Sepolia | [`0x116e9c780f25e59e2548778201e3551450aBe5B8`](https://sepolia.basescan.org/address/0x116e9c780f25e59e2548778201e3551450aBe5B8) | `RETIRED_DEPLOYMENTS.preAudit.detection.baseSepolia.vault` |
+| ObligationLedger | Base Sepolia | [`0x3fE7a43Da7FD805f42fad4Ad47B38eF9DDC643D5`](https://sepolia.basescan.org/address/0x3fE7a43Da7FD805f42fad4Ad47B38eF9DDC643D5) | `RETIRED_DEPLOYMENTS.preAudit.clearing.baseSepolia.ledger` |
+| SettlementVault | Base Sepolia | [`0x7AE9D6887681B9187bC41627187306d65D62b40d`](https://sepolia.basescan.org/address/0x7AE9D6887681B9187bC41627187306d65D62b40d) | `RETIRED_DEPLOYMENTS.preAudit.clearing.baseSepolia.vault` |
+| ClearingEngine | Reactive Lasna | [`0xa2509cd51B69da47837DfeF553231A3033efcB3B`](https://lasna.reactscan.net/address/0xa2509cd51B69da47837DfeF553231A3033efcB3B) | `RETIRED_DEPLOYMENTS.preAudit.clearing.lasna.engine` |
