@@ -209,7 +209,7 @@ The current `evidence.sh` decodes only the current `SettlementExecuted` shape. R
 origin-log hop and exits 1, while the callback, payout and binding rows still read OK (checked on 2026-12-05 against
 Run 1). The saved outputs below were produced at the time by the `evidence.sh` of that commit.
 
-### 2026-12-04: post-audit runs
+### Post-audit deployment (2026-12-04)
 
 After the internal audit every Wrackline contract was fixed and redeployed from commit `d11f556`, which includes the
 R-01 gate fix. The earlier origin contracts were kept. The runs were made between 17:29 and 17:50 UTC. Raw
@@ -234,7 +234,7 @@ Their deploy records are in [`deployments/pre-native/`](../deployments/pre-nativ
 passed 22 checks and failed 0 before use. Lasna was funded through the Reactive faucet with
 0.005 Sepolia ETH (`0xf3b5f92864242d76e64568311379866be18ecbd7494b152a5e8265d0e8e79029`).
 
-**Run 1b: settlement, proof, then release through the API.**
+### Run 1b: settlement, proof, then release through the API
 
 | Hop | Tx |
 |---|---|
@@ -248,7 +248,7 @@ passed 22 checks and failed 0 before use. Lasna was funded through the Reactive 
 `evidence.sh` exit 0. At 17:45:08, after `reclaimAfter` and with the proof on the gate, the sponsor's `reclaim` was
 simulated (not sent): it reverted `ReleasableByProof(0xa643e170..., 0xef929380...)`.
 
-**Run 2b: saga recovery with outcome-bound commitments (C-13).**
+### Run 2b: saga recovery with outcome-bound commitments (C-13)
 
 | Hop | Tx |
 |---|---|
@@ -262,13 +262,15 @@ simulated (not sent): it reverted `ReleasableByProof(0xa643e170..., 0xef929380..
 
 `evidence.sh` exit 0.
 
-**Run Db: reclaim when no event comes.** Commitment `0x9c038ea7...7851` on a settlement key that was never settled:
+### Run Db: reclaim when no event comes
+
+Commitment `0x9c038ea7...7851` on a settlement key that was never settled:
 commit `0x14930dac8b3c83a0c50c1020396c385cb231c6f2bd58a804f65a27a223970bc3`, reclaim after 660 s
 `0x2b34e26108eced1faba853066e2b11fc6855beb230f3aa15655e1f450f4afa96`. A first attempt with `RECLAIM_IN=600` reverted
 on-chain `ReclaimTooSoon` (`0xc4e0b027f2b5ec38a0280d69ab45c85899c67122a61afdd0bc740d8b5f74c875`), because the script
 computed the time at simulation, a few seconds before inclusion. `Commit.s.sol` now adds a 120 s `RECLAIM_MARGIN`.
 
-**Run Gb: guardian decision, freeze, timelocked unfreeze.**
+### Run Gb: guardian decision, freeze, timelocked unfreeze
 
 | Step | Tx |
 |---|---|
@@ -281,12 +283,16 @@ computed the time at simulation, a few seconds before inclusion. `Commit.s.sol` 
 
 A `withdraw` simulated while frozen reverted `Frozen(0x6206d45f...)`.
 
-**Run Hb: detection.** `emitWithdrawal(…, 2,500,000)` on Sepolia
+### Run Hb: detection
+
+`emitWithdrawal(…, 2,500,000)` on Sepolia
 (`0xbfcf17a824e73c5da21dfc41f6be122d2b280e90f983a3db21cf61cb7e252d4f`). `DetectionWatch` tripped on Lasna
 (`0x25bbadffc70549d3329d4747e09e9993bd1dcfa71bbd57381217c2a516e73203`) and the callback froze the vault on Base Sepolia
 (`0xf4972cebb1ee0cc82d386ea99d043a5433829f0f189841f7a60b3f17cf19dd3d`). Left frozen and latched.
 
-**Run Ib: clearing with collateral locked at registration (C-01, C-03).** Ring A→B 100, B→C 80, C→A 60 (240 gross).
+### Run Ib: clearing with collateral locked at registration (C-01, C-03)
+
+Ring A→B 100, B→C 80, C→A 60 (240 gross).
 
 | Step | Tx |
 |---|---|
@@ -298,7 +304,7 @@ A `withdraw` simulated while frozen reverted `Frozen(0x6206d45f...)`.
 After settlement: A free 60, B free 100, C free 80, nothing locked; 40 moved. Simulated before the close: a `register`
 with no deposit reverted `InsufficientBalance`, and one of 2^256 − 1 reverted `AmountTooLarge`.
 
-### 2026-12-03: pre-audit runs
+### Pre-audit deployment (2026-12-03)
 
 These used the pre-audit contracts, which carry the bugs listed in [AUDIT.md](AUDIT.md). The pre-audit gate paid in
 the callback itself, with no separate release. Raw `evidence.sh` outputs for Runs 1 and 2 are the two run files in
@@ -319,7 +325,7 @@ The gate's callback sender was the watch, its service provider the Base Sepolia 
 contracts on Sepolia (`0x3E371D82d91c9919A41d3e371eDF711acF207EFe` and `0xab242cDf96b5826A495fD648c03e66713F265D92`)
 before a parsing bug in the deploy script lost the output. Nothing uses them.
 
-**Run 1: settlement releases a payout.**
+### Run 1: settlement releases a payout
 
 | Hop | Chain | Tx | Block |
 |---|---|---|---|
@@ -333,7 +339,9 @@ Key `0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248`, commit
 1,500,000 at 6 decimals. Beneficiary `0x1d771Ec828755949f4D3701647667F1F17051239` went from 0 to 1,500,000. Paid
 within the first 15-second poll.
 
-**Run 2: saga recovery releases a payout.** The saga was opened, dispatched, made a forward effect (180 of 300, fee 6),
+### Run 2: saga recovery releases a payout
+
+The saga was opened, dispatched, made a forward effect (180 of 300, fee 6),
 then fully unwound the remaining 114, emitting `SagaRecovered`.
 
 | Hop | Chain | Tx | Block |
@@ -348,7 +356,9 @@ Key `0xf8e33a0873b80bde955b25966ee24d19e8ab1fc08b19077fc114e80003773e59`, commit
 beneficiary balance 1,500,000 to 3,500,000. The watch spent about 0.017 REACT per `react()`, and each callback used
 about 163,000 gas.
 
-**Run D: reclaim when no event comes.** Commitment `0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6`
+### Run D: reclaim when no event comes
+
+Commitment `0x8a111be3381936d6cf58c3c99a5e2401068877adad1ee2c99708e44b330510b6`
 (1,000,000 units) was keyed to an obligation that was never created, funded in
 `0x96dee1901a3ce8bdc8c0c59ee92a94cbaad3b4bb9d478622fed8bd5124bf2711` with `reclaimAfter` 1796330859 (20:47:39 UTC). The
 sponsor reclaimed it in `0xe050febe2aa2a0a5b955eaf5090e64f85d6516dd1c75ce39e5fb6275b337282c` (block 67045137, 34 s past
@@ -356,7 +366,9 @@ the unlock): gate 1,000,000 to 0, sponsor +1,000,000, status 3 (Reclaimed). Simu
 unlock reverted `ReclaimLocked(1796330859)`, a reclaim by the beneficiary reverted `NotSponsor`, and a second reclaim
 reverted `NotFunded(…, 3)`.
 
-**Run E: the silent failure (an unfunded watch).** This run shows Reactive Network behaviour that Wrackline has to
+### Run E: the silent failure (an unfunded watch)
+
+This run shows Reactive Network behaviour that Wrackline has to
 work around. A second watch was deployed with 0 REACT, bound to its own gate (60 s minimum reclaim delay), and three
 settlements were driven through the first settlement origin. The healthy watch from Runs 1 and 2 saw all three.
 
@@ -390,7 +402,9 @@ are not replayed, so the sponsor's `reclaim` is the only remedy. Not shown live:
 would have flagged the debt (it reads debt, but was not run during the failure), a gate in debt, a callback under
 100,000 gas, or a reverting recipient.
 
-**Run F: the API write path.** The real `wrackline-api` binary, started with `WRACKLINE_ENABLE_WRITE=1` on
+### Run F: the API write path
+
+The real `wrackline-api` binary, started with `WRACKLINE_ENABLE_WRITE=1` on
 `127.0.0.1:28788`, simulated, accepted and broadcast an `approve(gate, 0)` on the first saga origin's token that was
 signed locally with `cast mktx`. Hash `0x1c69cec841125209964ec9d9591c437f9bc1e69aed7aa94078328c50176e7693`, Base Sepolia
 block 67067926, status 1. Resending the same bytes returned `already-known` with the same hash. A 1 wei ETH transfer to
@@ -398,7 +412,7 @@ block 67067926, status 1. Resending the same bytes returned `already-known` with
 the chain. It sent a no-op, not a commit, reclaim or deposit; those share the code path and are covered by
 `packages/sdk/test/relay.test.ts`.
 
-**Run G: guardian decision freezes a vault.**
+### Run G: guardian decision freezes a vault
 
 | Contract | Chain | Address |
 |---|---|---|
@@ -413,7 +427,7 @@ Scope `0xd6df59bafe95019fc9f1fc698877c99309263c072d0b00b8e11cdecaefcb65ae`. `tri
 frozen, `withdraw(1)` reverted `Frozen` and `deposit(1)` still succeeded. `executeUnfreeze` before the 60 s timer
 reverted `UnfreezeNotReady`; after it, withdrawals worked again.
 
-**Run H: detection freezes a vault.**
+### Run H: detection freezes a vault
 
 | Contract | Chain | Address |
 |---|---|---|
@@ -425,7 +439,7 @@ reverted `UnfreezeNotReady`; after it, withdrawals worked again.
 Lasna `0x1b5c062722f96c80c8e25c4a87a15f427cd79824c3e432672e9b673587f109e8`, freeze on Base Sepolia
 `0x2ce101d99c0ce71594530c2609fee158865627440bb10d2dc8b18f97e3a007a2`, within the first 15-second poll.
 
-**Run I: clearing.**
+### Run I: clearing
 
 | Contract | Chain | Address |
 |---|---|---|
