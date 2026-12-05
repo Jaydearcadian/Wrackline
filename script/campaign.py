@@ -231,6 +231,146 @@ def run_attack_reclaim(label):
     evidence(run, origin_tx, "sepolia", reactive, dest, rel)
 
 
+def env_stack(name):
+    return env_file(f"deployments/{name}.env")
+
+
+def wait_frozen(run, receiver, scope, t0, limit=300):
+    while time.time() - t0 < limit:
+        if call("base", receiver, "isFrozen(bytes32)(bool)", scope) == "true":
+            record(run, "frozen-seen", waitedSeconds=int(time.time() - t0))
+            return True
+        time.sleep(3)
+    raise RuntimeError("no freeze within the limit")
+
+
+def freeze_tx(receiver, from_block):
+    """The callback tx on Base Sepolia that froze the scope: the receiver's first log after `from_block`."""
+    head = int(cast("block-number", "--rpc-url", RPC["baselogs"]))
+    logs = json.loads(cast("logs", "--address", receiver, "--from-block", str(from_block), "--to-block", str(head), "--json", "--rpc-url", RPC["baselogs"]))
+    return logs[0]["transactionHash"] if logs else None
+
+
+def run_breaker(label):
+    """A guardian decision on Sepolia freezes the vault's scope on Base Sepolia. A non-guardian's trip is sent on-chain
+    first and must revert. Unfreezing is a separate, timelocked step (`unfreeze`)."""
+    run = f"breaker-{label}"
+    S = env_stack("breaker")
+    ben = BEN_ACCOUNT
+    h, ok = send("sepolia", ben, S["CONTROLLER"], "trip(bytes32,string)", S["SCOPE"], f"not a guardian ({label})", gas=120000)
+    record(run, "attack-trip-by-non-guardian", tx=h, reverted=not ok)
+    # A real deposit first, so the withdrawal refused while frozen is refused by the freeze, not by an empty balance.
+    send("base", ACCOUNT, TOKEN, "mint(address,uint256)", me(), "2000000")
+    send("base", ACCOUNT, TOKEN, "approve(address,uint256)", S["VAULT"], "2000000")
+    hd, _ = send("base", ACCOUNT, S["VAULT"], "deposit(uint256)", "2000000")
+    record(run, "deposit", tx=hd, amount=2000000)
+    base_from = int(cast("block-number", "--rpc-url", RPC["base"])) - 2
+    t0 = time.time()
+    h, ok = send("sepolia", ACCOUNT, S["CONTROLLER"], "trip(bytes32,string)", S["SCOPE"], f"campaign {label}: guardian decision")
+    ob, ot = block_time("sepolia", h)
+    record(run, "origin", tx=h, ok=ok, chain="sepolia")
+    wait_frozen(run, S["RECEIVER"], S["SCOPE"], t0)
+    fx = None
+    for _ in range(10):
+        fx = freeze_tx(S["RECEIVER"], base_from)
+        if fx: break
+        time.sleep(3)
+    fb, ft = block_time("base", fx)
+    record(run, "hops", originTx=h, originTime=ot, callbackTx=fx, callbackTime=ft, latencySeconds=ft - ot)
+    v = S["VAULT"]
+    h2, ok2 = send("base", ACCOUNT, v, "withdraw(uint256)", "1", gas=120000)
+    record(run, "attack-withdraw-while-frozen", tx=h2, reverted=not ok2)
+    h3, ok3 = send("base", ACCOUNT, S["RECEIVER"], "requestUnfreeze(bytes32)", S["SCOPE"])
+    record(run, "request-unfreeze", tx=h3, ok=ok3)
+
+
+def run_unfreeze(label, stack="breaker"):
+    run = f"{stack}-{label}"
+    S = env_stack(stack)
+    h, ok = send("base", ACCOUNT, S["RECEIVER"], "executeUnfreeze(bytes32)", S["SCOPE"], gas=150000)
+    record(run, "execute-unfreeze", tx=h, ok=ok, frozenAfter=call("base", S["RECEIVER"], "isFrozen(bytes32)(bool)", S["SCOPE"]))
+
+
+def run_detection(label, amount):
+    """A metric event over the per-event cap on Sepolia trips the detector on Lasna, which freezes the vault on Base
+    Sepolia. A non-owner's metric event is sent first and must revert (the demo emitter is owner-only)."""
+    run = f"detection-{label}"
+    S = env_stack("detection")
+    h, ok = send("sepolia", BEN_ACCOUNT, S["METRIC_EMITTER"], "emitWithdrawal(address,uint256)", me(), str(amount), gas=100000)
+    record(run, "attack-metric-by-non-owner", tx=h, reverted=not ok)
+    if call("lasna", S["WATCH"], "latched()(bool)") == "true":
+        h, ok = send("lasna", ACCOUNT, S["WATCH"], "rearm()")
+        record(run, "rearm", tx=h, ok=ok)
+    base_from = int(cast("block-number", "--rpc-url", RPC["base"])) - 2
+    t0 = time.time()
+    h, ok = send("sepolia", ACCOUNT, S["METRIC_EMITTER"], "emitWithdrawal(address,uint256)", me(), str(amount))
+    ob, ot = block_time("sepolia", h)
+    record(run, "origin", tx=h, ok=ok, chain="sepolia", amount=amount)
+    already = call("base", S["RECEIVER"], "isFrozen(bytes32)(bool)", S["SCOPE"]) == "true"
+    for _ in range(100):
+        if call("lasna", S["WATCH"], "latched()(bool)") == "true": break
+        time.sleep(3)
+    record(run, "latched-seen", waitedSeconds=int(time.time() - t0), vaultWasFrozen=already)
+    fx = None
+    for _ in range(40):
+        fx = freeze_tx(S["RECEIVER"], base_from)
+        if fx: break
+        time.sleep(3)
+    if fx:
+        fb, ft = block_time("base", fx)
+        record(run, "hops", originTx=h, originTime=ot, callbackTx=fx, callbackTime=ft, latencySeconds=ft - ot)
+
+
+PARTIES = {"A": ACCOUNT, "B": "wrackline-creditor", "C": "wrackline-beneficiary"}
+
+
+def addr_of(account):
+    return cast("wallet", "address", "--account", account, "--password-file", PW)
+
+
+def run_clearing(label, debts):
+    """One clearing epoch. `debts` is "A>B:100,B>C:80,..." in whole tUSD. Each debtor deposits, then registers (its
+    amount is locked); the clearer closes the epoch; the engine on Lasna nets it; the vault settles only the net.
+    Two registrations that must revert are sent on-chain first: one from an address with no deposit, one too large."""
+    run = f"clearing-{label}"
+    S = env_stack("clearing")
+    ledger, vault, engine = S["LEDGER"], S["VAULT"], S["ENGINE"]
+    epoch = call("base", ledger, "epoch()(uint256)")
+    record(run, "epoch", epoch=epoch, debts=debts)
+    h, ok = send("base", "wrackline-creditor", ledger, "register(address,uint256)", addr_of(ACCOUNT), "1000000", gas=200000) \
+        if call("base", vault, "balanceOf(address)(uint256)", addr_of("wrackline-creditor")) == "0" else (None, True)
+    if h: record(run, "attack-register-without-deposit", tx=h, reverted=not ok)
+    h, ok = send("base", ACCOUNT, ledger, "register(address,uint256)", addr_of("wrackline-creditor"), str(2**200), gas=200000)
+    record(run, "attack-register-oversized", tx=h, reverted=not ok)
+    plan = [(d.split(">")[0], d.split(">")[1].split(":")[0], int(d.split(":")[1]) * 10**6) for d in debts.split(",")]
+    for debtor, creditor, amount in plan:
+        acct = PARTIES[debtor]
+        send("base", ACCOUNT, TOKEN, "mint(address,uint256)", addr_of(acct), str(amount))
+        send("base", acct, TOKEN, "approve(address,uint256)", vault, str(amount))
+        h1, _ = send("base", acct, vault, "deposit(uint256)", str(amount))
+        h2, ok2 = send("base", acct, ledger, "register(address,uint256)", addr_of(PARTIES[creditor]), str(amount))
+        record(run, "register", debtor=debtor, creditor=creditor, amount=amount, depositTx=h1, registerTx=h2, ok=ok2,
+               locked=call("base", vault, "lockedOf(uint256,address)(uint256)", epoch, addr_of(acct)))
+    free_before = {p: int(call("base", vault, "balanceOf(address)(uint256)", addr_of(a))) for p, a in PARTIES.items()}
+    t0 = time.time()
+    h, ok = send("base", ACCOUNT, ledger, "requestClearing()")
+    ob, ot = block_time("base", h)
+    record(run, "close", tx=h, ok=ok, epoch=epoch)
+    while time.time() - t0 < 400:
+        if call("base", vault, "settled(uint256)(bool)", epoch) == "true": break
+        time.sleep(4)
+    head = int(cast("block-number", "--rpc-url", RPC["baselogs"]))
+    st = cast("keccak", "Settled(uint256,uint256,uint256)")
+    logs = json.loads(cast("logs", "--address", vault, "--from-block", str(ob), "--to-block", str(head), st, "--json", "--rpc-url", RPC["baselogs"]))
+    sx = logs[0]["transactionHash"] if logs else None
+    sb, stime = block_time("base", sx) if sx else (0, 0)
+    free_after = {p: int(call("base", vault, "balanceOf(address)(uint256)", addr_of(a))) for p, a in PARTIES.items()}
+    gross = sum(a for _, _, a in plan)
+    record(run, "settled", settleTx=sx, latencySeconds=stime - ot, gross=gross, freeBefore=free_before, freeAfter=free_after,
+           cleared=call("lasna", engine, "cleared(uint256)(bool)", epoch), failed=call("lasna", engine, "failed(uint256)(bool)", epoch),
+           lockedAfter={p: call("base", vault, "lockedOf(uint256,address)(uint256)", epoch, addr_of(a)) for p, a in PARTIES.items()})
+
+
 def resume(run):
     """Finish a run whose proof was already seen: hops, release, the double-release attack (settle runs), evidence."""
     rows = [json.loads(l) for l in open(LEDGER) if l.strip() and json.loads(l)["run"] == run]
@@ -252,4 +392,8 @@ if __name__ == "__main__":
     elif cmd == "saga": run_saga(sys.argv[2], sys.argv[3])
     elif cmd == "attack-reclaim": run_attack_reclaim(sys.argv[2])
     elif cmd == "resume": resume(sys.argv[2])
+    elif cmd == "breaker": run_breaker(sys.argv[2])
+    elif cmd == "unfreeze": run_unfreeze(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "breaker")
+    elif cmd == "detection": run_detection(sys.argv[2], int(sys.argv[3]))
+    elif cmd == "clearing": run_clearing(sys.argv[2], sys.argv[3])
     else: sys.exit(__doc__)
