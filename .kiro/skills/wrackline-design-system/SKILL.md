@@ -2,7 +2,7 @@
 name: wrackline-design-system
 description: Wrackline's design system and brand rules. Covers colour tokens and the "colour only as pops" rule, Geist typography with two-tone headlines, the floating dark pill nav, bento cards and dark cards, status pills with shaped dots, chain logos, Pip the sanderling mascot, the moonlit-beach hero scene, motion tokens, which animation library owns which job, microcopy and accessibility. Use when building, styling, reviewing or changing any Wrackline UI: the landing page, the docs site, the moodboard, the web app (apps/web), the pitch deck, social graphics, or when choosing colours, fonts, icons, animations or copy. Also use when the user approves or rejects a design decision, so the decision log stays current.
 metadata:
-  version: "0.7"
+  version: "0.8"
   status: "draft, refined as the landing page and app UI are finished"
 ---
 
@@ -27,9 +27,11 @@ Published for review at `https://rawcdn.githack.com/Jaydearcadian/Wrackline/<com
 2. `references/brand.md`: the concept, the five metaphors, voice and microcopy, the eight limits, logo, Pip and chain marks.
 3. `references/components.md`: every component with its anatomy, states, interactions and keyboard contract.
 4. `references/motion.md`: motion tokens, which library owns which job, the observed-fact rule, reduced motion, budgets.
-5. `references/pages.md`: the landing page and docs structure, the hero scene, its lazy loading and static fallback, where
+5. `references/app-plan.md`: the proposed app rework (task-based flows, plain words, the timeline). Read it before
+   touching `apps/web`; the UI is frozen until the owner approves it.
+6. `references/pages.md`: the landing page and docs structure, the hero scene, its lazy loading and static fallback, where
    addresses live, vendoring, font loading, and the CSP and hosting headers.
-6. `references/decisions.md`: what the user approved, rejected or left open. **It overrides everything else here.**
+7. `references/decisions.md`: what the user approved, rejected or left open. **It overrides everything else here.**
 
 Read only the files the task needs. For a quick fix, the rules below may be enough.
 

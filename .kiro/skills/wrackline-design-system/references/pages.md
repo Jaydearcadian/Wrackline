@@ -229,6 +229,10 @@ components board is labelled demo data and stages one failed read, so it says 3/
 
 ## The app (`apps/web`)
 
-It still uses functional default styling. It will adopt this system: tokens, nav pill with the wallet CTA, stations,
-passage, barrier, pills. Pages: Board, Release, Freeze, Net, plus Evidence. Writes still go through the user's own wallet
-after a simulation. Nothing about the safety flow changes for styling.
+Published at `docs/moodboard/app/` (copied from `apps/web/dist`, source maps removed). It uses the tokens and the theme
+system (V4) with its own shell: a collapsible sidebar (toggle at the top), a top bar with the theme toggle and the
+RainbowKit wallet widget, and no footer (P7). Pages today: Overview, Release (Lock a payout, My commitments, Find a
+proof), Freeze, Net and Evidence. Writes go through the visitor's wallet after an in-browser simulation and a plain
+review; that safety flow does not change for styling.
+
+The UI is frozen (P8). The proposed rework, task by task, is in `app-plan.md`.

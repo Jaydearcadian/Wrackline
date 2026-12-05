@@ -11,6 +11,22 @@ Status values:
 - **default:** proposed and not objected to.
 - **open:** waiting for an answer.
 
+## 2026-12-05 (themes, the app shell, wallets, native origins, and the UI freeze)
+
+| # | Decision | Status | Notes |
+|---|---|---|---|
+| P8 | The UI is frozen until the owner approves the app plan (`app-plan.md`). Backend, contract and docs work continue. | directed | "finish every backend or contract level work, don't touch the UI and only propose a plan for what the UI should behave" |
+| L3 | Later: remove every "not independently audited" mention and every "moodboard" reference from the official site UI. | directed (deferred) | "remove any reference of not independently audited + moodboard references from the official website UI. not now though" |
+| L4 | Later: fix "Why it's different". "No keys, anywhere" is false (users, guardian, clearer and owners hold keys); say "no key on any server". The board heading's "Five watchers" should be four. | directed (deferred) | The owner flagged the section as erroneous and asked "api, SDK, etc can't sign?" They can't, by design: they build unsigned transactions. |
+| L5 | Later: the Run E story's copy column ("A watcher on the coast") should use more of its card. | directed (deferred) | "using too little space in that section/card" |
+| L2 | The origins are named SettlementDesk, SagaDesk and TestUSD (tUSD). The earlier, vendored origins are never named; history says "the first settlement origin" and "the first saga origin". | directed | "don't mention cleara … clear any references … ensure everything is natively on reactive and wrackline" |
+| V4 | One theme system on every page: `<html data-theme="dark|light">`, dark by default, stored as `wl-theme`, applied before first paint (`boot.js` on the site, `theme-init.js` in the app). Three token blocks in `tokens.css`; `check-tokens.mjs` keeps dark and light in step. | directed | "unifying the darkness or brightness across all pages too" |
+| P5 | Wallets: RainbowKit 2 and wagmi 2. Privy was dropped because its docs require an app id and the owner has none. | directed | "if it still isn't possible … we can use rainbowkit/wagmi instead" |
+| P6 | Wallet list: "Create a wallet" is Coinbase Smart Wallet (passkey, `smartWalletOnly`); "Installed" lists every EIP-6963 extension and `window.ethereum`; WalletConnect, MetaMask mobile and Rainbow appear only when the build has a Reown project id. | default | Phone wallets and QR codes wait for that id. |
+| P7 | App shell: no footer; wallet widget top right; sidebar collapse toggle at the top of the sidebar; theme toggle in the top bar. | directed | "why is there a footer in app? why is there no connect wallet widget on the top right? why has the collapse sidebar gone down?" |
+| A41 | RainbowKit under the app's CSP: `theme={null}` with its variables set through the CSSOM, `react-style-singleton` aliased to a shim, the modal's scroll lock in CSS, decorative images `aria-hidden`, and the neutral accent (`--on-dark` / `--ink`) for contrast. | default | No `'unsafe-inline'` in the app's `style-src`. |
+| A42 | `check-tokens.mjs` skips `docs/moodboard/app/`, the published build of `apps/web` (minified third-party bundles with their own colours). The app's styles are checked in `apps/web`. | default | Same reason `vendor/` is skipped. |
+
 ## 2026-12-04 (the footer, from the owner's footer reference)
 
 The owner sent a footer reference (a golf club site) and a brief for adapting it. The brief's own asks are `directed`
@@ -124,3 +140,7 @@ they are `default` until the user says otherwise.
   panel).
 - **Hero scene:** waiting for feedback on mood, colour, camera angle and pin density.
 - **App adoption:** when to restyle `apps/web` to this system.
+- **The app plan** (`app-plan.md`): waiting for the owner. Inside it, two calls: a public playground breaker so
+  visitors can try a freeze, and whether to fix audit O-01 (a release-stack redeploy) before the UI work.
+- **About this app:** proposed for removal (its notes move to the connect step and a Help page).
+- **WalletConnect:** needs the owner's Reown project id.
