@@ -56,7 +56,7 @@ async function axeSource() {
 }
 const AXE = await axeSource();
 
-const ACCOUNT = "0x1d771Ec828755949f4D3701647667F1F17051239"; // a visitor: has test ETH and test USDC on Base Sepolia
+const ACCOUNT = "0x1d771Ec828755949f4D3701647667F1F17051239"; // a visitor: has test ETH and tUSD on Base Sepolia
 const OPERATOR = "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e"; // sent the recorded commitments; the fake still never signs
 const EMPTY = "0x00000000000000000000000000000000000Fa110"; // no ETH: must meet "Get test ETH"
 const browser = await chromium.launch();
@@ -241,7 +241,7 @@ if (MODE === "plain") {
     if ((await page.evaluate(() => window.__sent.length)) !== 0) throw new Error("the wallet was asked at review");
     // Problem 2: plain sentences in the review, the SDK's developer text only inside Developer details.
     const plain = (await steps.locator(".step-plain").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
-    if (!/^Allow the Wrackline gate to take 1\.00 tUSDC|^Allow the Wrackline gate to take 1\.00 test USDC/.test(plain[0] ?? "") || !/^Lock 1\.00 test USDC for 0x1d77…1239 \(you\)\. Pays out when Cleara settles obligation 'smoke-\d+' on Ethereum Sepolia\. You can take it back after .+ if nothing happens\.$/.test(plain[1] ?? "")) throw new Error(`plain review: ${plain.join(" | ")}`);
+    if (!/^Allow the Wrackline gate to take 1\.00 tUSD/.test(plain[0] ?? "") || !/^Lock 1\.00 tUSD for 0x1d77…1239 \(you\)\. Pays out when obligation 'smoke-\d+' is settled on Ethereum Sepolia\. You can take it back after .+ if nothing happens\.$/.test(plain[1] ?? "")) throw new Error(`plain review: ${plain.join(" | ")}`);
     if (await steps.getByText(/COMMIT BEFORE THE EVENT|base units/).count()) throw new Error("developer text outside Developer details");
     results.push(`  -> review: ${plain.join(" | ")}`);
     await steps.scrollIntoViewIfNeeded();
