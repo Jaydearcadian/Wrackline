@@ -1,0 +1,20 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { chromium } from "playwright-core";
+// node landshot.mjs <root containing docs/moodboard> <out.png> <selector> [width] [scrollFraction]
+const ROOT = process.argv[2], OUT = process.argv[3], SEL = process.argv[4] ?? "#story", W = Number(process.argv[5] ?? 1440), FR = Number(process.argv[6] ?? 0.05);
+const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".json": "application/json" };
+const srv = createServer(async (req, res) => { const p = normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^\/+/, ""); try { const b = await readFile(join(ROOT, p)); res.writeHead(200, { "content-type": T[extname(p)] ?? "application/octet-stream" }); res.end(b); } catch { res.writeHead(404); res.end(); } });
+await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: W, height: 900 } });
+const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+await p.goto(`http://127.0.0.1:${srv.address().port}/docs/moodboard/landing/index.html?scene=0`);
+await p.waitForTimeout(2500);
+await p.evaluate(({ sel, fr }) => { const el = document.querySelector(sel); const top = el.getBoundingClientRect().top + window.scrollY; window.scrollTo(0, top + el.offsetHeight * fr); }, { sel: SEL, fr: FR });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: OUT });
+const info = await p.evaluate((sel) => { const el = document.querySelector(sel + " .story-copy") ?? document.querySelector(sel); const pin = document.querySelector(".story-pin"); return { copy: el?.getBoundingClientRect().width, pin: pin?.getBoundingClientRect().width, stage: document.querySelector(".story-stage")?.getBoundingClientRect().width }; }, SEL);
+console.log(JSON.stringify(info), "errors:", errs.slice(0, 3));
+await b.close(); srv.close();

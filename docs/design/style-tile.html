@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Wrackline style tile (draft)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..800,0..100,0..1&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --ink:#0F1B2D; --depth:#1F3A5F; --shoal:#D6E6EE; --sand:#F3EDE1; --foam:#FBFAF6;
+    --kelp:#2F6B4F; --brass:#765820; --amber:#8F5408; --signal:#B8322A; --fog:#5C626D; --tideline:#2F6573;
+    --rule: rgba(15,27,45,.14);
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--sand); color:var(--ink); font-family:"Geist",system-ui,sans-serif; font-size:15px; line-height:1.45; }
+  .chart { position:relative; padding:56px 64px 64px; overflow:hidden;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 120px 120px; }
+  .contours { position:absolute; inset:0; pointer-events:none; opacity:.5 }
+  .sounding { position:absolute; font-family:"Fraunces"; font-style:italic; font-size:12px; color:var(--tideline); opacity:.7 }
+  h1,h2,h3 { font-family:"Fraunces",serif; font-variation-settings:"SOFT" 50, "WONK" 0; margin:0; }
+  h2 { font-size:13px; font-family:"Geist Mono"; letter-spacing:.14em; text-transform:uppercase; font-weight:500; color:var(--tideline); margin-bottom:14px; }
+  .mono { font-family:"Geist Mono",monospace; font-variant-numeric: tabular-nums; }
+  .grid { position:relative; display:grid; grid-template-columns: 1.15fr 1fr 1fr; gap:28px; }
+  .panel { background:rgba(251,250,246,.92); border:1px solid var(--rule); border-radius:14px; padding:22px 24px; }
+  .span2 { grid-column: span 2; }
+  .brand { display:flex; align-items:center; gap:22px; }
+  .wordmark { font-family:"Fraunces",serif; font-size:64px; font-weight:560; letter-spacing:-.02em; font-variation-settings:"SOFT" 60,"WONK" 1,"opsz" 144; line-height:1; }
+  .tagline { margin-top:10px; font-family:"Fraunces"; font-style:italic; font-size:19px; color:var(--depth); }
+  .uses { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .use { white-space:nowrap; padding:4px 11px; border-radius:999px; font-size:13px; font-weight:600; color:var(--foam); }
+  .swatches { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+  .sw { border-radius:10px; overflow:hidden; border:1px solid var(--rule); background:var(--foam); }
+  .sw div:first-child { height:54px; }
+  .sw .l { padding:6px 9px; font-size:12px; line-height:1.3 }
+  .sw .l b { display:block; font-size:13px }
+  .type .display { font-family:"Fraunces",serif; font-size:44px; font-weight:480; line-height:1.05; font-variation-settings:"SOFT" 30,"opsz" 144; }
+  .type .display em { font-variation-settings:"SOFT" 100,"WONK" 1; color:var(--tideline); }
+  .type p { margin:10px 0 0; max-width:46ch; }
+  .meta { font-size:12px; color:var(--fog); margin-top:12px; }
+  .flags { display:grid; grid-template-columns: repeat(5,1fr); gap:10px; text-align:center; font-size:12px; }
+  .flags svg { height:56px; width:56px; display:block; margin:0 auto 6px; }
+  .flags b { display:block; font-size:13px; }
+  .icons { display:grid; grid-template-columns: repeat(5,1fr); gap:14px 8px; text-align:center; font-size:11.5px; color:var(--depth); }
+  .icons svg { width:30px; height:30px; display:block; margin:0 auto 6px; stroke:var(--ink); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  .lights { display:flex; gap:22px; margin-top:6px; }
+  .light { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .lamp { width:12px; height:12px; border-radius:50%; box-shadow:0 0 0 3px rgba(15,27,45,.08); }
+  .tile { border:1px solid var(--rule); border-radius:12px; background:var(--foam); padding:14px 16px; position:relative; overflow:hidden; }
+  .tile.fog::after { content:""; position:absolute; inset:0; background: repeating-linear-gradient(-45deg, rgba(92,98,109,.10) 0 6px, transparent 6px 14px); }
+  .tile .head { display:flex; justify-content:space-between; align-items:center; }
+  .tile h3 { font-size:18px; font-weight:560; }
+  .gauge { display:flex; gap:14px; align-items:end; margin-top:10px; }
+  .gauge .tube { width:22px; height:70px; border:1.5px solid var(--ink); border-radius:11px; position:relative; overflow:hidden; background:var(--foam); }
+  .gauge .water { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(var(--tideline), var(--depth)); }
+  .gauge .mark { position:absolute; left:-3px; right:-3px; height:0; border-top:1.5px dashed var(--signal); }
+  .kv { display:grid; grid-template-columns: auto auto; gap:2px 14px; font-size:12.5px; }
+  .kv span:nth-child(odd) { color:var(--fog) }
+  .passage { display:flex; align-items:flex-start; gap:0; margin:14px 0 8px; }
+  .wp { display:flex; flex-direction:column; align-items:center; font-size:11.5px; gap:5px; width:86px; flex:none; text-align:center; }
+  .wp i { width:16px; height:16px; border-radius:50%; border:2px solid var(--ink); background:var(--foam); }
+  .wp.done i { background:var(--kelp); border-color:var(--kelp); }
+  .wp.now i { border-color:var(--tideline); box-shadow:0 0 0 5px rgba(47,101,115,.18); }
+  .leg { height:2px; flex:1; min-width:24px; background:var(--ink); align-self:flex-start; margin-top:8px; }
+  .leg.dash { height:0; background:none; border-top:2px dashed var(--fog); }
+  .btn { display:inline-flex; gap:8px; align-items:center; padding:9px 16px; border-radius:10px; font-weight:600; font-size:14px; border:1.5px solid var(--ink); }
+  .btn.primary { background:var(--ink); color:var(--foam); }
+  .btn.danger { background:var(--signal); border-color:var(--signal); color:var(--foam); }
+  .btn.ghost { background:transparent; }
+  .field { margin-top:12px; }
+  .field label { font-size:12px; color:var(--fog); display:block; }
+  .field .input { border-bottom:1.5px solid var(--ink); padding:6px 0; font-family:"Geist Mono"; position:relative; }
+  .field .input::after { content:""; position:absolute; left:0; bottom:-1.5px; height:1.5px; width:62%; background:var(--tideline); }
+  table.motion { width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.motion td { padding:4px 6px; border-bottom:1px dashed var(--rule); }
+  .note { font-size:12px; color:var(--fog); margin-top:8px; }
+  .notice { display:flex; gap:10px; align-items:flex-start; font-size:13px; border-left:3px solid var(--amber); padding:8px 12px; background:rgba(143,84,8,.06); border-radius:0 8px 8px 0; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="chart">
+  <svg class="contours" viewBox="0 0 1600 1500" preserveAspectRatio="none">
+    <g fill="none" stroke="#2F6573" stroke-width="1">
+      <path d="M-20 300 C 300 220, 520 380, 820 300 S 1300 200, 1640 280"/>
+      <path d="M-20 340 C 300 260, 520 420, 820 340 S 1300 240, 1640 320" opacity=".7"/>
+      <path d="M-20 900 C 260 840, 600 980, 900 900 S 1350 820, 1640 900"/>
+      <path d="M-20 950 C 260 890, 600 1030, 900 950 S 1350 870, 1640 950" opacity=".6"/>
+      <path d="M-20 1320 C 400 1260, 700 1380, 1100 1310 S 1500 1260, 1640 1300" opacity=".7"/>
+    </g>
+  </svg>
+  <span class="sounding" style="left:1180px;top:40px">67 284 113</span>
+  <span class="sounding" style="left:880px;top:870px">9 908 492</span>
+  <span class="sounding" style="left:300px;top:1290px">12 279 603</span>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Mark and wordmark</h2>
+      <div class="brand">
+        <svg viewBox="0 0 64 64" width="104" height="104" aria-hidden="true">
+          <defs><mask id="c"><rect width="64" height="64" fill="#fff"/><circle cx="37.5" cy="15" r="8.4" fill="#000"/></mask></defs>
+          <circle cx="32" cy="18" r="9" fill="#0F1B2D" mask="url(#c)"/>
+          <path d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#0F1B2D" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="42" cy="40" r="3.6" fill="#B8322A"/>
+          <g stroke="#0F1B2D" stroke-width="2.4" stroke-linecap="round" opacity=".55"><path d="M14 50 L19 50"/><path d="M28 51 L35 51"/><path d="M46 50 L49 50"/></g>
+        </svg>
+        <div>
+          <div class="wordmark">wrackline</div>
+          <div class="tagline">Where the tide reached, on the record.</div>
+        </div>
+      </div>
+      <div class="uses">
+        <span class="use" style="background:var(--kelp)">Release · high water</span>
+        <span class="use" style="background:var(--signal)">Freeze · storm barrier</span>
+        <span class="use" style="background:var(--brass)">Net · slack water</span>
+      </div>
+      <p class="note">Moon = Reactive Network, the unseen force. Line = the wrack line a tide leaves. Bead = the receipt. Three fragments = the three uses.</p>
+    </section>
+
+    <section class="panel span2">
+      <h2>Palette: a nautical chart on paper (every text colour passes 4.5:1 on Sand and Shoal)</h2>
+      <div class="swatches">
+        <div class="sw"><div style="background:var(--ink)"></div><div class="l"><b>Ink</b><span class="mono">#0F1B2D</span> · text, the line</div></div>
+        <div class="sw"><div style="background:var(--depth)"></div><div class="l"><b>Depth</b><span class="mono">#1F3A5F</span> · headings, deep water</div></div>
+        <div class="sw"><div style="background:var(--shoal)"></div><div class="l"><b>Shoal</b><span class="mono">#D6E6EE</span> · shallow-water fill, panels</div></div>
+        <div class="sw"><div style="background:var(--sand)"></div><div class="l"><b>Sand</b><span class="mono">#F3EDE1</span> · page, chart paper</div></div>
+        <div class="sw"><div style="background:var(--kelp)"></div><div class="l"><b>Kelp</b><span class="mono">#2F6B4F</span> · ok, release</div></div>
+        <div class="sw"><div style="background:var(--signal)"></div><div class="l"><b>Signal</b><span class="mono">#B8322A</span> · critical, freeze, the bead</div></div>
+        <div class="sw"><div style="background:var(--amber)"></div><div class="l"><b>Amber</b><span class="mono">#8F5408</span> · warning</div></div>
+        <div class="sw"><div style="background:var(--brass)"></div><div class="l"><b>Brass</b><span class="mono">#765820</span> · net, instruments</div></div>
+        <div class="sw"><div style="background:var(--fog)"></div><div class="l"><b>Fog</b><span class="mono">#5C626D</span> · unknown, muted text</div></div>
+        <div class="sw"><div style="background:var(--tideline)"></div><div class="l"><b>Tideline</b><span class="mono">#2F6573</span> · links, focus, contours</div></div>
+        <div class="sw"><div style="background:var(--foam)"></div><div class="l"><b>Foam</b><span class="mono">#FBFAF6</span> · cards, text on dark</div></div>
+        <div class="sw"><div style="background:#0B1320"></div><div class="l"><b>Night chart</b><span class="mono">#0B1320</span> · dark-mode page</div></div>
+      </div>
+    </section>
+
+    <section class="panel type">
+      <h2>Type</h2>
+      <div class="display">Silence is the <em>failure</em>.</div>
+      <p>Fraunces (variable: opsz, wght, SOFT, WONK) for display and numbers that matter. Geist for interface text. Geist Mono, tabular, for hashes, addresses and amounts.</p>
+      <p class="mono" style="font-size:13px">0x4CAc…da77 · 0.581889 REACT · block 67 284 113</p>
+      <div class="meta">All SIL OFL 1.1. Self-hosted in the app (no font CDN at runtime).</div>
+    </section>
+
+    <section class="panel">
+      <h2>Status: coastal warning flags</h2>
+      <div class="flags">
+        <div><svg viewBox="0 0 56 56"><line x1="14" y1="6" x2="14" y2="52" stroke="#0F1B2D" stroke-width="2.5"/><circle cx="30" cy="20" r="9" fill="none" stroke="#2F6B4F" stroke-width="3"/><path d="M25.5 20 l3 3 l6 -6" stroke="#2F6B4F" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><b>OK</b>no flag flying</div>
+        <div><svg viewBox="0 0 56 56"><line x1="14" y1="6" x2="14" y2="52" stroke="#0F1B2D" stroke-width="2.5"/><rect x="14" y="8" width="26" height="16" fill="#2F6573"/></svg><b>Note</b>pennant, info</div>
+        <div><svg viewBox="0 0 56 56"><line x1="14" y1="6" x2="14" y2="52" stroke="#0F1B2D" stroke-width="2.5"/><path d="M14 8 L44 16 L14 24 Z" fill="#8F5408"/></svg><b>Warning</b>small-craft pennant</div>
+        <div><svg viewBox="0 0 56 56"><line x1="14" y1="6" x2="14" y2="52" stroke="#0F1B2D" stroke-width="2.5"/><rect x="14" y="8" width="28" height="22" fill="#B8322A"/><rect x="23" y="14" width="10" height="10" fill="#0F1B2D"/></svg><b>Critical</b>storm flag</div>
+        <div><svg viewBox="0 0 56 56"><line x1="14" y1="6" x2="14" y2="52" stroke="#5C626D" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M4 30 q8 -6 16 0 t16 0 t16 0" stroke="#5C626D" stroke-width="2.5" fill="none"/><path d="M4 38 q8 -6 16 0 t16 0 t16 0" stroke="#5C626D" stroke-width="2.5" fill="none" opacity=".6"/></svg><b>Unverified</b>fog: not read</div>
+      </div>
+      <p class="note">Shapes from the coastal warning display. Status is never colour alone: shape + word + colour. Fog ranks worse than a warning.</p>
+      <h2 style="margin-top:16px">Chains: lighthouse characters</h2>
+      <div class="lights">
+        <span class="light"><span class="lamp" style="background:#F3D36B"></span>Sepolia <span class="mono">Fl(2) 6s</span></span>
+        <span class="light"><span class="lamp" style="background:#3E79D6"></span>Base <span class="mono">Oc 4s</span></span>
+        <span class="light"><span class="lamp" style="background:#D6E6EE;outline:1.5px solid #0F1B2D"></span>Lasna <span class="mono">moon</span></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Icons: 24 grid, 1.5 stroke, chart line work</h2>
+      <div class="icons">
+        <div><svg viewBox="0 0 24 24"><path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z"/></svg>Reactive</div>
+        <div><svg viewBox="0 0 24 24"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M7 21h10"/></svg>Chain</div>
+        <div><svg viewBox="0 0 24 24"><path d="M4 20V8M20 20V8M4 8h16"/><path d="M8 20v-8h8v8"/><path d="M3 20h18"/></svg>Release gate</div>
+        <div><svg viewBox="0 0 24 24"><path d="M3 15c3-2 5 2 9 0s6 2 9 0"/><path d="M6 15V6h12v9"/><path d="M6 9h12"/><path d="M10 6v3M14 6v3"/></svg>Barrier</div>
+        <div><svg viewBox="0 0 24 24"><path d="M3 9h13l-3-3M21 15H8l3 3"/></svg>Net</div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 3v4"/><path d="M8 11a4 4 0 0 1 8 0v3H8z"/><path d="M6 14h12l-2 4H8z"/><path d="M3 21c3-2 6 2 9 0s6 2 9 0"/></svg>Wallet buoy</div>
+        <div><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M6 8h2M6 12h2M6 16h2"/></svg>Gauge</div>
+        <div><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Logbook</div>
+        <div><svg viewBox="0 0 24 24"><path d="M3 12c3-3 6 3 9 0s6 3 9 0"/><circle cx="12" cy="12" r="2"/></svg>Receipt</div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Notice</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Card: tide station (monitor tile)</h2>
+      <div class="tile">
+        <div class="head"><h3>Breaker, detection</h3>
+          <svg viewBox="0 0 56 56" width="34" height="34"><line x1="14" y1="6" x2="14" y2="52" stroke="#0F1B2D" stroke-width="3"/><path d="M14 8 L44 16 L14 24 Z" fill="#8F5408"/></svg></div>
+        <div style="margin-top:4px">The detector has tripped and is latched.</div>
+        <div class="gauge">
+          <div class="tube"><div class="water" style="height:48%"></div><div class="mark" style="bottom:20%"></div></div>
+          <div class="kv mono"><span>REACT</span><span>0.48</span><span>events left</span><span>24</span><span>trips</span><span>1</span><span>vault</span><span style="color:var(--signal)">frozen</span></div>
+        </div>
+      </div>
+      <div class="tile fog" style="margin-top:12px">
+        <div class="head"><h3 style="color:var(--fog)">Clearing</h3><span class="mono" style="font-size:12px;color:var(--fog)">UNVERIFIED</span></div>
+        <div style="color:var(--fog)">Could not read. Not healthy until it is.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Passage: a transaction's route</h2>
+      <div class="passage">
+        <div class="wp done"><i></i>Reviewed</div><div class="leg"></div>
+        <div class="wp done"><i></i>Simulated</div><div class="leg"></div>
+        <div class="wp now"><i></i>Sepolia: mined</div><div class="leg dash"></div>
+        <div class="wp"><i></i>Base: frozen?</div>
+      </div>
+      <p class="note">The dashed leg is honest: Reactive gives no delivery ack, so the route stays dashed until the destination state is read back.</p>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <span class="btn primary">Simulate and send</span>
+        <span class="btn danger">Trip the breaker</span>
+        <span class="btn ghost">Review</span>
+      </div>
+      <div class="field"><label>Payout (test USDC)</label><div class="input">250.00</div></div>
+      <div class="notice"><b>Notice to mariners</b>&nbsp;ROUTED is not SETTLED. Testnet only. Not audited.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Motion tokens (one set, every library)</h2>
+      <table class="motion mono">
+        <tr><td>ripple</td><td>90 ms</td><td>press, toggle</td></tr>
+        <tr><td>swell</td><td>180 ms</td><td>hover, focus, small state</td></tr>
+        <tr><td>wave</td><td>280 ms</td><td>panels, layout, list items</td></tr>
+        <tr><td>tide</td><td>520 ms</td><td>route change, reveal</td></tr>
+        <tr><td>passage</td><td>real time</td><td>tracks chain events, never faked</td></tr>
+        <tr><td>ease.foam</td><td colspan="2">cubic-bezier(.22,1,.36,1): enter</td></tr>
+        <tr><td>ease.undertow</td><td colspan="2">cubic-bezier(.64,0,.78,0): exit</td></tr>
+        <tr><td>spring.buoy</td><td colspan="2">stiffness 260, damping 24: gauges, drag</td></tr>
+      </table>
+    </section>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Raw evidence.sh outputs · Wrackline docs</title>
+<meta name="description" content="The unedited readback of every settlement, saga and reclaim run, native and earlier." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231C1C1C'/%3E%3Cpath d='M5 18 C 8.2 13.6, 11.2 13.6, 14 18 S 19.6 22.4, 22.4 18 S 26.4 14.2, 27.6 15.4' fill='none' stroke='%23F2F2F2' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='22.4' cy='18' r='3.6' fill='%23FF4A2B'/%3E%3C/svg%3E" />
+<!-- Security policy (skill pages.md, decisions A10 and A19). Everything comes from this site; no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="preload" href="../../vendor/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../styles.css" />
+<link rel="stylesheet" href="../docs.css" />
+<link rel="alternate" type="text/markdown" href="raw-outputs.md" />
+<script src="../../boot.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<div class="nav-dim" id="nav-dim" aria-hidden="true"></div>
+<div class="nav-wrap">
+  <nav class="nav drop" id="nav" aria-label="Main">
+    <div class="nav-row">
+      <a class="logo" href="../../landing/index.html" aria-label="Wrackline home">
+        <svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg>
+        <span><svg class="mark " viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+    <defs><mask id="mk148"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="currentColor" mask="url(#mk148)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+      </a>
+      <div class="links" id="nav-links">
+        <span class="hl"></span>
+        <a href="../get-started/what-is-wrackline.html" data-nav>Get started</a>
+        <button type="button" class="trig" data-menu="learn" aria-expanded="false" aria-controls="np-learn">Learn<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="build" aria-expanded="false" aria-controls="np-build">Build<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <button type="button" class="trig" data-menu="ref" aria-expanded="false" aria-controls="np-ref">Reference<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+        <a href="native.html" data-nav data-current>Evidence</a>
+      </div>
+      <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ns-t">Search</span><kbd>/</kbd></button>
+      <a class="gh" href="https://github.com/Jaydearcadian/Wrackline" aria-label="Wrackline on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button type="button" class="theme" id="theme" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme"><svg class="th-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.35 1.35M14.15 14.15l1.35 1.35M4.5 15.5l1.35-1.35M14.15 5.85l1.35-1.35"/></svg><svg class="th-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 12.4A6.8 6.8 0 0 1 7.6 3.8a6.8 6.8 0 1 0 8.6 8.6z"/></svg></button>
+      <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
+      <a class="cta" href="../../app/index.html#/home">Open the app <span data-arrow></span></a>
+    </div>
+    <div class="nav-panels" id="nav-panels">
+      <div class="np" id="np-learn" role="region" aria-label="Learn"><div class="np-grid one"><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>How release works</b><small>Commit, prove, release, reclaim.</small></span></a><a class="mi" href="../learn/freeze.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M19 21V4"/><g class="m-barrier"><path d="M5 9h14v5H5z"/><path d="M9 9v5M13 9v5"/></g><path d="M2 18c2.5-1.6 4.5 1.6 7 0s4.5 1.6 7 0 3.5 1.2 6 0"/></svg></span><span class="mt"><b>How freeze works</b><small>A decision or a detector freezes contracts elsewhere.</small></span></a><a class="mi" href="../learn/net.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-cur1"><path d="M3 9h14"/><path d="M14 6l3 3-3 3"/></g><g class="m-cur2"><path d="M21 15H7"/><path d="M10 12l-3 3 3 3"/></g></svg></span><span class="mt"><b>How net works</b><small>Lock at registration, net on Lasna, settle the difference.</small></span></a><a class="mi" href="../learn/reactive-network.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Reactive Network basics</b><small>Lasna, the callback proxy, REACT and silent debt.</small></span></a><a class="mi" href="../learn/limits.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Limits</b><small>All nine, stated plainly.</small></span></a><a class="mi" href="../learn/security.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Security</b><small>Internal review: what was found and fixed.</small></span></a></div></div>
+      <div class="np" id="np-build" role="region" aria-label="Build"><div class="np-grid two"><div class="np-col"><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>SDK</b><small>TypeScript on viem. Read, prepare, simulate.</small></span></a><a class="mi" href="../build/mcp.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP server</b><small>Tools for any MCP client.</small></span></a><a class="mi" href="../build/api.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>HTTP API</b><small>HTTP routes with an OpenAPI spec.</small></span></a><a class="mi" href="../build/agent-skill.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.5c3-3 6 3 9.5 0s6.5 3 9.5 0"/><circle class="m-bead" cx="12" cy="13.5" r="2.4" fill="#FF4A2B" stroke="none"/></svg></span><span class="mt"><b>Agent skill</b><small>Teach an agent the stack.</small></span></a><a class="mi" href="../build/deploy.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Deploy your own stack</b><small>Your own breaker, detector or clearing stack.</small></span></a><a class="mi" href="../build/monitoring.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 14h6"/><path d="M5.5 8h2M5.5 12h2M5.5 16h2"/></svg></span><span class="mt"><b>Monitoring</b><small>monitorAll, diagnoses and preflight.</small></span></a></div><div class="np-feat"><span class="micro">Read every component in 3 lines</span><pre><span class="k">const</span> c = createClients();
+<span class="k">const</span> r = <span class="k">await</span> monitorAll(c);
+r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small">No wallet, no key. Every write comes back unsigned for your own wallet.</p><a class="np-go" href="../get-started/quickstart.html">Quickstart <span data-arrow></span></a></div></div></div>
+      <div class="np" id="np-ref" role="region" aria-label="Reference"><div class="np-grid one"><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Contracts</b><small>Functions, events, errors, ids.</small></span></a><a class="mi" href="../reference/deployments.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Deployments</b><small>Every address, with explorer links.</small></span></a><a class="mi" href="../reference/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>SDK API</b><small>Every SDK export, from its TSDoc.</small></span></a><a class="mi" href="../reference/mcp-tools.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>MCP tools</b><small>Each tool and its inputs.</small></span></a><a class="mi" href="../reference/api-routes.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-buoy"><path d="M12 3v3.5"/><path d="M8 11a4 4 0 0 1 8 0v2.5H8z"/><path d="M6.5 13.5h11L16 17.5H8z"/></g><path d="M2.5 21c2.4-1.6 4.6 1.6 7 0s4.6 1.6 7 0 3.6 1.2 5 0"/></svg></span><span class="mt"><b>API routes</b><small>Each route, its inputs and statuses.</small></span></a><a class="mi" href="../reference/errors.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><span class="mt"><b>Errors</b><small>Error codes and contract errors.</small></span></a></div></div>
+      <div class="np" id="np-all" role="region" aria-label="Menu"><div class="np-grid one"><a class="mi" href="../get-started/what-is-wrackline.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7M20 21V7M3 7h18"/><g class="m-gate"><path d="M7 11h10v6H7z"/><path d="M12 11v6"/></g><path d="M2.5 21h19"/></svg></span><span class="mt"><b>Get started</b><small>What it is, a quickstart, run it yourself.</small></span></a><a class="mi" href="../learn/release.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.6A7.2 7.2 0 0 1 15.5 3.5z"/></svg></span><span class="mt"><b>Learn</b><small>Release, freeze, net, and the limits.</small></span></a><a class="mi" href="../build/sdk.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 21L10 10h4l1.5 11z"/><path d="M9.5 10h5"/><rect x="10.25" y="6.5" width="3.5" height="3.5"/><path d="M9.75 6.5L12 4l2.25 2.5"/><path d="M3 7.5l5 1M21 7.5l-5 1"/><path d="M6.5 21h11"/></svg></span><span class="mt"><b>Build</b><small>SDK, MCP, API, skill, deploy, monitor.</small></span></a><a class="mi" href="../reference/contracts.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>Reference</b><small>Contracts, deployments, SDK, tools, routes.</small></span></a><a class="mi" href="native.html"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5h6"/></svg></span><span class="mt"><b>Evidence</b><small>Every run, every hash.</small></span></a><a class="mi" href="https://github.com/Jaydearcadian/Wrackline"><span class="md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></svg></span><span class="mt"><b>GitHub</b><small>Read the code.</small></span></a></div></div>
+    </div>
+  </nav>
+</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <button type="button" class="side-toggle" aria-expanded="false" aria-controls="side-nav"><span class="micro muted">Evidence</span><b>Raw outputs</b><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <nav id="side-nav" class="side-nav" aria-label="Docs"><a class="side-home" href="../index.html">Overview</a><p class="side-h">Get started</p><ul><li><a href="../get-started/what-is-wrackline.html">What Wrackline is</a></li><li><a href="../get-started/app-guide.html">Use the app, end to end</a></li><li><a href="../get-started/quickstart.html">Quickstart</a></li><li><a href="../get-started/try-it.html">Try the live stack</a></li><li><a href="../get-started/run-it-yourself.html">Run it yourself</a></li></ul><p class="side-h">Learn</p><ul><li><a href="../learn/release.html">How release works</a></li><li><a href="../learn/freeze.html">How freeze works</a></li><li><a href="../learn/net.html">How net works</a></li><li><a href="../learn/reactive-network.html">Reactive Network basics</a></li><li><a href="../learn/limits.html">Limits</a></li><li><a href="../learn/security.html">Security</a></li></ul><p class="side-h">Build</p><ul><li><a href="../build/sdk.html">SDK</a></li><li><a href="../build/mcp.html">MCP server</a></li><li><a href="../build/api.html">HTTP API</a></li><li><a href="../build/agent-skill.html">Agent skill</a></li><li><a href="../build/deploy.html">Deploy your own stack</a></li><li><a href="../build/monitoring.html">Monitoring</a></li></ul><p class="side-h">Reference</p><ul><li><a href="../reference/contracts.html">Contracts</a><ul class="sub"><li><a href="../reference/contracts/release.html">Release stack</a></li><li><a href="../reference/contracts/breaker.html">Breaker</a></li><li><a href="../reference/contracts/clearing.html">Clearing</a></li><li><a href="../reference/contracts/origins.html">Origins</a></li></ul></li><li><a href="../reference/deployments.html">Deployments</a></li><li><a href="../reference/sdk.html">SDK API</a><ul class="sub"><li><a href="../reference/sdk/release.html">Release</a></li><li><a href="../reference/sdk/evidence.html">Evidence and receipts</a></li><li><a href="../reference/sdk/relay.html">Simulate and send</a></li><li><a href="../reference/sdk/monitor.html">Monitoring and funding</a></li><li><a href="../reference/sdk/breaker.html">Breaker</a></li><li><a href="../reference/sdk/clearing.html">Clearing</a></li><li><a href="../reference/sdk/origins.html">Origins and TestUSD</a></li><li><a href="../reference/sdk/clients-chains.html">Clients and chains</a></li><li><a href="../reference/sdk/deployments-config.html">Deployments and configuration</a></li><li><a href="../reference/sdk/events-ids.html">Events and ids</a></li><li><a href="../reference/sdk/types-errors.html">Types, errors and limits</a></li></ul></li><li><a href="../reference/mcp-tools.html">MCP tools</a></li><li><a href="../reference/api-routes.html">API routes</a></li><li><a href="../reference/errors.html">Errors</a></li></ul><p class="side-h">Evidence</p><ul><li><a href="native.html">Native runs</a></li><li><a href="post-audit.html">Post-audit runs</a></li><li><a href="pre-audit.html">Pre-audit runs</a></li><li><a href="raw-outputs.html" aria-current="page">Raw outputs</a></li></ul><p class="side-h">More</p><ul><li><a href="../changelog.html">Changelog</a></li><li><a href="../glossary.html">Glossary</a></li></ul></nav>
+  </aside>
+  <main id="content" class="doc" tabindex="-1">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Evidence</li><li><span aria-current="page">Raw outputs</span></li></ol></nav>
+    <article class="prose">
+      <header class="doc-head"><h1><span class="g">Evidence</span>Raw evidence.sh outputs</h1><p class="lead">The unedited readback of every settlement, saga and reclaim run, native and earlier.</p></header>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#native">Native runs</a></li><li class="d2"><a href="#fake-settlement-f1">fake-settlement-f1.txt</a></li><li class="d2"><a href="#reclaim-after-proof-r3">reclaim-after-proof-r3.txt</a></li><li class="d2"><a href="#saga-s1-recovered">saga-s1-recovered.txt</a></li><li class="d2"><a href="#saga-s2-rolledback">saga-s2-rolledback.txt</a></li><li class="d2"><a href="#saga-s3-recovered">saga-s3-recovered.txt</a></li><li class="d2"><a href="#saga-s4-rolledback">saga-s4-rolledback.txt</a></li><li class="d2"><a href="#saga-s5-recovered">saga-s5-recovered.txt</a></li><li class="d2"><a href="#saga-s6-recovered">saga-s6-recovered.txt</a></li><li class="d2"><a href="#settle-n1">settle-n1.txt</a></li><li class="d2"><a href="#settle-n3">settle-n3.txt</a></li><li class="d2"><a href="#settle-n4">settle-n4.txt</a></li><li class="d2"><a href="#settle-n5">settle-n5.txt</a></li><li class="d2"><a href="#settle-n6">settle-n6.txt</a></li><li class="d2"><a href="#settle-n7">settle-n7.txt</a></li><li class="d2"><a href="#post-audit">First origins, post-audit</a></li><li class="d2"><a href="#run-1b-settlement">run-1b-settlement.txt</a></li><li class="d2"><a href="#run-2b-saga">run-2b-saga.txt</a></li><li class="d2"><a href="#pre-audit">Pre-audit outputs</a></li></ul></nav></details>
+      <p>Generated from <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/fake-settlement-f1.txt" class="ext"><code>docs/evidence/native/fake-settlement-f1.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/reclaim-after-proof-r3.txt" class="ext"><code>docs/evidence/native/reclaim-after-proof-r3.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s1-recovered.txt" class="ext"><code>docs/evidence/native/saga-s1-recovered.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s2-rolledback.txt" class="ext"><code>docs/evidence/native/saga-s2-rolledback.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s3-recovered.txt" class="ext"><code>docs/evidence/native/saga-s3-recovered.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s4-rolledback.txt" class="ext"><code>docs/evidence/native/saga-s4-rolledback.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s5-recovered.txt" class="ext"><code>docs/evidence/native/saga-s5-recovered.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s6-recovered.txt" class="ext"><code>docs/evidence/native/saga-s6-recovered.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n1.txt" class="ext"><code>docs/evidence/native/settle-n1.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n3.txt" class="ext"><code>docs/evidence/native/settle-n3.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n4.txt" class="ext"><code>docs/evidence/native/settle-n4.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n5.txt" class="ext"><code>docs/evidence/native/settle-n5.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n6.txt" class="ext"><code>docs/evidence/native/settle-n6.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n7.txt" class="ext"><code>docs/evidence/native/settle-n7.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-settlement.txt" class="ext"><code>docs/evidence/post-audit/run-1b-settlement.txt</code></a>, <a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-saga.txt" class="ext"><code>docs/evidence/post-audit/run-2b-saga.txt</code></a> at <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780" class="ext"><code>76cd8e2</code></a> (devtools-webapp, 2026-12-05).</p>
+<p>The unedited output of <code>script/evidence.sh</code>. The script reads every hop back from the chains and exits 0 only if every gating row verifies. <code>NOTE</code> rows never gate.</p>
+<h2 id="native">Native runs<a class="anchor" href="#native" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The runs on Wrackline&#39;s own origins, 2026-12-05. Listed in <a href="native.html">Native runs</a>.</p>
+<h2 id="fake-settlement-f1">fake-settlement-f1.txt<a class="anchor" href="#fake-settlement-f1" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/fake-settlement-f1.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T10:54:39Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12275519
+OK           origin event emitted                       by 0x2e8df9faa9ba703fa63fcf055c53e36105718376, key 0xf8d3c4d4a56c.., log index 80
+OK           emitter is one of the watch&#39;s origins      0x2e8df9faa9ba703fa63fcf055c53e36105718376 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x2e8df9faa9ba703fa63fcf055c53e36105718376, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0xf8d3c4d4a56c.., chain 11155111, origin tx, log index 80)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67731044
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xfce3f7380661.. key 0x5608affdddb8.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 80)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67731055
+OK           release came after the proof               block 67731055 &gt;= callback block 67731044
+OK           Wracklined receipt from the gate           commitment 0x54ab9de4ec3e.. event 0xfce3f7380661..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 80)
+OK           commitment and proof share the key         keyId 0x5608affdddb8..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (11000000 -&gt; 12000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x1D784B10677e87E3E934a3aa688E86fB536c382d
+OK           watch points at this gate                  0x019456E316cEb84FC733570fA567c34fb2E4d183
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="reclaim-after-proof-r3">reclaim-after-proof-r3.txt<a class="anchor" href="#reclaim-after-proof-r3" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/reclaim-after-proof-r3.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:37:45Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12274837
+OK           origin event emitted                       by 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, key 0x55333a77ecdb.., log index 99
+OK           emitter is one of the watch&#39;s origins      0x77564e496aa2a2fad35851d6fb7c9f1160b3b637 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x55333a77ecdb.., chain 11155111, origin tx, log index 99)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67685267
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x3623666a39ba.. key 0xabffe745a2c4.. topic0 0xba820109c5.., origin amount 1000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 99)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67689984
+OK           release came after the proof               block 67689984 &gt;= callback block 67685267
+OK           Wracklined receipt from the gate           commitment 0x7ed079580442.. event 0x3623666a39ba..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     1000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 99)
+OK           commitment and proof share the key         keyId 0xabffe745a2c4..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (5000000 -&gt; 6000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="saga-s1-recovered">saga-s1-recovered.txt<a class="anchor" href="#saga-s1-recovered" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s1-recovered.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:17:09Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67683765
+OK           origin event emitted                       by 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, key 0x36eda387e0b6.., log index 15
+OK           emitter is one of the watch&#39;s origins      0xbbf2367212a3f9ad0e402343ef2394fca5a468ef on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x36eda387e0b6.., chain 84532, origin tx, log index 15)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67683770
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x8a271ec46926.. key 0x8bf5d397893b.. topic0 0x0f94649b9b.., origin amount 3000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 15)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67683793
+OK           release came after the proof               block 67683793 &gt;= callback block 67683770
+OK           Wracklined receipt from the gate           commitment 0x1c7c6cd753a0.. event 0x8a271ec46926..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     3000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 15)
+OK           commitment and proof share the key         keyId 0x8bf5d397893b..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (2000000 -&gt; 3000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="saga-s2-rolledback">saga-s2-rolledback.txt<a class="anchor" href="#saga-s2-rolledback" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s2-rolledback.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:17:36Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67683904
+OK           origin event emitted                       by 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, key 0xfd075905eaeb.., log index 15
+OK           emitter is one of the watch&#39;s origins      0xbbf2367212a3f9ad0e402343ef2394fca5a468ef on chain 84532, topic 0x625b63217b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0xfd075905eaeb.., chain 84532, origin tx, log index 15)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67683912
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xd83defbd0c5c.. key 0x279afe26e335.. topic0 0x625b63217b.., origin amount 3000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 15)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x625b63217b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67683931
+OK           release came after the proof               block 67683931 &gt;= callback block 67683912
+OK           Wracklined receipt from the gate           commitment 0xf3e40b6d961c.. event 0xd83defbd0c5c..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     3000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 15)
+OK           commitment and proof share the key         keyId 0x279afe26e335..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x625b63217b..)
+OK           state delta (beneficiary balance)          +1000000  (3000000 -&gt; 4000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="saga-s3-recovered">saga-s3-recovered.txt<a class="anchor" href="#saga-s3-recovered" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s3-recovered.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:18:04Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67684042
+OK           origin event emitted                       by 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, key 0xad82536ce5aa.., log index 1
+OK           emitter is one of the watch&#39;s origins      0xbbf2367212a3f9ad0e402343ef2394fca5a468ef on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0xad82536ce5aa.., chain 84532, origin tx, log index 1)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67684047
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x3e854a0a3fdc.. key 0xe48846929424.. topic0 0x0f94649b9b.., origin amount 3000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 1)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67684058
+OK           release came after the proof               block 67684058 &gt;= callback block 67684047
+OK           Wracklined receipt from the gate           commitment 0xdecb7c177c8e.. event 0x3e854a0a3fdc..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     3000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 1)
+OK           commitment and proof share the key         keyId 0xe48846929424..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (4000000 -&gt; 5000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="saga-s4-rolledback">saga-s4-rolledback.txt<a class="anchor" href="#saga-s4-rolledback" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s4-rolledback.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:43:16Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67691602
+OK           origin event emitted                       by 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, key 0xdb2435c9f98c.., log index 21
+OK           emitter is one of the watch&#39;s origins      0xbbf2367212a3f9ad0e402343ef2394fca5a468ef on chain 84532, topic 0x625b63217b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0xdb2435c9f98c.., chain 84532, origin tx, log index 21)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67691610
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x08b776ffde70.. key 0x53798928226c.. topic0 0x625b63217b.., origin amount 3000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 21)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x625b63217b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67691618
+OK           release came after the proof               block 67691618 &gt;= callback block 67691610
+OK           Wracklined receipt from the gate           commitment 0x3927bdec589a.. event 0x08b776ffde70..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     3000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 21)
+OK           commitment and proof share the key         keyId 0x53798928226c..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x625b63217b..)
+OK           state delta (beneficiary balance)          +1000000  (8000000 -&gt; 9000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="saga-s5-recovered">saga-s5-recovered.txt<a class="anchor" href="#saga-s5-recovered" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s5-recovered.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:44:36Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67691991
+OK           origin event emitted                       by 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, key 0xcff8591a62a9.., log index 10
+OK           emitter is one of the watch&#39;s origins      0xbbf2367212a3f9ad0e402343ef2394fca5a468ef on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0xcff8591a62a9.., chain 84532, origin tx, log index 10)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67691996
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x22adc9e13c6c.. key 0x0c34d78e1c63.. topic0 0x0f94649b9b.., origin amount 3000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 10)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67692019
+OK           release came after the proof               block 67692019 &gt;= callback block 67691996
+OK           Wracklined receipt from the gate           commitment 0x3c0bb9d88c4f.. event 0x22adc9e13c6c..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     3000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 10)
+OK           commitment and proof share the key         keyId 0x0c34d78e1c63..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (10000000 -&gt; 11000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="saga-s6-recovered">saga-s6-recovered.txt<a class="anchor" href="#saga-s6-recovered" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/saga-s6-recovered.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T10:56:03Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67731428
+OK           origin event emitted                       by 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, key 0xd31e7c30c9d6.., log index 6
+OK           emitter is one of the watch&#39;s origins      0xbbf2367212a3f9ad0e402343ef2394fca5a468ef on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0xbbf2367212a3f9ad0e402343ef2394fca5a468ef, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0xd31e7c30c9d6.., chain 84532, origin tx, log index 6)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67731432
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x984a20d855b2.. key 0x032c461c1167.. topic0 0x0f94649b9b.., origin amount 3000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 6)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67731456
+OK           release came after the proof               block 67731456 &gt;= callback block 67731432
+OK           Wracklined receipt from the gate           commitment 0xe83f18f5ad73.. event 0x984a20d855b2..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     3000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 6)
+OK           commitment and proof share the key         keyId 0x032c461c1167..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (13000000 -&gt; 14000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x1D784B10677e87E3E934a3aa688E86fB536c382d
+OK           watch points at this gate                  0x019456E316cEb84FC733570fA567c34fb2E4d183
+
+ORIGIN: REAL ORIGIN (SAGA_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="settle-n1">settle-n1.txt<a class="anchor" href="#settle-n1" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n1.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:14:56Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12274802
+OK           origin event emitted                       by 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, key 0x9fdd1ca8ed22.., log index 28
+OK           emitter is one of the watch&#39;s origins      0x77564e496aa2a2fad35851d6fb7c9f1160b3b637 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x9fdd1ca8ed22.., chain 11155111, origin tx, log index 28)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67683047
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x2764a44f881c.. key 0x50b0f6aee3a4.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 28)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67683139
+OK           release came after the proof               block 67683139 &gt;= callback block 67683047
+OK           Wracklined receipt from the gate           commitment 0x318aefbd31fd.. event 0x2764a44f881c..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 28)
+OK           commitment and proof share the key         keyId 0x50b0f6aee3a4..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (0 -&gt; 1000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="settle-n3">settle-n3.txt<a class="anchor" href="#settle-n3" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n3.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:16:42Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12274811
+OK           origin event emitted                       by 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, key 0x1c63b5658479.., log index 424
+OK           emitter is one of the watch&#39;s origins      0x77564e496aa2a2fad35851d6fb7c9f1160b3b637 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x1c63b5658479.., chain 11155111, origin tx, log index 424)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67683645
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x3a760a74917a.. key 0xc6d37f5b1236.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 424)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67683652
+OK           release came after the proof               block 67683652 &gt;= callback block 67683645
+OK           Wracklined receipt from the gate           commitment 0xa84bf28ac5ea.. event 0x3a760a74917a..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 424)
+OK           commitment and proof share the key         keyId 0xc6d37f5b1236..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (1000000 -&gt; 2000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="settle-n4">settle-n4.txt<a class="anchor" href="#settle-n4" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n4.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:41:56Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12274925
+OK           origin event emitted                       by 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, key 0x00ced7776b05.., log index 141
+OK           emitter is one of the watch&#39;s origins      0x77564e496aa2a2fad35851d6fb7c9f1160b3b637 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x00ced7776b05.., chain 11155111, origin tx, log index 141)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67691209
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xce0feac5e776.. key 0x4082378ba4d8.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 141)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67691236
+OK           release came after the proof               block 67691236 &gt;= callback block 67691209
+OK           Wracklined receipt from the gate           commitment 0x1d3bc9d00282.. event 0xce0feac5e776..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 141)
+OK           commitment and proof share the key         keyId 0x4082378ba4d8..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (6000000 -&gt; 7000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="settle-n5">settle-n5.txt<a class="anchor" href="#settle-n5" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n5.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:42:55Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12274929
+OK           origin event emitted                       by 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, key 0x74997321c8dc.., log index 116
+OK           emitter is one of the watch&#39;s origins      0x77564e496aa2a2fad35851d6fb7c9f1160b3b637 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x74997321c8dc.., chain 11155111, origin tx, log index 116)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67691505
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x94f5951b97c8.. key 0xef6a7762c838.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 116)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67691514
+OK           release came after the proof               block 67691514 &gt;= callback block 67691505
+OK           Wracklined receipt from the gate           commitment 0x592666c0ffca.. event 0x94f5951b97c8..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 116)
+OK           commitment and proof share the key         keyId 0xef6a7762c838..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (7000000 -&gt; 8000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="settle-n6">settle-n6.txt<a class="anchor" href="#settle-n6" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n6.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T08:44:08Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12274935
+OK           origin event emitted                       by 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, key 0x2edb51ab166f.., log index 143
+OK           emitter is one of the watch&#39;s origins      0x77564e496aa2a2fad35851d6fb7c9f1160b3b637 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x77564e496aa2a2fad35851d6fb7c9f1160b3b637, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x2edb51ab166f.., chain 11155111, origin tx, log index 143)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67691866
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x2050a3ec1137.. key 0x31c961571ad2.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 143)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67691889
+OK           release came after the proof               block 67691889 &gt;= callback block 67691866
+OK           Wracklined receipt from the gate           commitment 0x1d8e2e7eb4d4.. event 0x2050a3ec1137..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 143)
+OK           commitment and proof share the key         keyId 0x31c961571ad2..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (9000000 -&gt; 10000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x6E6497DAd942B340807803B5a051812c79116187
+OK           watch points at this gate                  0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="settle-n7">settle-n7.txt<a class="anchor" href="#settle-n7" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/settle-n7.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-05T10:55:41Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12275524
+OK           origin event emitted                       by 0x2e8df9faa9ba703fa63fcf055c53e36105718376, key 0x03c3f8b73c73.., log index 261
+OK           emitter is one of the watch&#39;s origins      0x2e8df9faa9ba703fa63fcf055c53e36105718376 on chain 11155111, topic 0xba820109c5..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x2e8df9faa9ba703fa63fcf055c53e36105718376, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x03c3f8b73c73.., chain 11155111, origin tx, log index 261)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67731346
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0x915cd93d3029.. key 0x78d59e6e3a83.. topic0 0xba820109c5.., origin amount 2500000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 261)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xba820109c5..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67731354
+OK           release came after the proof               block 67731354 &gt;= callback block 67731346
+OK           Wracklined receipt from the gate           commitment 0x1a20c88965b4.. event 0x915cd93d3029..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38  payout 1000000
+OK           origin amount reported                     2500000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 261)
+OK           commitment and proof share the key         keyId 0x78d59e6e3a83..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1000000  (12000000 -&gt; 13000000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x1D784B10677e87E3E934a3aa688E86fB536c382d
+OK           watch points at this gate                  0x019456E316cEb84FC733570fA567c34fb2E4d183
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_DESK recorded in deployments/origins.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="post-audit">First origins, post-audit<a class="anchor" href="#post-audit" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The runs of 2026-12-04 on the first settlement and saga origins. Re-run them with the command on <a href="post-audit.html#reproduce">Post-audit runs</a>.</p>
+<h2 id="run-1b-settlement">run-1b-settlement.txt<a class="anchor" href="#run-1b-settlement" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-1b-settlement.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-04T17:46:01Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (sepolia) RPC chain id              11155111
+OK         0 Lasna RPC chain id                         5318007
+OK         0 Base Sepolia RPC chain id                  84532
+OK         1 origin tx (sepolia, chain 11155111)        success, block 12270860
+OK           origin event emitted                       by 0x52ee91df05783b31d5a12a8636c350499fab4316, key 0x59a1bebd62f6.., log index 185
+OK           emitter is one of the watch&#39;s origins      0x52ee91df05783b31d5a12a8636c350499fab4316 on chain 11155111, topic 0xd06c6eeb16..
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_ORIGIN recorded in origins/deployments/live.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 11155111, 0x52ee91df05783b31d5a12a8636c350499fab4316, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x59a1bebd62f6.., chain 11155111, origin tx, log index 185)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67418014
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xef929380481f.. key 0x9584e04f2c06.. topic0 0xd06c6eeb16.., origin amount 340000000000000000000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(11155111, emitter, origin tx, log 185)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(11155111, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0xd06c6eeb16..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67422331
+OK           release came after the proof               block 67422331 &gt;= callback block 67418014
+OK           Wracklined receipt from the gate           commitment 0xa643e1700574.. event 0xef929380481f..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x798f07d29c8913266d2ab58f8bcca2e58bc4a271  payout 1500000
+OK           origin amount reported                     340000000000000000000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(11155111, emitter, origin tx, log 185)
+OK           commitment and proof share the key         keyId 0x9584e04f2c06..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(11155111, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0000000000..)
+OK           state delta (beneficiary balance)          +1500000  (7100000 -&gt; 8600000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2
+OK           watch points at this gate                  0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07
+
+ORIGIN: REAL ORIGIN (SETTLEMENT_ORIGIN recorded in origins/deployments/live.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="run-2b-saga">run-2b-saga.txt<a class="anchor" href="#run-2b-saga" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/run-2b-saga.txt" class="ext">Source</a></p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-text"># Wrackline evidence readback
+# generated: 2026-12-04T17:36:42Z   origin: decided from chain state (see the ORIGIN row and the last line)
+# RPCs: sepolia https://ethereum-sepolia-rpc.publicnode.com  base https://sepolia.base.org  lasna https://lasna-rpc.rnk.dev
+
+STATUS     HOP                                          READBACK
+------     ---                                          --------
+OK         0 origin (base) RPC chain id                 84532
+OK         0 Lasna RPC chain id                         5318007
+OK         1 origin tx (base, chain 84532)              success, block 67418168
+OK           origin event emitted                       by 0x3e371d82d91c9919a41d3e371edf711acf207efe, key 0x0504e6cee1cf.., log index 30
+OK           emitter is one of the watch&#39;s origins      0x3e371d82d91c9919a41d3e371edf711acf207efe on chain 84532, topic 0x0f94649b9b..
+OK           ORIGIN                                     REAL ORIGIN (SAGA_ORIGIN recorded in origins/deployments/live.env)
+OK         2 reactive tx (Lasna 5318007)                success
+OK           watch Seen this origin tx                  Seen(chain 84532, 0x3e371d82d91c9919a41d3e371edf711acf207efe, txHash = origin tx)
+OK           watch Requested a callback for it          Requested(key 0x0504e6cee1cf.., chain 84532, origin tx, log index 30)
+OK           CallbackRequest emitted by system contract 1 request(s)
+NOTE       3 system contract getCallbacks record        empty. NOT used as the delivery proof: it stayed empty for deliveries that hop 4 shows went through the proxy. The docs say empty means &#39;not recorded yet&#39;. Delivery is proven by the proxy row below.
+OK         4 callback tx (Base Sepolia 84532)           success, block 67418175
+OK           delivered through the callback proxy       to proxy 0x476F44b11F5C942c58f4c8E3d0300E5710743585, deliverCallback(0x8d1f0fa1), sent by 0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0, tx gas limit 400000
+OK           Proven event from the gate                 event 0xdc36c6375e77.. key 0xc328a944c7f8.. topic0 0x0f94649b9b.., origin amount 114000000
+OK           proof names the origin tx we cited         matches
+OK           proof&#39;s event id is this origin log        eventIdOf(84532, emitter, origin tx, log 30)
+OK           proof&#39;s key id is this origin&#39;s key        keyIdOf(84532, emitter, key)
+OK           proof&#39;s outcome (topic0) is the origin event&#39;s 0x0f94649b9b..
+OK           the gate holds the proof now               routed(eventId) = true
+OK         5 release tx (Base Sepolia 84532)            success, block 67418511
+OK           release came after the proof               block 67418511 &gt;= callback block 67418175
+OK           Wracklined receipt from the gate           commitment 0xb6eaf5237e22.. event 0xdc36c6375e77..
+OK           beneficiary / token / payout               0x1d771ec828755949f4d3701647667f1f17051239  token 0x798f07d29c8913266d2ab58f8bcca2e58bc4a271  payout 1000000
+OK           origin amount reported                     114000000 (origin units, NOT the payout)
+OK           direct delivery                            true: beneficiary was paid in this tx
+OK           receipt names the origin tx we cited       matches
+OK           release used the proof from hop 4          same eventId
+OK           event id is this origin log                eventIdOf(84532, emitter, origin tx, log 30)
+OK           commitment and proof share the key         keyId 0xc328a944c7f8..
+OK           commitment id is this origin&#39;s key         commitmentIdOf(84532, emitter, key, sponsor 0xe2959b9fe3a896545e0e19b254fd42c4f63abf6e, topic 0x0f94649b9b..)
+OK           state delta (beneficiary balance)          +1000000  (6100000 -&gt; 7100000)  equals the receipt&#39;s payout
+OK         6 gate trusts exactly this watch             0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2
+OK           watch points at this gate                  0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07
+
+ORIGIN: REAL ORIGIN (SAGA_ORIGIN recorded in origins/deployments/live.env)
+RESULT: every hop verified from chain state.</code></pre></div>
+<h2 id="pre-audit">Pre-audit outputs<a class="anchor" href="#pre-audit" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The same tool&#39;s output for the pre-audit runs, on GitHub:</p>
+<ul>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-1.txt" class="ext"><code>docs/evidence/failure-event-1.txt</code></a></li>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/failure-event-3.txt" class="ext"><code>docs/evidence/failure-event-3.txt</code></a></li>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-1-settlement.txt" class="ext"><code>docs/evidence/run-1-settlement.txt</code></a></li>
+<li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/run-2-saga.txt" class="ext"><code>docs/evidence/run-2-saga.txt</code></a></li>
+</ul>
+
+    </article>
+    <p class="page-meta small muted">Generated by <code>build.mjs</code> from <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/native/">docs/evidence/native/</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/evidence/post-audit/">docs/evidence/post-audit/</a> at <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">76cd8e2</a>. · <a href="raw-outputs.md">View as Markdown</a></p>
+    <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="pre-audit.html"><span class="micro muted">Previous</span><b>Pre-audit runs</b></a><a class="card lift pn-next" href="../changelog.html"><span class="micro muted">Next</span><b>Changelog</b></a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#native">Native runs</a></li><li class="d2"><a href="#fake-settlement-f1">fake-settlement-f1.txt</a></li><li class="d2"><a href="#reclaim-after-proof-r3">reclaim-after-proof-r3.txt</a></li><li class="d2"><a href="#saga-s1-recovered">saga-s1-recovered.txt</a></li><li class="d2"><a href="#saga-s2-rolledback">saga-s2-rolledback.txt</a></li><li class="d2"><a href="#saga-s3-recovered">saga-s3-recovered.txt</a></li><li class="d2"><a href="#saga-s4-rolledback">saga-s4-rolledback.txt</a></li><li class="d2"><a href="#saga-s5-recovered">saga-s5-recovered.txt</a></li><li class="d2"><a href="#saga-s6-recovered">saga-s6-recovered.txt</a></li><li class="d2"><a href="#settle-n1">settle-n1.txt</a></li><li class="d2"><a href="#settle-n3">settle-n3.txt</a></li><li class="d2"><a href="#settle-n4">settle-n4.txt</a></li><li class="d2"><a href="#settle-n5">settle-n5.txt</a></li><li class="d2"><a href="#settle-n6">settle-n6.txt</a></li><li class="d2"><a href="#settle-n7">settle-n7.txt</a></li><li class="d2"><a href="#post-audit">First origins, post-audit</a></li><li class="d2"><a href="#run-1b-settlement">run-1b-settlement.txt</a></li><li class="d2"><a href="#run-2b-saga">run-2b-saga.txt</a></li><li class="d2"><a href="#pre-audit">Pre-audit outputs</a></li></ul></nav></aside>
+</div>
+<footer class="ft" id="site-foot">
+<div class="ft-panel">
+  <svg class="ft-tide" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><path d="M-160 12c27 1 107 5 160 8c53 3 107 10 160 12c53 2 107 -1 160 1c53 2 107 6 160 10c53 4 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -13 160 -17c53 -3 107 -3 160 -4c53 -1 107 -1 160 -4c53 -3 107 -12 160 -15c53 -3 133 -2 160 -3"/><path d="M-160 71c27 -1 107 -10 160 -9c53 1 107 9 160 14c53 5 107 11 160 14c53 3 107 4 160 6c53 2 107 5 160 5c53 1 107 2 160 -2c53 -4 107 -14 160 -21c53 -7 107 -17 160 -19c53 -2 107 3 160 9c53 6 107 20 160 26c53 6 133 9 160 11"/><path d="M-160 145c27 1 107 4 160 5c53 1 107 -1 160 0c53 1 107 3 160 5c53 2 107 7 160 8c53 1 107 1 160 -2c53 -3 107 -10 160 -16c53 -5 107 -14 160 -17c53 -3 107 -4 160 -3c53 1 107 5 160 7c53 2 107 4 160 5c53 1 133 0 160 0"/><path class="hi" d="M-160 191c27 -2 107 -7 160 -10c53 -3 107 -8 160 -10c53 -2 107 -2 160 -2c53 0 107 3 160 4c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 5c53 2 107 6 160 8c53 2 107 4 160 4c53 0 107 -2 160 -5c53 -3 133 -9 160 -11"/><path d="M-160 256c27 1 107 5 160 4c53 -1 107 -6 160 -10c53 -4 107 -10 160 -15c53 -4 107 -8 160 -12c53 -3 107 -7 160 -9c53 -2 107 -3 160 -2c53 1 107 4 160 8c53 4 107 12 160 18c53 6 107 15 160 19c53 4 107 6 160 5c53 -1 133 -10 160 -12"/><path d="M-160 302c27 1 107 7 160 6c53 -1 107 -7 160 -13c53 -5 107 -16 160 -20c53 -4 107 -6 160 -6c53 0 107 4 160 5c53 1 107 2 160 2c53 0 107 -2 160 0c53 2 107 6 160 11c53 5 107 14 160 18c53 4 107 6 160 4c53 -2 133 -12 160 -14"/><path d="M-160 309c27 1 107 2 160 6c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 -1 160 -2c53 0 107 1 160 -1c53 -1 107 -4 160 -8c53 -4 107 -11 160 -16c53 -5 107 -11 160 -13c53 -2 107 -1 160 0c53 1 133 7 160 8"/><path d="M-160 353c27 2 107 8 160 10c53 3 107 2 160 5c53 4 107 11 160 16c53 5 107 13 160 14c53 1 107 -5 160 -9c53 -4 107 -12 160 -15c53 -3 107 -2 160 -5c53 -3 107 -9 160 -13c53 -4 107 -11 160 -11c53 1 107 9 160 14c53 5 133 14 160 17"/><path d="M-160 411c27 0 107 1 160 1c53 0 107 2 160 1c53 -1 107 -3 160 -5c53 -2 107 -6 160 -7c53 -1 107 -2 160 0c53 2 107 8 160 11c53 4 107 9 160 10c53 1 107 -2 160 -6c53 -4 107 -12 160 -16c53 -4 107 -8 160 -7c53 1 133 10 160 12"/><path d="M-160 439c27 1 107 2 160 5c53 3 107 11 160 15c53 4 107 8 160 8c53 0 107 -5 160 -8c53 -3 107 -9 160 -11c53 -2 107 -3 160 -3c53 0 107 2 160 1c53 0 107 -3 160 -4c53 -1 107 -5 160 -4c53 1 107 5 160 9c53 4 133 13 160 15"/><path d="M-160 503c27 2 107 11 160 14c53 3 107 6 160 6c53 0 107 -5 160 -7c53 -2 107 -5 160 -7c53 -2 107 -1 160 -3c53 -2 107 -7 160 -11c53 -4 107 -10 160 -12c53 -2 107 -2 160 -1c53 1 107 7 160 9c53 2 107 3 160 5c53 2 133 4 160 5"/><path d="M-160 543c27 0 107 -2 160 0c53 2 107 7 160 10c53 3 107 9 160 8c53 -1 107 -9 160 -15c53 -6 107 -17 160 -21c53 -4 107 -4 160 -4c53 0 107 3 160 2c53 -1 107 -6 160 -7c53 -1 107 -3 160 1c53 4 107 16 160 22c53 7 133 14 160 17"/><path d="M-160 558c27 4 107 21 160 24c53 4 107 0 160 -3c53 -3 107 -11 160 -15c53 -4 107 -6 160 -9c53 -3 107 -6 160 -8c53 -2 107 -7 160 -5c53 2 107 10 160 17c53 7 107 22 160 26c53 4 107 5 160 0c53 -5 107 -21 160 -29c53 -8 133 -15 160 -18"/><path d="M-160 591c27 2 107 6 160 9c53 3 107 6 160 7c53 1 107 0 160 -2c53 -1 107 -5 160 -7c53 -2 107 -3 160 -5c53 -1 107 -3 160 -4c53 -1 107 -2 160 -3c53 0 107 -1 160 0c53 1 107 4 160 7c53 3 107 7 160 9c53 2 133 4 160 5"/><path d="M-160 663c27 -2 107 -6 160 -11c53 -5 107 -14 160 -19c53 -5 107 -11 160 -13c53 -2 107 -1 160 2c53 3 107 11 160 16c53 6 107 13 160 17c53 4 107 7 160 8c53 1 107 -1 160 -3c53 -2 107 -5 160 -9c53 -4 107 -9 160 -13c53 -4 133 -9 160 -11"/><path d="M-160 677c27 1 107 3 160 3c53 1 107 2 160 0c53 -2 107 -8 160 -12c53 -3 107 -9 160 -9c53 0 107 4 160 7c53 3 107 8 160 9c53 1 107 -1 160 -1c53 0 107 -2 160 0c53 2 107 8 160 10c53 3 107 6 160 5c53 -1 133 -9 160 -11"/><path d="M-160 717c27 -1 107 -4 160 -7c53 -2 107 -7 160 -8c53 -1 107 0 160 0c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 107 2 160 4c53 2 107 7 160 9c53 2 107 4 160 4c53 0 107 -2 160 -2c53 0 107 1 160 1c53 0 133 0 160 0"/><path d="M-160 734c27 3 107 16 160 20c53 4 107 6 160 4c53 -2 107 -9 160 -14c53 -5 107 -12 160 -15c53 -3 107 -3 160 -2c53 1 107 5 160 8c53 3 107 7 160 10c53 3 107 6 160 7c53 1 107 0 160 -2c53 -2 107 -7 160 -11c53 -4 133 -11 160 -13"/><path d="M-160 798c27 2 107 9 160 10c53 2 107 2 160 -1c53 -3 107 -10 160 -16c53 -6 107 -16 160 -21c53 -5 107 -9 160 -11c53 -2 107 -1 160 0c53 1 107 2 160 4c53 2 107 4 160 8c53 4 107 10 160 16c53 6 107 14 160 18c53 4 133 5 160 6"/><path d="M-160 811c27 2 107 9 160 13c53 4 107 9 160 11c53 2 107 3 160 2c53 -1 107 -6 160 -10c53 -4 107 -12 160 -16c53 -4 107 -8 160 -10c53 -2 107 -2 160 -1c53 1 107 3 160 5c53 2 107 6 160 9c53 3 107 8 160 11c53 4 133 8 160 10"/><path d="M-160 846c27 2 107 8 160 10c53 3 107 2 160 5c53 3 107 9 160 14c53 5 107 14 160 16c53 2 107 0 160 -3c53 -3 107 -12 160 -17c53 -4 107 -7 160 -10c53 -3 107 -3 160 -6c53 -3 107 -9 160 -12c53 -3 107 -7 160 -6c53 2 133 13 160 15"/><path d="M-160 905c27 -1 107 -5 160 -6c53 0 107 0 160 3c53 3 107 10 160 15c53 5 107 12 160 15c53 3 107 3 160 2c53 -1 107 -3 160 -6c53 -2 107 -5 160 -9c53 -4 107 -10 160 -14c53 -4 107 -9 160 -9c53 0 107 3 160 7c53 4 133 13 160 16"/><path d="M-160 978c27 -2 107 -7 160 -13c53 -6 107 -17 160 -23c53 -6 107 -13 160 -14c53 -1 107 4 160 9c53 5 107 17 160 23c53 7 107 13 160 16c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -1 160 -4c53 -3 107 -7 160 -13c53 -6 133 -18 160 -22"/><path d="M-160 992c27 -1 107 -6 160 -8c53 -2 107 -3 160 -3c53 0 107 2 160 3c53 1 107 4 160 5c53 1 107 2 160 3c53 1 107 2 160 3c53 1 107 3 160 4c53 1 107 3 160 4c53 1 107 1 160 0c53 -1 107 -5 160 -7c53 -2 133 -6 160 -7"/><path d="M-160 1053c27 -1 107 -4 160 -8c53 -4 107 -14 160 -17c53 -3 107 -1 160 0c53 1 107 3 160 5c53 2 107 2 160 5c53 3 107 9 160 11c53 2 107 4 160 1c53 -3 107 -13 160 -17c53 -4 107 -9 160 -9c53 0 107 6 160 8c53 2 133 5 160 6"/><path d="M-160 1046c27 1 107 1 160 4c53 4 107 12 160 17c53 5 107 11 160 14c53 3 107 3 160 3c53 0 107 0 160 -1c53 -1 107 -3 160 -7c53 -4 107 -11 160 -16c53 -5 107 -12 160 -14c53 -1 107 1 160 5c53 4 107 13 160 18c53 5 133 12 160 14"/><path d="M-160 1088c27 0 107 -1 160 0c53 1 107 2 160 5c53 3 107 10 160 14c53 4 107 10 160 11c53 1 107 0 160 -3c53 -3 107 -10 160 -14c53 -4 107 -10 160 -12c53 -2 107 -2 160 -2c53 0 107 1 160 1c53 0 107 -2 160 -2c53 0 133 1 160 1"/><path class="hi" d="M-160 1124c27 -2 107 -10 160 -12c53 -1 107 1 160 3c53 3 107 9 160 12c53 3 107 6 160 7c53 1 107 0 160 1c53 1 107 3 160 4c53 1 107 3 160 1c53 -2 107 -7 160 -11c53 -4 107 -12 160 -15c53 -3 107 -3 160 -1c53 2 133 9 160 11"/><path class="hi" d="M-160 1162c27 -2 107 -10 160 -10c53 0 107 3 160 8c53 5 107 14 160 20c53 6 107 12 160 16c53 4 107 6 160 7c53 2 107 2 160 2c53 0 107 0 160 -3c53 -2 107 -6 160 -12c53 -5 107 -15 160 -21c53 -6 107 -13 160 -15c53 -2 133 2 160 2"/></svg>
+  <div class="ft-brand">
+    <span class="ft-mark"><svg class="mark " viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+    <defs><mask id="mk149"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
+    <circle class="mk-moon" cx="44" cy="17" r="7.2" fill="#F2F2F2" mask="url(#mk149)"/>
+    <path class="mk-wave" d="M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38" fill="none" stroke="#F2F2F2" stroke-width="3.6" stroke-linecap="round"/>
+    <circle class="mk-bead" cx="42" cy="40" r="4.6" fill="#FF4A2B"/>
+  </svg></span>
+    <p class="ft-name"><span class="g">Wrack</span>line</p>
+    <p class="ft-tag">When it happens there, it happens here.</p>
+  </div>
+  <div class="ft-grid">
+    <div class="ft-side">
+      <div class="ft-col"><h2 class="ft-h">Project</h2><ul><li><a href="https://github.com/Jaydearcadian/Wrackline">GitHub repo<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a href="../../docs/index.html">Docs</a></li><li><a href="../../docs/evidence/native.html">Evidence</a></li><li><a href="../../docs/get-started/try-it.html">Guide</a></li><li><a href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/docs/AUDIT.md">Audit<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li></ul></div>
+      <div class="ft-col"><h2 class="ft-h">Built on</h2><ul class="ft-chains"><li><a class="ft-chain" href="https://reactive.network"><span class="cmark"><img class="cm-l" src="../../assets/logos/reactive.svg" alt="" width="20" height="20" loading="lazy" decoding="async" /><img class="cm-d" src="../../assets/logos/reactive-on-dark.svg" alt="" width="20" height="20" loading="lazy" decoding="async" /></span>Reactive Network<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a class="ft-chain" href="https://base.org"><span class="cmark"><img src="../../assets/logos/base.svg" alt="" width="12" height="12" loading="lazy" decoding="async" /></span>Base<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li><li><a class="ft-chain" href="https://ethereum.org"><span class="cmark"><img src="../../assets/logos/ethereum.svg" alt="" width="18" height="18" loading="lazy" decoding="async" /></span>Ethereum<svg class="ft-ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"/></svg></a></li></ul></div>
+    </div>
+    <div class="ft-ctas">
+      <a class="btn ft-go" href="../../app/index.html">Open the app <span class="ic"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn ft-docs" href="../../docs/index.html">Read the docs <span class="ic"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    </div>
+    <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul><li><a href="../../docs/learn/release.html">Release</a></li><li><a href="../../docs/learn/freeze.html">Freeze</a></li><li><a href="../../docs/learn/net.html">Net</a></li><li><a href="../../app/index.html#/home">App</a></li><li><a href="../../docs/build/sdk.html">SDK</a></li><li><a href="../../docs/build/mcp.html">MCP</a></li><li><a href="../../docs/build/api.html">API</a></li><li><a href="../../docs/learn/limits.html">Limits</a></li></ul></div>
+  </div>
+  <div class="ft-base">
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser. These docs are built from <a href="https://github.com/Jaydearcadian/Wrackline/tree/76cd8e2bbb2164bd1984a449b2588cd4160e5780">devtools-webapp 76cd8e2</a>. <a href="../llms.txt">llms.txt</a></p>
+    <ul class="ft-chips">
+      <li><span class="ft-chip">Testnet only</span></li>
+      <li><a class="ft-chip" href="../../docs/learn/security.html">Security review</a></li>
+      <li><span class="ft-chip">© 2026 Wrackline</span></li>
+    </ul>
+  </div>
+</div>
+</footer>
+<button class="calm calm-float" id="calm" aria-pressed="false" title="Turn off motion (also follows your system setting)"><i></i>Calm water</button>
+<dialog class="search" id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="sr-only">Search the docs</h2>
+  <div class="search-box">
+    <label class="search-field"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search the docs</span><input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs" aria-describedby="search-hint" /></label>
+    <button type="button" class="search-close" id="search-close">Esc<span class="sr-only"> close search</span></button>
+  </div>
+  <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
+  <div class="search-empty" id="search-empty" hidden><span class="pipe"><svg class="pip " viewBox="0 0 300 90"  aria-hidden="true">
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><g class="bob"><path class="breathe a-p" d="M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z" fill="#FFFFFF"/><path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/><g class="head" ><circle class="a-p" cx="31" cy="38" r="10" fill="#FFFFFF"/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="currentColor" stroke="none"/></g></g><path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L61 66.5 L57.5 69" fill="none"/><path d="M48.6 68.3 L48.35 72.6" stroke="#FF4A2B" stroke-width="3.8" stroke-linecap="butt"/></g>
+        <circle cx="76" cy="76.5" r="1.6" fill="#9A9A9A"/><circle cx="120" cy="80" r="1.2" fill="#9A9A9A"/></svg></span><p>Nothing found. Try a function name, an event or an error.</p></div>
+  <p class="search-hint small muted" id="search-hint">Up and down arrows move, Enter opens, Escape closes.</p>
+  <p class="sr-only" id="search-status" role="status"></p>
+</dialog>
+<p class="sr-only" id="docs-live" role="status"></p>
+<!-- Vendored at pinned versions, with their licences: ../vendor/README.md (audit F-12). -->
+<script src="../../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="../docs.js"></script>
+</body>
+</html>
