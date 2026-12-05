@@ -5,11 +5,13 @@ Latency is the destination block's timestamp minus the origin block's timestamp,
 
 | Use | Runs | Verified by evidence.sh | Latency median (s) | Latency max (s) |
 |---|---|---|---|---|
-| Release: settlement | 5 | 5 | 2 | 2 |
-| Release: saga | 5 | 5 | 1 | 2 |
+| Release: settlement | 6 | 6 | 2.0 | 2 |
+| Release: saga | 6 | 6 | 1.0 | 2 |
 | Release: reclaim refused after proof | 1 | 1 | 2 | 2 |
+| Release: a fake settlement does not release (audit O-01) | 1 | 1 | 1 | 1 |
 | Freeze: decision | 2 | n/a (read back by the run) | 1.5 | 2 |
 | Freeze: detection | 2 | n/a (read back by the run) | 2.0 | 2 |
+| Freeze: public playground, by a visitor | 1 | n/a (read back by the run) | 1 | 1 |
 | Net: clearing epoch | 3 | n/a (read back by the run) | 1 | 1 |
 
 ## Attacks sent as real transactions
@@ -39,6 +41,11 @@ Each was mined on-chain and reverted. The reason is decoded from the revert data
 | detection-d2 | metric-by-non-owner | yes | `NotOwner(address)` | [0xcf51dd7e2e…](https://sepolia.etherscan.io/tx/0xcf51dd7e2eaa56030e8559efcd5cf2be1877bf00acac6ef3bdbfa19ad52ec90d) |
 | breaker-b2 | trip-by-non-guardian | yes | `NotGuardian(address)` | [0xce9958d51e…](https://sepolia.etherscan.io/tx/0xce9958d51e70ebacbf1bb45495b8a80a3fd4f470f782db7faeb8c124889ded5b) |
 | breaker-b2 | withdraw-while-frozen | yes | `Frozen(bytes32)` | [0x328f1cecd5…](https://sepolia.basescan.org/tx/0x328f1cecd5208b2fdac7748d33cb27ff04ac65d690be17edee5ad159a85406c0) |
+| fake-settlement-f1 | release-with-fake-settlement | yes | `WrongKey(bytes32,bytes32)` | [0xbf9dc1464b…](https://sepolia.basescan.org/tx/0xbf9dc1464b0f2736fde6bc779d4da47891a2ea806daf3925ac05be597cd4dddc) |
+| settle-n7 | double-release | yes | `NotFunded(bytes32,uint8)` | [0x7d7fcc0a3f…](https://sepolia.basescan.org/tx/0x7d7fcc0a3ff9a644bead562f0c283f425418672799012f4b4a1491da8f8c840b) |
+| saga-s6-recovered | wrong-outcome | yes | `WrongOutcome(uint256,uint256)` | [0x8f027c48d5…](https://sepolia.basescan.org/tx/0x8f027c48d5d3eb1712b47899392742152431b7877752f80848d58595f96022f6) |
+| playground-p1 | trip-inside-cooldown | yes | `CoolingDown(uint64)` | [0x95e8785bdf…](https://sepolia.etherscan.io/tx/0x95e8785bdfa5c35a14e693de9e3aa7db805c352aec06775d8eef2253ca30d3fa) |
+| playground-p1 | withdraw-while-frozen | yes | `Frozen(bytes32)` | [0xb3f3b532ae…](https://sepolia.basescan.org/tx/0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388) |
 
 ## Controls and timelocked unfreezes
 
@@ -55,6 +62,8 @@ A metric under the detector's cap must not freeze anything. An unfreeze is reque
 | detection-d2 | execute-unfreeze | executed, frozen after = false; 1708 s after the request | [0x41e9150292…](https://sepolia.basescan.org/tx/0x41e91502921c7da0788da697651b2e58329d2b08eecd0f48fb5b980ee80b249b) |
 | breaker-b2 | request-unfreeze | unfreeze requested | [0x29e6b394e7…](https://sepolia.basescan.org/tx/0x29e6b394e78251763696a9fd0f9eacd8f82dfb60b544707460e397076bfd5842) |
 | breaker-b2 | execute-unfreeze | executed, frozen after = false; 1035 s after the request | [0x0ba057d09f…](https://sepolia.basescan.org/tx/0x0ba057d09f2a3d821fe4057454436a59c86e71aaf9203d655d9ad9815f47fc24) |
+| playground-p1 | request-unfreeze | unfreeze requested | [0x03c9866294…](https://sepolia.basescan.org/tx/0x03c9866294f94ec29d387d252236e2d020cf02c790418ba801f752e58e2483a3) |
+| playground-p1 | execute-unfreeze | executed, frozen after = false; 655 s after the request | [0xe1d22b0147…](https://sepolia.basescan.org/tx/0xe1d22b0147598b2f46700a2742f5368478e70ddd50d0c9df472021c043f525f8) |
 
 ## Runs
 
@@ -79,3 +88,7 @@ A metric under the detector's cap must not freeze anything. An unfreeze is reque
 - **saga-s5-recovered**: latency 1 s, evidence.sh exit 0 ([output](saga-s5-recovered.txt))
 - **detection-d2**: latency 2 s
 - **breaker-b2**: latency 2 s
+- **fake-settlement-f1**: latency 1 s, evidence.sh exit 0 ([output](fake-settlement-f1.txt))
+- **settle-n7**: latency 2 s, evidence.sh exit 0 ([output](settle-n7.txt))
+- **saga-s6-recovered**: latency 1 s, evidence.sh exit 0 ([output](saga-s6-recovered.txt))
+- **playground-p1**: latency 1 s

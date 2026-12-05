@@ -72,7 +72,7 @@ def main():
                 chain, t = tx_chain(s["tx"])
                 mined_reverted, reason = revert_reason(chain, t, errors) if t else (None, "tx not found")
                 out["attacks"].append({"run": name, "attack": s["step"][7:], "tx": s["tx"], "chain": chain, "minedAndReverted": mined_reverted, "reason": reason})
-    for kind in ("settle", "saga", "reclaim", "breaker", "detection", "clearing"):
+    for kind in ("settle", "saga", "reclaim", "fake", "breaker", "detection", "playground", "clearing"):
         lat = [r["latencySeconds"] for r in out["runs"] if r["kind"] == kind and r["latencySeconds"] is not None]
         if lat: out["latency"][kind] = {"n": len(lat), "median": statistics.median(lat), "max": max(lat), "min": min(lat)}
     os.makedirs(os.path.join(ROOT, "docs", "evidence", "native"), exist_ok=True)
@@ -82,11 +82,13 @@ def main():
          "Latency is the destination block's timestamp minus the origin block's timestamp, so it is bounded below by block times.", "",
          "| Use | Runs | Verified by evidence.sh | Latency median (s) | Latency max (s) |", "|---|---|---|---|---|"]
     for kind, label in (("settle", "Release: settlement"), ("saga", "Release: saga"), ("reclaim", "Release: reclaim refused after proof"),
-                        ("breaker", "Freeze: decision"), ("detection", "Freeze: detection"), ("clearing", "Net: clearing epoch")):
+                        ("fake", "Release: a fake settlement does not release (audit O-01)"),
+                        ("breaker", "Freeze: decision"), ("detection", "Freeze: detection"), ("playground", "Freeze: public playground, by a visitor"),
+                        ("clearing", "Net: clearing epoch")):
         rs = [r for r in out["runs"] if r["kind"] == kind and r["latencySeconds"] is not None]
         ok = sum(1 for r in rs if r["evidenceExit"] == 0)
         lat = out["latency"].get(kind)
-        L.append(f"| {label} | {len(rs)} | {ok if kind in ('settle', 'saga', 'reclaim') else 'n/a (read back by the run)'} | {lat['median'] if lat else '-'} | {lat['max'] if lat else '-'} |")
+        L.append(f"| {label} | {len(rs)} | {ok if kind in ('settle', 'saga', 'reclaim', 'fake') else 'n/a (read back by the run)'} | {lat['median'] if lat else '-'} | {lat['max'] if lat else '-'} |")
     L += ["", "## Attacks sent as real transactions", "", "Each was mined on-chain and reverted. The reason is decoded from the revert data.", "",
           "| Run | Attack | Mined and reverted | Revert reason | Transaction |", "|---|---|---|---|---|"]
     for a in out["attacks"]:
