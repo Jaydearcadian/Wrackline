@@ -132,7 +132,7 @@ function renderPanel() {
   $("#p-fuel").textContent = w.fuel ?? "–";
   $("#p-debt").textContent = w.debt ?? "–";
   const alt = $("#p-alt");
-  if (status === "critical") { alt.textContent = "See why on the board"; alt.href = "#board"; } else { alt.textContent = "See the receipts"; alt.href = "#evidence"; }
+  if (status === "critical") { alt.textContent = "See why in the app"; alt.href = "../app/index.html#/home"; } else { alt.textContent = "See the receipts"; alt.href = "#evidence"; }
 }
 sel.addEventListener("change", () => { renderPanel(); if (gsap && !motion.calm) gsap.fromTo("#p-chips, .boxes", { opacity: 0.3, y: 4 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", stagger: 0.05 }); });
 renderPanel();
@@ -258,48 +258,20 @@ addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX
 addEventListener("pointerup", () => { if (!drag) return; const moved = drag.moved; drag = null; track.classList.remove("dragging"); if (moved) track.scrollTo({ left: index() * step(), behavior: behavior() }); });
 sync();
 
-// ---------------------------------------------------------------- Builders: tabs with a sliding white pill
-const SNIP = {
-  sdk: `<span class="c">// from the repo until npm (packages/sdk; npm after the audit)</span>
-<span class="k">import</span> { createClients, monitorAll, breaker, DEPLOYMENTS } <span class="k">from</span> <span class="s">"@wrackline/sdk"</span>;
-
-<span class="k">const</span> clients = createClients();
-<span class="k">const</span> report = <span class="k">await</span> monitorAll(clients);   <span class="c">// ok | warning | unknown | critical</span>
-
-<span class="c">// Prepared, never signed. Your wallet signs it.</span>
-<span class="k">const</span> tx = breaker.prepareTrip(
-  DEPLOYMENTS.breaker.sepolia.controller, DEPLOYMENTS.breaker.scope, <span class="s">"suspected exploit"</span>);`,
-  mcp: `<span class="c">// Any MCP client. 30 read and prepare tools; the write tool is hidden unless enabled.</span>
-{
-  <span class="s">"mcpServers"</span>: {
-    <span class="s">"wrackline"</span>: { <span class="s">"command"</span>: <span class="s">"node"</span>, <span class="s">"args"</span>: [<span class="s">"packages/mcp/dist/cli.js"</span>] }
-  }
+// ---------------------------------------------------------------- Builders: copy buttons on each snippet
+// Copies the snippet's text (never its markup). Without clipboard access it says so instead of pretending.
+for (const btn of document.querySelectorAll("[data-copy]")) {
+  btn.addEventListener("click", async () => {
+    const text = btn.parentElement.querySelector("code").textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; } catch { btn.textContent = "Copy blocked"; }
+    setTimeout(() => (btn.textContent = "Copy"), 1600);
+  });
 }
-<span class="c">// wrackline_monitor · breaker_diagnose · breaker_prepare_trip · clearing_preview · …</span>`,
-  api: `<span class="c"># Loopback by default. Writes are off unless WRACKLINE_ENABLE_WRITE=1.</span>
-curl -s localhost:8787/v1/monitor | jq <span class="s">'.result.overall'</span>
-
-curl -s -X POST localhost:8787/v1/breaker/prepare/trip \\
-  -H <span class="s">'content-type: application/json'</span> -d <span class="s">'{"reason":"suspected exploit"}'</span>
-<span class="c"># Returns an unsigned transaction. Sign it yourself, then POST /v1/transactions/send.</span>`,
-};
-const tabs = [...document.querySelectorAll("#tabs button")], code = $("#code");
-const tabHl = slidingHighlight($("#tabs"), []);
 function selectTab(list, b, panel) {
   list.forEach((t) => { const on = t === b; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
   panel.setAttribute("aria-labelledby", b.id);
 }
-function setTab(b) {
-  selectTab(tabs, b, code);
-  tabHl.set(b);
-  const swap = () => (code.innerHTML = SNIP[b.dataset.tab]);
-  if (gsap && !motion.calm) gsap.timeline().to(code, { opacity: 0, y: 4, duration: 0.12, onComplete: swap }).to(code, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" });
-  else swap();
-}
-tabs.forEach((b) => b.addEventListener("click", () => setTab(b)));
-$("#tabs").addEventListener("keydown", (e) => rove(tabs, e, setTab));
-code.innerHTML = SNIP.sdk;
-document.fonts?.ready.then(() => { tabHl.set(tabs[0]); ST?.refresh(); });
+document.fonts?.ready.then(() => ST?.refresh());
 
 // ---------------------------------------------------------------- How it works: one diagram, three uses
 (() => {

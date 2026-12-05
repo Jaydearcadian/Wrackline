@@ -546,7 +546,7 @@ export function footer({ base = "../", landing = false, note = "" } = {}) {
     const px = Math.round(28 * CHAIN_MARK[key].scale);
     return li(`<a class="ft-chain" href="${href}"><span class="cmark">${chainImgs(key, px, { src: (f) => `${base}assets/logos/${f}` })}</span>${name}${EXT}</a>`);
   };
-  const quick = [["Release", docs("learn/release")], ["Freeze", docs("learn/freeze")], ["Net", docs("learn/net")], ["App", `${base}app/index.html#/home`], ["Board", land("board")],
+  const quick = [["Release", docs("learn/release")], ["Freeze", docs("learn/freeze")], ["Net", docs("learn/net")], ["App", `${base}app/index.html#/home`],
     ["SDK", docs("build/sdk")], ["MCP", docs("build/mcp")], ["API", docs("build/api")], ["Limits", docs("learn/limits")]];
   return `<footer class="ft" id="site-foot">
 <div class="ft-panel">

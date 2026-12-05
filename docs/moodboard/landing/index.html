@@ -75,7 +75,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       <div class="np" id="np-all" role="region" aria-label="Menu">
         <div class="np-grid one">
           <a class="mi" href="#how"><span class="md" data-art="icon:Release"></span><span class="mt"><b>How it works</b><small>Release, freeze and net.</small></span></a>
-          <a class="mi" href="#board"><span class="md" data-art="icon:Gauge"></span><span class="mt"><b>The board</b><small>Every watcher, read live.</small></span></a>
+          <a class="mi" href="../app/index.html#/home"><span class="md" data-art="icon:Gauge"></span><span class="mt"><b>The app</b><small>Try every use, and read every watcher live.</small></span></a>
           <a class="mi" href="#evidence"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Evidence</b><small>Eight runs, every hash clickable.</small></span></a>
           <a class="mi" href="#builders"><span class="md" data-art="icon:Chain"></span><span class="mt"><b>Developers</b><small>SDK, API, MCP, agent skill.</small></span></a>
           <a class="mi" href="../docs/index.html"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Docs</b><small>Guides, concepts and reference.</small></span></a>
@@ -101,7 +101,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <div class="hero-text">
       <div class="crowd"><div class="chains"><span data-art="chain:sepolia:28"></span><span data-art="chain:base:28"></span><span data-art="chain:lasna:28"></span></div><span>8 receipts on the line</span></div>
       <h1><span class="g">When it happens there,</span><span>it happens here.</span></h1>
-      <p>Release, freeze or net across chains on Reactive Network. No bot to run, and every result leaves a receipt you can check. A <b>wrack line</b> is the line a tide leaves on the beach: proof the water got there.</p>
+      <p>When something happens on one chain, Wrackline makes something happen on another: a payout is released, a vault freezes, or debts net out. Reactive Network carries it in a second or two, so there is no bot to run, and every result leaves a receipt on-chain.</p>
     </div>
 
     <section class="panel" id="panel" aria-labelledby="panel-title">
@@ -127,7 +127,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <div class="card hr-main">
       <div>
         <h3>One stack,<br/>three uses.</h3>
-        <span class="st" style="margin-top:auto"><svg class="okd" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#141414"/><path d="M4.6 8.2l2.2 2.2 4.6-4.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>No keys, anywhere</span>
+        <span class="st" style="margin-top:auto"><svg class="okd" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#141414"/><path d="M4.6 8.2l2.2 2.2 4.6-4.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>No key on any server</span>
       </div>
       <div class="card hr-stat">
         <div style="display:flex;justify-content:space-between;align-items:center"><span class="micro muted">Read now</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -138,7 +138,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       </div>
     </div>
     <a class="tile t-release" href="#uses"><span class="arrow-c" data-arrow></span><div class="ill" data-ill="release"></div><span class="cap"><b>Release</b><small>Runs 1, 2</small></span></a>
-    <a class="tile t-freeze" href="#uses"><span class="arrow-c" data-arrow></span><div class="ill" data-ill="freeze"></div><span class="cap"><b>Freeze</b><small>&lt;15 s · Runs G, H</small></span></a>
+    <a class="tile t-freeze" href="#uses"><span class="arrow-c" data-arrow></span><div class="ill" data-ill="freeze"></div><span class="cap"><b>Freeze</b><small>2 s · Runs G, H</small></span></a>
     <a class="tile t-net" href="#uses"><span class="arrow-c" data-arrow></span><div class="ill" data-ill="net"></div><span class="cap"><b>Net</b><small>240 owed, 40 moved</small></span></a>
   </div>
   <div class="runs-on">
@@ -225,7 +225,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
         <rect x="98" y="10" width="7" height="110" rx="2" fill="#F2F2F2"/><rect x="115" y="10" width="7" height="110" rx="2" fill="#F2F2F2"/>
         <rect class="gate" x="105" y="14" width="10" height="40" rx="2" fill="#FF4A2B"/></svg></div>
       <h3>Freeze</h3><p>A guardian's decision, or a detector's rule breach, on one chain freezes guarded contracts on another. Unfreezing is local and timelocked.</p>
-      <div class="foot"><div><div class="num">&lt;15<small>s</small></div><div class="num-cap small" style="color:var(--on-dark2)">Sepolia to Base</div></div><span class="micro">Runs G, H</span></div>
+      <div class="foot"><div><div class="num">2<small>s</small></div><div class="num-cap small" style="color:var(--on-dark2)">Sepolia to Base</div></div><span class="micro">Runs G, H</span></div>
     </div>
     <div class="card lift" data-use="net">
       <span data-art="status:net"></span>
@@ -253,7 +253,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       <div class="cap"><span class="tag">2</span><h3><span class="g">It was deployed with no REACT.</span>Nothing says so.</h3><p>Run E's watch started with 0 REACT. No warning on-chain, no error in any log.</p></div>
       <div class="cap"><span class="tag">3</span><h3><span class="g">The first event still lands.</span>Now it owes.</h3><p>Observed live: it ran once, then owed 0.0188 REACT.</p></div>
       <div class="cap"><span class="tag">4</span><h3><span class="g">Then it</span>stops hearing.</h3><p>The next event was lost. No error, no alert, and it was never replayed. A 1 REACT top-up brought back new events only.</p></div>
-      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, and the SDK prepares the top-up (<span class="mono small">prepareDepositToWatch</span>) for your wallet to sign. Silence is the failure, so we look for it.</p></div>
+      <div class="cap"><span class="tag">The answer</span><h3><span class="g">The board</span>catches it.</h3><p>Wrackline reads every watcher and flags the debt, then prepares the top-up for your wallet to sign. Silence is the failure, so we look for it.</p></div>
     </div>
       <ol class="story-steps" aria-label="Run E, step by step">
         <li class="on"><span>Watching</span></li><li><span>No fuel</span></li><li><span>Owes</span></li><li><span>Deaf</span></li><li><span>Caught</span></li>
@@ -270,25 +270,14 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <p>Each card below is read in your browser from Reactive Lasna and Base Sepolia's public RPCs. A card that can't be read says so. It never shows as healthy.</p></div>
   <div class="board-l" id="board-grid"></div>
   <p class="sr-only" id="board-live" role="status"></p><!-- the board's one polite live region: status changes only (shared.js statusAnnouncer) -->
-  <p class="why" id="board-note"><b>Prototype</b>This page runs a simplified version of the SDK's monitorAll: funding and debt for each reactive contract, whether the detector is latched, and whether the guarded vaults are frozen. The app uses the full check.</p>
+  <p class="why" id="board-note"><b>Quick view</b>This board checks each reactive contract's fuel and debt, whether the detector has tripped, and whether the guarded vaults are frozen. The <a href="../app/index.html#/home">app</a> runs the full check.</p>
 </section>
 
 <!-- WHY IT'S DIFFERENT -->
 <section class="box" id="why">
   <span class="tag">Why it's different</span>
-  <div class="head-row"><h2 class="h2"><span class="g">Nothing to run.</span>Nothing to trust blindly.</h2>
-    <p>What you get when the trigger is a reactive contract instead of a server, and every claim is something you can check.</p></div>
-  <div class="feats">
-    <div class="card dark f-big lift-d"><span data-art="status:ok" data-text="No bot"></span><h3>No bot to run</h3><p>Reactive Network runs the trigger. You deploy contracts once, fund them, and there's no server of yours to keep alive.</p>
-      <div class="f-art" aria-hidden="true"><svg viewBox="0 0 260 90"><path d="M10 60 C 60 30, 110 30, 150 60 S 220 80, 250 50" fill="none" stroke="#F2F2F2" stroke-width="2"/><circle class="f-dot" cx="10" cy="60" r="6" fill="#2BD566"/><circle cx="250" cy="50" r="5" fill="#FF4A2B"/></svg></div></div>
-    <div class="card lift"><span data-art="icon:Wallet" class="f-ic"></span><h3>No key on any server</h3><p>The SDK, API and MCP build every write unsigned, and you sign it in your own wallet. The API only broadcasts what you already signed.</p></div>
-    <div class="card lift"><span data-art="icon:Limits" class="f-ic"></span><h3>Simulate before you sign</h3><p>Each step is run against the chain first. A revert comes back decoded, and your wallet is never asked to sign it.</p></div>
-    <div class="card lift"><span data-art="icon:Receipt" class="f-ic"></span><h3>Receipts you can verify</h3><p>Every result is an on-chain event. <span class="mono small">verifyRun</span> checks a whole run from three hashes.</p></div>
-    <div class="card lift"><span data-art="icon:Gauge" class="f-ic"></span><h3>Silence gets caught</h3><p>The board reads the fuel and debt of every reactive contract. A failed read shows as unverified, never as healthy.</p></div>
-    <div class="card lift"><span data-art="icon:Freeze" class="f-ic"></span><h3>Freeze fast, unfreeze slowly</h3><p>A trip lands on other chains in seconds. Lifting it is local, guardian-only and timelocked.</p></div>
-    <div class="card lift"><span data-art="icon:Net" class="f-ic"></span><h3>Netting in any order</h3><p>The engine clears an epoch once it has seen every obligation, whatever order they arrive in.</p></div>
-  </div>
-
+  <div class="head-row"><h2 class="h2"><span class="g">Your own bot,</span>or a reactive contract.</h2>
+    <p>The usual way to make one chain react to another is a keeper bot you run. Here is what changes when the trigger is a contract on Reactive Network instead.</p></div>
   <div class="card cmp">
     <table>
       <thead><tr><td></td><th scope="col">Your own keeper bot</th><th scope="col" class="us"><span data-art="badge:28"></span> Wrackline</th></tr></thead>
@@ -297,7 +286,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
         <tr><td>Keys</td><td>A hot key on that server, able to move funds</td><td>No server key. Users sign in their own wallets</td></tr>
         <tr><td>When it stops</td><td>Nothing tells you. You build monitoring yourself</td><td>The board flags debt, low fuel and unreadable state</td></tr>
         <tr><td>Proof it happened</td><td>Your logs</td><td>An on-chain receipt, verifiable from hashes</td></tr>
-        <tr><td>What it can't do</td><td>Whatever your code can't</td><td>See an event that never happens, or confirm delivery. <a href="#limits">The limits</a></td></tr>
+        <tr><td>What it can't do</td><td>Whatever your code can't</td><td>See an event that never happens, or confirm delivery. <a href="../docs/learn/limits.html">The limits</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -308,7 +297,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <span class="tag">Evidence</span>
   <div class="head-row"><h2 class="h2"><span class="g">Eight runs.</span>Every hash is clickable.</h2>
     <p>The same receipts as the beads on the tide line. Drag, use the arrows, or use your keyboard.</p></div>
-  <div class="car-head"><span class="micro muted">Recorded on testnet, 3–4 Dec 2026</span>
+  <div class="car-head"><span class="micro muted">Recorded on testnet, 3–5 Dec 2026</span>
     <div class="car-btns"><span class="count" id="car-count" aria-live="polite"></span>
       <button class="round" id="car-prev" aria-label="Previous run"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M15 5H2M6 1L2 5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="round" id="car-next" aria-label="Next run"><svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
@@ -318,44 +307,63 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
 <!-- BUILDERS -->
 <section class="box" id="builders">
   <span class="tag">For builders</span>
-  <div class="head-row"><h2 class="h2"><span class="g">SDK, MCP, API.</span>No key on any server.</h2>
-    <p>Every write comes back unsigned. You simulate it, your own wallet signs it, and the broadcast only accepts this stack's contracts and functions.</p></div>
-  <!-- Links to devtools-only content (SDK monitorAll, 42 routes, 39 tools + 1 opt-in send, the skill, deploy.sh) point at the devtools-webapp
-       branch until PR #2 merges; then move them to /main/. Guardable.sol is identical on main. -->
-  <div class="tools">
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/sdk" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Chain"></span><b>SDK</b><small>TypeScript on viem. Read, diagnose, prepare, simulate.</small><span data-art="status:info" data-text="GitHub"></span></a>
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/packages/api/openapi.json" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Explorer"></span><b>HTTP API</b><small>42 routes with an OpenAPI spec. Writes broadcast only what you signed.</small><span data-art="status:info" data-text="Self-host"></span></a>
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/tree/devtools-webapp/packages/mcp" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Reactive"></span><b>MCP server</b><small>39 read and prepare tools, including a tUSD faucet and the playground breaker. The send tool stays hidden unless you enable it.</small><span data-art="status:info" data-text="stdio"></span></a>
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/skills/wrackline/SKILL.md" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Receipt"></span><b>Agent skill</b><small>Teaches an agent when to use each tool, and what to always say.</small><span data-art="status:ok" data-text="Ready"></span></a>
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/main/src/breaker/Guardable.sol" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Freeze"></span><b>Guardable</b><small>Inherit it to make any contract freezable from another chain.</small><span data-art="status:ok" data-text="Solidity"></span></a>
-    <a class="card tool lift" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/script/deploy.sh" target="_blank" rel="noreferrer"><span class="f-ic" data-art="icon:Release"></span><b>deploy.sh</b><small>Your own breaker, detector or clearing stack. Every binding is read back.</small><span data-art="status:ok" data-text="Foundry"></span></a>
-  </div>
-  <div class="tabs" role="tablist" id="tabs" aria-label="Code examples"><span class="hl"></span>
-    <button role="tab" id="tab-sdk" aria-controls="code" aria-selected="true" tabindex="0" data-tab="sdk">SDK</button><button role="tab" id="tab-mcp" aria-controls="code" aria-selected="false" tabindex="-1" data-tab="mcp">MCP</button><button role="tab" id="tab-api" aria-controls="code" aria-selected="false" tabindex="-1" data-tab="api">HTTP API</button></div>
-  <pre class="code" id="code" role="tabpanel" aria-labelledby="tab-sdk" tabindex="0"></pre>
-</section>
+  <div class="head-row"><h2 class="h2"><span class="g">Build on it</span>in a few lines.</h2>
+    <p>Pick what you're building. Every write comes back as an unsigned transaction for your own wallet to sign.</p></div>
+  <div class="builds">
+    <article class="card build">
+      <h3>From TypeScript</h3>
+      <p>Read every watcher's health, prepare payouts, freezes and debts.</p>
+      <div class="build-code"><pre class="code"><code>npm i https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-sdk-0.1.0.tgz viem
 
-<!-- LIMITS -->
-<section class="box" id="limits">
-  <span class="tag">What it doesn't do</span>
-  <div class="head-row"><h2 class="h2"><span class="g">Said plainly,</span>before you ask.</h2><p>All nine limits from the SDK's <span class="mono small">limits.ts</span>. Every surface of the product carries them: the SDK, the MCP tools, the API, the app.</p></div>
-  <div class="limits-l">
-    <div class="card"><span data-art="status:warning" data-text="Routed"></span><b>Routed is not settled</b><p>A release proves an origin event happened. It doesn't prove the obligation behind it is economically complete.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Absence"></span><b>It can't see what never happens</b><p>No event, no trigger. The sponsor's timelocked reclaim is the only remedy.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Delivery"></span><b>No delivery confirmation</b><p>Reactive Network doesn't acknowledge callbacks. The gate's Proven event is the proof one landed. It moves no money: the payout is a separate release, whose receipt is the record.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Order"></span><b>Commit before the event</b><p>A proof only releases commitments funded before it was recorded. A proof from before the commit never will.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Race"></span><b>Leave time before the reclaim</b><p>Once a proof that would release a commitment is on the gate, the sponsor can't reclaim it. Until then, from the reclaim time, the sponsor still can.</p></div>
-    <div class="card"><span data-art="status:critical" data-text="Silent"></span><b>Debt is silent</b><p>A contract that owes REACT stops hearing events, with no error. Missed events are never replayed.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Amount"></span><b>The payout is what was committed</b><p>The gate pays the committed amount in the committed token. The origin reports its own amount, which can be checked against a minimum but is never the payout.</p></div>
-    <div class="card"><span data-art="status:unknown" data-text="Testnet"></span><b>Testnet only</b><p>Test networks and test tokens. An internal review found and fixed issues, including a fake-settlement hole, before the current deployment. Not for real funds.</p></div>
-    <div class="card"><span data-art="status:unknown" data-text="One operator"></span><b>Not independent</b><p>One operator deployed and controls every contract here, including the settlement and saga origins.</p></div>
+<span class="k">import</span> { createClients, monitorAll } <span class="k">from</span> <span class="s">"@wrackline/sdk"</span>;
+<span class="k">const</span> report = <span class="k">await</span> monitorAll(createClients());
+console.log(report.overall); <span class="c">// "ok", "warning", ...</span></code></pre><button type="button" class="btn sm snip-copy" data-copy>Copy</button></div>
+      <a class="build-link" href="../docs/build/sdk.html">SDK guide <span data-arrow></span></a>
+    </article>
+    <article class="card build">
+      <h3>From an AI agent</h3>
+      <p>Give Claude, Cursor or any MCP client 39 tools that read the chains and prepare transactions.</p>
+      <div class="build-code"><pre class="code"><code>{
+  <span class="s">"mcpServers"</span>: {
+    <span class="s">"wrackline"</span>: {
+      <span class="s">"command"</span>: <span class="s">"npx"</span>,
+      <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"-p"</span>, <span class="s">"https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-sdk-0.1.0.tgz"</span>,
+               <span class="s">"-p"</span>, <span class="s">"https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-mcp-0.1.0.tgz"</span>, <span class="s">"wrackline-mcp"</span>]
+    }
+  }
+}</code></pre><button type="button" class="btn sm snip-copy" data-copy>Copy</button></div>
+      <a class="build-link" href="../docs/build/mcp.html">MCP guide <span data-arrow></span></a>
+    </article>
+    <article class="card build">
+      <h3>Over HTTP</h3>
+      <p>Run the API yourself. The same tools as routes, with an OpenAPI spec.</p>
+      <div class="build-code"><pre class="code"><code>npx -y -p https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-sdk-0.1.0.tgz \
+  -p https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-mcp-0.1.0.tgz \
+  -p https://github.com/Jaydearcadian/Wrackline/releases/download/v0.1.0/wrackline-api-0.1.0.tgz wrackline-api
+
+curl -s localhost:8787/v1/monitor | jq .result.overall</code></pre><button type="button" class="btn sm snip-copy" data-copy>Copy</button></div>
+      <a class="build-link" href="../docs/build/api.html">API guide <span data-arrow></span></a>
+    </article>
+    <article class="card build">
+      <h3>In Solidity</h3>
+      <p>Make any contract freezable from another chain: inherit Guardable and mark what must stop.</p>
+      <div class="build-code"><pre class="code"><code>forge install Jaydearcadian/Wrackline
+
+<span class="k">import</span> { Guardable, IBreakerReceiver } <span class="k">from</span> <span class="s">"Wrackline/src/breaker/Guardable.sol"</span>;
+
+<span class="k">contract</span> MyVault <span class="k">is</span> Guardable {
+  <span class="k">constructor</span>(IBreakerReceiver breaker, bytes32 scope) Guardable(breaker, scope) {}
+  <span class="k">function</span> withdraw(uint256 a) <span class="k">external</span> whenNotFrozen { <span class="c">/* ... */</span> }
+}</code></pre><button type="button" class="btn sm snip-copy" data-copy>Copy</button></div>
+      <a class="build-link" href="../docs/build/deploy.html">Deploy your own breaker <span data-arrow></span></a>
+    </article>
   </div>
 </section>
 
 <!-- FAQ -->
 <section class="box" id="faq">
   <span class="tag">FAQ</span>
-  <div class="head-row"><h2 class="h2"><span class="g">Frequently asked</span>questions.</h2><p>Short answers. The long ones are in the docs and in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/docs/EVIDENCE.md" target="_blank" rel="noreferrer">EVIDENCE.md</a>.</p></div>
+  <div class="head-row"><h2 class="h2"><span class="g">Frequently asked</span>questions.</h2><p>Short answers. The long ones are in the <a href="../docs/index.html">docs</a>.</p></div>
   <div class="faq" id="faq-list">
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1"><span>Is it on mainnet?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a1" hidden><div><p>No. It runs on Ethereum Sepolia, Base Sepolia and Reactive Lasna testnets, with test tokens. Don't use it with real funds.</p></div></div></div>
@@ -369,6 +377,8 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
       <div class="ans" id="faq-a5" hidden><div><p>Nothing in Wrackline holds a key. Funds move only by the contracts' own rules: a release pays exactly what a sponsor committed, settlement moves only the net, and a guardian can freeze a guarded contract. Every transaction you send, you sign.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span>Can I use it with my own contracts?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a6" hidden><div><p>Yes. Inherit <span class="mono small">Guardable</span> to make a contract freezable from another chain. Deploy your own breaker, detector or clearing stack with <span class="mono small">script/deploy.sh</span>. Drive it with the SDK, the API or the MCP tools.</p></div></div></div>
+    <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a8" id="faq-q8"><span>What can't it do?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
+      <div class="ans" id="faq-a8" hidden><div><p>It can't react to an event that never happens: a payout with no trigger is taken back by its sponsor after a timelock. Reactive Network doesn't confirm delivery, so Wrackline counts something as done only when it reads the result back on-chain. And a release proves the event happened, not that the deal behind it was fair. <a href="../docs/learn/limits.html">All the limits</a>.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a7" id="faq-q7"><span>Why "wrack line"?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a7" hidden><div><p>It's the line of seaweed a high tide leaves on a beach: proof the water got there, even after it has gone. Every Wrackline result leaves one on-chain.</p></div></div></div>
   </div>

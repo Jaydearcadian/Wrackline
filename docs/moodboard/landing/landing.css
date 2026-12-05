@@ -272,3 +272,15 @@ pre.code .c { color: var(--on-dark2); } pre.code .k { color: var(--teal); } pre.
 .qa .ans { height: 0; overflow: hidden; }
 .qa .ans > div { padding: 0 22px 20px; color: var(--ink2); font-size: 15px; max-width: 72ch; }
 .qa .ans p { margin: 0; }
+
+/* ---------------- For builders: one card per job, each with a copyable snippet ---------------- */
+.builds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.build { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.build h3 { font-size: 20px; font-weight: 500; letter-spacing: -.03em; margin: 0; }
+.build p { margin: 0; color: var(--ink2); }
+.build-code { position: relative; min-width: 0; }
+.build-code pre.code { margin: 0; min-height: 0; font-size: 12.5px; line-height: 1.6; padding: 48px 18px 16px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: none; }
+.build-code .snip-copy { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.build-link { margin-top: auto; font-weight: 500; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.build-link:hover, .build-link:focus-visible { text-decoration: underline; }
+@media (max-width: 860px) { .builds { grid-template-columns: 1fr; } }

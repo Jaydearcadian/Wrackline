@@ -71,10 +71,11 @@ for (const W of [1440, 390]) {
       await p.keyboard.press("Escape"); await p.waitForTimeout(500);
       const c = await p.evaluate(() => ({ exp: document.querySelector('.trig[data-menu="dev"]').getAttribute("aria-expanded"), h: document.querySelector("#nav-panels").offsetHeight }));
       nav.push(`${label}@1440: scene ${gl.noWebgl ? "static (.no-webgl)" : gl.on ? "WebGL on (.scene-on)" : "not started"}; Developers menu click -> expanded ${o.exp}, panel ${o.h}px; Escape -> expanded ${c.exp}, panel ${c.h}px`);
-      // Footer in-page link on the landing: #board scrolls there.
+      // The landing's footer leads into the app (every board call to action does).
       if (path.includes("scene=0")) {
-        await p.click('#site-foot a[href="#board"]'); await p.waitForTimeout(1600);
-        nav.push(`landing footer "Board" (#board) -> board top at ${Math.round(await p.evaluate(() => document.querySelector("#board").getBoundingClientRect().top))}px, url hash ${new URL(p.url()).hash}`);
+        const href = await p.getAttribute('#site-foot .ft-quick a:text-is("App")', "href");
+        if (href !== "../app/index.html#/home") throw new Error(`footer App link: ${href}`);
+        nav.push(`landing footer "App" -> ${href}`);
       }
     }
     if (path.startsWith("landing") && W === 390) {

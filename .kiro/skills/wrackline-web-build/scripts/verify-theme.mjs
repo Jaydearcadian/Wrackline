@@ -65,7 +65,8 @@ for (const theme of ["dark", "light"]) {
       else out.firstFrame[theme]++;
       (await p.evaluate(() => window.__csp)).forEach((c) => out.csp.push(`${label}: ${c}`));
       await p.evaluate(() => document.querySelector("#site-foot")?.scrollIntoView());
-      await p.waitForTimeout(150);
+      // The Run E story is scrubbed with 0.6 s of smoothing: let it settle, or axe reads a caption mid-fade.
+      await p.waitForTimeout(900);
       const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (ov > 0) out.overflow.push(`${label}: ${ov}px`);
       (await axe(p)).forEach((v) => out.axe.push(`${label}: ${v}`));
