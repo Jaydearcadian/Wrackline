@@ -67,7 +67,7 @@ export const MONITOR_INTERVAL_MS = 30_000;
 
 /** What changed recently, for the sidebar card. Plain facts, newest first. */
 export const WHATS_NEW = [
-  "Create a payout and play both sides: settle the bill or end the job yourself.",
+  "Create a payout and play both sides: make the payment or end the job yourself.",
   "Anyone can trip the playground breaker and unfreeze it again.",
   "Free tUSD on both chains, one click each, from Home.",
 ] as const;

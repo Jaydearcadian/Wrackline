@@ -160,7 +160,7 @@ describe("Release has a single stack", () => {
   it("offers no stack selector and reads only the live watch and gate", async () => {
     m.diagnoseWatch.mockResolvedValue(diag(LIVE_EMITTER, 1) as never);
     render(<AppProvider clients={clients()} provider={null} rules={[]}><NewPayoutPage /></AppProvider>);
-    await screen.findByText("When a bill is settled");
+    await screen.findByText("When a payment is made");
     expect(screen.queryByRole("combobox", { name: "Breaker" })).toBeNull();
     expect(m.diagnoseWatch).toHaveBeenCalledTimes(1);
     expect(m.diagnoseWatch).toHaveBeenCalledWith(expect.anything(), D.live.lasna.watch, D.live.baseSepolia.gate);

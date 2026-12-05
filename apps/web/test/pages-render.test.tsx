@@ -62,7 +62,7 @@ describe("Create a payout", () => {
   it("shows the payout id for a bill (debtor, creditor, token and name), and for a job with its outcome", async () => {
     m.diagnoseWatch.mockResolvedValue(watchDiag() as never);
     await mount(<NewPayoutPage />);
-    fireEvent.change(await screen.findByLabelText("Bill name"), { target: { value: "run-42" } });
+    fireEvent.change(await screen.findByLabelText("Payment name"), { target: { value: "run-42" } });
     await waitFor(() => expect(screen.getByTestId("commit-id").textContent).toBe(billId("run-42")));
     expect(screen.queryByRole("group", { name: /Pay when the job/ })).toBeNull();
 
@@ -78,7 +78,7 @@ describe("Create a payout", () => {
   it("reviews approve + commit in plain words, with the take-back time at least the gate's minimum plus the margin", async () => {
     m.diagnoseWatch.mockResolvedValue(watchDiag() as never);
     await mount(<NewPayoutPage />);
-    fireEvent.change(await screen.findByLabelText("Bill name"), { target: { value: "run-42" } });
+    fireEvent.change(await screen.findByLabelText("Payment name"), { target: { value: "run-42" } });
     expect(screen.getByPlaceholderText("60")).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Take it back after/), { target: { value: "9" } });
     fireEvent.click(screen.getByRole("button", { name: /Review: lock the payout/ }));

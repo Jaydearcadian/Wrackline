@@ -63,7 +63,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Docs</a></li><li>Get started</li><li><span aria-current="page">Use the app, end to end</span></li></ol></nav>
     <article class="prose">
       <header class="doc-head"><h1><span class="g">Get started</span>Use the app, end to end</h1><p class="lead">Every use of Wrackline from the browser, step by step, with what you will see at each step. The same tracks as the app&#39;s own Guide page.</p></header>
-      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#setup">0. Get set up</a></li><li class="d2"><a href="#bill">1. A payout that waits for a bill</a></li><li class="d2"><a href="#job">2. A payout that waits for a job</a></li><li class="d2"><a href="#freeze">3. Freeze a vault on another chain</a></li><li class="d2"><a href="#net">4. Net debts</a></li><li class="d2"><a href="#check">5. Check it yourself</a></li></ul></nav></details>
+      <details class="toc-inline"><summary>On this page</summary><nav aria-label="On this page (inline)"><ul><li class="d2"><a href="#setup">0. Get set up</a></li><li class="d2"><a href="#bill">1. A payout that waits for a payment</a></li><li class="d2"><a href="#job">2. A payout that waits for a job to end</a></li><li class="d2"><a href="#freeze">3. Freeze a vault on another chain</a></li><li class="d2"><a href="#net">4. Net debts</a></li><li class="d2"><a href="#check">5. Check it yourself</a></li></ul></nav></details>
       <p>The app runs everything on testnets with free test money. Open it from the landing page&#39;s <strong>Open the app</strong> button, or
 at <a href="../../app/index.html#/guide"><code>app/index.html</code></a>. Its <strong>Guide</strong> page has the same tracks as this page, and the steps
 the chains can confirm tick themselves.</p>
@@ -74,23 +74,24 @@ the chains can confirm tick themselves.</p>
 <li><strong>Get a little test ETH</strong> on Base Sepolia and on Ethereum Sepolia: a few thousandths of an ETH each. Home links to the faucets.</li>
 <li><strong>Get tUSD on both chains.</strong> One click each on Home mints 100 tUSD, a test dollar with no value. Any later step that needs more mints what you&#39;re short first.</li>
 </ol>
-</div><h2 id="bill">1. A payout that waits for a bill<a class="anchor" href="#bill" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>About 5 minutes. You lock tUSD on Base Sepolia that pays out when a bill is settled on Ethereum Sepolia, and you play
-both sides.</p>
+</div><h2 id="bill">1. A payout that waits for a payment<a class="anchor" href="#bill" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>About 5 minutes. You lock tUSD on Base Sepolia. It is released to the recipient once a payment is made on Ethereum
+Sepolia. In real use two different people do those two things. Here your one wallet plays both, so you sign for both.
+Only the third step, the proof, is automatic: Reactive Network records it and nobody signs.</p>
 <div class="steps"><ol>
-<li><strong>Create the payout.</strong> Payouts, then Create a payout. Choose <strong>When a bill is settled</strong>, leave the debtor empty (you), keep the demo creditor, review, and sign: allow the gate to take the tUSD, then lock it.</li>
-<li><strong>Settle the bill.</strong> The page now shows the payout&#39;s timeline and a <strong>Make it happen</strong> panel. Settle the bill there: your wallet switches to Ethereum Sepolia and signs approve, then settle.</li>
-<li><strong>Watch the proof land.</strong> The timeline&#39;s third step turns green, usually seconds after the settlement&#39;s block. Reactive Network carried the event; nobody ran a bot.</li>
+<li><strong>Create the payout.</strong> Payouts, then Create a payout. Choose <strong>When a payment is made</strong>, leave the payer empty (that is you), keep the demo payee, check <strong>Who is who</strong>, and sign: allow the gate to take the tUSD, then lock it.</li>
+<li><strong>Make the payment, as the payer.</strong> The page now shows the payout&#39;s timeline, with a badge on each step saying who acts, and a <strong>Make it happen</strong> panel. Make the payment there: your wallet switches to Ethereum Sepolia and signs approve, then pay.</li>
+<li><strong>Watch the proof land.</strong> The timeline&#39;s third step turns green, usually seconds after the payment&#39;s block. Reactive Network carried the event; nobody ran a bot and you sign nothing.</li>
 <li><strong>Release it.</strong> Press Release under the timeline. Any account may send it, and it can only pay the recipient. The receipt is in that transaction.</li>
 </ol>
-</div><p>If you never settle, you can take the payout back after the time you chose, from My payouts.</p>
-<h2 id="job">2. A payout that waits for a job<a class="anchor" href="#job" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>About 5 minutes. The same, on a job (a saga) that ends one of three ways.</p>
+</div><p>If the payment is never made, you can take the payout back after the time you chose, from My payouts.</p>
+<h2 id="job">2. A payout that waits for a job to end<a class="anchor" href="#job" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>About 5 minutes. The same, with a job instead of a payment. A job is a task an agent starts with money in escrow, and it ends one of three ways: completed, recovered (it failed and was cleaned up) or rolled back (it was cancelled).</p>
 <div class="steps"><ol>
-<li><strong>Create the payout.</strong> Choose <strong>When a job ends</strong> and <strong>is recovered</strong>. Review and lock.</li>
+<li><strong>Create the payout.</strong> Choose <strong>When a job ends a certain way</strong> and <strong>is recovered</strong>. Review and lock.</li>
 <li><strong>Start the job.</strong> In Make it happen, start it: 1 tUSD goes into escrow on Base Sepolia for up to an hour.</li>
 <li><strong>End it as recovered.</strong> Before you sign, the page says whether the ending releases the payout. &quot;Completed&quot; never does.</li>
-<li><strong>Release it</strong>, as for a bill.</li>
+<li><strong>Release it</strong>, as for a payment.</li>
 </ol>
 </div><h2 id="freeze">3. Freeze a vault on another chain<a class="anchor" href="#freeze" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>About 12 minutes, 10 of them waiting. The playground breaker is public.</p>
@@ -114,7 +115,7 @@ what Wrackline does not guarantee. The same flows from code: <a href="try-it.htm
     <p class="page-meta small muted"><a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/design-moodboard/docs/moodboard/docs/content/get-started/app-guide.md">Edit this page on GitHub</a> · Sources: <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/apps/web/src/pages/Guide.tsx">apps/web/src/pages/Guide.tsx</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/apps/web/src/pages/payouts/NewPayout.tsx">apps/web/src/pages/payouts/NewPayout.tsx</a>, <a class="ext" href="https://github.com/Jaydearcadian/Wrackline/blob/devtools-webapp/apps/web/src/pages/Playground.tsx">apps/web/src/pages/Playground.tsx</a> · <a href="app-guide.md">View as Markdown</a></p>
     <nav class="pn" aria-label="Previous and next page"><a class="card lift pn-prev" href="what-is-wrackline.html"><span class="micro muted">Previous</span><b>What Wrackline is</b></a><a class="card lift pn-next" href="quickstart.html"><span class="micro muted">Next</span><b>Quickstart</b></a></nav>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#setup">0. Get set up</a></li><li class="d2"><a href="#bill">1. A payout that waits for a bill</a></li><li class="d2"><a href="#job">2. A payout that waits for a job</a></li><li class="d2"><a href="#freeze">3. Freeze a vault on another chain</a></li><li class="d2"><a href="#net">4. Net debts</a></li><li class="d2"><a href="#check">5. Check it yourself</a></li></ul></nav></aside>
+  <aside class="toc" aria-label="On this page"><p class="micro muted">On this page</p><nav aria-label="On this page"><ul><li class="d2"><a href="#setup">0. Get set up</a></li><li class="d2"><a href="#bill">1. A payout that waits for a payment</a></li><li class="d2"><a href="#job">2. A payout that waits for a job to end</a></li><li class="d2"><a href="#freeze">3. Freeze a vault on another chain</a></li><li class="d2"><a href="#net">4. Net debts</a></li><li class="d2"><a href="#check">5. Check it yourself</a></li></ul></nav></aside>
 </div>
 <footer class="ft" id="site-foot">
 <div class="ft-panel">

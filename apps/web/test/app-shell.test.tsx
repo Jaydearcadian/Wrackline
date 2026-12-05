@@ -169,7 +169,7 @@ describe("guide and the way back to the website", () => {
     expect(await screen.findByRole("heading", { level: 1, name: /Use it end to end/ })).toBeTruthy();
     const tracks = screen.getAllByRole("region").filter((r) => r.classList.contains("guide-track"));
     expect(tracks.map((t) => within(t).getByRole("heading", { level: 2 }).textContent)).toEqual([
-      "0. Get set up", "1. A payout that waits for a bill", "2. A payout that waits for a job", "3. Freeze a vault on another chain", "4. Net debts", "5. Check it yourself",
+      "0. Get set up", "1. A payout that waits for a payment", "2. A payout that waits for a job to end", "3. Freeze a vault on another chain", "4. Net debts", "5. Check it yourself",
     ]);
     expect(within(tracks[1]!).getByRole("link", { name: "Create a payout" }).getAttribute("href")).toBe("#/payouts/new");
     expect(within(tracks[0]!).getByRole("heading", { name: /Connect a wallet \(to do\)/ })).toBeTruthy();

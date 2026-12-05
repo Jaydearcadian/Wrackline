@@ -232,8 +232,8 @@ if (MODE === "plain") {
   });
   await check("lock: a write reaches the fake wallet only after simulation and review, and is refused", async () => {
     await go(page, "payouts/new");
-    await page.getByText("When a bill is settled").waitFor({ timeout: 60_000 });
-    await page.getByLabel("Bill name", { exact: true }).fill(`smoke-${Date.now()}`);
+    await page.getByText("When a payment is made").waitFor({ timeout: 60_000 });
+    await page.getByLabel("Payment name", { exact: true }).fill(`smoke-${Date.now()}`);
     await page.getByTestId("commit-id").waitFor({ state: "attached" });
     await page.getByText(/You have [\d.,]+ tUSD on Base Sepolia/).waitFor({ timeout: 30_000 });
     const before = await page.evaluate(() => window.__sent.length);
@@ -359,8 +359,8 @@ if (MODE === "plain") {
   }
   await check("phone: the lock review reads well at 390, with no overflow", async () => {
     await go(phone, "payouts/new");
-    await phone.getByText("When a bill is settled").waitFor({ timeout: 60_000 });
-    await phone.getByLabel("Bill name", { exact: true }).fill("audit-3");
+    await phone.getByText("When a payment is made").waitFor({ timeout: 60_000 });
+    await phone.getByLabel("Payment name", { exact: true }).fill("audit-3");
     await phone.getByRole("button", { name: /Review: lock the payout/ }).click();
     const steps = phone.getByRole("list", { name: /Steps to lock the payout/ });
     await steps.waitFor();
@@ -392,8 +392,9 @@ if (MODE === "plain") {
   const empty = await newPage(EMPTY);
   await check("an empty account gets 'Get test ETH' and the wallet is never asked", async () => {
     await go(empty, "payouts/new");
-    await empty.getByText("When a bill is settled").waitFor({ timeout: 60_000 });
-    await empty.getByLabel("Bill name", { exact: true }).fill("smoke-empty");
+    await empty.getByText("When a payment is made").waitFor({ timeout: 60_000 });
+    await empty.getByLabel("Payment name", { exact: true }).fill("smoke-empty");
+    await empty.getByText(/You have [\d.,]+ tUSD on Base Sepolia/).waitFor({ timeout: 30_000 }); // the review is built from the balance: wait for it, or it is stale and Send stays disabled
     await empty.getByRole("button", { name: /Review: lock the payout/ }).click();
     await empty.getByRole("button", { name: /Simulate and send/ }).click();
     await empty.getByText(/Nothing was sent\./).first().waitFor({ timeout: 90_000 });

@@ -65,7 +65,7 @@ export function FreezePage() {
   return (
     <div>
       <PageHead kicker="Freeze" title="Stop vaults on other chains, in seconds"
-        lede="A circuit breaker. A decision on Ethereum Sepolia freezes guarded vaults on Base Sepolia within seconds, carried by Reactive Network. Lifting a freeze is local to each chain and waits out a timelock, so a stolen key can't undo it from afar." />
+        lede="A circuit breaker for contracts on other chains. A guardian's decision on Ethereum Sepolia, or a detector seeing a number go over its limit, makes Reactive Network freeze the guarded vault on Base Sepolia by itself, within seconds. Nobody has to be online for the freeze. Lifting it is a separate step on Base Sepolia that waits out a delay, so a stolen key can't undo it from far away." />
       <Playground />
       <div className="section-head">
         <h2 className="h2">The live breakers</h2>

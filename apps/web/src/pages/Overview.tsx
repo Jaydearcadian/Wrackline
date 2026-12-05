@@ -61,7 +61,7 @@ export function OverviewPage() {
   return (
     <div>
       <PageHead kicker="Home" title="When it happens there, it happens here."
-        lede="Wrackline makes one chain react to another, with no bot to run. Pay someone when a bill is settled or a job ends, freeze vaults across chains in seconds, and net debts so only the difference moves. Everything here is on testnets, with free test money." />
+        lede="Wrackline makes something on one blockchain happen because of an event on another, with no bot or server to run: Reactive Network watches and reacts. It does three things. It pays someone when a payment is made or a job ends. It freezes a vault on one chain when a breaker trips on another. It nets many debts so only the difference moves. Everything here is on testnets, with free test money." />
 
       <p className="guide-cta"><a className="btn btn-primary" href={href("guide")}>New here? Follow the guide, end to end</a> <span className="muted small">About 20 minutes for everything, 5 for one payout.</span></p>
       <div className="grid-top">
@@ -120,9 +120,9 @@ function Metric(props: { label: string; value?: string; unit?: string; sub: stri
 
 /** "Get started": three steps that tick from real state (signed in, a Base Sepolia balance, a commitment). */
 const USES: { title: string; text: string; go: string; to: RoutePath; icon: "release" | "freeze" | "net" }[] = [
-  { title: "Payouts", text: "Lock tUSD that pays someone when a bill is settled on Ethereum Sepolia, or when a job ends on Base Sepolia. You can play both sides.", go: "Create a payout", to: "payouts/new", icon: "release" },
-  { title: "Freeze", text: "Trip a circuit breaker on Sepolia and watch a vault on Base Sepolia stop withdrawals within seconds. Anyone can try the playground breaker.", go: "Try a freeze", to: "freeze", icon: "freeze" },
-  { title: "Net", text: "Register a debt with its collateral. When the round closes, Reactive Network nets every debt and only the difference moves.", go: "Add a debt", to: "net", icon: "net" },
+  { title: "Payouts", text: "Lock tUSD for someone. It is released once a payment is made on Ethereum Sepolia, or a job ends on Base Sepolia. You sign the lock and the trigger; Reactive Network records the proof by itself.", go: "Create a payout", to: "payouts/new", icon: "release" },
+  { title: "Freeze", text: "Trip a breaker on Ethereum Sepolia with one signature. Reactive Network then freezes a vault on Base Sepolia by itself, within seconds. Anyone can try the playground breaker.", go: "Try a freeze", to: "freeze", icon: "freeze" },
+  { title: "Net", text: "Several people owe each other. Each registers a debt with its collateral. When the round is closed, Reactive Network works out the net amounts and pays them out by itself: only the difference moves.", go: "Add a debt", to: "net", icon: "net" },
 ];
 
 function UseCards() {
@@ -159,7 +159,7 @@ function Setup() {
   const steps: { done: boolean; title: string; body: ReactNode }[] = [
     { done: !!account, title: "Connect a wallet", body: account ? "Connected." : <>Create one with a passkey, or use a browser wallet such as MetaMask or Rabby. <button className="link" onClick={connect}>Connect wallet</button></> },
     { done: !!b?.ethB && b.ethB > 0n, title: "Test ETH on Base Sepolia", body: eth(b?.ethB, "baseSepolia") },
-    { done: !!b?.ethS && b.ethS > 0n, title: "Test ETH on Ethereum Sepolia", body: <>{eth(b?.ethS, "sepolia")} <span className="muted">Only for settling bills and tripping the playground breaker.</span></> },
+    { done: !!b?.ethS && b.ethS > 0n, title: "Test ETH on Ethereum Sepolia", body: <>{eth(b?.ethS, "sepolia")} <span className="muted">Only for making the payment in a payout and for tripping the playground breaker.</span></> },
     { done: !!b?.usdB && b.usdB >= 10_000_000n, title: "tUSD on Base Sepolia", body: usd(b?.usdB, "baseSepolia") },
     { done: !!b?.usdS && b.usdS >= 10_000_000n, title: "tUSD on Ethereum Sepolia", body: usd(b?.usdS, "sepolia") },
   ];

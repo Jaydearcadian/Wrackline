@@ -66,7 +66,7 @@ export function NetPage() {
   return (
     <div>
       <PageHead kicker="Net" title="Net debts so only the difference moves"
-        lede="Register what you owe in this round, with the amount locked as collateral on Base Sepolia. When the round closes, Reactive Network nets every debt and the vault pays out only the differences: in the recorded runs, 240 tUSD owed became 40 moved.">
+        lede="Several people owe each other. Each one registers what they owe in this round and locks that amount as collateral on Base Sepolia. When someone closes the round (one signature), Reactive Network works out everyone's net position by itself, and the vault pays out only the differences. In the recorded runs, 240 tUSD of debts were settled by moving 40.">
         <ReadState loading={r.loading} error={r.error} updatedAt={r.updatedAt} onRefresh={r.refresh} />
       </PageHead>
       {d && <AddDebt ledger={d.ledger} decimals={dec} walletBalance={d.token.balance} onDone={r.refresh} />}
