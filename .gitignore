@@ -28,3 +28,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .vercel
+
+# Agent skills for the design system and the web build. Kept locally, not part of the repository.
+.kiro/skills/
