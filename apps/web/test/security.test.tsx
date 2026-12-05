@@ -9,7 +9,7 @@ import { MAX_REACT_TOP_UP } from "../src/components/Funding";
 import { AppProvider, defaultClients, useApp } from "../src/lib/context";
 import { InputError, parseAmount, parseNativeAmount } from "../src/lib/format";
 import { harnessPolicyReasons, MAX_HARNESS_MINT, prepareMintTestUsdc, WEB_RULES } from "../src/lib/harness";
-import { checkRpcUrl, contentSecurityPolicy, DEFAULT_RPC, looksKeyed, rpcUrls, WALLETCONNECT_CSP } from "../src/lib/rpc";
+import { checkRpcUrl, contentSecurityPolicy, DEFAULT_RPC, FALLBACK_RPC, looksKeyed, rpcUrls, WALLETCONNECT_CSP } from "../src/lib/rpc";
 import { MAX_GATE_TOP_UP } from "../src/pages/release";
 import { WALLET_CHAINS } from "../src/wallet/chains";
 import { createWalletConfig, WalletRoot } from "../src/wallet/root";
@@ -42,13 +42,15 @@ describe("W-08: strict decimal amounts", () => {
 });
 
 describe("W-09: CSP, RPC endpoints and CCIP-read", () => {
-  it("defaults are the SDK's public endpoints", () => {
-    for (const k of ["sepolia", "baseSepolia", "lasna"] as const) expect(DEFAULT_RPC[k]).toBe(CHAINS[k].defaultRpc);
+  it("defaults are the SDK's public endpoints, except Base Sepolia (PublicNode first, the SDK's default as fallback)", () => {
+    for (const k of ["sepolia", "lasna"] as const) expect(DEFAULT_RPC[k]).toBe(CHAINS[k].defaultRpc);
+    expect(DEFAULT_RPC.baseSepolia).toBe("https://base-sepolia-rpc.publicnode.com");
+    expect(FALLBACK_RPC.baseSepolia).toEqual([CHAINS.baseSepolia.defaultRpc]);
   });
   it("builds connect-src from exactly the endpoints in use, and locks everything else to self or none", () => {
     const csp = contentSecurityPolicy({});
     const dir = Object.fromEntries(csp.split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1)]));
-    expect(dir["connect-src"]).toEqual(["'self'", "https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.base.org", "https://lasna-rpc.rnk.dev"]);
+    expect(dir["connect-src"]).toEqual(["'self'", "https://ethereum-sepolia-rpc.publicnode.com", "https://base-sepolia-rpc.publicnode.com", "https://sepolia.base.org", "https://lasna-rpc.rnk.dev"]);
     expect(dir["default-src"]).toEqual(["'none'"]);
     expect(dir["script-src"]).toEqual(["'self'"]);
     expect(dir["style-src"]).toEqual(["'self'"]);
@@ -75,7 +77,7 @@ describe("W-09: CSP, RPC endpoints and CCIP-read", () => {
     const dirs = (csp: string) => Object.fromEntries(csp.split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1)]));
     const d0 = dirs(strict);
     // 'self': the Coinbase Smart Wallet SDK reads the page's own Cross-Origin-Opener-Policy with one HEAD request.
-    expect(d0["connect-src"]).toEqual(["'self'", "https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.base.org", "https://lasna-rpc.rnk.dev"]);
+    expect(d0["connect-src"]).toEqual(["'self'", "https://ethereum-sepolia-rpc.publicnode.com", "https://base-sepolia-rpc.publicnode.com", "https://sepolia.base.org", "https://lasna-rpc.rnk.dev"]);
     expect(d0["frame-src"]).toEqual(["'none'"]);
     for (const k of ["script-src", "style-src", "font-src"]) expect(d0[k]).toEqual(["'self'"]);
     expect(d0["img-src"]).toEqual(["'self'", "data:"]);
@@ -168,7 +170,7 @@ describe("W-12: wallet discovery through wagmi (EIP-6963), listed by RainbowKit"
       await waitFor(() => expect(screen.getByTestId("who").textContent).toBe(ME));
       expect(first.request).not.toHaveBeenCalledWith(expect.objectContaining({ method: "eth_requestAccounts" }));
       // Switch: disconnect, then pick the second wallet.
-      fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
+      fireEvent.click(screen.getByRole("button", { name: /account menu/i }));
       await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: /Disconnect/ })); });
       await waitFor(() => expect(screen.getByTestId("who").textContent).toBe("none"));
       fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));

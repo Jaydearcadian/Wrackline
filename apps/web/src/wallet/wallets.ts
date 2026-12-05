@@ -16,6 +16,9 @@ export const APP_NAME = "Wrackline (testnet)";
 coinbaseWallet.preference = "smartWalletOnly";
 const coinbaseSmartWallet: WalletList[number]["wallets"][number] = (params) => ({
   ...coinbaseWallet(params),
+  // No wallet accent: RainbowKit would draw "Learn More" in Coinbase blue (#0052ff), 3.0:1 on the dark modal. The
+  // theme accent (--blue) passes in both themes.
+  iconAccent: undefined,
   name: "Coinbase Smart Wallet",
   shortName: "Smart Wallet",
 });

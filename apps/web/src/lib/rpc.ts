@@ -6,12 +6,24 @@
  * Everything in VITE_* is compiled into the public bundle. Never put a keyed RPC URL there.
  */
 
-/** The public endpoints, the same as the SDK's `CHAINS[*].defaultRpc` (test/security.test.ts checks they agree). */
+/**
+ * The public endpoints. Sepolia and Lasna are the SDK's `CHAINS[*].defaultRpc`. Base Sepolia differs on purpose: the
+ * SDK's default (sepolia.base.org) answers 429 to the board's batched first read in a browser and allows only 200 blocks
+ * per eth_getLogs, so the app reads from PublicNode (10,000-block log ranges) and falls back to sepolia.base.org.
+ */
 export const DEFAULT_RPC = {
   sepolia: "https://ethereum-sepolia-rpc.publicnode.com",
-  baseSepolia: "https://sepolia.base.org",
+  baseSepolia: "https://base-sepolia-rpc.publicnode.com",
   lasna: "https://lasna-rpc.rnk.dev/",
 } as const;
+
+/** Used after the default when it fails, only when no VITE_* override is set for that chain. */
+export const FALLBACK_RPC: Partial<Record<keyof typeof DEFAULT_RPC, string[]>> = { baseSepolia: ["https://sepolia.base.org"] };
+
+/** Blocks per eth_getLogs the endpoint accepts. PublicNode's Base Sepolia takes 10,000; sepolia.base.org takes 200. */
+export function logRangeFor(url: string): bigint {
+  return new URL(url).hostname === "base-sepolia-rpc.publicnode.com" ? 9_000n : 200n;
+}
 
 export type RpcChain = keyof typeof DEFAULT_RPC;
 
@@ -47,6 +59,12 @@ export function rpcUrls(env: Record<string, string | undefined>): Record<RpcChai
   return { sepolia: pick("sepolia"), baseSepolia: pick("baseSepolia"), lasna: pick("lasna") };
 }
 
+/** Every URL tried for a chain: the chosen one, then the fallbacks when the chain uses the public default. */
+export function rpcChain(env: Record<string, string | undefined>, k: RpcChain): string[] {
+  const u = rpcUrls(env)[k];
+  return u === DEFAULT_RPC[k] ? [u, ...(FALLBACK_RPC[k] ?? [])] : [u];
+}
+
 /** True if a URL carries a path or query beyond "/", the usual shape of a keyed provider URL. Used for a build warning. */
 export function looksKeyed(raw: string): boolean {
   const u = new URL(raw);
@@ -71,7 +89,7 @@ export function looksKeyed(raw: string): boolean {
  */
 export function contentSecurityPolicy(env: Record<string, string | undefined>): string {
   const urls = rpcUrls(env);
-  const origins = [...new Set((Object.keys(urls) as RpcChain[]).map((k) => checkRpcUrl(RPC_ENV[k], urls[k]).origin))];
+  const origins = [...new Set((Object.keys(urls) as RpcChain[]).flatMap((k) => rpcChain(env, k).map((u) => checkRpcUrl(RPC_ENV[k], u).origin)))];
   const wc = walletConnectEnabled(env);
   return [
     "default-src 'none'",

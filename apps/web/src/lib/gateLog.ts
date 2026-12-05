@@ -1,6 +1,7 @@
 import { decodeEventLog, type Address, type Hex, type PublicClient } from "viem";
 import { abis, CHAINS, DEPLOYMENTS, keyIdOf, type Clients } from "@wrackline/sdk";
 import { GATE_DEPLOYED_AT_BLOCK } from "../config";
+import { logRangeFor, rpcUrls } from "./rpc";
 
 /**
  * Every event of the live gate since it was deployed, read from Base Sepolia's logs. The public RPC answers at most 200
@@ -13,7 +14,8 @@ import { GATE_DEPLOYED_AT_BLOCK } from "../config";
  */
 
 export const GATE = DEPLOYMENTS.live.baseSepolia.gate;
-const WINDOW = CHAINS.baseSepolia.maxLogRange; // 200 blocks
+/** Blocks per window: 9,000 on the app's default Base Sepolia RPC (PublicNode), 200 on sepolia.base.org. */
+const DEFAULT_WINDOW = logRangeFor(rpcUrls(import.meta.env as unknown as Record<string, string | undefined>).baseSepolia);
 /** Blocks this deep below the head are treated as final and cached. Base Sepolia reorgs are far shallower. */
 const FINAL_DEPTH = 64n;
 /** Windows requested together (one batched HTTP request on the default transport), and the pause between batches, so
@@ -97,7 +99,8 @@ export interface IndexProgress { done: number; total: number }
  * Read the gate's events. `prev` (or the localStorage cache) supplies what was already read; only newer blocks are
  * walked. `onProgress` reports windows done out of windows needed.
  */
-export async function readGateIndex(clients: Clients, opts: { prev?: GateIndex; signal?: AbortSignal; onProgress?: (p: IndexProgress) => void; useCache?: boolean; pauseMs?: number } = {}): Promise<GateIndex> {
+export async function readGateIndex(clients: Clients, opts: { prev?: GateIndex; signal?: AbortSignal; onProgress?: (p: IndexProgress) => void; useCache?: boolean; pauseMs?: number; window?: bigint } = {}): Promise<GateIndex> {
+  const WINDOW = opts.window ?? DEFAULT_WINDOW;
   const c = clients.baseSepolia as PublicClient;
   const head = await c.getBlockNumber();
   let fromBlock = GATE_DEPLOYED_AT_BLOCK;

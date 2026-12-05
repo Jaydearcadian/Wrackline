@@ -1,10 +1,10 @@
 import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
-import { createPublicClient, getAddress, http, type Address, type PublicClient } from "viem";
+import { createPublicClient, getAddress, fallback, http, type Address, type PublicClient } from "viem";
 import { useAccount, useConfig, useDisconnect, type Config, type Connector } from "wagmi";
 import { CHAINS, type ChainKey, type Clients, type CompiledRule } from "@wrackline/sdk";
 import { WEB_RULES } from "./harness";
-import { rpcUrls } from "./rpc";
+import { rpcChain } from "./rpc";
 
 export interface AppCtx {
   clients: Clients;
@@ -36,13 +36,15 @@ export function useApp(): AppCtx {
  * data can never make the browser fetch a URL the contract chose.
  */
 export function defaultClients(): Clients {
-  const urls = rpcUrls(import.meta.env as unknown as Record<string, string | undefined>);
-  const make = (key: ChainKey): PublicClient =>
-    createPublicClient({
+  const env = import.meta.env as unknown as Record<string, string | undefined>;
+  const make = (key: ChainKey): PublicClient => {
+    const list = rpcChain(env, key).map((u) => http(u, { timeout: 20_000, retryCount: 1, batch: { batchSize: 10, wait: 20 } }));
+    return createPublicClient({
       chain: CHAINS[key].chain,
       ccipRead: false,
-      transport: http(urls[key], { timeout: 20_000, retryCount: 2, batch: { batchSize: 25, wait: 20 } }),
+      transport: list.length > 1 ? fallback(list) : list[0]!,
     }) as PublicClient;
+  };
   return { sepolia: make("sepolia"), baseSepolia: make("baseSepolia"), lasna: make("lasna") };
 }
 

@@ -1,11 +1,11 @@
-import { defineChain, http, type Chain, type Transport } from "viem";
+import { defineChain, fallback, http, type Chain, type Transport } from "viem";
 import { baseSepolia, sepolia } from "viem/chains";
 import { CHAINS, type ChainKey } from "@wrackline/sdk";
 import baseLogo from "../assets/logos/base.svg";
 import ethereumLogo from "../assets/logos/ethereum.svg";
 import reactiveLogo from "../assets/logos/reactive.svg";
 import { EXPLORERS } from "../lib/format";
-import { rpcUrls } from "../lib/rpc";
+import { rpcChain, rpcUrls } from "../lib/rpc";
 
 /**
  * The official chain marks, vendored unmodified from the moodboard (src/assets/logos/, sources in the moodboard's
@@ -50,7 +50,7 @@ export function chainKeyOf(id?: number): ChainKey | undefined {
 export function walletTransports(env: Record<string, string | undefined> = import.meta.env as unknown as Record<string, string | undefined>): Record<(typeof WALLET_CHAINS)[number]["id"], Transport> {
   const u = rpcUrls(env);
   return {
-    [baseSepolia.id]: http(u.baseSepolia, { timeout: 20_000, retryCount: 1 }),
+    [baseSepolia.id]: fallback(rpcChain(env, "baseSepolia").map((x) => http(x, { timeout: 20_000, retryCount: 1 }))),
     [sepolia.id]: http(u.sepolia, { timeout: 20_000, retryCount: 1 }),
     [lasna.id]: http(u.lasna, { timeout: 20_000, retryCount: 1 }),
   } as Record<(typeof WALLET_CHAINS)[number]["id"], Transport>;

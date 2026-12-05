@@ -153,7 +153,7 @@ if (MODE === "plain") {
     results.push(`  -> Epochs cleared: ${(await epochs.locator(".num").innerText()).trim()} (${(await epochs.locator(".metric-sub").innerText()).trim()})`);
     if (!/^\d+$/.test((await epochs.locator(".num").innerText()).trim())) throw new Error("Epochs cleared stayed Unverified after the retry");
     const step1 = await page.getByRole("region", { name: "Get started" }).getByRole("heading", { level: 3 }).first().innerText();
-    if (!/^Connect a browser wallet/.test(step1)) throw new Error(`Get started step 1 in the no-Privy build: ${step1}`);
+    if (!/^Connect a wallet/.test(step1)) throw new Error(`Get started step 1: ${step1}`);
   });
   await check("sidebar: the tagline is one line, the search field shows the platform shortcut as text or SVG", async () => {
     const tag = page.locator(".brand-tag").first();
@@ -165,25 +165,25 @@ if (MODE === "plain") {
     if (kbd.replace(/\s+/g, " ").trim() !== "Ctrl K") throw new Error(`shortcut on Linux: "${kbd}"`);
     results.push(`  -> tagline ${Math.round(box.width)}x${Math.round(box.height)} px${truncated ? ", ends in an ellipsis" : ", not truncated"}; shortcut "${kbd.replace(/\s+/g, " ")}"`);
   });
-  await check("csp: the no-Privy build carries the strict meta policy", async () => {
+  await check("csp: the build carries the strict meta policy", async () => {
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
-    if (!csp || !/default-src 'none'/.test(csp) || !/connect-src https:\/\/ethereum-sepolia-rpc\.publicnode\.com https:\/\/sepolia\.base\.org https:\/\/lasna-rpc\.rnk\.dev;/.test(csp)) throw new Error(`policy: ${csp}`);
-    if (/privy|walletconnect|unsafe-inline/.test(csp)) throw new Error(`Privy origins in the no-Privy build: ${csp}`);
+    if (!csp || !/default-src 'none'/.test(csp) || !/connect-src 'self' https:\/\/ethereum-sepolia-rpc\.publicnode\.com https:\/\/base-sepolia-rpc\.publicnode\.com https:\/\/sepolia\.base\.org https:\/\/lasna-rpc\.rnk\.dev;/.test(csp)) throw new Error(`policy: ${csp}`);
+    if (/privy|walletconnect|unsafe-inline/.test(csp)) throw new Error(`unexpected origins or unsafe-inline: ${csp}`);
     const ref = await page.locator('meta[name="referrer"]').getAttribute("content");
     if (ref !== "no-referrer") throw new Error(`referrer policy: ${ref}`);
     results.push(`  -> ${csp}`);
   });
-  await check("account: no Privy id, so the account area says GitHub sign-in is off; the authorised fake wallet is connected", async () => {
-    const side = page.getByRole("complementary", { name: "Sidebar" });
-    await side.getByText(/0x1d77…1239/).waitFor({ timeout: 20_000 });
-    await side.getByRole("button", { name: /Account menu/ }).click();
-    await page.getByRole("menuitem", { name: /Use another wallet/ }).click();
-    const names = await side.getByRole("group", { name: "Browser wallets" }).getByRole("button").allInnerTexts();
-    if (names.join("|") !== "Fake wallet (refuses to sign)|Second fake wallet") throw new Error(`EIP-6963 list: ${names.join("|")}`);
-    // Close the harness's wallet list again (it names the harness wallets) before the screenshots.
-    await page.reload();
-    await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 30_000 });
-    await page.getByRole("complementary", { name: "Sidebar" }).getByText(/0x1d77…1239/).waitFor({ timeout: 20_000 });
+  await check("wallet widget: top right, connected to the injected wallet, account menu works", async () => {
+    const widget = page.locator(".wallet-widget");
+    await widget.getByText("0x1d77…1239").waitFor({ timeout: 30_000 });
+    const box = await widget.boundingBox();
+    if (!box || box.y > 90 || box.x + box.width < 1440 - 120) throw new Error(`widget not at the top right: ${JSON.stringify(box)}`);
+    if (await page.getByRole("complementary", { name: "Sidebar" }).locator(".account-chip, .account-card").count()) throw new Error("an account card is still in the sidebar");
+    await widget.locator(".account-chip").click();
+    const menu = page.getByRole("menu", { name: "Account" });
+    for (const t of ["Copy address", "View on explorer", "Get test ETH", "Disconnect"]) await menu.getByRole("menuitem", { name: new RegExp(t) }).waitFor();
+    await page.keyboard.press("Escape");
+    results.push(`  -> widget at x=${Math.round(box.x)}..${Math.round(box.x + box.width)}, y=${Math.round(box.y)}`);
   });
   await check("get started: steps tick from real state (wallet connected, Base Sepolia balance)", async () => {
     const gs = page.getByRole("region", { name: "Get started" });
@@ -304,6 +304,8 @@ if (MODE === "plain") {
   for (const r of ROUTES) await check(`${r}: accessibility at 1440`, async () => { await go(page, r); await page.waitForTimeout(r === "overview" ? 3000 : 1500); await axe(page, `${r} @1440`); });
   await check("sidebar: collapses to an icon rail, persists across a reload, expands", async () => {
     await go(page, "overview");
+    const tb = await page.getByRole("button", { name: "Collapse sidebar" }).boundingBox();
+    if (!tb || tb.y > 80) throw new Error(`collapse toggle is not at the top: y=${tb?.y}`);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await page.getByRole("button", { name: "Expand sidebar" }).waitFor();
     await page.reload();
@@ -312,36 +314,28 @@ if (MODE === "plain") {
     const epochs = page.getByRole("region", { name: "Epochs cleared" });
     await epochs.getByText(/^\d+$/).waitFor({ timeout: 30_000 }).catch(() => undefined);
     results.push(`  -> after the reload, Epochs cleared reads "${(await epochs.locator(".num").innerText()).trim()}"`);
+    const eb = await page.getByRole("button", { name: "Expand sidebar" }).boundingBox();
+    if (!eb || eb.y > 80) throw new Error(`expand toggle is not at the top of the rail: y=${eb?.y}`);
     await shot(page, "collapsed-1440", { fullPage: false });
     await axe(page, "overview, collapsed rail @1440");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
   });
-  await check("footer: at the end of the main scroll area", async () => {
-    const footer = page.getByRole("contentinfo");
-    await footer.scrollIntoViewIfNeeded();
-    for (const t of ["Testnet only", "Not independently audited", "© 2026 Wrackline", "Open the landing page", "Read the docs", "Quick links", "Project", "Built on"]) await footer.getByText(t, { exact: true }).first().waitFor();
-    if (await footer.getByText("Open the board").count()) throw new Error("the app's footer still says Open the board");
-    const hrefs = await footer.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    const rel = hrefs.filter((h) => h.startsWith("../"));
-    results.push(`  -> footer links: ${rel.length} relative (${[...new Set(rel)].slice(0, 6).join(", ")}, ...), ${hrefs.length - rel.length} absolute`);
-    if (ROOT) {
-      // The app is at /docs/moodboard/app/: every relative link must resolve to a real page of the landing or the docs.
-      const bad = [];
-      for (const h of [...new Set(rel)]) {
-        const u = new URL(h, page.url());
-        const r = await page.request.get(u.href.split("#")[0]);
-        if (r.status() !== 200) bad.push(`${h} -> ${u.pathname} ${r.status()}`);
-      }
-      if (bad.length) throw new Error(`broken relative links: ${bad.join("; ")}`);
-      results.push(`  -> all ${new Set(rel).size} relative links resolve (200) from ${new URL(page.url()).pathname}`);
-      await footer.getByRole("link", { name: /Open the landing page/ }).click();
-      await page.waitForURL(/\/docs\/moodboard\/landing\/index\.html$/);
-      results.push(`  -> clicking "Open the landing page" opened ${new URL(page.url()).pathname}: "${(await page.title()).slice(0, 60)}"`);
-      await page.goBack();
-      await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 30_000 });
-    }
-    await page.waitForTimeout(300);
-    if (SHOTS) await footer.screenshot({ path: `${SHOTS}/footer-1440.png` });
+  await check("no footer in the app; the theme toggle switches and persists", async () => {
+    await go(page, "overview");
+    if (await page.locator("footer, [role=contentinfo], #site-foot").count()) throw new Error("the app still has a footer");
+    const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    if (before !== "dark") throw new Error(`default theme: ${before}`);
+    await page.getByRole("button", { name: /light theme/i }).click();
+    if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light") throw new Error("toggle did not switch to light");
+    await page.reload();
+    await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 30_000 });
+    if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light") throw new Error("light theme not remembered");
+    await page.getByTestId("tile-wrackline-live").waitFor({ timeout: 90_000 });
+    await page.waitForTimeout(1500);
+    await shot(page, "overview-light-1440", { fullPage: false });
+    await axe(page, "overview, light theme @1440");
+    await page.getByRole("button", { name: /dark theme/i }).click();
+    if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "dark") throw new Error("toggle did not switch back");
   });
 
   const phone = await newPage(ACCOUNT, { width: 390, height: 844 });
@@ -390,13 +384,6 @@ if (MODE === "plain") {
     await axe(phone, "overview, menu open @390");
     await phone.keyboard.press("Escape");
     await phone.getByRole("button", { name: "Open the menu" }).waitFor();
-    // The footer is taller than a phone screen and sits in the panel's scroller: two viewport shots, top and end.
-    await phone.locator("#site-foot").evaluate((el) => el.scrollIntoView({ block: "start" }));
-    await phone.waitForTimeout(300);
-    await shot(phone, "footer-390", { fullPage: false });
-    await phone.locator("#scroller").evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
-    await phone.waitForTimeout(300);
-    await shot(phone, "footer-390-end", { fullPage: false });
   });
 
   const empty = await newPage(EMPTY);
@@ -417,9 +404,11 @@ if (MODE === "plain") {
   const bare = await newPage(ACCOUNT, undefined, { inject: false });
   await check("no wallet installed: no fake wallet exists outside the test harness", async () => {
     await go(bare, "overview");
-    const side = bare.getByRole("complementary", { name: "Sidebar" });
-    await side.getByRole("button", { name: "Use a browser wallet" }).click();
-    await side.getByText("No browser wallet found. Reading works without one.").waitFor({ timeout: 10_000 });
+    await bare.locator(".wallet-widget").getByRole("button", { name: /Connect wallet/ }).click();
+    const modal = bare.getByRole("dialog");
+    await modal.getByText("Coinbase Smart Wallet").waitFor({ timeout: 15_000 });
+    await shot(bare, "connect-modal-1440", { fullPage: false });
+    await axe(bare, "connect modal open @1440");
     if (await bare.getByText(/fake/i).count()) throw new Error("a 'fake' wallet is shown without the harness");
     const js = served.filter((x) => x.path.endsWith(".js")).map((x) => x.path);
     for (const f of js) {

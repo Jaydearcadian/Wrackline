@@ -444,3 +444,7 @@ textarea { padding: 10px 14px; font-family: var(--mono); font-size: 13px; }
   .num { font-size: 30px; }
   .stat-tiles { grid-template-columns: 1fr 1fr; }
 }
+
+/* RainbowKit's modal locks page scroll with an injected <style> (react-remove-scroll), which the CSP refuses
+   (style-src 'self'). The same lock from the app's own stylesheet: */
+body:has([data-rk] [role="dialog"]) { overflow: hidden; }

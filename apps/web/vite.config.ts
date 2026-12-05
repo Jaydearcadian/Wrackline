@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /// <reference types="vitest/config" />
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
@@ -43,7 +44,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), csp(env)],
     base: "./",
-    resolve: { alias: [{ find: /^viem($|\/)/, replacement: `${VIEM_DIR}$1` }] },
+    resolve: { alias: [{ find: /^viem($|\/)/, replacement: `${VIEM_DIR}$1` }, { find: /^react-style-singleton$/, replacement: fileURLToPath(new URL("./src/shims/react-style-singleton.ts", import.meta.url)) }] },
     build: {
       target: "es2022", sourcemap: true, chunkSizeWarningLimit: 1600,
       rollupOptions: {

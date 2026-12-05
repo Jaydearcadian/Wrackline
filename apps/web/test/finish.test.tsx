@@ -201,7 +201,7 @@ describe("wallet widget and Get started", () => {
   it("connected: the chain chip with its mark, the short address; the menu has copy, explorer, Get test ETH, disconnect", async () => {
     const w = fakeWallet(ME);
     render(<AppProvider clients={clients()} provider={w.p}><WalletWidget /></AppProvider>);
-    const chip = await screen.findByRole("button", { name: /Account menu for 0x1d77/ });
+    const chip = await screen.findByRole("button", { name: /0x1d77.*account menu/i });
     expect(chip.textContent).toMatch(/0x1d77…1239/);
     const chain = screen.getByRole("button", { name: "Network: Base Sepolia. Switch network" });
     expect(chain.querySelector(".cmark img")).toBeTruthy();
@@ -215,14 +215,14 @@ describe("wallet widget and Get started", () => {
     expect(await screen.findByText("You have 0.002 ETH on Base Sepolia.")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Base Sepolia faucets/ }).getAttribute("href")).toBe("https://docs.base.org/base-chain/tools/network-faucets");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
+    fireEvent.click(screen.getByRole("button", { name: /account menu/i }));
     fireEvent.click(screen.getByRole("menuitem", { name: /Disconnect/ }));
     expect(await screen.findByRole("button", { name: "Connect wallet" })).toBeTruthy();
   });
 
   it("the menu works from the keyboard: arrows move, Escape closes and returns focus", async () => {
     render(<AppProvider clients={clients()} provider={fakeWallet(ME).p}><WalletWidget /></AppProvider>);
-    const chip = await screen.findByRole("button", { name: /Account menu/ });
+    const chip = await screen.findByRole("button", { name: /account menu/i });
     fireEvent.click(chip);
     const menu = screen.getByRole("menu", { name: "Account" });
     const items = within(menu).getAllByRole("menuitem");

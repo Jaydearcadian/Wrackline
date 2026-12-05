@@ -61,7 +61,7 @@ beforeEach(() => window.localStorage.clear());
 describe("readGateIndex", () => {
   it("walks 200-block windows from the deploy block to the head and decodes the gate's events", async () => {
     const f = fakeClient(B + 999n, [committedLog(ID1, B + 10n), provenLog(B + 500n), wracklinedLog(ID1, B + 700n), committedLog(ID2, B + 800n)]);
-    const idx = await readGateIndex(f.clients, { useCache: false, pauseMs: 0 });
+    const idx = await readGateIndex(f.clients, { useCache: false, pauseMs: 0, window: 200n });
     expect(f.getLogs).toHaveBeenCalledTimes(5);
     expect(f.getLogs.mock.calls.map((c) => c[0].fromBlock)).toEqual([B, B + 200n, B + 400n, B + 600n, B + 800n]);
     expect(idx.events.map((e) => e.kind)).toEqual(["Committed", "Proven", "Wracklined", "Committed"]);
@@ -70,7 +70,7 @@ describe("readGateIndex", () => {
 
   it("a window that fails twice makes the index incomplete, and the cache stops before the gap", async () => {
     const f = fakeClient(B + 999n, [committedLog(ID1, B + 10n), committedLog(ID2, B + 650n)], (from) => from === B + 400n);
-    const idx = await readGateIndex(f.clients, { pauseMs: 0 });
+    const idx = await readGateIndex(f.clients, { pauseMs: 0, window: 200n });
     expect(idx.complete).toBe(false);
     expect(idx.missing).toEqual([{ from: B + 400n, to: B + 599n }]);
     expect(idx.scannedTo).toBe(B + 399n);
@@ -83,9 +83,9 @@ describe("readGateIndex", () => {
 
   it("a later read walks only the new blocks", async () => {
     const f = fakeClient(B + 399n, [committedLog(ID1, B + 10n)]);
-    const first = await readGateIndex(f.clients, { useCache: false, pauseMs: 0 });
+    const first = await readGateIndex(f.clients, { useCache: false, pauseMs: 0, window: 200n });
     const g = fakeClient(B + 799n, [committedLog(ID1, B + 10n), committedLog(ID2, B + 650n)]);
-    const second = await readGateIndex(g.clients, { prev: first, pauseMs: 0 });
+    const second = await readGateIndex(g.clients, { prev: first, pauseMs: 0, window: 200n });
     expect(g.getLogs.mock.calls.map((c) => c[0].fromBlock)).toEqual([B + 400n, B + 600n]);
     expect(second.events.map((e) => String(e.args.commitmentId))).toEqual([ID1, ID2]);
   });
@@ -94,7 +94,7 @@ describe("readGateIndex", () => {
 describe("derived views", () => {
   it("commitment states follow the gate's rules: a proof recorded after the commit, then the receipt", async () => {
     const f = fakeClient(B + 999n, [provenLog(B + 5n, keccak256(toHex("early"))), committedLog(ID1, B + 10n), committedLog(ID2, B + 20n), provenLog(B + 500n), wracklinedLog(ID1, B + 700n)]);
-    const cs = commitmentsOf(await readGateIndex(f.clients, { useCache: false, pauseMs: 0 }));
+    const cs = commitmentsOf(await readGateIndex(f.clients, { useCache: false, pauseMs: 0, window: 200n }));
     const one = cs.find((c) => c.id === ID1.toLowerCase())!;
     const two = cs.find((c) => c.id === ID2.toLowerCase())!;
     expect(one.state).toBe("released");
@@ -105,12 +105,12 @@ describe("derived views", () => {
 
   it("a proof recorded before the commit does not count", async () => {
     const f = fakeClient(B + 199n, [provenLog(B + 5n), committedLog(ID1, B + 10n)]);
-    expect(commitmentsOf(await readGateIndex(f.clients, { useCache: false, pauseMs: 0 }))[0]!.state).toBe("funded");
+    expect(commitmentsOf(await readGateIndex(f.clients, { useCache: false, pauseMs: 0, window: 200n }))[0]!.state).toBe("funded");
   });
 
   it("the hourly series uses block times and counts what it could not place", async () => {
     const f = fakeClient(B + 999n, [provenLog(B + 500n), wracklinedLog(ID1, B + 700n)]);
-    const idx = await readGateIndex(f.clients, { useCache: false, pauseMs: 0 });
+    const idx = await readGateIndex(f.clients, { useCache: false, pauseMs: 0, window: 200n });
     const s = hourlySeries(idx, 1_796_400_000 + 3 * 3600);
     expect(s.unplaced).toBe(0);
     expect(s.buckets.reduce((n, b) => n + b.proven, 0)).toBe(1);

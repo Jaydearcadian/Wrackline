@@ -45,9 +45,13 @@ export function createWalletConfig(opts: { connectors?: CreateConnectorFn[]; tra
  * `var(--token)`, so they follow tokens.css; the rest are RainbowKit's own theme values.
  */
 export function rainbowTheme(theme: Theme): ReturnType<typeof darkTheme> {
-  const opts = { accentColor: "var(--blue)", accentColorForeground: "var(--card)", borderRadius: "large", fontStack: "system", overlayBlur: "small" } as const;
-  const base = theme === "light" ? lightTheme(opts) : darkTheme(opts);
-  return { ...base, fonts: { body: "var(--sans)" } };
+  // Neutral accent, as the design system asks (colour only as pops): ink on light, near-white on dark. Coinbase blue
+  // (#0052ff) on the dark modal is 3.0:1 and RainbowKit's grey secondary text on white is 3.3:1; both fail WCAG AA.
+  const dark = theme !== "light";
+  const opts = { accentColor: dark ? "var(--on-dark)" : "var(--ink)", accentColorForeground: dark ? "var(--dark)" : "var(--white)", borderRadius: "large", fontStack: "system", overlayBlur: "small" } as const;
+  const base = dark ? darkTheme(opts) : lightTheme(opts);
+  const muted = dark ? "var(--on-dark2)" : "var(--ink2)";
+  return { ...base, colors: { ...base.colors, modalTextSecondary: muted, modalTextDim: muted }, fonts: { body: "var(--sans)" } };
 }
 
 /**
@@ -63,9 +67,24 @@ function useRainbowThemeVars(theme: Theme) {
   }, [theme]);
 }
 
+/**
+ * RainbowKit draws some wallet icons as <div role="img"> with no name (axe: role-img-alt). They are decorative (the
+ * wallet's name is printed beside them), so mark them aria-hidden as they appear.
+ */
+function useDecorativeRainbowImages() {
+  useEffect(() => {
+    const fix = () => document.querySelectorAll('[data-rk] [role="img"]:not([aria-label]):not([aria-hidden])').forEach((el) => el.setAttribute("aria-hidden", "true"));
+    const mo = new MutationObserver(fix);
+    mo.observe(document.body, { childList: true, subtree: true });
+    fix();
+    return () => mo.disconnect();
+  }, []);
+}
+
 function Themed({ children }: { children: ReactNode }) {
   const [theme] = useTheme();
   useRainbowThemeVars(theme);
+  useDecorativeRainbowImages();
   return (
     <RainbowKitProvider theme={null} initialChain={baseSepolia} appInfo={{ appName: "Wrackline (testnet)" }} modalSize="compact">
       {children}

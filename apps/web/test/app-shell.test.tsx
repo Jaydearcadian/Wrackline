@@ -87,7 +87,7 @@ describe("the shell", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(window.localStorage.getItem("wl-theme")).toBe("light");
     // RainbowKit's light variables are on <html> (CSSOM, not an inline <style>: the CSP forbids that).
-    expect(document.documentElement.style.getPropertyValue("--rk-colors-accentColor")).toBe("var(--blue)");
+    expect(document.documentElement.style.getPropertyValue("--rk-colors-accentColor")).toBe("var(--ink)");
     expect(document.querySelector("style")).toBeNull();
     fireEvent.click(within(bar).getByRole("button", { name: "Switch to the dark theme" }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
