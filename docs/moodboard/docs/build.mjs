@@ -28,8 +28,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked, Renderer } from "../vendor/marked/marked.esm.mjs";
-import { icon, mark, pip, statusPill } from "../art.js";
-import { footer } from "../shared.js"; // the site footer, shared with the landing page and the moodboard
+import { chainImgs, icon, mark, pip, statusPill } from "../art.js";
+import { footer, themeButton } from "../shared.js"; // the site footer and the theme switch, shared with the landing page and the moodboard
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(HERE, "content");
@@ -62,7 +62,7 @@ const EXPLORER = {};
 for (const m of sharedJs.matchAll(/^\s+(sepolia|base|lasna): \{[^\n]*?explorer: "([^"]+)"/gm)) EXPLORER[m[1]] = m[2];
 if (Object.keys(EXPLORER).length !== 3) throw new Error("could not read the three explorer URLs from shared.js CHAINS");
 const CHAIN_NAME = { sepolia: "Ethereum Sepolia", base: "Base Sepolia", lasna: "Reactive Lasna" };
-const CHAIN_LOGO = { sepolia: ["ethereum.svg", 0.64], base: ["base.svg", 0.44], lasna: ["reactive.svg", 0.7] }; // art.js CHAIN_MARK
+const CHAIN_LOGO = { sepolia: ["sepolia", 0.64], base: ["base", 0.44], lasna: ["lasna", 0.7] }; // [art.js CHAIN_MARK key, scale]; chainImgs() adds the on-dark variant
 const SDK_CHAIN = { sepolia: "sepolia", baseSepolia: "base", lasna: "lasna" };
 
 // ================================================================ Small helpers
@@ -746,8 +746,8 @@ function renderMd(md) {
     .replace(/<!--BLOCK:(\d+)-->/g, (_, n) => made[n])
     .replace(/<!--STATUS:(\w+)-->/g, (_, st) => statusPill(st, st))
     .replace(/<!--CHAIN:(\w+)-->/g, (_, c) => {
-      const [file, scale] = CHAIN_LOGO[c], px = Math.round(18 * scale);
-      return `<span class="chain"><span class="cmark s18"><img src="${up(ctx.slug)}../assets/logos/${file}" alt="" width="${px}" height="${px}" /></span>${CHAIN_NAME[c]}</span>`;
+      const [key, scale] = CHAIN_LOGO[c], px = Math.round(18 * scale);
+      return `<span class="chain"><span class="cmark s18">${chainImgs(key, px, { src: (f) => `${up(ctx.slug)}../assets/logos/${f}`, extra: "" })}</span>${CHAIN_NAME[c]}</span>`;
     });
   return { html, toc };
 }
@@ -825,6 +825,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre><p class="small
       </div>
       <button type="button" class="nav-search" id="search-open" aria-label="Search the docs" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">${SEARCH_ICON}<span class="ns-t">Search</span><kbd>/</kbd></button>
       <a class="gh" href="${GITHUB}" aria-label="Wrackline on GitHub">${GH_ICON}</a>
+      ${themeButton()}
       <button type="button" class="trig burger" data-menu="all" aria-expanded="false" aria-controls="np-all" aria-label="Menu"><span></span><span></span></button>
       <a class="cta" href="${mb}landing/index.html#board">Open the board <span data-arrow></span></a>
     </div>
@@ -867,7 +868,7 @@ function pageHtml(page, body, toc) {
     : `<a class="ext" href="${page.editUrl}">Edit this page on GitHub</a>${page.sources.length ? ` · Sources: ${page.sources.map((s) => `<a class="ext" href="${SOURCE_BASE}${s}">${esc(s)}</a>`).join(", ")}` : ""}`;
   const tocBlock = tocHtml(toc);
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -1,6 +1,6 @@
 import { C, TILE_ART, alpha, chainLogo, dot, paint, pauseOffscreen, pip, statusPill } from "../art.js";
 import {
-  $, ARROW, CHAINS, RUNS, SEL, SYSTEM, WATCHERS, REACT_PER_EVENT, ST, addressUrl, answered, art, byWorst, calmToggle, dropBead, drawLogo, dropNav, ethCall,
+  $, ARROW, CHAINS, RUNS, SEL, SYSTEM, WATCHERS, REACT_PER_EVENT, ST, addressUrl, answered, art, byWorst, calmToggle, themeToggle, dropBead, drawLogo, dropNav, ethCall,
   fillSummary, flip, fmtReact, getBalance, gsap, h, healthyCount, idleAndVisible, motion, pad, paintArrows, rects, rove, rpcBatch, sceneAllowed, short,
   mountFooter, slidingHighlight, smoothScroll, stationCard, statusAnnouncer, storyTimeline, txUrl, worst,
 } from "../shared.js";
@@ -17,6 +17,7 @@ pauseOffscreen(".ft");
 
 // ---------------------------------------------------------------- Calm, Lenis, nav
 calmToggle($("#calm"));
+themeToggle($("#theme"));
 smoothScroll();
 slidingHighlight($("#nav-links"), [...document.querySelectorAll("#nav-links a, #nav-links .trig")], { followScroll: true });
 // ---------------------------------------------------------------- Drop-down nav: dropNav() in shared.js, also used by the docs

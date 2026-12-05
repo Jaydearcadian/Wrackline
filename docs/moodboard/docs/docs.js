@@ -2,7 +2,7 @@
 // search, the "On this page" highlight, copy buttons, code tabs, the phone sidebar and focusable scroll regions.
 // No inline script runs (CSP script-src 'self'), and nothing here writes markup from data: results are built with h().
 import { pauseOffscreen } from "../art.js";
-import { $, calmToggle, drawLogo, dropNav, h, paintArrows, rove, slidingHighlight } from "../shared.js";
+import { $, calmToggle, themeToggle, drawLogo, dropNav, h, paintArrows, rove, slidingHighlight } from "../shared.js";
 
 const live = $("#docs-live");
 const say = (text) => { live.textContent = ""; setTimeout(() => (live.textContent = text), 60); };
@@ -10,6 +10,7 @@ const say = (text) => { live.textContent = ""; setTimeout(() => (live.textConten
 // ---------------------------------------------------------------- Nav (shared with the landing page)
 paintArrows();
 calmToggle($("#calm"));
+themeToggle($("#theme"));
 dropNav();
 drawLogo($(".nav .logo .mark"), 0.15);
 pauseOffscreen(".ft"); // the footer's tide lines drift only while it is on screen

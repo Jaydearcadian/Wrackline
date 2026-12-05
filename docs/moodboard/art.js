@@ -1,16 +1,22 @@
 // Wrackline moodboard v2: drawn assets (mark, Pip, icons, status dots). Plain SVG strings so the same paths move into the
 // app as components. Same drawings as v1, recoloured for the neutral + pop system, with a dark variant for dark cards.
+// Themes: a drawing's ink is currentColor and its white parts carry class "a-p" (styles.css fills them with --paper), so
+// it follows the theme and the surface it sits on. The literal fill stays as a fallback. The vivid pops, the hero tiles'
+// greys and the Run E stage (imagery, dark in both themes) keep their literals. `C` is for scripts (canvas, GSAP).
 export const C = {
   ink: "#141414", ink2: "#5C5C5C", ink3: "#8A8A8A", white: "#FFFFFF", card: "#FBFBFA", dark: "#1C1C1C", dark2: "#262626", onDark: "#F2F2F2", onDark2: "#A6A6A6",
   red: "#FF4A2B", green: "#2BD566", amber: "#FFB020", teal: "#12C2CF", blue: "#0052FF", eth: "#627EEA", grey: "#9A9A9A",
 };
 let uid = 0;
-const darkify = (svg) => svg.replaceAll(C.ink, "#F2F2F2").replaceAll(C.white, "#232323");
+// The on-dark variant: light lines, dark body. .art-dark sets currentColor to --on-dark and --paper to --dark2.
+const PAPER = `fill="${C.white}"`;
+const darkify = (svg) => svg.replace(/^<svg class="/, '<svg class="art-dark ').replaceAll(PAPER, `fill="${C.dark2}"`);
 
 // ---------------------------------------------------------------- Mark
 // The wave is the tide (an event). The bead is the receipt. The moon is Reactive Network, the force you don't see.
 export const WAVE = "M6 40 C 12 34, 18 34, 24 40 S 36 46, 42 40 S 52 35, 58 38";
-export function mark({ size = 64, moon = true, ink = C.ink, cls = "" } = {}) {
+/** `ink` defaults to currentColor: the nav's white logo disc sets it to --on-light, the page to --ink. */
+export function mark({ size = 64, moon = true, ink = "currentColor", cls = "" } = {}) {
   const id = `mk${uid++}`;
   return `<svg class="mark ${cls}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
     <defs><mask id="${id}"><rect width="64" height="64" fill="#fff"/><circle cx="47.6" cy="13.6" r="6.6" fill="#000"/></mask></defs>
@@ -21,7 +27,7 @@ export function mark({ size = 64, moon = true, ink = C.ink, cls = "" } = {}) {
 }
 // The mark in a circle: the nav's left button, the app icon, the avatar on socials.
 export function badge({ size = 40, light = true } = {}) {
-  return `<span class="badge-mark ${light ? "light" : "dark"}" style="width:${size}px;height:${size}px">${mark({ size: size * 0.72, ink: light ? C.ink : C.onDark })}</span>`;
+  return `<span class="badge-mark ${light ? "light" : "dark"}" style="width:${size}px;height:${size}px">${mark({ size: size * 0.72, ink: light ? "currentColor" : C.onDark })}</span>`;
 }
 export function favicon({ size = 32, dark = false } = {}) {
   const bg = dark ? C.dark : C.white, ink = dark ? C.onDark : C.ink;
@@ -33,8 +39,8 @@ export function favicon({ size = 32, dark = false } = {}) {
 // ---------------------------------------------------------------- Pip, the sanderling
 const BODY = "M24 46 C 26 58, 42 66, 58 63 C 69 61, 78 55, 87 48 C 77 46.5, 66 42.5, 54 40.5 C 44 39, 33 38.5, 24 46 Z";
 const WING = `<path d="M44 49 C 55 46, 69 47, 83 49" fill="none"/><path d="M58 55.5 C 66 54, 75 52, 85.5 49" fill="none"/>`;
-const HEAD = (extra = "") => `<g class="head" ${extra}><circle cx="31" cy="38" r="10" fill="${C.white}"/>
-  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="${C.ink}" stroke="none"/></g>`;
+const HEAD = (extra = "") => `<g class="head" ${extra}><circle class="a-p" cx="31" cy="38" r="10" ${PAPER}/>
+  <path d="M22 40.6 L6.5 46" stroke-width="2.6"/><circle cx="28" cy="35.8" r="1.9" fill="currentColor" stroke="none"/></g>`;
 const band = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${C.red}" stroke-width="3.8" stroke-linecap="butt"/>`;
 const LEGS = {
   two: `<path d="M49 63 L48 79 M48 79 L43 80.5 M48 79 L52.5 80.5 M57 62 L59 79 M59 79 L55 80.5 M59 79 L63.5 80.5" fill="none"/>${band(48.6, 68.3, 48.35, 72.6)}`,
@@ -47,9 +53,9 @@ export function pip(pose = "stand", { size, cls = "", label, dark = false, hidde
   const w = size ? `width="${size}"` : "";
   const a11y = (l) => (hidden ? `aria-hidden="true"` : `role="img" aria-label="${l}"`);
   const open = (vb = "0 0 100 90") => `<svg class="pip ${cls} ${pose === "run" ? "running" : ""}" viewBox="${vb}" ${w} ${a11y(label ?? `Pip, ${pose}`)}>
-    <g stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`;
+    <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`;
   const close = `</g></svg>`;
-  const bird = (legs, head = HEAD(), extra = "") => `<g class="bob"><path class="breathe" d="${BODY}" fill="${C.white}"/>${WING}${head}${extra}</g>${legs}`;
+  const bird = (legs, head = HEAD(), extra = "") => `<g class="bob"><path class="breathe a-p" d="${BODY}" ${PAPER}/>${WING}${head}${extra}</g>${legs}`;
   let s;
   switch (pose) {
     case "one": s = open() + bird(LEGS.one) + close; break;
@@ -57,8 +63,8 @@ export function pip(pose = "stand", { size, cls = "", label, dark = false, hidde
     case "bead": s = open() + bird(LEGS.two, HEAD(), `<circle cx="6.2" cy="46.4" r="3.8" fill="${C.red}" stroke="none"/>`) + close; break;
     case "curious": s = open() + bird(LEGS.two, HEAD(`class="head head-scan" transform="rotate(-14 32 46)"`)) + close; break;
     case "sleep":
-      s = open() + `<g transform="translate(0 8)"><path class="breathe" d="${BODY}" fill="${C.white}"/>${WING}
-        <circle cx="37" cy="44.5" r="9.6" fill="${C.white}"/><path d="M31.5 44 q 2.6 2.2 5.2 0" fill="none" stroke-width="1.8"/>
+      s = open() + `<g transform="translate(0 8)"><path class="breathe a-p" d="${BODY}" ${PAPER}/>${WING}
+        <circle class="a-p" cx="37" cy="44.5" r="9.6" ${PAPER}/><path d="M31.5 44 q 2.6 2.2 5.2 0" fill="none" stroke-width="1.8"/>
         <path d="M44 41.5 C 48 40, 52 40.5, 55 42" fill="none" stroke-width="2.2"/></g>
         <path d="M50 71 L49.5 79 M58 70 L58.6 79" fill="none"/>${band(49.8, 72.2, 49.65, 75.6)}
         <g fill="${C.grey}" stroke="none" font-family="Geist, sans-serif" font-weight="600">
@@ -71,8 +77,8 @@ export function pip(pose = "stand", { size, cls = "", label, dark = false, hidde
           <path class="fogband" d="M-2 72 q 10 -6 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0" opacity=".6"/></g>` + close; break;
     case "alone":
       s = `<svg class="pip ${cls}" viewBox="0 0 300 90" ${w} ${a11y(label ?? "Pip alone on an empty beach")}>
-        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="${C.ink}" stroke-width="1.6"/>
-        <g transform="translate(206 49) scale(.36)" stroke="${C.ink}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">${bird(LEGS.one)}</g>
+        <path d="M0 80 C 60 74, 120 84, 180 79 S 260 74, 300 78" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g transform="translate(206 49) scale(.36)" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">${bird(LEGS.one)}</g>
         <circle cx="76" cy="76.5" r="1.6" fill="${C.grey}"/><circle cx="120" cy="80" r="1.2" fill="${C.grey}"/></svg>`; break;
     default: s = open() + bird(LEGS.two) + close;
   }
@@ -128,12 +134,19 @@ export const CHAIN_MARK = {
   // `scale` balances the marks optically on the disc: the Base square reads heavier than the diamond or the ring.
   sepolia: { name: "Ethereum Sepolia", file: "ethereum.svg", scale: 0.64 },
   base: { name: "Base Sepolia", file: "base.svg", scale: 0.44 },
-  lasna: { name: "Reactive Lasna", file: "reactive.svg", scale: 0.7 },
+  // `dark`: the official variant for dark backgrounds, shown on the dark theme's disc (styles.css .cm-l / .cm-d).
+  lasna: { name: "Reactive Lasna", file: "reactive.svg", dark: "reactive-on-dark.svg", scale: 0.7 },
 };
-export const chainSrc = (key) => new URL(`./assets/logos/${CHAIN_MARK[key].file}`, import.meta.url).href;
-/** A chain's official mark on its own white disc. `label` adds the chain's name for screen readers. */
+export const chainSrc = (key, file = CHAIN_MARK[key].file) => new URL(`./assets/logos/${file}`, import.meta.url).href;
+/** The <img> tags inside a chain disc: one, or the light and the on-dark variant when the mark has both (CSS shows one).
+ *  `src(file)` makes the URL, so the docs build and the footer can write relative paths. */
+export function chainImgs(key, px, { src = (f) => chainSrc(key, f), alt = "", extra = ' loading="lazy" decoding="async"' } = {}) {
+  const m = CHAIN_MARK[key], img = (f, cls) => `<img${cls ? ` class="${cls}"` : ""} src="${src(f)}" alt="${alt}" width="${px}" height="${px}"${extra} />`;
+  return m.dark ? img(m.file, "cm-l") + img(m.dark, "cm-d") : img(m.file);
+}
+/** A chain's official mark on its own disc (white, or the dark theme's lifted grey). `label` adds the chain's name for screen readers. */
 export const chainLogo = (key, size = 18, { label = false } = {}) =>
-  `<span class="cmark" style="width:${size}px;height:${size}px"><img src="${chainSrc(key)}" alt="${label ? CHAIN_MARK[key].name : ""}" width="${Math.round(size * CHAIN_MARK[key].scale)}" height="${Math.round(size * CHAIN_MARK[key].scale)}" loading="lazy" decoding="async"/></span>`;
+  `<span class="cmark" style="width:${size}px;height:${size}px">${chainImgs(key, Math.round(size * CHAIN_MARK[key].scale), { alt: label ? CHAIN_MARK[key].name : "" })}</span>`;
 
 // Fill every [data-art] placeholder.
 export function paint(root = document) {
@@ -141,7 +154,7 @@ export function paint(root = document) {
     const [kind, arg, extra] = el.dataset.art.split(":");
     const dark = "dark" in el.dataset;
     if (kind === "pip") el.innerHTML = pip(arg, { label: el.dataset.label, dark });
-    else if (kind === "mark") el.innerHTML = mark({ size: Number(extra || 64), moon: arg !== "nomoon", ink: dark ? C.onDark : C.ink });
+    else if (kind === "mark") el.innerHTML = mark({ size: Number(extra || 64), moon: arg !== "nomoon", ink: dark ? C.onDark : "currentColor" });
     else if (kind === "badge") el.innerHTML = badge({ size: Number(arg || 40), light: !dark });
     else if (kind === "fav") el.innerHTML = favicon({ size: Number(arg), dark });
     else if (kind === "icon") el.innerHTML = icon(arg);
@@ -190,18 +203,19 @@ export const storyStage = () => `<svg viewBox="0 0 640 360" role="img" aria-labe
   </g>
 </svg>`;
 
-// ---------------------------------------------------------------- Hero row tiles (landing): the three uses, drawn light
-// Light on purpose: the hero frame's one dark surface is the scene itself (decision A1 in the skill: at most one dark card per view).
+// ---------------------------------------------------------------- Hero row tiles (landing): the three uses, drawn on the tile
+// On the tile's own surface on purpose: the hero frame's one dark surface is the scene itself (decision A1 in the skill: at
+// most one dark card per view). Ink is currentColor and the white parts are --paper, so they follow the theme.
 const TILE = (body) => `<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${body}</svg>`;
 export const TILE_ART = {
   release: TILE(`<path d="M0 150 q 18 -7 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" stroke="${C.teal}" stroke-width="2" fill="none" opacity=".55"/>
-    <rect x="58" y="54" width="7" height="110" rx="2" fill="${C.ink}"/><rect x="155" y="54" width="7" height="110" rx="2" fill="${C.ink}"/><rect x="52" y="48" width="116" height="8" rx="4" fill="${C.ink}"/>
-    <rect x="65" y="68" width="45" height="64" rx="3" fill="${C.white}" stroke="${C.ink}" stroke-width="1.8"/><rect x="110" y="68" width="45" height="64" rx="3" fill="${C.white}" stroke="${C.ink}" stroke-width="1.8"/>
+    <rect x="58" y="54" width="7" height="110" rx="2" fill="currentColor"/><rect x="155" y="54" width="7" height="110" rx="2" fill="currentColor"/><rect x="52" y="48" width="116" height="8" rx="4" fill="currentColor"/>
+    <rect x="65" y="68" width="45" height="64" rx="3" class="a-p" ${PAPER} stroke="currentColor" stroke-width="1.8"/><rect x="110" y="68" width="45" height="64" rx="3" class="a-p" ${PAPER} stroke="currentColor" stroke-width="1.8"/>
     <circle cx="110" cy="100" r="9" fill="${C.green}"/>`),
   freeze: TILE(`<rect x="0" y="96" width="104" height="80" fill="${C.ink3}" opacity=".28"/><rect x="116" y="138" width="104" height="38" fill="${C.ink3}" opacity=".28"/>
-    <rect x="98" y="30" width="7" height="146" rx="2" fill="${C.ink}"/><rect x="115" y="30" width="7" height="146" rx="2" fill="${C.ink}"/>
+    <rect x="98" y="30" width="7" height="146" rx="2" fill="currentColor"/><rect x="115" y="30" width="7" height="146" rx="2" fill="currentColor"/>
     <rect x="105" y="92" width="10" height="56" rx="2" fill="${C.red}"/>`),
   net: TILE(`<g stroke="${C.ink3}" stroke-width="2" fill="none"><path d="M44 80 C 90 50, 130 50, 176 80"/><path d="M182 98 C 176 136, 136 148, 116 146"/><path d="M104 146 C 72 146, 42 130, 38 98"/></g>
     <g stroke="${C.teal}" stroke-width="3" fill="none"><path d="M48 86 C 92 74, 128 74, 172 84"/><path d="M44 100 C 62 128, 82 138, 104 140"/></g>
-    <g fill="${C.white}" stroke="${C.ink}" stroke-width="1.8"><circle cx="38" cy="88" r="12"/><circle cx="182" cy="88" r="12"/><circle cx="110" cy="146" r="12" fill="${C.ink}"/></g>`),
+    <g class="a-p" ${PAPER} stroke="currentColor" stroke-width="1.8"><circle cx="38" cy="88" r="12"/><circle cx="182" cy="88" r="12"/><circle cx="110" cy="146" r="12" fill="currentColor"/></g>`),
 };

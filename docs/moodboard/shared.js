@@ -3,7 +3,7 @@
 //
 //   1. Chains, contracts and recorded runs: the one place to edit addresses
 //   2. Small helpers: $, short(), h() (DOM built with textContent), arrows
-//   3. Motion: Calm water + prefers-reduced-motion, followed live; Lenis
+//   3. Motion: Calm water + prefers-reduced-motion, followed live; Lenis. The theme switch
 //   4. Nav pieces: the drop-down nav, the sliding highlight, the logo draw, the bead drop
 //   5. Live reads: JSON-RPC batches keyed by name
 //   6. The board: RANK/POSE, station and summary cards, the status announcer
@@ -13,7 +13,7 @@
 //
 // The docs build (docs/build.mjs) imports this file in Node for footer(), so nothing at the top level may touch the DOM
 // unguarded: browser globals are read through `W`, which is null in Node.
-import { C, CHAIN_MARK, STATUS, mark, pip, statusPill } from "./art.js";
+import { C, CHAIN_MARK, STATUS, chainImgs, mark, pip, statusPill } from "./art.js";
 const W = typeof window === "undefined" ? null : window;
 
 // ================================================================ 1. Chains, contracts and recorded runs
@@ -143,6 +143,32 @@ export function calmToggle(btn) {
     try { localStorage.setItem("wl-calm", on ? "1" : "0"); } catch { /* blocked: this visit only */ }
     sync(); motionChanged();
   });
+}
+/** The theme: <html data-theme="dark|light">, dark by default, the visitor's choice stored as "wl-theme". boot.js applies the
+ *  stored choice before first paint; the app uses the same attribute and key, so one choice holds on every page. */
+export const THEME_KEY = "wl-theme";
+/** The switch's two icons: a sun shows in the dark theme (a click gives light), a moon in the light one (styles.css). */
+export const THEME_ICONS = `<svg class="th-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.35 1.35M14.15 14.15l1.35 1.35M4.5 15.5l1.35-1.35M14.15 5.85l1.35-1.35"/></svg><svg class="th-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 12.4A6.8 6.8 0 0 1 7.6 3.8a6.8 6.8 0 1 0 8.6 8.6z"/></svg>`;
+/** The nav's theme switch, as markup: the docs build writes it in; the landing page and the moodboard carry the same button. */
+export const themeButton = () => `<button type="button" class="theme" id="theme" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme">${THEME_ICONS}</button>`;
+/** Wire the theme switch. A toggle button (aria-pressed = light theme on) with a fixed name. It applies at once, is remembered
+ *  in localStorage (this visit only if storage is blocked), and follows a change made in another tab. */
+export function themeToggle(btn) {
+  if (!btn || !W) return;
+  if (!btn.firstElementChild) btn.innerHTML = THEME_ICONS;
+  const sync = () => {
+    const light = root.dataset.theme === "light";
+    btn.setAttribute("aria-pressed", String(light));
+    btn.title = light ? "Switch to the dark theme" : "Switch to the light theme";
+  };
+  const set = (t) => { root.dataset.theme = t === "light" ? "light" : "dark"; sync(); };
+  sync();
+  btn.addEventListener("click", () => {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    set(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* blocked: this visit only */ }
+  });
+  W.addEventListener("storage", (e) => { if (e.key === THEME_KEY) set(e.newValue); });
 }
 /** Clearance under the fixed nav, in px. styles.css uses the same value for scroll-padding-top. */
 export const NAV_CLEARANCE = 96;
@@ -512,8 +538,8 @@ export function footer({ base = "../", landing = false, note = "" } = {}) {
   const ext = (href, text) => `<a href="${href}">${text}${EXT}</a>`;
   const li = (a) => `<li>${a}</li>`;
   const chain = (key, name, href) => {
-    const { file, scale } = CHAIN_MARK[key], px = Math.round(28 * scale);
-    return li(`<a class="ft-chain" href="${href}"><span class="cmark"><img src="${base}assets/logos/${file}" alt="" width="${px}" height="${px}" loading="lazy" decoding="async" /></span>${name}${EXT}</a>`);
+    const px = Math.round(28 * CHAIN_MARK[key].scale);
+    return li(`<a class="ft-chain" href="${href}"><span class="cmark">${chainImgs(key, px, { src: (f) => `${base}assets/logos/${f}` })}</span>${name}${EXT}</a>`);
   };
   const quick = [["Release", docs("learn/release")], ["Freeze", docs("learn/freeze")], ["Net", docs("learn/net")], ["Board", land("board")],
     ["SDK", docs("build/sdk")], ["MCP", docs("build/mcp")], ["API", docs("build/api")], ["Limits", docs("learn/limits")]];
@@ -539,7 +565,7 @@ export function footer({ base = "../", landing = false, note = "" } = {}) {
     <div class="ft-col ft-quick"><h2 class="ft-h">Quick links</h2><ul>${quick.map(([t, href]) => li(`<a href="${href}">${t}</a>`)).join("")}</ul></div>
   </div>
   <div class="ft-base">
-    <p class="ft-note">No cookies. Calm water is remembered in this browser.${note ? ` ${note}` : ""}</p>
+    <p class="ft-note">No cookies. The theme and Calm water are remembered in this browser.${note ? ` ${note}` : ""}</p>
     <ul class="ft-chips">
       <li><span class="ft-chip">Testnet only</span></li>
       <li><a class="ft-chip" href="${docs("learn/security")}">Not independently audited</a></li>

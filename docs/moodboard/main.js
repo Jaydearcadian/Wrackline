@@ -1,6 +1,6 @@
 import { dot, paint, pauseOffscreen, pip, statusPill } from "./art.js";
 import {
-  $, ADDRESSES, BREAKER_SCOPE, ST, art, byWorst, calmToggle, dropBead, drawLogo, fillAddresses, fillSummary, flip, gsap, healthyCount, idleAndVisible,
+  $, ADDRESSES, BREAKER_SCOPE, ST, art, byWorst, calmToggle, themeToggle, dropBead, drawLogo, fillAddresses, fillSummary, flip, gsap, healthyCount, idleAndVisible,
   motion, mountFooter, paintArrows, rects, run, sceneAllowed, short, slidingHighlight, smoothScroll, stationCard, storyTimeline, worst,
 } from "./shared.js";
 
@@ -16,6 +16,7 @@ pauseOffscreen(".ft");
 
 // ---------------------------------------------------------------- Calm water, Lenis
 calmToggle($("#calm"));
+themeToggle($("#theme"));
 smoothScroll();
 
 // ---------------------------------------------------------------- Nav: a highlight pill that slides under the hovered or current link
