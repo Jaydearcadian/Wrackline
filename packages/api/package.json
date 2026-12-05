@@ -1,6 +1,6 @@
 {
   "name": "@wrackline/api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "HTTP/REST API over the Wrackline SDK, with an OpenAPI document. Reads, prepare and simulate, plus an opt-in write that broadcasts only transactions you signed. Never holds a private key.",
   "keywords": [
     "api",
@@ -54,8 +54,8 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "@wrackline/mcp": "^0.1.0",
-    "@wrackline/sdk": "^0.1.0",
+    "@wrackline/mcp": "^0.2.0",
+    "@wrackline/sdk": "^0.2.0",
     "hono": "^4.13.23",
     "viem": "^2.58.10",
     "zod": "^4.6.7"

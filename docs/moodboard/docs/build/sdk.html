@@ -70,8 +70,10 @@ its TSDoc in the <a href="../reference/sdk.html">SDK API reference</a>.</p>
 <h2 id="install">Install<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Install it from npm, with viem:</p>
 <div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npm install @wrackline/sdk viem</code></pre></div>
-<p>The same 0.1.0 file is on the <a href="https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0" class="ext">GitHub release</a>, with
-checksums in <a href="https://github.com/Jaydearcadian/Wrackline/blob/main/releases/v0.1.0/SHA256SUMS" class="ext"><code>releases/v0.1.0/SHA256SUMS</code></a>. To build it yourself instead, see the
+<p>Version 0.2.0 targets the auto gate: a payout is paid by the same callback that records its proof. Version 0.1.0 targets
+the earlier gate, where a separate release paid it. The 0.1.0 files are on the
+<a href="https://github.com/Jaydearcadian/Wrackline/releases/tag/v0.1.0" class="ext">GitHub release</a>, with checksums in
+<a href="https://github.com/Jaydearcadian/Wrackline/blob/main/releases/v0.1.0/SHA256SUMS" class="ext"><code>releases/v0.1.0/SHA256SUMS</code></a>. To build it yourself instead, see the
 <a href="../get-started/quickstart.html#build">Quickstart</a>. viem <code>^2.21.0</code> is a peer dependency: the SDK&#39;s types are viem&#39;s
 types. Node 20+ or a modern browser. ESM and CommonJS are both shipped, each with its own types, and
 <code>sideEffects: false</code> lets a bundler drop what you don&#39;t import.</p>

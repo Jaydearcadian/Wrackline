@@ -1,6 +1,6 @@
 {
   "name": "@wrackline/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server exposing Wrackline read and prepare-transaction tools to agents. Never holds a private key.",
   "keywords": [
     "mcp",
@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@wrackline/sdk": "^0.1.0",
+    "@wrackline/sdk": "^0.2.0",
     "viem": "^2.58.10",
     "zod": "^4.6.7"
   },

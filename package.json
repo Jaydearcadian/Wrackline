@@ -1,7 +1,7 @@
 {
   "name": "wrackline-monorepo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Wrackline developer tools: SDK, MCP server, HTTP API, an agent skill and a web app.",
   "license": "MIT",
   "workspaces": [
