@@ -50,6 +50,8 @@ export function GuidePage() {
     return n;
   });
   const b = bill.data, j = job.data;
+  // With a wallet the chains can answer (no payout yet = not done); without one, the step takes a tick.
+  const chk = (v: boolean | undefined) => (account ? !!v : undefined);
 
   const TRACKS: Track[] = [
     {
@@ -63,19 +65,19 @@ export function GuidePage() {
     {
       id: "bill", title: "1. A payout that waits for a bill", time: "5 minutes", why: "You lock tUSD on Base Sepolia that pays out by itself when a bill is settled on Ethereum Sepolia. You play both sides.",
       steps: [
-        { id: "bill-lock", title: "Create the payout", text: <>Choose <b>When a bill is settled</b>. Leave the debtor empty (you) and keep the demo creditor. Review, then sign two steps: allow the gate to take the tUSD, then lock it.</>, to: "payouts/new", go: "Create a payout", auto: b?.locked },
-        { id: "bill-settle", title: "Settle the bill", text: <>On the same page, <b>Make it happen</b> settles the bill on Ethereum Sepolia: your wallet switches network, then signs approve and settle.</>, auto: b?.triggered },
-        { id: "bill-proof", title: "Watch the proof land", text: "The timeline's third step turns green, usually seconds after the settlement's block. Reactive Network carried it: nobody ran a bot.", auto: b?.proven },
-        { id: "bill-release", title: "Release it", text: "Press Release under the timeline. Anyone may send it, and it can only pay the recipient. The receipt is in that transaction.", to: "payouts", go: "My payouts", auto: b?.paid },
+        { id: "bill-lock", title: "Create the payout", text: <>Choose <b>When a bill is settled</b>. Leave the debtor empty (you) and keep the demo creditor. Review, then sign two steps: allow the gate to take the tUSD, then lock it.</>, to: "payouts/new", go: "Create a payout", auto: chk(b?.locked) },
+        { id: "bill-settle", title: "Settle the bill", text: <>On the same page, <b>Make it happen</b> settles the bill on Ethereum Sepolia: your wallet switches network, then signs approve and settle.</>, auto: chk(b?.triggered) },
+        { id: "bill-proof", title: "Watch the proof land", text: "The timeline's third step turns green, usually seconds after the settlement's block. Reactive Network carried it: nobody ran a bot.", auto: chk(b?.proven) },
+        { id: "bill-release", title: "Release it", text: "Press Release under the timeline. Anyone may send it, and it can only pay the recipient. The receipt is in that transaction.", to: "payouts", go: "My payouts", auto: chk(b?.paid) },
       ],
     },
     {
       id: "job", title: "2. A payout that waits for a job", time: "5 minutes", why: "The same, on a job that ends one of three ways. Only the outcome you choose pays.",
       steps: [
-        { id: "job-lock", title: "Create the payout", text: <>Choose <b>When a job ends</b> and <b>is recovered</b>. Review and lock.</>, to: "payouts/new", go: "Create a payout", auto: j?.locked },
-        { id: "job-start", title: "Start the job", text: <>In <b>Make it happen</b>, start the job: 1 tUSD goes into escrow on Base Sepolia, for up to an hour.</>, auto: j?.started },
-        { id: "job-end", title: "End it as recovered", text: "Pick Recovered. The page tells you before you sign whether an ending releases the payout: Completed never does.", auto: j?.triggered },
-        { id: "job-release", title: "Release it", text: "Once the proof is in, release it as before.", to: "payouts", go: "My payouts", auto: j?.paid },
+        { id: "job-lock", title: "Create the payout", text: <>Choose <b>When a job ends</b> and <b>is recovered</b>. Review and lock.</>, to: "payouts/new", go: "Create a payout", auto: chk(j?.locked) },
+        { id: "job-start", title: "Start the job", text: <>In <b>Make it happen</b>, start the job: 1 tUSD goes into escrow on Base Sepolia, for up to an hour.</>, auto: chk(j?.started) },
+        { id: "job-end", title: "End it as recovered", text: "Pick Recovered. The page tells you before you sign whether an ending releases the payout: Completed never does.", auto: chk(j?.triggered) },
+        { id: "job-release", title: "Release it", text: "Once the proof is in, release it as before.", to: "payouts", go: "My payouts", auto: chk(j?.paid) },
       ],
     },
     {
