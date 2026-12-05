@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { encodeFunctionData, keccak256, toHex, getAddress, decodeFunctionData } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import {
-  DEPLOYMENTS, LIMITS, TOPICS, WATCHED_ORIGIN_TOPICS, EVENT_SIGNATURES, commitmentIdOf, commitmentIdForParams, eventIdOf, keyIdOf, clearaObligationKey, talosSagaKey,
-  prepareCommit, prepareRelease, checkRelease, outcomeLabel, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, abis, talos, cleara, CHAINS, chainKeyForId,
+  DEPLOYMENTS, LIMITS, TOPICS, WATCHED_ORIGIN_TOPICS, EVENT_SIGNATURES, commitmentIdOf, commitmentIdForParams, eventIdOf, keyIdOf, obligationIdOf, sagaIdOf, labelBytes,
+  prepareCommit, prepareRelease, checkRelease, outcomeLabel, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, abis, saga, settlement, CHAINS, chainKeyForId,
 } from "../src/index.js";
 
 const ADAPTER = DEPLOYMENTS.live.sepolia.settlementDesk;
@@ -14,33 +14,31 @@ describe("ids: must equal the contracts' own functions", () => {
   // keyIdOf uses the encoding the pre-audit gate used for its commitment ids, so it reproduces the ids the old live gate
   // computed (read with `cast call commitmentIdOf(...)` on 2026-12-03). Sponsor-bound vectors: ids-vectors.test.ts.
   it("keyIdOf equals the old gate's id for run 1 (same encoding)", () => {
-    const key = clearaObligationKey("live-1");
-    expect(key).toBe("0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248");
+    const key = "0xf59c678c3646e107fecd38c235fb812f0af7a2c649240886a0ead498def47248" as const;
     expect(keyIdOf(11155111, ADAPTER, key)).toBe("0x5995e5bb3c6a2139da74bf11637deaa5720e6434d0c177b8f57c03812bd0133f");
   });
-  it("keyIdOf for run 2 (Talos)", () => {
-    const key = talosSagaKey("live-2");
-    expect(key).toBe("0xf8e33a0873b80bde955b25966ee24d19e8ab1fc08b19077fc114e80003773e59");
-    expect(keyIdOf(84532, DEPLOYMENTS.live.baseSepolia.sagaDesk, key)).toBe("0xc13a707c276d0159dd3e8687efe7aac68b32e2da8465872a89ab1d76902cfe11");
+  it("keyIdOf for run 2 (saga origin)", () => {
+    const key = "0xf8e33a0873b80bde955b25966ee24d19e8ab1fc08b19077fc114e80003773e59" as const;
+    expect(keyIdOf(84532, "0x3E371D82d91c9919A41d3e371eDF711acF207EFe", key)).toBe("0xc13a707c276d0159dd3e8687efe7aac68b32e2da8465872a89ab1d76902cfe11");
   });
   it("keyIdOf for the failure-demo keys", () => {
-    expect(keyIdOf(11155111, ADAPTER, clearaObligationKey("fail-1"))).toBe("0xd15ac1bcb72de42bfcc9da97bb8510ea2a55620199ab4964ea8e2f9862de0adc");
-    expect(keyIdOf(11155111, ADAPTER, clearaObligationKey("fail-2"))).toBe("0x98b2d1c5a5c7ce551c1df83546379e5d103fa00010058353987a3ba0dd81e713");
+    expect(keyIdOf(11155111, ADAPTER, "0xbc9f73ab051ee665cbb12f8ca2808d6bbe1ad8cba277d9cdf1add2ccadb3909d")).toBe("0xd15ac1bcb72de42bfcc9da97bb8510ea2a55620199ab4964ea8e2f9862de0adc");
+    expect(keyIdOf(11155111, ADAPTER, "0x51aff33c1d13d673fca300fe3ee713ff1bd4a5ca194e133b6a9546a97197542c")).toBe("0x98b2d1c5a5c7ce551c1df83546379e5d103fa00010058353987a3ba0dd81e713");
   });
   it("different chain, contract, key, sponsor or outcome gives a different commitment id", () => {
-    const k = clearaObligationKey("x");
+    const k = keccak256(toHex("key-x"));
     const base = commitmentIdOf(11155111, ADAPTER, k, SPONSOR);
     expect(commitmentIdOf(84532, ADAPTER, k, SPONSOR)).not.toBe(base);
     expect(commitmentIdOf(11155111, DEPLOYMENTS.live.baseSepolia.gate, k, SPONSOR)).not.toBe(base);
-    expect(commitmentIdOf(11155111, ADAPTER, clearaObligationKey("y"), SPONSOR)).not.toBe(base);
+    expect(commitmentIdOf(11155111, ADAPTER, keccak256(toHex("key-y")), SPONSOR)).not.toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, k, getAddress("0x2E882fD939866A5Af5e4812758778f2f28162340"))).not.toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, k, SPONSOR, TOPICS.settlementExecuted)).not.toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, k, SPONSOR, 0n)).toBe(base);
     expect(commitmentIdOf(11155111, ADAPTER, k, SPONSOR, "0x0")).toBe(base);
   });
   it("commitmentIdOf without a sponsor is a typed error, not the old 3-argument id", () => {
-    expect(() => (commitmentIdOf as unknown as (...a: unknown[]) => string)(11155111, ADAPTER, clearaObligationKey("x"))).toThrow(expect.objectContaining({ code: "INVALID_ARGUMENT" }));
-    expect(() => commitmentIdOf(11155111, ADAPTER, clearaObligationKey("x"), SPONSOR, "nope" as `0x${string}`)).toThrow(expect.objectContaining({ code: "INVALID_ARGUMENT" }));
+    expect(() => (commitmentIdOf as unknown as (...a: unknown[]) => string)(11155111, ADAPTER, keccak256(toHex("key-x")))).toThrow(expect.objectContaining({ code: "INVALID_ARGUMENT" }));
+    expect(() => commitmentIdOf(11155111, ADAPTER, keccak256(toHex("key-x")), SPONSOR, "nope" as `0x${string}`)).toThrow(expect.objectContaining({ code: "INVALID_ARGUMENT" }));
   });
   it("eventIdOf is deterministic and sensitive to every field", () => {
     const tx = "0x062988f8f391fef28c6cc570558d0acd328042d941575ec189edc9ab4b3fe846" as const;
@@ -53,7 +51,7 @@ describe("ids: must equal the contracts' own functions", () => {
 
 describe("event topics: derived from signatures, and equal to the values read from deployed bytecode", () => {
   it("matches the constants proven on-chain", () => {
-    expect(TOPICS.settlementExecuted).toBe("0xd06c6eeb166f822ee6f48c5e36bd18923d0b6ce76b09affc5c5c21cf5b132752");
+    expect(TOPICS.settlementExecuted).toBe("0xba820109c51e163633ba6476d6ad7b6eb0c448fa2d5aa6e60da4f4d1d120d2b0");
     expect(TOPICS.sagaRecovered).toBe("0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0");
     expect(TOPICS.sagaRolledBack).toBe("0x625b63217b89beb8b9ddf01a63ef73f3febaa093453b1ac64399e340ba6d8796");
     expect(TOPICS.wracklined).toBe("0x2e4d0c4c73daecb6bf1dbbfadac859d8a3d5db01ebe58c617c7804c5cda1a070");
@@ -85,7 +83,7 @@ describe("generated ABIs", () => {
 describe("prepared transactions are unsigned, well-formed and honest", () => {
   const gate = DEPLOYMENTS.live.baseSepolia.gate;
   const params = {
-    originChainId: 11155111, originContract: ADAPTER, key: clearaObligationKey("t"), sponsor: SPONSOR, beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"),
+    originChainId: 11155111, originContract: ADAPTER, key: keccak256(toHex("key-t")), sponsor: SPONSOR, beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"),
     token: DEPLOYMENTS.live.baseSepolia.testUsd, amount: 1_500_000n, reclaimAfter: 1_800_000_000n,
   };
   it("prepareCommit returns approve then commit, targeting the right contracts, with value 0", () => {
@@ -155,22 +153,19 @@ describe("prepared transactions are unsigned, well-formed and honest", () => {
   });
 });
 
-describe("Cleara EIP-712 authorization", () => {
-  const signer = privateKeyToAccount(generatePrivateKey());
-  const auth = {
-    obligationId: clearaObligationKey("sig-test"), settlementId: keccak256(toHex("s")), residualId: keccak256(toHex("r")),
-    debtor: getAddress("0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e"), creditor: getAddress("0x2f3c23A2360d136Fb8C06C8133774e54172cd853"),
-    assetClassId: keccak256(toHex("USD")), token: DEPLOYMENTS.live.sepolia.testUsd, amount: 340_000n * 10n ** 18n, expiresAt: 1_800_000_000n,
-  };
-  it("a signature recovers to the signer, and not to anyone else", async () => {
-    const sig = await cleara.signAuthorization(signer, ADAPTER, auth);
-    expect(await cleara.recoverAuthorizationSigner(ADAPTER, auth, sig)).toBe(signer.address);
-    const tampered = { ...auth, amount: auth.amount + 1n };
-    expect(await cleara.recoverAuthorizationSigner(ADAPTER, tampered, sig)).not.toBe(signer.address);
+describe("origin ids: equal SettlementDesk.obligationIdOf and SagaDesk.sagaIdOf", () => {
+  const desk = getAddress("0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637");
+  const debtor = getAddress("0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e");
+  it("labels are UTF-8, right-padded to 32 bytes, at most 31 bytes", () => {
+    expect(labelBytes("run-1")).toBe("0x72756e2d31000000000000000000000000000000000000000000000000000000");
+    expect(() => labelBytes("x".repeat(32))).toThrow(expect.objectContaining({ code: "INVALID_ARGUMENT" }));
   });
-  it("the domain is bound to the adapter address and the chain", () => {
-    expect(cleara.authorizationDigest(ADAPTER, auth)).not.toBe(cleara.authorizationDigest(DEPLOYMENTS.preExisting.sepolia.settlementDesk, auth));
-    expect(cleara.authorizationDigest(ADAPTER, auth, 1)).not.toBe(cleara.authorizationDigest(ADAPTER, auth, 11155111));
+  it("an obligation id is bound to the debtor, the desk and the chain", () => {
+    const a = obligationIdOf({ desk, debtor, label: "run-1" });
+    expect(obligationIdOf({ desk, debtor: SPONSOR, label: "run-1" })).not.toBe(a);
+    expect(obligationIdOf({ desk: SPONSOR, debtor, label: "run-1" })).not.toBe(a);
+    expect(obligationIdOf({ desk, debtor, label: "run-1", chainId: 1 })).not.toBe(a);
+    expect(sagaIdOf({ desk, agent: debtor, label: "run-1", chainId: 11155111 })).toBe(a);
   });
 });
 
@@ -190,16 +185,14 @@ describe("chains and limits", () => {
       expect(ids).toContain(id);
     }
   });
-  it("does not claim the Cleara slice is clearing", () => {
-    expect(JSON.stringify(Object.keys(cleara))).not.toMatch(/clearing/i);
-  });
-  it("Talos saga state names line up with the contract enum", () => {
-    expect(talos.SAGA_STATE).toEqual(["NON_EXISTENT", "ESCROWED", "DISPATCHED", "CONFIRMED", "UNWINDING", "ROLLED_BACK", "CONTAINED", "RECOVERED"]);
+  it("saga status names line up with the SagaDesk enum", () => {
+    expect(saga.SAGA_STATUS).toEqual(["NONE", "OPEN", "COMPLETED", "RECOVERED", "ROLLED_BACK"]);
+    expect(Object.keys(settlement)).toContain("prepareSettle");
   });
 });
 
 describe("checkRelease mirrors WracklineGate.release, check by check and in order", () => {
-  const keyId = keyIdOf(11155111, ADAPTER, clearaObligationKey("r"));
+  const keyId = keyIdOf(11155111, ADAPTER, keccak256(toHex("key-r")));
   const c = { status: "Funded" as const, keyId, requiredTopic0: "0x" + "00".repeat(32) as `0x${string}`, createdSeq: 5n, minOriginAmount: 10n };
   const p = { exists: true, keyId, topic0: TOPICS.sagaRecovered, seq: 6n, originAmount: 10n };
   const codes = (x: ReturnType<typeof checkRelease>) => x.blockers.map((b) => b.code);
@@ -209,7 +202,7 @@ describe("checkRelease mirrors WracklineGate.release, check by check and in orde
   it("each failure is named as the contract names its revert", () => {
     expect(codes(checkRelease({ ...c, status: "Released" }, p))).toEqual(["NotFunded"]);
     expect(codes(checkRelease(c, { ...p, exists: false }))).toEqual(["NotProven"]);
-    expect(codes(checkRelease(c, { ...p, keyId: keyIdOf(1, ADAPTER, clearaObligationKey("r")) }))).toEqual(["WrongKey"]);
+    expect(codes(checkRelease(c, { ...p, keyId: keyIdOf(1, ADAPTER, keccak256(toHex("key-r"))) }))).toEqual(["WrongKey"]);
     expect(codes(checkRelease({ ...c, requiredTopic0: TOPICS.sagaRolledBack }, p))).toEqual(["WrongOutcome"]);
     expect(codes(checkRelease({ ...c, requiredTopic0: TOPICS.sagaRecovered }, p))).toEqual([]);
     expect(codes(checkRelease(c, { ...p, seq: 4n }))).toEqual(["ProvenBeforeCommit"]);

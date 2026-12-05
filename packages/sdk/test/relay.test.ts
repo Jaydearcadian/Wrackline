@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { encodeErrorResult, encodeFunctionData, erc20Abi, getAddress, keccak256, serializeTransaction, type Hex } from "viem";
+import { encodeErrorResult, encodeFunctionData, erc20Abi, getAddress, keccak256, serializeTransaction, toHex, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
   DEPLOYMENTS, abis, inspectSignedTransaction, sendSignedTransaction, simulateTransaction, decodeRevert, compileRules, defaultRelayRules, RelayRejected,
-  prepareCommit, prepareReclaim, prepareDepositToWatch, clearaObligationKey, getTransactionStatus, type Clients,
+  prepareCommit, prepareReclaim, prepareDepositToWatch, getTransactionStatus, type Clients,
 } from "../src/index.js";
 
 const acct = privateKeyToAccount(generatePrivateKey());
@@ -14,7 +14,7 @@ const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_0
 const sign = (o: { chainId: number; to?: `0x${string}`; data?: Hex; value?: bigint; nonce?: number }) =>
   acct.signTransaction({ ...fee, nonce: o.nonce ?? 0, chainId: o.chainId, to: o.to, data: o.data ?? "0x", value: o.value ?? 0n } as never);
 
-const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.settlementDesk, key: clearaObligationKey("r"), sponsor: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
+const commitCall = prepareCommit(GATE, { originChainId: 11155111, originContract: DEPLOYMENTS.live.sepolia.settlementDesk, key: keccak256(toHex("key-r")), sponsor: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), beneficiary: getAddress("0x1d771Ec828755949f4D3701647667F1F17051239"), token: TOKEN, amount: 1_500_000n, reclaimAfter: 1_800_000_000n })[1]!;
 
 describe("inspectSignedTransaction: what the relay will and will not broadcast", () => {
   it("accepts a signed commit to the gate, and reports who signed it and what it does", async () => {
@@ -70,7 +70,7 @@ describe("inspectSignedTransaction: what the relay will and will not broadcast",
     const transfer = encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [acct.address, 1n] });
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: transfer }));
     expect(i.ok).toBe(false);
-    expect(i.reasons.join()).toMatch(/is not allowed on Talos demo USDC/);
+    expect(i.reasons.join()).toMatch(/is not allowed on TestUSD \(Base Sepolia, approve only\)/);
     const mint = encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [acct.address, 1n] });
     expect((await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: mint }))).ok).toBe(false);
   });

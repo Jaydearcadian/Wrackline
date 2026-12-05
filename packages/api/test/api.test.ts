@@ -182,7 +182,7 @@ describe("live (public testnet RPC, read-only)", () => {
   });
   live("a mis-paired watch and gate is reported critical, over HTTP", async () => {
     // The pre-audit gate trusts the pre-audit watch, not the live one.
-    const j: any = await (await get(`/v1/watch/diagnose?watch=${DEPLOYMENTS.live.lasna.watch}&gate=${PRE_AUDIT_DEPLOYMENTS.live.baseSepolia.gate}`)).json();
+    const j: any = await (await get(`/v1/watch/diagnose?watch=${DEPLOYMENTS.live.lasna.watch}&gate=${RETIRED_DEPLOYMENTS.preAudit.live.baseSepolia.gate}`)).json();
     expect(j.result.healthy).toBe(false);
     expect(j.result.findings.map((f: any) => f.code)).toContain("gate-wrong-sender");
   });
@@ -250,7 +250,7 @@ describe("the shipped wrackline-api binary", () => {
 // ---------------------------------------------------------------------------------------------------------------
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { keccak256, type Hex } from "viem";
-import { DEPLOYMENTS, PRE_AUDIT_DEPLOYMENTS, clearaObligationKey, commitmentIdOf, prepareReclaim, prepareRelease, talosSagaKey } from "@wrackline/sdk";
+import { DEPLOYMENTS, RETIRED_DEPLOYMENTS, clearaObligationKey, commitmentIdOf, prepareReclaim, prepareRelease, talosSagaKey } from "@wrackline/sdk";
 
 const acct = privateKeyToAccount(generatePrivateKey());
 const fee = { maxFeePerGas: 1_000_000n, maxPriorityFeePerGas: 1_000n, gas: 300_000n, type: "eip1559" as const };

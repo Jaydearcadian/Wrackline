@@ -4,13 +4,13 @@ import { deepFreeze } from "./internal.js";
 const a = (s: string): Address => getAddress(s.toLowerCase());
 
 /**
- * Addresses of the live testnet deployments, redeployed 2026-12-04 after the internal audit (docs/AUDIT.md). Every
- * binding was read back from the chains (deployments/*.env, docs/EVIDENCE.md). All are TESTNET contracts. None has had
- * an independent audit. The pre-audit contracts are in {@link PRE_AUDIT_DEPLOYMENTS}; this SDK's ABIs do not fit them.
+ * Addresses of the live testnet deployments, all deployed 2026-12-05 on Wrackline's own origin contracts and TestUSD.
+ * Every binding was read back from the chains (deployments/*.env, docs/EVIDENCE.md). All are TESTNET contracts. None
+ * has had an independent audit. Earlier deployments are in {@link RETIRED_DEPLOYMENTS}; this SDK's ABIs do not fit them.
  */
 export const DEPLOYMENTS = {
   network: "testnet" as const,
-  recordedAt: "2026-12-04",
+  recordedAt: "2026-12-05",
   /**
    * The release stack and its origins. The origins are Wrackline's own contracts (src/origins/): SettlementDesk on
    * Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives them, so
@@ -19,26 +19,28 @@ export const DEPLOYMENTS = {
   live: {
     independent: false as const,
     sepolia: {
-      testUsd: a("0x705c29c04322C65a3F3DB742abf85d3288136b94"), // TestUSD, 6 decimals
-      settlementDesk: a("0x52Ee91dF05783B31d5a12a8636C350499FAb4316"),
+      testUsd: a("0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE"), // TestUSD, 6 decimals: what settlements pay in
+      settlementDesk: a("0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637"),
     },
     baseSepolia: {
-      testUsd: a("0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271"), // TestUSD, 6 decimals: the payout and vault token
-      sagaDesk: a("0x3E371D82d91c9919A41d3e371eDF711acF207EFe"),
-      gate: a("0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07"),
+      testUsd: a("0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38"), // TestUSD, 6 decimals: payouts, vaults, clearing
+      sagaDesk: a("0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF"),
+      gate: a("0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5"),
     },
     lasna: {
-      watch: a("0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2"),
+      watch: a("0x6E6497DAd942B340807803B5a051812c79116187"),
     },
+    /** First Base Sepolia block with the gate's code. No gate log can be older. */
+    gateDeployedAtBlock: 67_680_558n,
   },
   /**
    * Cross-chain circuit breaker, decision-triggered. A guardian trips a scope on Sepolia; the watch on Lasna freezes it
-   * on Base Sepolia. The vault is a demo `Guardable` target. Unfreeze delay 600 s.
+   * on Base Sepolia. The vault is a demo `Guardable` target holding TestUSD. Unfreeze delay 600 s.
    */
   breaker: {
-    sepolia: { controller: a("0xC8AAeb9Fb411F97B4002B3145340Ba1fD1A3c0Ee") },
-    lasna: { watch: a("0x8de9729922bfd84A594CEb6f711e5B8b22053D43") },
-    baseSepolia: { receiver: a("0xC1AbEF8861d0c7F1d2Beb14FB6d5faCC674a8799"), vault: a("0x5f5318f9957962A4B9e9bFaa9E1040CcE24CE757") },
+    sepolia: { controller: a("0x82011457639FB52Ca248239F01EdAAe3DccF5693") },
+    lasna: { watch: a("0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6") },
+    baseSepolia: { receiver: a("0x04584825dccA685a75878D50a8a6E456862d8d01"), vault: a("0xBB546d8626549c93977a046543596835fe311e31") },
     scope: "0x6206d45f95ee719ca25e78c05b4b767a25b3e8f069502e3fca2a1663248f9f40" as const,
   },
   /**
@@ -46,9 +48,9 @@ export const DEPLOYMENTS = {
    * detector on Lasna, which freezes the scope on Base Sepolia. The demo MetricEmitter is owner-only (audit C-09).
    */
   detection: {
-    sepolia: { metricEmitter: a("0xDf3A3Fe263Cd8Fa42c556C388a0AE8Bef390ee6D") },
-    lasna: { watch: a("0x616e693b880B3b6Ae171E5D14daAcF7bf91fB145") },
-    baseSepolia: { receiver: a("0xE54B7edcb36bB2FB0913986659d1ee899740DF2B"), vault: a("0x797D12D1B14050a064451Ff784B2c1cFa713608e") },
+    sepolia: { metricEmitter: a("0x4AF51cC98162507c5Af86Cd743027f62A07242Ad") },
+    lasna: { watch: a("0xe5327f254394a0BDC40C3E29490387b3549A1Fc4") },
+    baseSepolia: { receiver: a("0x8Df786e15ce39a30B82bF032aA028B9D10941D42"), vault: a("0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d") },
     scope: "0xefd9ed71c42b3bbfb46fe72344016fde398a6347a845dbb1824bb9e0a6a41c50" as const,
   },
   /**
@@ -56,10 +58,10 @@ export const DEPLOYMENTS = {
    * Lasna. Single token: TestUSD (6 decimals). Debtors deposit before registering; the amount is locked.
    */
   clearing: {
-    baseSepolia: { ledger: a("0xF004A89c3a83C8d2Ced51f7e1A0e08BE8641A689"), vault: a("0x32FE7aCF97Ee5F1cA9E27eb680FfDfA57cBFFfdb") },
-    lasna: { engine: a("0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482") },
+    baseSepolia: { ledger: a("0x1954AFBDAd9e39FE71B5d3E2A8C0fDDAFC8f4A0D"), vault: a("0xB431eA3223aeccd0DDbC8B526EFce2F5A4f2004E") },
+    lasna: { engine: a("0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8") },
     /** First Base Sepolia block with the ledger's code. No obligation log can be older, so log reads stop here. */
-    ledgerDeployedAtBlock: 67_411_278n,
+    ledgerDeployedAtBlock: 67_681_831n,
   },
   infrastructure: {
     /** Reactive system contract. Same address on Reactive Mainnet (1597) and Lasna (5318007). */
@@ -85,12 +87,19 @@ export type Deployments = typeof DEPLOYMENTS;
 export const DELIVER_CALLBACK_SELECTOR = "0x8d1f0fa1" as const;
 
 /**
- * The contracts used for the first live runs (2026-12-03, Runs 1, 2, D to I in docs/EVIDENCE.md), before the internal
- * audit. Kept so that evidence stays checkable on an explorer. **Do not use them with this SDK**: their ABIs differ
- * (for example the gate paid inside the callback, and the settlement vault had shortfalls), and they carry the bugs
- * listed in docs/AUDIT.md.
+ * Earlier deployments, kept so the evidence of earlier runs stays checkable on an explorer. **Do not use them with this
+ * SDK**: their ABIs differ, and they carry the bugs listed in docs/AUDIT.md (`preAudit`) or used earlier origin
+ * contracts and token (`postAudit`, 2026-12-04, before Wrackline's own SettlementDesk, SagaDesk and TestUSD).
  */
-export const PRE_AUDIT_DEPLOYMENTS = deepFreeze({
+export const RETIRED_DEPLOYMENTS = deepFreeze({
+  postAudit: {
+    recordedAt: "2026-12-04",
+    live: { baseSepolia: { gate: a("0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07") }, lasna: { watch: a("0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2") } },
+    breaker: { sepolia: { controller: a("0xC8AAeb9Fb411F97B4002B3145340Ba1fD1A3c0Ee") }, lasna: { watch: a("0x8de9729922bfd84A594CEb6f711e5B8b22053D43") }, baseSepolia: { receiver: a("0xC1AbEF8861d0c7F1d2Beb14FB6d5faCC674a8799"), vault: a("0x5f5318f9957962A4B9e9bFaa9E1040CcE24CE757") } },
+    detection: { sepolia: { metricEmitter: a("0xDf3A3Fe263Cd8Fa42c556C388a0AE8Bef390ee6D") }, lasna: { watch: a("0x616e693b880B3b6Ae171E5D14daAcF7bf91fB145") }, baseSepolia: { receiver: a("0xE54B7edcb36bB2FB0913986659d1ee899740DF2B"), vault: a("0x797D12D1B14050a064451Ff784B2c1cFa713608e") } },
+    clearing: { baseSepolia: { ledger: a("0xF004A89c3a83C8d2Ced51f7e1A0e08BE8641A689"), vault: a("0x32FE7aCF97Ee5F1cA9E27eb680FfDfA57cBFFfdb") }, lasna: { engine: a("0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482") } },
+  },
+  preAudit: {
   recordedAt: "2026-12-03",
   live: { baseSepolia: { gate: a("0xab242cDf96b5826A495fD648c03e66713F265D92") }, lasna: { watch: a("0x798f07d29C8913266d2aB58f8BCCa2E58Bc4a271") } },
   failureDemo: { baseSepolia: { gate: a("0x0119A8A24870Ce3C671233dC347458B10325340C") }, lasna: { watch: a("0xab242cDf96b5826A495fD648c03e66713F265D92") } },
@@ -107,5 +116,6 @@ export const PRE_AUDIT_DEPLOYMENTS = deepFreeze({
   clearing: {
     baseSepolia: { ledger: a("0x3fE7a43Da7FD805f42fad4Ad47B38eF9DDC643D5"), vault: a("0x7AE9D6887681B9187bC41627187306d65D62b40d") },
     lasna: { engine: a("0xa2509cd51B69da47837DfeF553231A3033efcB3B") },
+  },
   },
 } as const);

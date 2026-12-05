@@ -10,10 +10,10 @@ import {
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
-  CALLBACK_REQUEST_TOPIC, CHAINS, CHAIN_BY_ID, DELIVER_CALLBACK_SELECTOR, DEPLOYMENTS, PRE_AUDIT_DEPLOYMENTS, RelayRejected, TOPICS, WRACKLINED_EVENT, WracklineError,
-  abis, breaker, chainKeyForId, cleara, clearing, compileRules, createClients, decodeRevert, defaultRelayRules, defineDeployment, describeError,
+  CALLBACK_REQUEST_TOPIC, CHAINS, CHAIN_BY_ID, DELIVER_CALLBACK_SELECTOR, DEPLOYMENTS, RETIRED_DEPLOYMENTS, RelayRejected, TOPICS, WRACKLINED_EVENT, WracklineError,
+  abis, breaker, chainKeyForId, settlement, saga, clearing, compileRules, createClients, decodeRevert, defaultRelayRules, defineDeployment, describeError,
   eventIdOf, findWracklined, getTransactionStatus, getWatchState, inspectSignedTransaction, isWracklineError, monitorAll, prepareCommit,
-  prepareDepositToGate, prepareDepositToWatch, prepareReclaim, sendSignedTransaction, talos, toJSONSafe, verifyRun, checkPreparedTarget,
+  prepareDepositToGate, prepareDepositToWatch, prepareReclaim, sendSignedTransaction, toJSONSafe, verifyRun, checkPreparedTarget,
   type Clients, type Deployment,
 } from "../src/index.js";
 import { runFixture } from "./helpers/run-fixture.js";
@@ -71,15 +71,16 @@ describe("S-11: a failed read is never reported as absence", () => {
     expect(r.status).toMatchObject({ error: { code: "upstream_http" } });
   });
 
-  it("cleara.getAuthorization: UnknownAuthorization is NONE; an RPC failure or another revert throws READ_FAILED", async () => {
-    const revert = (errorName: string) => named("ContractFunctionExecutionError", { cause: named("ContractFunctionRevertedError", { data: { errorName, args: [] } }) });
-    const never = allChains({ readContract: async () => { throw revert("UnknownAuthorization"); } });
-    expect((await cleara.getAuthorization(never, D.live.sepolia.settlementDesk, ("0x" + "33".repeat(32)) as Hex)).status).toBe("NONE");
-    for (const e of [httpError(), revert("SomethingElse"), named("ContractFunctionZeroDataError")]) {
+  it("settlement.getObligation and saga.getSaga: a failed read throws READ_FAILED, never 'not settled'", async () => {
+    for (const e of [httpError(), named("ContractFunctionZeroDataError")]) {
       const c = allChains({ readContract: async () => { throw e; } });
-      await expect(cleara.getAuthorization(c, D.live.sepolia.settlementDesk, ("0x" + "33".repeat(32)) as Hex)).rejects.toMatchObject({ code: "READ_FAILED" });
+      await expect(settlement.getObligation(c, D.live.sepolia.settlementDesk, ("0x" + "33".repeat(32)) as Hex)).rejects.toMatchObject({ code: "READ_FAILED" });
+      await expect(saga.getSaga(c, D.live.baseSepolia.sagaDesk, ("0x" + "33".repeat(32)) as Hex)).rejects.toMatchObject({ code: "READ_FAILED" });
     }
+    const zero = allChains({ readContract: async () => 0n });
+    expect((await settlement.getObligation(zero, D.live.sepolia.settlementDesk, ("0x" + "33".repeat(32)) as Hex)).settled).toBe(false);
   });
+
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -156,9 +157,11 @@ describe("S-15: descriptions name every value-moving parameter", () => {
     contains(prepareDepositToWatch(D.live.lasna.watch, 10n ** 18n).description, "1000000000000000000 wei", "1 REACT", D.live.lasna.watch, D.infrastructure.system);
     contains(prepareDepositToGate(GATE, 5n * 10n ** 15n).description, "5000000000000000 wei", "0.005 ETH", GATE, D.infrastructure.callbackProxy.baseSepolia);
   });
-  it("talos initiate names the token and all three recipients; vault and settlement approvals name the spender", () => {
-    const t = talos.prepareInitiateSaga(D.live.baseSepolia.sagaDesk, { sagaId: ("0x" + "55".repeat(32)) as Hex, covenantId: ("0x" + "66".repeat(32)) as Hex, token: D.live.baseSepolia.testUsd, amount: 7n, timeoutSeconds: 60n, settlementRecipient: addr(1), forwardRecipient: addr(2), feeRecipient: addr(3) });
-    contains(t.description, D.live.baseSepolia.testUsd, addr(1), addr(2), addr(3), "7");
+  it("origin writes name the token, amount and creditor; vault and settlement approvals name the spender", () => {
+    const o = saga.prepareOpenSaga(D.live.baseSepolia.sagaDesk, { label: "job", token: D.live.baseSepolia.testUsd, amount: 7n, timeoutSeconds: 60n });
+    contains(o.description, D.live.baseSepolia.testUsd, D.live.baseSepolia.sagaDesk, "7", "60");
+    const st = settlement.prepareSettle(D.live.sepolia.settlementDesk, { label: "inv", creditor: addr(1), token: D.live.sepolia.testUsd, amount: 8n });
+    contains(st.description, addr(1), D.live.sepolia.testUsd, "8");
     const [gApprove] = breaker.prepareGuardedDeposit(D.breaker.baseSepolia.vault, D.live.baseSepolia.testUsd, 9n);
     contains(gApprove!.description, D.breaker.baseSepolia.vault, D.live.baseSepolia.testUsd, "9");
     const [sApprove] = clearing.prepareSettlementDeposit(D.clearing.baseSepolia.vault, D.live.baseSepolia.testUsd, 11n);
@@ -211,7 +214,7 @@ describe("S-18: the config that feeds the relay policy is frozen", () => {
     expect(() => { (CHAINS.baseSepolia as { key: string }).key = "x"; }).toThrow(TypeError);
     expect(() => { (CHAIN_BY_ID as Record<number, unknown>)[1] = CHAINS.baseSepolia; }).toThrow(TypeError);
     expect(D.live.baseSepolia.gate).toBe(gate);
-    expect(Object.isFrozen(PRE_AUDIT_DEPLOYMENTS.live.baseSepolia)).toBe(true);
+    expect(Object.isFrozen(RETIRED_DEPLOYMENTS.preAudit.live.baseSepolia)).toBe(true);
   });
 });
 
@@ -281,7 +284,7 @@ describe("S-26: bring your own deployment", () => {
   it("checkPreparedTarget flags a target or an approval spender outside the deployment", () => {
     const [approve, commit] = prepareCommit(addr(0xbad), { originChainId: 1, originContract: addr(2), key: ("0x" + "00".repeat(32)) as Hex, sponsor: addr(4), beneficiary: addr(3), token: D.live.baseSepolia.testUsd, amount: 1n, reclaimAfter: 1n });
     const a = checkPreparedTarget(approve!);
-    expect(a).toMatchObject({ known: true, label: expect.stringMatching(/Talos demo USDC/), spender: { address: addr(0xbad), known: false } });
+    expect(a).toMatchObject({ known: true, label: expect.stringMatching(/TestUSD \(Base Sepolia/), spender: { address: addr(0xbad), known: false } });
     expect(a.warnings.join()).toMatch(/approves .* not a known Wrackline deployment/);
     const c = checkPreparedTarget(commit!);
     expect(c.known).toBe(false);
@@ -361,14 +364,14 @@ describe("S-28 / S-30: documented, locked public surface", () => {
     const sdk = await import("../src/index.js");
     expect(Object.keys(sdk).sort()).toEqual([
       "ALLOWED_TX_TYPES", "ANY_OUTCOME", "CALLBACK_REQUEST_TOPIC", "CHAINS", "CHAIN_BY_ID", "COMMITMENT_STATUS", "COMMITTED_EVENT", "DELIVER_CALLBACK_SELECTOR", "DEPLOYMENTS", "EVENT_SIGNATURES",
-      "LIMITS", "MAX_ENUMERATED", "OBSERVED_REACT_COST_PER_EVENT_WEI", "PRE_AUDIT_DEPLOYMENTS", "PROOF_SCAN_MAX_WINDOWS", "PROVEN_EVENT", "RECEIPT_SCAN_MAX_WINDOWS", "RelayRejected", "SEVERITY_RANK", "TOPICS",
+      "LIMITS", "MAX_ENUMERATED", "OBSERVED_REACT_COST_PER_EVENT_WEI", "PROOF_SCAN_MAX_WINDOWS", "PROVEN_EVENT", "RECEIPT_SCAN_MAX_WINDOWS", "RETIRED_DEPLOYMENTS", "RelayRejected", "SEVERITY_RANK", "TOPICS",
       "WATCHED_ORIGIN_TOPICS", "WRACKLINED_EVENT", "WracklineError", "abis", "assertChainKey", "breaker", "callbackProxyAbi", "chainKeyForId", "checkCall",
-      "checkPreparedTarget", "checkRelease", "cleanUntrustedText", "cleara", "clearaObligationKey", "clearing", "commitmentIdForParams", "commitmentIdOf", "compileRules", "createClients", "decodeRevert",
+      "checkPreparedTarget", "checkRelease", "cleanUntrustedText", "clearing", "commitmentIdForParams", "commitmentIdOf", "compileRules", "createClients", "decodeRevert",
       "defaultRelayRules", "defineDeployment", "describeError", "diagnoseWatch", "eventIdOf", "findProof", "findWracklined", "fundingFindings", "getCommitment",
       "getCommitmentById", "getGateState", "getProof", "getProxyFunding", "getReactiveHealth", "getReleasingProof", "getTransactionStatus", "getWatchState", "inspectSignedTransaction",
-      "isChainKey", "isHealthy", "isWracklineError", "jsonReplacer", "keyIdOf", "knownOriginLabel", "lasna", "limitTexts", "monitorAll", "outcomeLabel", "prepareClaim", "prepareCommit",
+      "isChainKey", "isHealthy", "isWracklineError", "jsonReplacer", "keyIdOf", "knownOriginLabel", "labelBytes", "lasna", "limitTexts", "monitorAll", "obligationIdOf", "outcomeLabel", "prepareClaim", "prepareCommit",
       "prepareCoverDebt", "prepareDepositToGate", "prepareDepositToWatch", "prepareReclaim", "prepareRelease", "proxyFundingFindings", "resolveDeployment", "rulesFor",
-      "scrubErrorText", "sendSignedTransaction", "simulateTransaction", "systemContractAbi", "talos", "talosSagaKey", "toJSONSafe", "toTransactionRequest",
+      "saga", "sagaIdOf", "scrubErrorText", "sendSignedTransaction", "settlement", "simulateTransaction", "systemContractAbi", "toJSONSafe", "toTransactionRequest",
       "verifyRun", "worstSeverity", "wrackline",
     ]);
     // Accidental re-exports removed before the first publish (S-30).

@@ -421,7 +421,7 @@ function runWorld(emitter: Address, opts: { configured?: Address } = {}) {
 }
 
 describe("S-06: verifyRun derives the origin label from the emitter, not the caller", () => {
-  it("the live Cleara adapter as emitter, configured on the watch: REAL ORIGIN and verified", async () => {
+  it("the live SettlementDesk as emitter, configured on the watch: REAL ORIGIN and verified", async () => {
     const { clients, args } = runWorld(D.live.sepolia.settlementDesk);
     const v = await verifyRun(clients, args);
     expect(v.rows.filter((r) => r.status === "FAIL" || r.status === "UNVERIFIED")).toEqual([]);
@@ -446,8 +446,8 @@ describe("S-06: verifyRun derives the origin label from the emitter, not the cal
     expect(asMock.notice).toMatch(/does NOT prove/);
     const unflagged = await verifyRun(w.clients, w.args);
     expect(unflagged.origin).toBe("REAL ORIGIN");
-    expect(unflagged.rows.some((r) => r.status === "NOTE" && /not a recorded Cleara\/Talos deployment/.test(r.hop))).toBe(true);
-    expect(unflagged.notice).toMatch(/not a recorded Cleara or Talos deployment/);
+    expect(unflagged.rows.some((r) => r.status === "NOTE" && /not a recorded origin deployment/.test(r.hop))).toBe(true);
+    expect(unflagged.notice).toMatch(/not a recorded SettlementDesk or SagaDesk/);
   });
   it("mock:true that contradicts a recorded live emitter is a FAIL row; the label stays REAL", async () => {
     const { clients, args } = runWorld(D.live.sepolia.settlementDesk);

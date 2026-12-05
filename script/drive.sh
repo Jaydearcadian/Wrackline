@@ -60,7 +60,7 @@ label32() { cast format-bytes32-string "$1"; }
 
 setup_deployer() {
   PASSWORD_FILE="${PASSWORD_FILE:?set PASSWORD_FILE to the deployer keystore password file}"
-  wl_check_secret_file PASSWORD_FILE "$PASSWORD_FILE" "$ROOT/.." || exit 2
+  wl_check_secret_file PASSWORD_FILE "$PASSWORD_FILE" "$ROOT" || exit 2
   auth=(--account "$ACCOUNT" --password-file "$PASSWORD_FILE")
   ME="$(cast wallet address "${auth[@]}")"
 }

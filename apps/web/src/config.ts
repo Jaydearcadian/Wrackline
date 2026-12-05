@@ -1,3 +1,4 @@
+import { DEPLOYMENTS } from "@wrackline/sdk";
 /**
  * App-wide constants. Links, ids and numbers that more than one file needs live here, once.
  */
@@ -53,7 +54,7 @@ export const WALLETCONNECT_PROJECT_ID: string = (import.meta.env.VITE_WALLETCONN
  * (GATE_TX in deployments/release.env, 0x55c5a5fb…9697) is in block 67,410,466. No gate event is older, so log walks
  * start here.
  */
-export const GATE_DEPLOYED_AT_BLOCK = 67_410_466n;
+export const GATE_DEPLOYED_AT_BLOCK: bigint = DEPLOYMENTS.live.gateDeployedAtBlock;
 
 /**
  * The pause before the board's one retry of a failed read (src/lib/monitor.ts). Public RPCs answer HTTP 429 in bursts;
