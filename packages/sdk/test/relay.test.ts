@@ -66,13 +66,17 @@ describe("inspectSignedTransaction: what the relay will and will not broadcast",
     const raw = await sign({ chainId: 84532, to: getAddress("0x00000000000000000000000000000000000000A1"), data: commitCall.data });
     expect((await inspectSignedTransaction(raw)).reasons.join()).toMatch(/not an allowed contract/);
   });
-  it("refuses a function that is not allowed on an allowed contract (token transfer, mint)", async () => {
+  it("refuses a function that is not allowed on an allowed contract (token transfer)", async () => {
     const transfer = encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [acct.address, 1n] });
     const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: transfer }));
     expect(i.ok).toBe(false);
-    expect(i.reasons.join()).toMatch(/is not allowed on TestUSD \(Base Sepolia, approve only\)/);
+    expect(i.reasons.join()).toMatch(/is not allowed on TestUSD \(Base Sepolia\)\. Allowed: approve, mint/);
+  });
+  it("allows the TestUSD faucet (mint creates only test tokens)", async () => {
     const mint = encodeFunctionData({ abi: abis.testUsdAbi, functionName: "mint", args: [acct.address, 1n] });
-    expect((await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: mint }))).ok).toBe(false);
+    const i = await inspectSignedTransaction(await sign({ chainId: 84532, to: TOKEN, data: mint }));
+    expect(i.reasons).toEqual([]);
+    expect(i.ok).toBe(true);
   });
   it("refuses a gate function outside the allowlist (route is for the callback proxy only)", async () => {
     const route = encodeFunctionData({ abi: abis.wracklineGateAbi, functionName: "route", args: [acct.address, 1n, acct.address, ("0x" + "00".repeat(32)) as Hex, 1n, 1n, 1n, 1n] });
@@ -105,8 +109,14 @@ describe("inspectSignedTransaction: what the relay will and will not broadcast",
     expect(c.length).toBe(defaultRelayRules().length);
     for (const r of c) expect(r.selectors.size, r.label).toBeGreaterThan(0);
   });
-  it("the default policy contains no ownership, upgrade, mint, transfer or arbitrary-call function", () => {
-    for (const r of compileRules()) for (const [, f] of r.selectors) expect(f.name, `${r.label}.${f.name}`).not.toMatch(/^(transfer|transferFrom|mint|burn|upgrade|transferOwnership|setRelayer|call|delegatecall|execute)$/i);
+  it("the default policy contains no ownership, upgrade, transfer or arbitrary-call function, and mint only on TestUSD", () => {
+    const testUsd = [DEPLOYMENTS.live.sepolia.testUsd, DEPLOYMENTS.live.baseSepolia.testUsd].map((a) => a.toLowerCase());
+    const minters: string[] = [];
+    for (const r of compileRules()) for (const [, f] of r.selectors) {
+      expect(f.name, `${r.label}.${f.name}`).not.toMatch(/^(transfer|transferFrom|burn|upgrade|transferOwnership|setRelayer|call|delegatecall|execute)$/i);
+      if (/^mint$/i.test(f.name)) minters.push(r.address.toLowerCase());
+    }
+    expect(minters.sort()).toEqual([...testUsd].sort());
   });
 });
 

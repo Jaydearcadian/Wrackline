@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   type Clients, type Address, type Hex, LIMITS, diagnoseWatch, getCommitment, getGateState, getWatchState, verifyRun, findWracklined,
   saga, settlement, obligationIdOf, sagaIdOf, breaker, clearing, monitorAll, simulateTransaction, sendSignedTransaction, getTransactionStatus, RelayRejected, prepareCommit, prepareReclaim, prepareClaim, prepareDepositToWatch, prepareDepositToGate, commitmentIdOf,
-  keyIdOf, getCommitmentById, getProof, checkRelease, findProof, prepareRelease, outcomeLabel, TOPICS,
+  keyIdOf, getCommitmentById, getProof, checkRelease, findProof, prepareRelease, outcomeLabel, TOPICS, prepareMintTestUsd, TEST_USD_MAX_MINT,
 } from "@wrackline/sdk";
 import { toJson } from "./serialize.js";
 import { labelUntrusted } from "./untrusted.js";
@@ -179,6 +179,91 @@ const DEFS: Def[] = [
       const id = (a.obligationId ?? (a.label && a.debtor ? obligationIdOf({ desk, debtor: a.debtor as Address, label: a.label }) : undefined)) as Hex | undefined;
       if (!id) throw new ToolInputError("Provide obligationId, or label and debtor.");
       return withLimits(await settlement.getObligation(c, desk, id));
+    },
+  },
+  {
+    name: "testusd_prepare_mint",
+    title: "Prepare an unsigned TestUSD mint (the faucet)",
+    kind: "prepare",
+    description:
+      "Build the UNSIGNED faucet transaction: TestUSD.mint(to, amount) on Ethereum Sepolia or Base Sepolia. TestUSD (tUSD, 6 decimals) is a test token with no value; anyone may mint up to 10,000 tUSD (10000000000 base units) per call. Settlements pay in it on Sepolia; payouts, guarded vaults and clearing use it on Base Sepolia. The sender pays gas.",
+    input: {
+      chain: z.enum(["sepolia", "baseSepolia"]).describe("Where to mint: sepolia (to settle obligations) or baseSepolia (payouts, sagas, vaults, clearing)."),
+      to: address, amount: uint64.describe("Base units (6 decimals), 1 to 10000000000."), token: address.optional(),
+    },
+    run: async (_c, a: { chain: "sepolia" | "baseSepolia"; to: string; amount: string; token?: string }, ctx) => {
+      const token = (a.token ?? need(ctx.deployments.live?.[a.chain]?.testUsd, `TestUSD on ${a.chain}`)) as Address;
+      if (BigInt(a.amount) < 1n || BigInt(a.amount) > TEST_USD_MAX_MINT) throw new ToolInputError(`amount must be 1 to ${TEST_USD_MAX_MINT} base units (10,000 tUSD).`);
+      return withLimits({ balanceUnit: "base units, 6 decimals", transactions: checkTargets(ctx, [prepareMintTestUsd({ chain: a.chain, token, to: a.to as Address, amount: BigInt(a.amount) })]) });
+    },
+  },
+  {
+    name: "settlement_prepare_settle",
+    title: "Prepare an unsigned settlement (approve + settle)",
+    kind: "prepare",
+    description:
+      "Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline's SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch's callback lands, someone sends the release). Sign both from `debtor`: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.",
+    input: {
+      desk: address.optional(), debtor: address.describe("The account that will sign and send both transactions."), label: z.string().min(1).max(31),
+      creditor: address, amount: uint128.describe("Base units of the token (TestUSD: 6 decimals)."), token: address.optional().describe("Default: TestUSD on Sepolia."),
+    },
+    run: async (_c, a: { desk?: string; debtor: string; label: string; creditor: string; amount: string; token?: string }, ctx) => {
+      const desk = (a.desk ?? need(ctx.deployments.live?.sepolia?.settlementDesk, "SettlementDesk")) as Address;
+      const token = (a.token ?? need(ctx.deployments.live?.sepolia?.testUsd, "TestUSD on Sepolia")) as Address;
+      if (a.creditor.toLowerCase() === a.debtor.toLowerCase()) throw new ToolInputError("The creditor must not be the debtor: the desk refuses it.");
+      if (BigInt(a.amount) === 0n) throw new ToolInputError("amount must be more than 0.");
+      return withLimits({
+        obligationId: obligationIdOf({ desk, debtor: a.debtor as Address, label: a.label }), debtor: a.debtor,
+        transactions: checkTargets(ctx, [settlement.prepareApproveSettlement(token, desk, BigInt(a.amount)), settlement.prepareSettle(desk, { label: a.label, creditor: a.creditor as Address, token, amount: BigInt(a.amount) })]),
+      });
+    },
+  },
+  {
+    name: "saga_prepare_open",
+    title: "Prepare an unsigned saga open (approve + open)",
+    kind: "prepare",
+    description:
+      "Build the two UNSIGNED transactions an agent sends on Base Sepolia to open a saga on Wrackline's SagaDesk: approve the desk, then open(label, token, amount, timeout), which escrows the job's funds. sagaId = sagaIdOf(agent, label). Commit payouts to the saga (wrackline_prepare_commit with originContract = the desk and key = sagaId) BEFORE it ends. It ends with saga_prepare_end. Sign both from `agent`.",
+    input: {
+      desk: address.optional(), agent: address.describe("The account that will sign and send both transactions."), label: z.string().min(1).max(31),
+      amount: uint128.describe("Base units of the token (TestUSD: 6 decimals)."), timeoutSeconds: uint64.describe("1 to 2592000 (30 days). After it anyone may roll the saga back."),
+      token: address.optional().describe("Default: TestUSD on Base Sepolia."),
+    },
+    run: async (_c, a: { desk?: string; agent: string; label: string; amount: string; timeoutSeconds: string; token?: string }, ctx) => {
+      const desk = (a.desk ?? need(ctx.deployments.live?.baseSepolia?.sagaDesk, "SagaDesk")) as Address;
+      const token = (a.token ?? need(ctx.deployments.live?.baseSepolia?.testUsd, "TestUSD on Base Sepolia")) as Address;
+      const timeout = BigInt(a.timeoutSeconds);
+      if (timeout < 1n || timeout > 2_592_000n) throw new ToolInputError("timeoutSeconds must be 1 to 2592000 (30 days).");
+      if (BigInt(a.amount) === 0n) throw new ToolInputError("amount must be more than 0.");
+      return withLimits({
+        sagaId: sagaIdOf({ desk, agent: a.agent as Address, label: a.label }), agent: a.agent,
+        transactions: checkTargets(ctx, [saga.prepareApproveSaga(token, desk, BigInt(a.amount)), saga.prepareOpenSaga(desk, { label: a.label, token, amount: BigInt(a.amount), timeoutSeconds: timeout })]),
+      });
+    },
+  },
+  {
+    name: "saga_prepare_end",
+    title: "Prepare an unsigned saga end (complete, recover or roll back)",
+    kind: "prepare",
+    description:
+      "Build the UNSIGNED transaction that ends an open saga on the SagaDesk (Base Sepolia). outcome 'recover' emits SagaRecovered and 'rollback' emits SagaRolledBack: both are watched, and each releases the Wrackline payouts committed to the saga for any outcome or for that outcome only. 'complete' pays the escrow to `recipient` and emits SagaCompleted, which is NOT watched and releases nothing. The agent sends it; after the deadline anyone may roll back. Identify the saga by sagaId, or by label and agent.",
+    input: {
+      desk: address.optional(), sagaId: bytes32.optional(), label: z.string().min(1).max(31).optional(), agent: address.optional(),
+      outcome: z.enum(["complete", "recover", "rollback"]), reason: z.string().max(256).optional().describe("Recorded in the event (recover and rollback). At most 256 bytes."),
+      recipient: address.optional().describe("Required for complete: who receives the escrow."),
+    },
+    run: async (_c, a: { desk?: string; sagaId?: string; label?: string; agent?: string; outcome: "complete" | "recover" | "rollback"; reason?: string; recipient?: string }, ctx) => {
+      const desk = (a.desk ?? need(ctx.deployments.live?.baseSepolia?.sagaDesk, "SagaDesk")) as Address;
+      const id = (a.sagaId ?? (a.label && a.agent ? sagaIdOf({ desk, agent: a.agent as Address, label: a.label }) : undefined)) as Hex | undefined;
+      if (!id) throw new ToolInputError("Provide sagaId, or label and agent.");
+      const reason = a.reason ?? "";
+      if (new TextEncoder().encode(reason).length > 256) throw new ToolInputError("reason is longer than 256 bytes.");
+      let tx;
+      if (a.outcome === "complete") {
+        if (!a.recipient) throw new ToolInputError("complete needs a recipient.");
+        tx = saga.prepareCompleteSaga(desk, id, a.recipient as Address);
+      } else tx = a.outcome === "recover" ? saga.prepareRecoverSaga(desk, id, reason) : saga.prepareRollBackSaga(desk, id, reason);
+      return withLimits({ sagaId: id, outcome: a.outcome, watched: a.outcome !== "complete", transactions: checkTargets(ctx, [tx]) });
     },
   },
   {

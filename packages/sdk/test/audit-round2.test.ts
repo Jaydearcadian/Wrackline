@@ -363,16 +363,17 @@ describe("S-28 / S-30: documented, locked public surface", () => {
   it("the root export list is exactly this (additions are deliberate; removals are breaking)", async () => {
     const sdk = await import("../src/index.js");
     expect(Object.keys(sdk).sort()).toEqual([
-      "ALLOWED_TX_TYPES", "ANY_OUTCOME", "CALLBACK_REQUEST_TOPIC", "CHAINS", "CHAIN_BY_ID", "COMMITMENT_STATUS", "COMMITTED_EVENT", "DELIVER_CALLBACK_SELECTOR", "DEPLOYMENTS", "EVENT_SIGNATURES",
-      "LIMITS", "MAX_ENUMERATED", "OBSERVED_REACT_COST_PER_EVENT_WEI", "PROOF_SCAN_MAX_WINDOWS", "PROVEN_EVENT", "RECEIPT_SCAN_MAX_WINDOWS", "RETIRED_DEPLOYMENTS", "RelayRejected", "SEVERITY_RANK", "TOPICS",
-      "WATCHED_ORIGIN_TOPICS", "WRACKLINED_EVENT", "WracklineError", "abis", "assertChainKey", "breaker", "callbackProxyAbi", "chainKeyForId", "checkCall",
-      "checkPreparedTarget", "checkRelease", "cleanUntrustedText", "clearing", "commitmentIdForParams", "commitmentIdOf", "compileRules", "createClients", "decodeRevert",
-      "defaultRelayRules", "defineDeployment", "describeError", "diagnoseWatch", "eventIdOf", "findProof", "findWracklined", "fundingFindings", "getCommitment",
-      "getCommitmentById", "getGateState", "getProof", "getProxyFunding", "getReactiveHealth", "getReleasingProof", "getTransactionStatus", "getWatchState", "inspectSignedTransaction",
-      "isChainKey", "isHealthy", "isWracklineError", "jsonReplacer", "keyIdOf", "knownOriginLabel", "labelBytes", "lasna", "limitTexts", "monitorAll", "obligationIdOf", "outcomeLabel", "prepareClaim", "prepareCommit",
-      "prepareCoverDebt", "prepareDepositToGate", "prepareDepositToWatch", "prepareReclaim", "prepareRelease", "proxyFundingFindings", "resolveDeployment", "rulesFor",
-      "saga", "sagaIdOf", "scrubErrorText", "sendSignedTransaction", "settlement", "simulateTransaction", "systemContractAbi", "toJSONSafe", "toTransactionRequest",
-      "verifyRun", "worstSeverity", "wrackline",
+      "ALLOWED_TX_TYPES", "ANY_OUTCOME", "CALLBACK_REQUEST_TOPIC", "CHAINS", "CHAIN_BY_ID", "COMMITMENT_STATUS", "COMMITTED_EVENT", "DELIVER_CALLBACK_SELECTOR",
+      "DEPLOYMENTS", "EVENT_SIGNATURES", "LIMITS", "MAX_ENUMERATED", "OBSERVED_REACT_COST_PER_EVENT_WEI", "PROOF_SCAN_MAX_WINDOWS", "PROVEN_EVENT",
+      "RECEIPT_SCAN_MAX_WINDOWS", "RETIRED_DEPLOYMENTS", "RelayRejected", "SEVERITY_RANK", "TEST_USD_DECIMALS", "TEST_USD_MAX_MINT", "TOPICS", "WATCHED_ORIGIN_TOPICS",
+      "WRACKLINED_EVENT", "WracklineError", "abis", "assertChainKey", "breaker", "callbackProxyAbi", "chainKeyForId", "checkCall", "checkPreparedTarget", "checkRelease",
+      "cleanUntrustedText", "clearing", "commitmentIdForParams", "commitmentIdOf", "compileRules", "createClients", "decodeRevert", "defaultRelayRules",
+      "defineDeployment", "describeError", "diagnoseWatch", "eventIdOf", "findProof", "findWracklined", "formatTestUsd", "fundingFindings", "getCommitment",
+      "getCommitmentById", "getGateState", "getProof", "getProxyFunding", "getReactiveHealth", "getReleasingProof", "getTestUsdBalance", "getTransactionStatus",
+      "getWatchState", "inspectSignedTransaction", "isChainKey", "isHealthy", "isWracklineError", "jsonReplacer", "keyIdOf", "knownOriginLabel", "labelBytes", "lasna",
+      "limitTexts", "monitorAll", "obligationIdOf", "outcomeLabel", "prepareClaim", "prepareCommit", "prepareCoverDebt", "prepareDepositToGate", "prepareDepositToWatch",
+      "prepareMintTestUsd", "prepareReclaim", "prepareRelease", "proxyFundingFindings", "resolveDeployment", "rulesFor", "saga", "sagaIdOf", "scrubErrorText",
+      "sendSignedTransaction", "settlement", "simulateTransaction", "systemContractAbi", "toJSONSafe", "toTransactionRequest", "verifyRun", "worstSeverity", "wrackline",
     ]);
     // Accidental re-exports removed before the first publish (S-30).
     expect("toFunctionSelector" in sdk).toBe(false);

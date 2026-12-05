@@ -71,10 +71,10 @@ export function defaultRelayRules(deployments: Deployment = resolveDeployment())
   add({ label: "Reactive system contract", chain: "lasna", address: D.infrastructure.system, abi: systemContractAbi, functions: ["depositTo"], payable: ["depositTo"] });
   add({ label: "Callback proxy (Base Sepolia)", chain: "baseSepolia", address: D.infrastructure.callbackProxy.baseSepolia, abi: callbackProxyAbi, functions: ["depositTo"], payable: ["depositTo"] });
   add({ label: "Callback proxy (Sepolia)", chain: "sepolia", address: D.infrastructure.callbackProxy.sepolia, abi: callbackProxyAbi, functions: ["depositTo"], payable: ["depositTo"] });
-  add({ label: "TestUSD (Base Sepolia, approve only)", chain: "baseSepolia", address: D.live?.baseSepolia?.testUsd, abi: testUsdAbi, functions: ["approve"] });
+  add({ label: "TestUSD (Base Sepolia)", chain: "baseSepolia", address: D.live?.baseSepolia?.testUsd, abi: testUsdAbi, functions: ["approve", "mint"] });
   add({ label: "SagaDesk", chain: "baseSepolia", address: D.live?.baseSepolia?.sagaDesk, abi: sagaDeskAbi, functions: ["open", "complete", "recover", "rollBack"] });
   add({ label: "SettlementDesk", chain: "sepolia", address: D.live?.sepolia?.settlementDesk, abi: settlementDeskAbi, functions: ["settle"] });
-  add({ label: "TestUSD (Sepolia, approve only)", chain: "sepolia", address: D.live?.sepolia?.testUsd, abi: testUsdAbi, functions: ["approve"] });
+  add({ label: "TestUSD (Sepolia)", chain: "sepolia", address: D.live?.sepolia?.testUsd, abi: testUsdAbi, functions: ["approve", "mint"] });
   // Circuit breaker. Note what is absent: no cross-chain unfreeze exists, and `trip` on a receiver is callback-proxy only.
   // Handovers are two-step: only the ACCEPT step (sent by the incoming owner or guardian) is relayed. The proposing step
   // (transferOwnership, setGuardian) moves authority and is sent from the current holder's own wallet.

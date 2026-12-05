@@ -73,11 +73,11 @@ did not configure for writes cannot be asked to write. When on, the relay:
 - accepts only a **signed, chain-id-protected** transaction, and recovers the sender from the signature;
 - allows only the **contracts and functions in this stack** (an allowlist per chain). The gate's `commit`, `release`,
   `reclaim`, `claim` and `coverDebt`; the watch's `coverDebt`, `pause`, `resume`, `setGate`; `depositTo` on the Reactive
-  system contract and callback proxies; `approve` on both TestUSD copies; the SagaDesk's `open`, `complete`, `recover`
+  system contract and callback proxies; `approve` and `mint` (the faucet) on both TestUSD copies; the SagaDesk's `open`, `complete`, `recover`
   and `rollBack`; the SettlementDesk's `settle`; the breaker controller's `trip` and `acceptOwnership`; each receiver's
   `requestUnfreeze`, `executeUnfreeze`, `cancelUnfreeze`, `acceptGuardian`; the guarded vaults' `deposit` and
   `withdraw`; the detector's `rearm`; the ledger's `register` and `requestClearing`; the settlement vault's `deposit`,
-  `withdraw`, `unwind`; `coverDebt` on the reactive contracts. **No** transfers, no mint, no contract creation, no plain
+  `withdraw`, `unwind`; `coverDebt` on the reactive contracts. **No** transfers, no other mint, no contract creation, no plain
   value sends, no gate `route`, no receiver `trip` (callback-proxy only), no vault `applyNetting`, no controller
   `setGuardian`, and no PROPOSE step of a handover (`transferOwnership`, receiver `setGuardian`: the current holder
   sends those from their own wallet), no upgrade functions;
@@ -572,6 +572,10 @@ server instructions tell the agent to say so before the user signs.
 | `wrackline_verify_run` | read | Verify a run: origin, reactive, callback (`destTx`, Proven) and release (`releaseTx`, Wracklined) |
 | `saga_get` | read | A saga on the SagaDesk, by `sagaId` or by `label` and `agent`: status, escrow, deadline, which watched event it emitted |
 | `settlement_get_obligation` | read | An obligation on the SettlementDesk, by `obligationId` or by `label` and `debtor`: settled, and when |
+| `testusd_prepare_mint` | prepare | The faucet: unsigned `TestUSD.mint(to, amount)` on `sepolia` or `baseSepolia`, at most 10,000 tUSD per call |
+| `settlement_prepare_settle` | prepare | Unsigned approve + `settle` from `debtor`; returns the `obligationId` the event will carry |
+| `saga_prepare_open` | prepare | Unsigned approve + `open` from `agent`; returns the `sagaId` |
+| `saga_prepare_end` | prepare | Unsigned `recover`, `rollBack` (both watched) or `complete` (pays `recipient`, releases nothing) |
 | `wrackline_prepare_commit` | prepare | Unsigned approve + commit; needs `sponsor`, optional `requiredTopic0` (`sagaRecovered`, `sagaRolledBack`, `settlementExecuted`, `any` or a raw topic0); returns the sponsor-bound `commitmentId` and the `keyId` |
 | `wrackline_prepare_release` | prepare | Unsigned `release(commitmentId, eventId)`. Without `eventId` it finds the `Proven` proof; returns the proof, the gate's checks and where the search stopped. No transaction when a check fails |
 | `wrackline_prepare_reclaim` / `_claim` | prepare | Unsigned reclaim / escrow claim |
@@ -636,6 +640,8 @@ uses, validated with an independent OpenAPI validator, and checked by a test aga
 | `POST /v1/runs/verify` | `wrackline_verify_run` |
 | `GET /v1/origins/saga?sagaId=` or `?label=&agent=` | `saga_get` |
 | `GET /v1/origins/obligation?obligationId=` or `?label=&debtor=` | `settlement_get_obligation` |
+| `POST /v1/origins/prepare/settle`, `/saga-open`, `/saga-end` | `settlement_prepare_settle`, `saga_prepare_open`, `saga_prepare_end` |
+| `POST /v1/testusd/prepare/mint` | `testusd_prepare_mint` |
 | `POST /v1/prepare/commit`, `/release`, `/reclaim`, `/claim`, `/fund-watch`, `/fund-gate` | the prepare tools |
 | `POST /v1/transactions/simulate` | `wrackline_simulate_transaction` |
 | `GET /v1/transaction?chain=&hash=` | `wrackline_get_transaction` |

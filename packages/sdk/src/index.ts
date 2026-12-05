@@ -31,6 +31,7 @@ export * from "./relay.js";
 export * from "./targets.js";
 export * from "./reactive.js";
 export * from "./monitor.js";
+export * from "./testusd.js";
 /** The release slice as a namespace, for symmetry with the others. The same functions are exported at the root. */
 export * as wrackline from "./wrackline.js";
 /** The saga origin slice (SagaDesk on Base Sepolia). */

@@ -78,6 +78,16 @@ export function prepareOpenSaga(desk: Address, p: { label: string; token: Addres
     ["The sender approved the desk for `amount`.", "The timeout is 1 s to 30 days.", "The saga id is unused."]);
 }
 
+/**
+ * An unsigned `complete(sagaId, recipient)`: the job finished, so the escrow goes to `recipient` and `SagaCompleted` is
+ * emitted. Agent only. The release watch does NOT hear `SagaCompleted`: a completed saga releases no Wrackline payout.
+ */
+export function prepareCompleteSaga(desk: Address, sagaId: Hex, recipient: Address): PreparedTx {
+  return tx(desk, encodeFunctionData({ abi: sagaDeskAbi, functionName: "complete", args: [sagaId, recipient] }),
+    `End saga ${sagaId} as completed: pay its escrow to ${recipient}. This emits SagaCompleted, which Wrackline does not watch, so no payout is released by it.`,
+    ["The sender is the saga's agent.", "The saga is open.", "The recipient is not the zero address."]);
+}
+
 /** An unsigned `recover(sagaId, reason)`: return the escrow to the agent and emit `SagaRecovered`. Agent only. */
 export function prepareRecoverSaga(desk: Address, sagaId: Hex, reason: string): PreparedTx {
   return tx(desk, encodeFunctionData({ abi: sagaDeskAbi, functionName: "recover", args: [sagaId, reason] }),

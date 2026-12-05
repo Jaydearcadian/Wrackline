@@ -118,7 +118,7 @@ Write (only when the operator enabled it; irreversible once mined):
 
 | Tool | Does |
 |---|---|
-| `wrackline_send_signed_transaction` | broadcasts a transaction the **user already signed**. Refuses anything outside this stack's allowlisted contracts and functions (no transfers, no mint, no contract creation, no plain value sends). The sender pays their own gas |
+| `wrackline_send_signed_transaction` | broadcasts a transaction the **user already signed**. Refuses anything outside this stack's allowlisted contracts and functions (no transfers, no contract creation, no plain value sends; the only mint is the TestUSD faucet). The sender pays their own gas |
 
 Prepare (unsigned transactions for the user's wallet):
 
@@ -130,6 +130,15 @@ Prepare (unsigned transactions for the user's wallet):
 | `wrackline_prepare_claim` | claim a payout that landed in escrow |
 | `wrackline_prepare_fund_watch` | `depositTo` REACT for a watch on Lasna |
 | `wrackline_prepare_fund_gate` | `depositTo` ETH for a gate at the Base Sepolia callback proxy |
+
+Origins and test funds (unsigned too):
+
+| Tool | Builds |
+|---|---|
+| `testusd_prepare_mint` | the faucet: `mint` up to 10,000 tUSD (6 decimals) on `sepolia` or `baseSepolia`. A test token with no value |
+| `settlement_prepare_settle` | approve + `settle` on the SettlementDesk (Sepolia), from `debtor`. Returns the `obligationId` the event will carry |
+| `saga_prepare_open` | approve + `open` on the SagaDesk (Base Sepolia), from `agent`. Returns the `sagaId` |
+| `saga_prepare_end` | end a saga: `recover` (emits `SagaRecovered`) or `rollback` (`SagaRolledBack`) release committed payouts; `complete` pays the escrow to `recipient` and releases **nothing** |
 
 ## Workflows
 
@@ -222,6 +231,18 @@ guardian role and makes the new owner a guardian.
 5. `wrackline_get_transaction` until `success` or `reverted`. A `reverted` transaction moved nothing. If the send's
    status is `unknown`, or `wrackline_get_transaction` fails with `upstream_http` or `upstream_timeout`, the state could
    not be read: it is **not** `not-found`. Do not ask the user to sign a new transaction; check again later.
+
+### "Try a release end to end"
+
+1. tUSD for both sides: `testusd_prepare_mint` on `baseSepolia` (the sponsor's payout) and on `sepolia` (the debtor's
+   settlement). Each account also needs a little test ETH on that chain.
+2. Pick a label and the debtor. The key is `obligationIdOf(debtor, label)`: `settlement_prepare_settle` returns it without
+   sending anything, so you can learn it first.
+3. Commit **first**: `wrackline_prepare_commit` with `originChainId` 11155111, `originContract` the SettlementDesk,
+   `key` the obligation id, and `sponsor` the signer.
+4. Then the debtor sends the two `settlement_prepare_settle` transactions.
+5. Wait for the proof (`wrackline_diagnose_watch`, or `wrackline_prepare_release`, which looks for it), then release.
+   For a saga: `saga_prepare_open`, commit against the `sagaId` (choose the outcome filter), then `saga_prepare_end`.
 
 ### "Fund a commitment" / "Reclaim"
 
