@@ -36,7 +36,7 @@ What holds up well: the relay refuses wrong chains, pre-EIP-155 legacy transacti
 | S-08 | Low | relay | EIP-4844 blob transactions pass the allowlist |
 | S-09 | Low | relay | Non-canonical calldata (trailing bytes, dirty high bits) passes |
 | S-10 | Low | simulate | `simulateTransaction` does not apply the same checks as `inspectSignedTransaction` |
-| S-11 | Low | reads | RPC errors are reported as "not-found" (`getTransactionStatus`) or "NONE" (`cleara.getAuthorization`) |
+| S-11 | Low | reads | RPC errors are reported as "not-found" (`getTransactionStatus`) or "NONE" (the settlement-origin slice's `getAuthorization`) |
 | S-12 | Low | clearing | `previewClearing` treats differently-cased addresses as different parties and ignores `MAX_PARTICIPANTS` |
 | S-13 | Low | input handling | Non-string input throws a `TypeError` in `inspectSignedTransaction`; `NaN`/`Infinity`/negative look-backs are not validated |
 | S-14 | Low | errors | `decodeRevert` cannot decode ClearingEngine, BreakerWatch or ERC-20 custom errors |
@@ -109,7 +109,7 @@ The stated invariant is that `unknown` must never be reported healthy. These pat
 - **Where:** `src/evidence.ts:68` (any log whose topic0 is a watched topic, from any address), `src/evidence.ts:172` (`origin: a.mock ? "MOCK ORIGIN" : "REAL ORIGIN"`).
 - **What's wrong:** The doc comment says "Nothing you pass in is trusted", but the REAL/MOCK label is exactly what the caller passes. `src/harness/WracklineEmitter.sol` emits the identical `SettlementExecuted` topic, so a mock run verifies as `verified: true, origin: "REAL ORIGIN"` if `mock` is omitted. The origin emitter is also never checked against the watch's configured origins (`originAt`).
 - **Impact:** Evidence output can overstate an integration. The project's own LIMITS and the mock emitter's NOTICE exist to prevent exactly that.
-- **Fix:** Derive the label from `hit.address`. Report REAL only if the address is a known origin (`DEPLOYMENTS.live.sepolia.clearaSettlementAdapter`, `talosSagaVault`) or one of the watch's configured `(chainId, emitter, topic0)` origins. Otherwise add a `FAIL`/`UNVERIFIED` row "origin emitter is not a configured origin of this watch". Keep `mock` only as an extra assertion that must agree.
+- **Fix:** Derive the label from `hit.address`. Report REAL only if the address is a known origin (the settlement adapter in `DEPLOYMENTS.live.sepolia`, the saga vault in `DEPLOYMENTS.live.baseSepolia`) or one of the watch's configured `(chainId, emitter, topic0)` origins. Otherwise add a `FAIL`/`UNVERIFIED` row "origin emitter is not a configured origin of this watch". Keep `mock` only as an extra assertion that must agree.
 
 ### S-07 Medium (DX, fails closed): `PreparedTx.chain` vs viem's `chain`
 
@@ -141,7 +141,7 @@ The stated invariant is that `unknown` must never be reported healthy. These pat
 
 ### S-11 Low: RPC errors conflated with absence
 
-- **Where:** `src/relay.ts:163-177` (`getTransactionStatus`: any error, including timeout or 429, becomes `not-found`), `src/cleara.ts:46-52` (`getAuthorization`: any error becomes `status: "NONE"`).
+- **Where:** `src/relay.ts:163-177` (`getTransactionStatus`: any error, including timeout or 429, becomes `not-found`), the settlement-origin slice, lines 46-52 (`getAuthorization`: any error becomes `status: "NONE"`).
 - **Impact:** After `sendSignedTransaction`, a flaky RPC reports `not-found`. A user may then re-sign the same action with a new nonce and execute it twice (for example two deposits). An RPC outage reads as "authorization does not exist".
 - **Fix:** Catch only viem's `TransactionReceiptNotFoundError` / `TransactionNotFoundError`. Decode `UnknownAuthorization` specifically and rethrow anything else, or add an `"unknown"` status.
 
@@ -160,13 +160,13 @@ The stated invariant is that `unknown` must never be reported healthy. These pat
 ### S-14 Low: revert decoding coverage
 
 - **Where:** `src/relay.ts:229`.
-- **What's wrong:** The merged error ABI omits `clearingEngineAbi` and `breakerWatchAbi` (both allowlisted for `coverDebt`; errors include `InsufficientFunds`, `NotAuthorized`, `TransferFailed`) and the OpenZeppelin ERC-20 errors in `clearaMockTokenAbi` (`ERC20InsufficientAllowance`, …). Those reverts come back as "unrecognised data". There are no selector collisions among the included errors (`abi-check.mjs`).
+- **What's wrong:** The merged error ABI omits `clearingEngineAbi` and `breakerWatchAbi` (both allowlisted for `coverDebt`; errors include `InsufficientFunds`, `NotAuthorized`, `TransferFailed`) and the OpenZeppelin ERC-20 errors in the settlement origin's mock-token ABI (`ERC20InsufficientAllowance`, …). Those reverts come back as "unrecognised data". There are no selector collisions among the included errors (`abi-check.mjs`).
 - **Fix:** Build `errorAbi` from every ABI, and add the standard OZ ERC-20 errors.
 
 ### S-15 Low: descriptions that omit what is being signed
 
 - `prepareDepositToWatch` / `prepareDepositToGate` (`src/wrackline.ts:345, 355`): the description does not state the value sent.
-- `talos.prepareInitiateSaga` (`src/talos.ts:68`): the description does not name `settlementRecipient`, `forwardRecipient` or `feeRecipient`, who later receive the escrowed funds.
+- the saga-origin slice's `prepareInitiateSaga` (line 68): the description does not name `settlementRecipient`, `forwardRecipient` or `feeRecipient`, who later receive the escrowed funds.
 - The approve steps (`wrackline.ts:298`, `breaker.ts:241`, `clearing.ts:241`) name neither the token address nor the spender address.
 - Amounts are raw base units with no decimals, which is acceptable if stated.
 - **Impact:** Users are told to read `description` before signing, so it should state every value-moving parameter.
@@ -190,7 +190,7 @@ The stated invariant is that `unknown` must never be reported healthy. These pat
 
 ### S-20 Info: one address, different contracts on different chains
 
-`0x798f07d2…a271` is the Talos USDC on Base Sepolia and the live watch on Lasna. `0xab242cDf…5D92` is the live gate on Base Sepolia and the failure-demo watch on Lasna. The relay keys on (chain, address) and EIP-155 binds signatures to a chain, so nothing in the SDK is affected. A user pasting an address into an explorer or wallet on the wrong chain can be misled. Fix: note it in `DEPLOYMENTS` docs and the package README.
+`0x798f07d2…a271` is the saga origin's test USDC on Base Sepolia and the live watch on Lasna. `0xab242cDf…5D92` is the live gate on Base Sepolia and the failure-demo watch on Lasna. The relay keys on (chain, address) and EIP-155 binds signatures to a chain, so nothing in the SDK is affected. A user pasting an address into an explorer or wallet on the wrong chain can be misled. Fix: note it in `DEPLOYMENTS` docs and the package README.
 
 ---
 
@@ -205,7 +205,7 @@ The stated invariant is that `unknown` must never be reported healthy. These pat
 ### S-22 Medium: viem should be a peer dependency
 
 - **Where:** `package.json` `"dependencies": { "viem": "^2.21.0" }`.
-- **What's wrong:** The public API takes and returns viem types: `Clients = Record<ChainKey, PublicClient>`, `LocalAccount` in `cleara.signAuthorization`, `Abi` in `RelayRule`. A consumer on a different viem minor gets a second viem copy. That costs bundle size, and `PublicClient` / `LocalAccount` from their copy can fail to type-check against the SDK's copy.
+- **What's wrong:** The public API takes and returns viem types: `Clients = Record<ChainKey, PublicClient>`, `LocalAccount` in the settlement-origin slice's `signAuthorization`, `Abi` in `RelayRule`. A consumer on a different viem minor gets a second viem copy. That costs bundle size, and `PublicClient` / `LocalAccount` from their copy can fail to type-check against the SDK's copy.
 - **Fix:** Move viem to `peerDependencies: { "viem": "^2.21.0" }` plus `devDependencies`. Test the declared floor (S-32).
 
 ### S-23 Medium: tree-shaking and bundle size
@@ -250,7 +250,7 @@ Only `RelayRejected` is a typed error. Everything else throws `Error` with a pro
 
 - Accidental re-exports: `toFunctionSelector` (viem's function, `evidence.ts:178`), `PublicClient` (`wrackline.ts:369`), `systemContractAbi` exported from two modules, `ChainKey` re-exported from `evidence.ts`. Each becomes API that cannot be removed without a breaking change.
 - Inconsistent structure: the wrackline slice is flat at the root (`diagnoseWatch`, `prepareCommit`) while the other slices are namespaces (`breaker.diagnoseBreaker`). Argument order varies (`prepareCoverDebt(chain, contract)` against `(address, …)` elsewhere). `getCommitment` takes an object where its siblings are positional. `Diagnosis.limits` is `readonly {id,text}[]` while the other diagnoses use `typeof LIMITS`. The `RANK`/`worst` helpers are duplicated four times.
-- `export * as abis` exposes every generated ABI (including Cleara's and Talos' mocks) as public API, so a contract change becomes a type-level breaking change.
+- `export * as abis` exposes every generated ABI (including the origins' mocks) as public API, so a contract change becomes a type-level breaking change.
 - **Fix:** Settle the shape before publishing 0.x widely: either everything namespaced or everything flat with slice prefixes, one `Diagnosis<T>` type, and no re-exports of third-party functions. Use `api-extractor` to lock the surface.
 
 ### S-31 Low: test coverage gaps
