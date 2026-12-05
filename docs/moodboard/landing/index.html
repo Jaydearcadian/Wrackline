@@ -44,8 +44,8 @@
     <div class="nav-panels" id="nav-panels">
       <div class="np" id="np-uses" role="region" aria-label="Use cases">
         <div class="np-grid one">
-          <a class="mi" href="#uses"><span class="md" data-art="icon:Release"></span><span class="mt"><b>Release</b><small>A proven event on one chain pays out on another.</small></span><span class="mn"><span data-art="status:ok" data-text="Runs 1, 2"></span></span></a>
-          <a class="mi" href="#uses"><span class="md" data-art="icon:Freeze"></span><span class="mt"><b>Freeze</b><small>A decision or a detector there freezes contracts here.</small></span><span class="mn"><b>&lt;15<small>s</small></b></span></a>
+          <a class="mi" href="#uses"><span class="md" data-art="icon:Freeze"></span><span class="mt"><b>Freeze</b><small>A trip there freezes a vault here, in seconds.</small></span><span class="mn"><b>&lt;15<small>s</small></b></span></a>
+          <a class="mi" href="#uses"><span class="md" data-art="icon:Release"></span><span class="mt"><b>Payout</b><small>An event on one chain pays out on another, by itself.</small></span><span class="mn"><span data-art="status:ok" data-text="Runs 1, 2"></span></span></a>
           <a class="mi" href="#uses"><span class="md" data-art="icon:Net"></span><span class="mt"><b>Net</b><small>Debts are netted on Lasna; only the difference moves.</small></span><span class="mn"><b style="color:var(--teal)">40<small>/240</small></b></span></a>
         </div>
         <a class="np-foot" href="#evidence"><span>All eight runs, with their receipts</span><span data-arrow></span></a>
@@ -74,7 +74,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
 
       <div class="np" id="np-all" role="region" aria-label="Menu">
         <div class="np-grid one">
-          <a class="mi" href="#how"><span class="md" data-art="icon:Release"></span><span class="mt"><b>How it works</b><small>Release, freeze and net.</small></span></a>
+          <a class="mi" href="#how"><span class="md" data-art="icon:Release"></span><span class="mt"><b>How it works</b><small>Freeze, payout and net.</small></span></a>
           <a class="mi" href="../app/index.html#/home"><span class="md" data-art="icon:Gauge"></span><span class="mt"><b>The app</b><small>Try every use, and read every watcher live.</small></span></a>
           <a class="mi" href="#evidence"><span class="md" data-art="icon:Evidence"></span><span class="mt"><b>Evidence</b><small>Eight runs, every hash clickable.</small></span></a>
           <a class="mi" href="#builders"><span class="md" data-art="icon:Chain"></span><span class="mt"><b>Developers</b><small>SDK, API, MCP, agent skill.</small></span></a>
@@ -101,7 +101,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <div class="hero-text">
       <div class="crowd"><div class="chains"><span data-art="chain:sepolia:28"></span><span data-art="chain:base:28"></span><span data-art="chain:lasna:28"></span></div><span>8 receipts on the line</span></div>
       <h1><span class="g">When it happens there,</span><span>it happens here.</span></h1>
-      <p>When something happens on one chain, Wrackline makes something happen on another: a payout is released, a vault freezes, or debts net out. Reactive Network carries it in a second or two, so there is no bot to run, and every result leaves a receipt on-chain.</p>
+      <p>When something happens on one chain, Wrackline makes something happen on another, with no bot in between. A vault freezes within seconds of a trip, a payout pays itself when its event happens, and debts net so only the difference moves. Every result leaves a receipt on-chain.</p>
     </div>
 
     <section class="panel" id="panel" aria-labelledby="panel-title">
@@ -175,10 +175,10 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <p>Three chains, one contract on each side, and Reactive Network in the middle. No server of yours anywhere in the path.</p></div>
   <div class="how-bar">
     <div class="tabs" role="tablist" id="how-tabs" aria-label="Pick a use"><span class="hl"></span>
-      <button role="tab" id="how-tab-release" aria-controls="how-flow" aria-selected="true" tabindex="0" data-use="release">Release</button><button role="tab" id="how-tab-freeze" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="freeze">Freeze</button><button role="tab" id="how-tab-net" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="net">Net</button></div>
-    <span class="small muted" id="how-run">Drawn from Run 1 (a settlement on Sepolia). Run 2 did the same from a saga recovery on Base Sepolia</span>
+      <button role="tab" id="how-tab-freeze" aria-controls="how-flow" aria-selected="true" tabindex="0" data-use="freeze">Freeze</button><button role="tab" id="how-tab-release" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="release">Payout</button><button role="tab" id="how-tab-net" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="net">Net</button></div>
+    <span class="small muted" id="how-run">Recorded runs: the detector and the public playground breaker</span>
   </div>
-  <div class="how" id="how-flow" role="tabpanel" aria-labelledby="how-tab-release">
+  <div class="how" id="how-flow" role="tabpanel" aria-labelledby="how-tab-freeze">
     <div class="stage card" data-stage="a">
       <div class="st-top"><span class="st-n">1</span><span class="st-chain" data-chain-a></span></div>
       <span class="micro muted">There</span>
@@ -207,25 +207,25 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <div class="head-row"><h2 class="h2"><span class="g">Watch an event there.</span>Act on it here.</h2>
     <p>The same reactive stack, used three ways. Each one ran live on testnet, and each card shows its real result.</p></div>
   <div class="g3">
-    <div class="card lift" data-use="release">
-      <span data-art="status:ok" data-text="Release"></span>
-      <div class="ill"><svg viewBox="0 0 220 120" aria-hidden="true">
-        <path d="M0 96 q 18 -7 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" stroke="#12C2CF" stroke-width="2" fill="none" opacity=".55"/>
-        <rect x="58" y="20" width="8" height="84" rx="2" fill="currentColor"/><rect x="154" y="20" width="8" height="84" rx="2" fill="currentColor"/><rect x="52" y="14" width="116" height="9" rx="4.5" fill="currentColor"/>
-        <rect class="gate-l a-p" x="66" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
-        <rect class="gate-r a-p" x="110" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
-        <circle class="coin" cx="110" cy="61" r="9" fill="#2BD566" opacity="0"/></svg></div>
-      <h3>Release</h3><p>A sponsor locks a payout on Base. When the matching event is proven on another chain, the gate records the proof and anyone can release the payout, which leaves a receipt.</p>
-      <div class="foot"><div><div class="num">2</div><div class="num-cap small">real origins released payouts</div></div><span class="micro muted">Runs 1, 2</span></div>
-    </div>
     <div class="card dark" data-use="freeze">
       <span data-art="status:critical" data-text="Freeze"></span>
       <div class="ill"><svg viewBox="0 0 220 120" aria-hidden="true">
         <rect class="wl" x="0" y="78" width="104" height="42" fill="#3A3A3A"/><rect x="116" y="78" width="104" height="42" fill="#3A3A3A"/>
         <rect x="98" y="10" width="7" height="110" rx="2" fill="#F2F2F2"/><rect x="115" y="10" width="7" height="110" rx="2" fill="#F2F2F2"/>
         <rect class="gate" x="105" y="14" width="10" height="40" rx="2" fill="#FF4A2B"/></svg></div>
-      <h3>Freeze</h3><p>A guardian's decision, or a detector's rule breach, on one chain freezes guarded contracts on another. Unfreezing is local and timelocked.</p>
-      <div class="foot"><div><div class="num">2<small>s</small></div><div class="num-cap small" style="color:var(--on-dark2)">Sepolia to Base</div></div><span class="micro">Runs G, H</span></div>
+      <h3>Freeze</h3><p>Something trips on one chain and a vault on another stops withdrawals, 1 to 2 seconds after the origin block. Nobody has to be online. Unfreezing is local and timelocked.</p>
+      <div class="foot"><div><div class="num">1&ndash;2<small>s</small></div><div class="num-cap small" style="color:var(--on-dark2)">origin block to callback block</div></div><span class="micro">Try it in the app</span></div>
+    </div>
+    <div class="card lift" data-use="release">
+      <span data-art="status:ok" data-text="Payout"></span>
+      <div class="ill"><svg viewBox="0 0 220 120" aria-hidden="true">
+        <path d="M0 96 q 18 -7 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" stroke="#12C2CF" stroke-width="2" fill="none" opacity=".55"/>
+        <rect x="58" y="20" width="8" height="84" rx="2" fill="currentColor"/><rect x="154" y="20" width="8" height="84" rx="2" fill="currentColor"/><rect x="52" y="14" width="116" height="9" rx="4.5" fill="currentColor"/>
+        <rect class="gate-l a-p" x="66" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
+        <rect class="gate-r a-p" x="110" y="34" width="44" height="54" rx="3" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
+        <circle class="coin" cx="110" cy="61" r="9" fill="#2BD566" opacity="0"/></svg></div>
+      <h3>Payout</h3><p>Lock money for someone and name the event. When it happens on another chain, Reactive Network records the proof and pays them in the same step. Nobody clicks, and it leaves a receipt.</p>
+      <div class="foot"><div><div class="num">2<small>s</small></div><div class="num-cap small">event to payout, no release click</div></div><span class="micro muted">Recorded run</span></div>
     </div>
     <div class="card lift" data-use="net">
       <span data-art="status:net"></span>
@@ -234,7 +234,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
         <g class="netl" stroke="#12C2CF" stroke-width="3" fill="none" opacity="0"><path d="M44 46 C 90 34, 130 34, 176 44"/><path d="M42 60 C 60 88, 80 98, 102 100"/></g>
         <g class="a-p" fill="#FFFFFF" stroke="currentColor" stroke-width="2"><circle cx="34" cy="48" r="12"/><circle cx="186" cy="48" r="12"/><circle cx="110" cy="104" r="12" fill="currentColor"/></g></svg></div>
       <h3>Net</h3><p>Debtors register what they owe. The engine on Lasna nets the epoch, and the vault moves only the difference.</p>
-      <div class="foot"><div><div class="num" style="color:var(--teal-ink)">40<small>/240</small></div><div class="num-cap small">moved vs owed</div></div><span class="micro muted">Run I</span></div>
+      <div class="foot"><div><div class="num" style="color:var(--teal-ink)">40<small>/240</small></div><div class="num-cap small">moved vs owed</div></div><span class="micro muted">Recorded epochs</span></div>
     </div>
   </div>
 </section>
@@ -369,13 +369,13 @@ curl -s localhost:8787/v1/monitor | jq .result.overall</code></pre><button type=
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>What does it cost?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a3" hidden><div><p>A reactive contract pays REACT for each event it handles. We measured about 0.02 REACT per event. Each destination contract pays ETH at the callback proxy for its callbacks, and every user pays their own gas.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>What if a callback never arrives?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
-      <div class="ans" id="faq-a4" hidden><div><p>Reactive Network gives no delivery acknowledgement, so the receipt is the only proof. A payout that isn't released can be reclaimed by its sponsor after a timelock. The app shows each payout's story and keeps a step as "on its way" until the chain shows it, never as done. A netting round waits until every debt has arrived.</p></div></div></div>
+      <div class="ans" id="faq-a4" hidden><div><p>Reactive Network gives no delivery acknowledgement, so the receipt is the only proof. A payout that is never triggered can be reclaimed by its sponsor after a timelock. The app shows each payout's story and keeps a step as "on its way" until the chain shows it, never as done. A netting round waits until every debt has arrived.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>Can Wrackline move my funds?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
-      <div class="ans" id="faq-a5" hidden><div><p>Nothing in Wrackline holds a key. Funds move only by the contracts' own rules: a release pays exactly what a sponsor committed, settlement moves only the net, and a guardian can freeze a guarded contract. Every transaction you send, you sign.</p></div></div></div>
+      <div class="ans" id="faq-a5" hidden><div><p>Nothing in Wrackline holds a key. Funds move only by the contracts' own rules: a payout pays exactly what a sponsor committed, settlement moves only the net, and a guardian can freeze a guarded contract. Every transaction you send, you sign.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span>Can I use it with my own contracts?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a6" hidden><div><p>Yes. Inherit <span class="mono small">Guardable</span> to make a contract freezable from another chain. Deploy your own breaker, detector or clearing stack with <span class="mono small">script/deploy.sh</span>. Drive it with the SDK, the API or the MCP tools.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a8" id="faq-q8"><span>What can't it do?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
-      <div class="ans" id="faq-a8" hidden><div><p>It can't react to an event that never happens: a payout with no trigger is taken back by its sponsor after a timelock. Reactive Network doesn't confirm delivery, so Wrackline counts something as done only when it reads the result back on-chain. And a release proves the event happened, not that the deal behind it was fair. <a href="../docs/learn/limits.html">All the limits</a>.</p></div></div></div>
+      <div class="ans" id="faq-a8" hidden><div><p>It can't react to an event that never happens: a payout with no trigger is taken back by its sponsor after a timelock. Reactive Network doesn't confirm delivery, so Wrackline counts something as done only when it reads the result back on-chain. And a payout proves the event happened, not that the deal behind it was fair. <a href="../docs/learn/limits.html">All the limits</a>.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a7" id="faq-q7"><span>Why "wrack line"?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a7" hidden><div><p>It's the line of seaweed a high tide leaves on a beach: proof the water got there, even after it has gone. Every Wrackline result leaves one on-chain.</p></div></div></div>
   </div>

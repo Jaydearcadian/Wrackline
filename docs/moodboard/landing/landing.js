@@ -276,15 +276,15 @@ document.fonts?.ready.then(() => ST?.refresh());
 // ---------------------------------------------------------------- How it works: one diagram, three uses
 (() => {
   const HOW = {
-    release: { run: "Drawn from Run 1 (a settlement on Sepolia). Run 2 did the same from a saga recovery on Base Sepolia", a: "sepolia", c: "base",
+    release: { run: "Recorded run auto-n1: a payment on Sepolia paid the recipient on Base Sepolia, with no release call", a: "sepolia", c: "base",
       aTitle: "A settlement executes", aBody: "SettlementDesk emits SettlementExecuted when a debtor settles an obligation a sponsor already committed a payout to.", aCode: "SettlementExecuted(obligationId, …)",
       bTitle: "The watch hears it", bBody: "WracklineWatch's react() checks the origin and the minimum amount, then asks Reactive Network for a callback to the gate.", bCode: "WracklineWatch.react() · Seen, Requested",
-      cTitle: "Proven, then released", cBody: "The gate checks the callback came from the proxy and the right watch and records the proof. Then anyone sends release(), which can only pay the commitment's beneficiary, and the receipt is left.", cCode: "WracklineGate · Proven, then Wracklined" },
-    freeze: { run: "Recorded as Runs G and H", a: "sepolia", c: "base",
+      cTitle: "Proven and paid, in one step", cBody: "The gate checks the callback came from the proxy and the right watch, records the proof and pays the matching commitments in the same transaction. Nobody sends a release. A payout can only go to its own beneficiary, and the receipt is left.", cCode: "WracklineGateAuto · Proven, Wracklined" },
+    freeze: { run: "Recorded runs: the detector and the public playground breaker", a: "sepolia", c: "base",
       aTitle: "A guardian trips, or a rule breaks", aBody: "A guardian calls trip() on the controller, or a withdrawal over the cap is emitted on the watched contract.", aCode: "BreakerTripped · Withdrawal(…)",
       bTitle: "The breaker fans out", bBody: "BreakerWatch (a decision) or DetectionWatch (a rule breach) requests a freeze on every destination chain at once.", bCode: "react() · FreezeRequested",
       cTitle: "Guarded contracts freeze", cBody: "The receiver records the freeze. In a contract that inherits Guardable, every function marked whenNotFrozen refuses to run until a local, timelocked unfreeze.", cCode: "BreakerReceiver · Frozen" },
-    net: { run: "Recorded as Run I", a: "base", c: "base",
+    net: { run: "Recorded clearing epochs", a: "base", c: "base",
       aTitle: "An epoch is closed", aBody: "Debtors deposited first, then registered what they owe; the vault locked each amount. The clearer closes the epoch and announces how many there are.", aCode: "ObligationRegistered ×3 · ClearingRequested",
       bTitle: "The engine nets it", bBody: "ClearingEngine waits until it has seen every obligation, in any order, then works out the net payments.", bCode: "react() · EpochCleared(0, 3, 2)",
       cTitle: "Only the net moves", cBody: "The settlement vault pays the net out of the locks, then returns what is left: 240 owed, 40 paid. A payer can't come up short, because every debt was locked when it was registered.", cCode: "SettlementVault · Settled" },
@@ -308,7 +308,7 @@ document.fonts?.ready.then(() => ST?.refresh());
   };
   tabsB.forEach((b) => b.addEventListener("click", () => set(b)));
   tabsEl.addEventListener("keydown", (e) => rove(tabsB, e, set));
-  fill("release");
+  fill("freeze");
   document.fonts?.ready.then(() => hl.set(tabsB[0]));
 
   // The event travels: solid to Reactive, dashed to the destination, and the receipt lights only once it "lands".

@@ -17,15 +17,14 @@ A **wrack line** is the line a tide leaves on the beach: proof the water got the
 - [Reference](reference/contracts.md) Contracts, deployments, every SDK export, all 40 MCP tools, all 42 API routes, every error.
 - [Evidence](evidence/native.md) Every live testnet run, with each transaction linked to its explorer and the raw readback.
 
-## Release in six steps
+## A payout in five steps
 
 The same pattern runs all three uses: watch an event on one chain, act on another through an authenticated callback. Here it is for release, the first use. [How release works](learn/release.md) has the detail.
 
 1. **Commit.** A sponsor locks a payout in `WracklineGate` on Base Sepolia, against the key of an event that has not happened yet.
 2. **The event happens there.** `SettlementExecuted` from `SettlementDesk` on Ethereum Sepolia, or `SagaRecovered` or `SagaRolledBack` from `SagaDesk` on Base Sepolia.
 3. **The watch reacts.** `WracklineWatch.react()` on Reactive Lasna checks the origin and the amount, then asks Reactive Network for a callback.
-4. **Proven.** The callback reaches the gate through Reactive's callback proxy. The gate checks the proxy and the watch, then records a proof (`Proven`). No money moves yet.
-5. **Release.** Anyone sends `release(commitmentId, eventId)`. It can only pay the beneficiary, and it emits `Wracklined`: the receipt.
+4. **Proven and paid.** The callback reaches the gate through Reactive's callback proxy. The gate checks the proxy and the watch, records a proof (`Proven`) and, in the same transaction, pays the matching commitments (`Wracklined`: the receipt). Nobody sends a release.
 6. **Or reclaim.** If no event comes, the sponsor takes the payout back after `reclaimAfter`.
 
 ## Read every component
@@ -169,7 +168,7 @@ Only the third step, the proof, is automatic: Reactive Network records it and no
 1. **Create the payout.** Payouts, then Create a payout. Choose **When a payment is made**, leave the payer empty (that is you), keep the demo payee, check **Who is who**, and sign: allow the gate to take the tUSD, then lock it.
 2. **Make the payment, as the payer.** The page now shows the payout's timeline, with a badge on each step saying who acts, and a **Make it happen** panel. Make the payment there: your wallet switches to Ethereum Sepolia and signs approve, then pay.
 3. **Watch the proof land.** The timeline's third step turns green, usually seconds after the payment's block. Reactive Network carried the event; nobody ran a bot and you sign nothing.
-4. **Release it.** Press Release under the timeline. Any account may send it, and it can only pay the recipient. The receipt is in that transaction.
+4. **Check the money arrived.** The timeline's last step turns green on its own, and My payouts shows **Paid automatically**. The same callback that recorded the proof paid the recipient, so you sign nothing. Only if more than four payouts waited on the same event is a release click needed.
 
 If the payment is never made, you can take the payout back after the time you chose, from My payouts.
 
@@ -180,7 +179,7 @@ About 5 minutes. The same, with a job instead of a payment. A job is a task an a
 1. **Create the payout.** Choose **When a job ends a certain way** and **is recovered**. Review and lock.
 2. **Start the job.** In Make it happen, start it: 1 tUSD goes into escrow on Base Sepolia for up to an hour.
 3. **End it as recovered.** Before you sign, the page says whether the ending releases the payout. "Completed" never does.
-4. **Release it**, as for a payment.
+4. **Check the money arrived**, as for a payment: it is paid in the same step as the proof.
 
 ## 3. Freeze a vault on another chain
 
@@ -507,7 +506,7 @@ To point the SDK, the MCP server or the API at your own addresses, see
 <!-- learn/release.md -->
 # How release works
 
-> A sponsor locks a payout on Base Sepolia. When the matching event is proven on another chain, anyone can release it to the beneficiary. If no event comes, the sponsor reclaims.
+> A sponsor locks a payout on Base Sepolia. When the matching event happens on another chain, the callback records the proof and pays the beneficiary in the same transaction. If no event comes, the sponsor reclaims.
 
 Two contracts do the work. `WracklineWatch` is a reactive contract on Reactive Lasna (chain 5318007). `WracklineGate`
 is a callback contract on Base Sepolia (84532) that holds the payouts. A contract can't be both reactive and a callback
@@ -518,13 +517,14 @@ receiver, so the split is structural.
 1. **Commit.** A sponsor calls `commit` on the gate with the origin chain, origin contract and `key` (the origin event's `topic1`: a `SettlementDesk` obligation id or a `SagaDesk` saga id), a beneficiary, a token, an amount, a minimum origin amount, `reclaimAfter` and, optionally, `requiredTopic0`. The gate pulls exactly `amount` of the token. The sponsor is whoever sends `commit`.
 2. **The origin event.** `SettlementExecuted` from `SettlementDesk` on Ethereum Sepolia, or `SagaRecovered` or `SagaRolledBack` from `SagaDesk` on Base Sepolia. The desk derives the key from the sender, so only the debtor or agent can emit an event with that key.
 3. **The watch reacts.** Reactive Network calls `react()` on the watch. It counts the log (`Seen`), checks it, and requests one callback to the gate (`Requested`).
-4. **Proven.** The callback reaches `route` on the gate through Reactive's callback proxy. The gate checks the caller is the proxy and that the injected sender is its watch, then records a **proof** of the origin log and emits `Proven`. It touches no token.
-5. **Release.** Anyone sends `release(commitmentId, eventId)`. The gate checks the proof against the commitment, pays the beneficiary and emits `Wracklined`, the receipt.
+4. **Proven.** The callback reaches `route` on the gate through Reactive's callback proxy. The gate checks the caller is the proxy and that the injected sender is its watch, then records a **proof** of the origin log and emits `Proven`.
+5. **Paid, in the same transaction.** `route` then pays the funded commitments the proof releases (newest first, at most four per callback, looking at no more than sixteen) and emits `Wracklined`, the receipt, and `AutoRelease`, a summary. Nobody sends a release. The transfer is gas-capped and falls back to escrow (`claim`), so a hostile token can't fail the callback.
 6. **Or reclaim.** If no matching proof is recorded, the sponsor calls `reclaim(commitmentId)` at or after `reclaimAfter`.
 
-The callback only records a proof. Someone must send `release`: the beneficiary, the sponsor, or any keeper. The SDK's
-`findProof` and `prepareRelease`, the MCP tool `wrackline_prepare_release` and `POST /v1/prepare/release` find the proof
-for you.
+`release(commitmentId, eventId)` is still there as the fallback, and anyone can send it. It pays a commitment the automatic
+payout did not reach: more than four were waiting on the same event, or the callback ran low on gas (the gate stops
+before it would run out). `AutoRelease` says so with `more = true`. The SDK's `findProof` and `prepareRelease`, the MCP
+tool `wrackline_prepare_release` and `POST /v1/prepare/release` find the proof for you.
 
 ## The watch: what `react()` does
 
@@ -1009,7 +1009,7 @@ observed or enforced, not hypothetical. Repeat them in your own product.
 |---|---|---|
 | `routed-not-settled` | A `Wracklined` receipt means an origin event was proven and a payout moved. Whether the obligation behind that event is complete is outside what the gate can see | [How release works](release.md) |
 | `no-absence-detection` | Nothing fires when an event does not happen. Set `reclaimAfter` so the sponsor can take the payout back | [Native runs](../evidence/native.md#reclaim-no-event): three commitments no event matched, reclaimed after their delay |
-| `no-delivery-ack` | Read the destination chain. `Proven` in the callback means it landed; `Wracklined` in the release means it paid | `verifyRun` checks both |
+| `no-delivery-ack` | Read the destination chain. `Proven` in the callback means it landed; `Wracklined` in the same callback means it paid | `verifyRun` checks both |
 | `commit-before-event` | Fund the commitment first. A proof recorded before the commit reverts `ProvenBeforeCommit` forever | One counter orders commits and proofs exactly |
 | `release-race` | Leave the delivery latency between the expected event and `reclaimAfter`. Once the proof is on the gate, `reclaim` reverts `ReleasableByProof` | [reclaim-after-proof-r3](../evidence/native.md#reclaim-after-proof) sent that reclaim on-chain and it reverted |
 | `debt-is-silent` | Fund every reactive contract and destination, then keep reading them. A failed read is `unknown`, never healthy | [Run E](../evidence/pre-audit.md#run-e): one event lost with no error, never replayed |
