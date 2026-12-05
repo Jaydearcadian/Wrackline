@@ -17,20 +17,21 @@ A contract on one chain reacts to an event on another, in seconds, with no bot i
 ```bash
 git clone --recurse-submodules https://github.com/Jaydearcadian/Wrackline.git && cd Wrackline
 
-forge test            # 259 tests, about 10 seconds, no network
+forge test            # 278 tests, about 10 seconds, no network
 
+# a payout that paid itself: the callback tx is also the release (auto-n1, one payment on Sepolia, no release call)
 script/evidence.sh --origin-chain sepolia \
-  --origin-tx   0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb \
-  --reactive-tx 0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e \
-  --dest-tx     0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5 \
-  --release-tx  0xc5cd3d06624db381d4411a4023403f2486d9b12f12b9ee6940c679c2040bdc55 \
-  --gate 0x019456E316cEb84FC733570fA567c34fb2E4d183 --watch 0x1D784B10677e87E3E934a3aa688E86fB536c382d
+  --origin-tx   0x0ccb0cb9d8bf37041baafa6b570daa37cc340814800081a39430d5bb0bcc49a6 \
+  --reactive-tx 0x0a03ac04e3971f8315093c8695a72382071cce75919476cb6995fab0d510ff30 \
+  --dest-tx     0x15ecc48c8869622ed1d63c3659df61d114ac3d3e0f4b6caa9b0064c3885f3f8e \
+  --release-tx  0x15ecc48c8869622ed1d63c3659df61d114ac3d3e0f4b6caa9b0064c3885f3f8e \
+  --gate 0x4336d78a59D69e6C2E0A261c6442409A8422C78d --watch 0xfD20D96F36D6c7E3b1D2cf0d39F446aaB1bFFc50
                       # about 10 seconds. Reads the chains. "RESULT: every hop verified from chain state" and exit 0 mean it passed
 
 script/preflight.sh all   # about 2 seconds. Read-only check of the live bindings
 ```
 
-You need [Foundry](https://getfoundry.sh) (tested with 1.10.1), `bash`, `python3` and `timeout`. `evidence.sh` needs an RPC that serves archive state, and the public endpoints worked on 2026-12-05. Last checked on 2026-12-05: `forge test` gave 259 passed, 0 failed, 11 fork tests skipped; `evidence.sh` and `preflight.sh all` exited 0.
+You need [Foundry](https://getfoundry.sh) (tested with 1.10.1), `bash`, `python3` and `timeout`. `evidence.sh` needs an RPC that serves archive state, and the public endpoints worked on 2026-12-05. Last checked on 2026-12-05: `forge test` gave 275 passed (278 with the gas measurements), 0 failed, 11 fork tests skipped; `evidence.sh` and `preflight.sh all` exited 0.
 
 To see the live health of every component from your own code, with the published SDK:
 
@@ -61,7 +62,7 @@ The one thing a person signs is the origin action. After that, in the freeze, no
 |---|---|---|
 | **Freeze** | A guardian's decision, or a detector seeing a number over its limit, freezes a vault on another chain. Withdrawals then revert. Unfreezing is local and timelocked, so a stolen key can't undo it from afar. Any contract can opt in by inheriting `Guardable`. | 1 to 2 s |
 | **Net** | People who owe each other register debts with collateral locked. When the round closes, the engine on Lasna works out the net positions and the vault settles only the differences: 240 tUSD of debts settled by moving 40. | 1 s |
-| **Payout** | A sponsor locks money. A callback records the proof that the event happened, and one release transaction pays the recipient. The proof is bound to the debtor, creditor, token and label, so a fake payment in the wrong token was proven and its release still reverted (`WrongKey`). If the event never comes, the sponsor reclaims after a deadline. | 1 to 2 s |
+| **Payout** | A sponsor locks money. The callback records the proof that the event happened and pays the recipient in the same transaction: nobody sends a release (up to four payouts per callback; `release` pays the rest). The proof is bound to the debtor, creditor, token and label, so a fake payment in the wrong token was proven and its release still reverted (`WrongKey`, on the earlier gate). If the event never comes, the sponsor reclaims after a deadline. | 1 to 2 s |
 
 The time is the destination block's timestamp minus the origin block's timestamp, read from the chains, at 1 second resolution. It starts when the origin transaction is mined, so it leaves out the time to get that transaction into a block (an Ethereum Sepolia block takes about 12 s). Base Sepolia has 200 ms blocks, so every timer uses timestamps in seconds, not block counts.
 
@@ -81,8 +82,8 @@ Other recorded loops: the public playground breaker (1 s), the netting epoch, an
 | Contract | Chain | Address |
 |---|---|---|
 | `SettlementDesk` (payout origin) | Ethereum Sepolia | `0x2e8Df9faa9Ba703fa63fCF055c53E36105718376` |
-| `WracklineWatch` (payout) | Reactive Lasna | `0x1D784B10677e87E3E934a3aa688E86fB536c382d` |
-| `WracklineGate` (payout) | Base Sepolia | `0x019456E316cEb84FC733570fA567c34fb2E4d183` |
+| `WracklineWatch` (payout, 1,000,000 callback gas) | Reactive Lasna | `0xfD20D96F36D6c7E3b1D2cf0d39F446aaB1bFFc50` |
+| `WracklineGateAuto` (payout) | Base Sepolia | `0x4336d78a59D69e6C2E0A261c6442409A8422C78d` |
 | `MetricEmitter` (detector origin) | Ethereum Sepolia | `0x4AF51cC98162507c5Af86Cd743027f62A07242Ad` |
 | `DetectionWatch` | Reactive Lasna | `0xe5327f254394a0BDC40C3E29490387b3549A1Fc4` |
 | `BreakerReceiver` / `FreezableVault` (detector) | Base Sepolia | `0x8Df786e15ce39a30B82bF032aA028B9D10941D42` / `0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d` |
@@ -94,7 +95,7 @@ Other recorded loops: the public playground breaker (1 s), the netting epoch, an
 | `ClearingEngine` | Reactive Lasna | `0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8` |
 | `ObligationLedger` / `SettlementVault` | Base Sepolia | `0x1954AFBDAd9e39FE71B5d3E2A8C0fDDAFC8f4A0D` / `0xB431eA3223aeccd0DDbC8B526EFce2F5A4f2004E` |
 
-The same table is in `DEPLOYMENTS` in [`packages/sdk/src/deployments.ts`](packages/sdk/src/deployments.ts) and in [`deployments/`](deployments/), which also holds the ledger of every recorded run (`campaign.jsonl`). Earlier sets are kept as `RETIRED_DEPLOYMENTS`.
+The same table is in `DEPLOYMENTS` in [`packages/sdk/src/deployments.ts`](packages/sdk/src/deployments.ts) and in [`deployments/`](deployments/), which also holds the ledger of every recorded run (`campaign.jsonl`). Earlier sets are kept as `RETIRED_DEPLOYMENTS`; the gate and watch before the auto gate (`0x0194…d4183` and `0x1D78…382d`, whose recorded runs are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md)) are `releaseV2`.
 
 ## What has actually run
 
@@ -174,7 +175,7 @@ docs/                     the documents below; docs/evidence/ holds the raw run 
 - **Testnet only and unaudited.** The security review is internal, not independent. Do not use it with real funds.
 - **One operator.** The origin contracts (`SettlementDesk`, `SagaDesk`, the metric emitter) are Wrackline's own demos, deployed and driven by one operator. They are not independent systems.
 - **The gate trusts Reactive's log delivery.** It does not verify the origin event itself.
-- **A payout's release is a separate transaction** after the callback. Anyone can send it, but nothing sends it automatically.
+- **The automatic payout is bounded.** One callback pays at most four commitments and stops if gas runs low. A commitment it did not reach stays Funded, and anyone can pay it with one `release` transaction.
 - **The timing leaves out inclusion.** Origin block to callback block, as above, not the time from a user pressing send.
 - **A mock origin exists** (`WracklineEmitter`) as a labelled test harness. The evidence tool prints a `MOCK` notice if it is used.
 
