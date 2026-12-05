@@ -263,13 +263,14 @@ if (MODE === "plain") {
   await check("lock: accessibility, with a reviewed and refused step on screen", () => axe(page, "payouts/new @1440 (after a run)"));
   await check("freeze: read-only for a visitor; the demo vault's withdraw simulates, decodes the revert and sends nothing", async () => {
     await go(page, "freeze");
+    await page.locator("details.operator > summary").click(); // the live breakers are operator tools, folded away by default
     const who = page.locator("section.card", { hasText: "Who can act" });
     await who.getByText("Watching").waitFor({ timeout: 90_000 });
     await page.waitForTimeout(800);
     await shot(page, "freeze-1440", { fullPage: false });
     if (await page.getByText("Trip (the decision)").count()) throw new Error("a visitor sees the trip form");
-    await page.locator("details", { hasText: "Try the guarded vault" }).locator("summary").click();
-    const vault = page.locator("details", { hasText: "Try the guarded vault" });
+    await page.locator("details.advanced-card", { hasText: "Try the guarded vault" }).locator("summary").click();
+    const vault = page.locator("details.advanced-card", { hasText: "Try the guarded vault" });
     await vault.getByRole("button", { name: "Review: withdraw" }).click();
     const sentBefore = await page.evaluate(() => window.__sent.length);
     await vault.getByRole("button", { name: /Simulate and send/ }).click();
@@ -298,7 +299,7 @@ if (MODE === "plain") {
     await op.getByRole("tab", { name: "All" }).click();
     await op.locator("article.commitment .stepper").first().waitFor({ timeout: 90_000 });
     const n = await op.locator("article.commitment").count();
-    if (n < 3) throw new Error(`expected the recorded payouts (runs f1, n7, s6), got ${n}`);
+    if (n < 1) throw new Error(`expected the recorded payouts on the auto gate (run auto-n1), got ${n}`);
     results.push(`  -> ${n} commitment card(s); first: ${(await op.locator("article.commitment").first().locator(".flow-note").innerText()).slice(0, 120)}`);
     await op.waitForTimeout(1500);
     await shot(op, "mine-1440", { fullPage: false });
