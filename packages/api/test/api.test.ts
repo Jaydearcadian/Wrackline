@@ -188,7 +188,7 @@ describe("live (public testnet RPC, read-only)", () => {
   });
   withRun("settlement")("GET /v1/commitment by label and sponsor returns the recorded run's released commitment", async () => {
     const r = LIVE_RUNS.settlement!;
-    const j: any = await (await get(`/v1/commitment?origin=settlement&label=${r.label}&party=${r.sponsor}&sponsor=${r.sponsor}`)).json();
+    const j: any = await (await get(`/v1/commitment?origin=settlement&label=${r.label}&party=${r.sponsor}&creditor=${r.creditor}&sponsor=${r.sponsor}`)).json();
     expect(j.result.status).toBe("Released");
     expect(j.result.amount).toBe(r.amount.toString());
   });
@@ -204,7 +204,7 @@ describe("live (public testnet RPC, read-only)", () => {
   withRun("saga")("GET /v1/origins/saga and /v1/origins/obligation read the recorded runs' state", async () => {
     const sg = LIVE_RUNS.saga!, st = LIVE_RUNS.settlement!;
     expect(((await (await get(`/v1/origins/saga?label=${sg.label}&agent=${sg.sponsor}`)).json()) as any).result.status).toBe("RECOVERED");
-    expect(((await (await get(`/v1/origins/obligation?label=${st.label}&debtor=${st.sponsor}`)).json()) as any).result.settled).toBe(true);
+    expect(((await (await get(`/v1/origins/obligation?label=${st.label}&debtor=${st.sponsor}&creditor=${st.creditor}`)).json()) as any).result.settled).toBe(true);
   });
 
 });
@@ -383,7 +383,7 @@ describe("simulate and transaction status", () => {
 describe("live write-adjacent reads (public RPC, nothing is sent)", () => {
   withRun("reclaimed")("simulate decodes a real revert: reclaiming an already-reclaimed commitment is NotFunded(.., 3)", async () => {
     const r = LIVE_RUNS.reclaimed!;
-    const id = commitmentIdOf(11155111, DEPLOYMENTS.live.sepolia.settlementDesk, obligationIdOf({ desk: DEPLOYMENTS.live.sepolia.settlementDesk, debtor: r.sponsor, label: r.label }), r.sponsor, r.requiredTopic0);
+    const id = commitmentIdOf(11155111, DEPLOYMENTS.live.sepolia.settlementDesk, obligationIdOf({ desk: DEPLOYMENTS.live.sepolia.settlementDesk, debtor: r.sponsor, creditor: "0x2f3c23A2360d136Fb8C06C8133774e54172cd853", token: DEPLOYMENTS.live.sepolia.testUsd, label: r.label }), r.sponsor, r.requiredTopic0);
     for (const from of [r.sponsor, "0x1d771Ec828755949f4D3701647667F1F17051239"]) {
       // Status is checked before the sponsor, so every caller sees NotFunded for a reclaimed commitment.
       const j: any = await (await post("/v1/transactions/simulate", { chain: "baseSepolia", from, to: GATE, data: prepareReclaim(GATE, id).data })).json();

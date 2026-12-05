@@ -125,7 +125,7 @@ describe("live tools (public testnet RPC, read-only)", () => {
   });
   withRun("settlement")("get_commitment by label and sponsor finds the recorded run's released commitment", async () => {
     const r = LIVE_RUNS.settlement!;
-    const out = json(await client.callTool({ name: "wrackline_get_commitment", arguments: { origin: "settlement", label: r.label, party: r.sponsor, sponsor: r.sponsor } }));
+    const out = json(await client.callTool({ name: "wrackline_get_commitment", arguments: { origin: "settlement", label: r.label, party: r.sponsor, creditor: r.creditor, sponsor: r.sponsor } }));
     expect(out.result.status).toBe("Released");
     expect(out.result.amount).toBe(r.amount.toString());
   });
@@ -141,7 +141,7 @@ describe("live tools (public testnet RPC, read-only)", () => {
     const sg = LIVE_RUNS.saga!, st = LIVE_RUNS.settlement!;
     const s = json(await client.callTool({ name: "saga_get", arguments: { label: sg.label, agent: sg.sponsor } }));
     expect(s.result.status).toBe("RECOVERED");
-    const o = json(await client.callTool({ name: "settlement_get_obligation", arguments: { label: st.label, debtor: st.sponsor } }));
+    const o = json(await client.callTool({ name: "settlement_get_obligation", arguments: { label: st.label, debtor: st.sponsor, creditor: st.creditor } }));
     expect(o.result.settled).toBe(true);
   });
 

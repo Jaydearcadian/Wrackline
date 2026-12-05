@@ -15,6 +15,8 @@ export interface LiveReleaseRun {
   originChain: "sepolia" | "baseSepolia";
   /** The label the origin key was derived from, with the sponsor as debtor or agent (obligationIdOf / sagaIdOf). */
   label: string;
+  /** For a settlement: the creditor the debtor paid (the obligation id binds it, with the Sepolia TestUSD). */
+  creditor?: Address;
   originTx: Hex;
   /** The watch's react() on Lasna. */
   reactiveTx: Hex;
@@ -57,26 +59,26 @@ export const LIVE_RUNS: {
   /** The detection demo's freeze: the metric tx that tripped it, if the detector has tripped since the redeploy. */
   detectionTripTx?: Hex;
 } = {
-  // Recorded 2026-12-05 on the native deployments (docs/EVIDENCE.md; deployments/campaign.jsonl has every run).
+  // Recorded 2026-12-05 on release stack v2 (after audit O-01; docs/EVIDENCE.md; deployments/campaign.jsonl).
   settlement: {
-    originChain: "sepolia", label: "n1",
-    originTx: "0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d",
-    reactiveTx: "0xcf67a3b43a51fc1a4727b5043d8a28cc196fe58f02100f54820e974ac61a0ffc",
-    callbackTx: "0x7d1e09da0b69332fbd826a1753ebc90dbfd13ae84c9b61bd051185e8fdf209c6",
-    releaseTx: "0x99fa93176eba204254cc86449c95738c7f433614ab47cb873d28a93f920ccfa0",
+    originChain: "sepolia", label: "n7", creditor: "0x2f3c23A2360d136Fb8C06C8133774e54172cd853",
+    originTx: "0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb",
+    reactiveTx: "0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e",
+    callbackTx: "0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5",
+    releaseTx: "0xc5cd3d06624db381d4411a4023403f2486d9b12f12b9ee6940c679c2040bdc55",
     sponsor: "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e", requiredTopic0: 0n,
     beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: 1_000_000n,
-    fromBlock: 67682997n, toBlock: 67683189n,
+    fromBlock: 67731141n, toBlock: 67731354n,
   },
   saga: {
-    originChain: "baseSepolia", label: "s1",
-    originTx: "0xe1e1e36ab85ee2b0618339c9892e24925507880e09409a1f80ab49c9ee9d6614",
-    reactiveTx: "0x1a5743d3aa17fab02c3a2608e6773b25948b169ee23c9161cb23ddfc487fb135",
-    callbackTx: "0x16d797e173fac772491ffabf335b16c571ff48d0fcf66cd0d4cf4e52f4647fcc",
-    releaseTx: "0x2ad2a301fbe1b186f7ddd7b3c85e86cbd659ffc513bd8281d9f74b87cec8d8de",
+    originChain: "baseSepolia", label: "s6",
+    originTx: "0x9f659c56bc850cd008dd4ee2deccf15e30697835318d934b7b98d50d125e002b",
+    reactiveTx: "0x0bab2a34fa18e0dbccf64b65f3476f7c178452b76fabf74b33ae5103be4a9c9f",
+    callbackTx: "0x76457d2148235d5aa90c1cccd92ff6bb76bb96581b173616a0a26acba52a3435",
+    releaseTx: "0xf9090f91ef4f6304b4157ad8791a637263ea873d24bdd5dbfab730c4604d29c5",
     sponsor: "0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e", requiredTopic0: 0x0f94649b9b4367096beb79b587e2a042b7a0497d63d0a4d0abf04b483b9e04a0n,
     beneficiary: "0x1d771Ec828755949f4D3701647667F1F17051239", amount: 1_000_000n,
-    fromBlock: 67683720n, toBlock: 67683843n,
+    fromBlock: 67731415n, toBlock: 67731456n,
   },
 };
 

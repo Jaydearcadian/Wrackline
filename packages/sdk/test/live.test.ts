@@ -17,7 +17,7 @@ const withRun = <K extends keyof typeof LIVE_RUNS>(k: K) => (LIVE && LIVE_RUNS[k
 const L = DEPLOYMENTS.live;
 const clients = createClients();
 const ORIGIN = {
-  sepolia: { chainId: 11155111, contract: L.sepolia.settlementDesk, key: (label: string, party: Address) => obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: party, label }) },
+  sepolia: { chainId: 11155111, contract: L.sepolia.settlementDesk, key: (label: string, party: Address) => obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: party, creditor: LIVE_RUNS.settlement!.creditor!, token: L.sepolia.testUsd, label }) },
   baseSepolia: { chainId: 84532, contract: L.baseSepolia.sagaDesk, key: (label: string, party: Address) => sagaIdOf({ desk: L.baseSepolia.sagaDesk, agent: party, label }) },
 } as const;
 const runs: [string, "settlement" | "saga"][] = [["Settlement (Sepolia)", "settlement"], ["Saga (Base Sepolia)", "saga"]];
@@ -89,7 +89,7 @@ d("commitments and proofs of the recorded runs", () => {
   withRun("reclaimed")("the reclaimed commitment reads Reclaimed, and an unknown one does not exist", async () => {
     const r = LIVE_RUNS.reclaimed!;
     const base = { gate: L.baseSepolia.gate, originChainId: 11155111, originContract: L.sepolia.settlementDesk };
-    expect((await getCommitment(clients, { ...base, key: obligationIdOf({ desk: DEPLOYMENTS.live.sepolia.settlementDesk, debtor: r.sponsor, label: r.label }), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 })).status).toBe("Reclaimed");
+    expect((await getCommitment(clients, { ...base, key: obligationIdOf({ desk: DEPLOYMENTS.live.sepolia.settlementDesk, debtor: r.sponsor, creditor: LIVE_RUNS.settlement!.creditor!, token: DEPLOYMENTS.live.sepolia.testUsd, label: r.label }), sponsor: r.sponsor, requiredTopic0: r.requiredTopic0 })).status).toBe("Reclaimed");
     const none = await getCommitment(clients, { ...base, key: keccak256(toHex("key-" + "never-created")), sponsor: r.sponsor });
     expect(none.exists).toBe(false);
     expect(none.status).toBe("None");
@@ -155,14 +155,14 @@ d("origin reads match the chain", () => {
   });
   it("the recorded settlement is settled, and an unknown obligation is not", async () => {
     const r = LIVE_RUNS.settlement!;
-    const o = await settlement.getObligation(clients, L.sepolia.settlementDesk, obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: r.sponsor, label: r.label }));
+    const o = await settlement.getObligation(clients, L.sepolia.settlementDesk, obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: r.sponsor, creditor: r.creditor!, token: L.sepolia.testUsd, label: r.label }));
     expect(o.settled).toBe(true);
     expect((await settlement.getObligation(clients, L.sepolia.settlementDesk, keccak256(toHex("key-nope")))).settled).toBe(false);
   });
   it("the SDK's obligation id equals the desk's own obligationIdOf", async () => {
     const r = LIVE_RUNS.settlement!;
-    const onChain = await clients.sepolia.readContract({ address: L.sepolia.settlementDesk, abi: (await import("../src/abis.js")).settlementDeskAbi, functionName: "obligationIdOf", args: [r.sponsor, labelBytes(r.label)] });
-    expect(obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: r.sponsor, label: r.label })).toBe(onChain);
+    const onChain = await clients.sepolia.readContract({ address: L.sepolia.settlementDesk, abi: (await import("../src/abis.js")).settlementDeskAbi, functionName: "obligationIdOf", args: [r.sponsor, r.creditor!, L.sepolia.testUsd, labelBytes(r.label)] });
+    expect(obligationIdOf({ desk: L.sepolia.settlementDesk, debtor: r.sponsor, creditor: r.creditor!, token: L.sepolia.testUsd, label: r.label })).toBe(onChain);
   });
 });
 

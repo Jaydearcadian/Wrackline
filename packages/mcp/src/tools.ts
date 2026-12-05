@@ -104,7 +104,7 @@ const DEFS: Def[] = [
     title: "Read a commitment",
     kind: "read",
     description:
-      "Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `origin`, `label` and `party` (the debtor or agent) derive the key the way the desk does. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.",
+      "Read one commitment on a gate. Identify it by `commitmentId`, or by (originChainId, originContract, key, sponsor, requiredTopic0) where key is the origin event's topic1 (a SettlementDesk obligation id or a SagaDesk saga id) and sponsor is the account that sent commit: commitment ids are bound to their sponsor and required outcome. `origin`, `label` and `party` (the debtor or agent) derive the key the way the desk does; a settlement key also needs `creditor` (and `token`, default TestUSD on Sepolia), because the obligation id binds both. Returns its status (None, Funded, Released, Reclaimed), amounts, keyId, createdSeq, required outcome, and whether it is reclaimable by the CHAIN's clock.",
     input: {
       gate: address.optional(),
       commitmentId: bytes32.optional(),
@@ -116,8 +116,10 @@ const DEFS: Def[] = [
       origin: z.enum(["settlement", "saga"]).optional().describe("With `label` and `party`: derive the key as SettlementDesk.obligationIdOf / SagaDesk.sagaIdOf do."),
       label: z.string().min(1).max(31).optional(),
       party: address.optional().describe("The debtor (settlement) or agent (saga) that settles or ends it."),
+      creditor: address.optional().describe("Settlement only: who the debtor pays. Part of the obligation id."),
+      token: address.optional().describe("Settlement only: the token the debtor pays in. Default: TestUSD on Sepolia."),
     },
-    run: async (c, a: { gate?: string; commitmentId?: string; originChainId?: number; originContract?: string; key?: string; sponsor?: string; requiredTopic0?: string; origin?: "settlement" | "saga"; label?: string; party?: string }, ctx) => {
+    run: async (c, a: { gate?: string; commitmentId?: string; originChainId?: number; originContract?: string; key?: string; sponsor?: string; requiredTopic0?: string; origin?: "settlement" | "saga"; label?: string; party?: string; creditor?: string; token?: string }, ctx) => {
       const L = ctx.deployments.live;
       const gate = (a.gate ?? need(L?.baseSepolia?.gate, "gate")) as Address;
       if (a.commitmentId) return withLimits(await getCommitmentById(c, gate, a.commitmentId as Hex));
@@ -126,8 +128,9 @@ const DEFS: Def[] = [
         if (!a.party) throw new ToolInputError("With origin and label, provide party: the debtor (settlement) or agent (saga). Keys are bound to them.");
         originChainId ??= a.origin === "settlement" ? 11155111 : 84532;
         originContract ??= a.origin === "settlement" ? need(L?.sepolia?.settlementDesk, "SettlementDesk") : need(L?.baseSepolia?.sagaDesk, "SagaDesk");
+        if (a.origin === "settlement" && !a.creditor) throw new ToolInputError("A settlement key needs creditor (and optionally token): the obligation id binds the debtor, creditor, token and label.");
         key = a.origin === "settlement"
-          ? obligationIdOf({ desk: originContract, debtor: a.party as Address, label: a.label })
+          ? obligationIdOf({ desk: originContract, debtor: a.party as Address, creditor: a.creditor as Address, token: (a.token ?? need(L?.sepolia?.testUsd, "TestUSD on Sepolia")) as Address, label: a.label })
           : sagaIdOf({ desk: originContract, agent: a.party as Address, label: a.label });
       }
       if (!originChainId || !originContract || !key) throw new ToolInputError("Provide commitmentId, or originChainId, originContract, key and sponsor (or origin, label and party instead of the key).");
@@ -172,12 +175,13 @@ const DEFS: Def[] = [
     name: "settlement_get_obligation",
     title: "Read an obligation on the SettlementDesk",
     kind: "read",
-    description: "Read whether an obligation on Wrackline's SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label and debtor (ids are derived from the debtor, so only that debtor can settle it).",
-    input: { desk: address.optional(), obligationId: bytes32.optional(), label: z.string().min(1).max(31).optional(), debtor: address.optional() },
-    run: async (c, a: { desk?: string; obligationId?: string; label?: string; debtor?: string }, ctx) => {
+    description: "Read whether an obligation on Wrackline's SettlementDesk (Ethereum Sepolia) is settled, and when. Identify it by obligationId, or by label, debtor and creditor (and token, default TestUSD): the id binds all four, so only that debtor, paying that creditor in that token, can settle it.",
+    input: { desk: address.optional(), obligationId: bytes32.optional(), label: z.string().min(1).max(31).optional(), debtor: address.optional(), creditor: address.optional(), token: address.optional() },
+    run: async (c, a: { desk?: string; obligationId?: string; label?: string; debtor?: string; creditor?: string; token?: string }, ctx) => {
       const desk = (a.desk ?? need(ctx.deployments.live?.sepolia?.settlementDesk, "SettlementDesk")) as Address;
-      const id = (a.obligationId ?? (a.label && a.debtor ? obligationIdOf({ desk, debtor: a.debtor as Address, label: a.label }) : undefined)) as Hex | undefined;
-      if (!id) throw new ToolInputError("Provide obligationId, or label and debtor.");
+      const token = (a.token ?? ctx.deployments.live?.sepolia?.testUsd) as Address | undefined;
+      const id = (a.obligationId ?? (a.label && a.debtor && a.creditor && token ? obligationIdOf({ desk, debtor: a.debtor as Address, creditor: a.creditor as Address, token, label: a.label }) : undefined)) as Hex | undefined;
+      if (!id) throw new ToolInputError("Provide obligationId, or label, debtor and creditor (and token if not TestUSD).");
       return withLimits(await settlement.getObligation(c, desk, id));
     },
   },
@@ -202,7 +206,7 @@ const DEFS: Def[] = [
     title: "Prepare an unsigned settlement (approve + settle)",
     kind: "prepare",
     description:
-      "Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline's SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch's callback lands, someone sends the release). Sign both from `debtor`: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.",
+      "Build the two UNSIGNED transactions a debtor sends on Ethereum Sepolia to settle an obligation on Wrackline's SettlementDesk: approve the desk for the amount, then settle(label, creditor, token, amount). The settle emits SettlementExecuted under obligationId = obligationIdOf(debtor, creditor, token, label), which releases any Wrackline payout committed to that id on Base Sepolia (after the watch's callback lands, someone sends the release). Sign both from `debtor`: a different sender settles a different obligation. Each obligation settles once. The debtor needs the tUSD on Sepolia (testusd_prepare_mint) and a little Sepolia ETH.",
     input: {
       desk: address.optional(), debtor: address.describe("The account that will sign and send both transactions."), label: z.string().min(1).max(31),
       creditor: address, amount: uint128.describe("Base units of the token (TestUSD: 6 decimals)."), token: address.optional().describe("Default: TestUSD on Sepolia."),
@@ -213,7 +217,7 @@ const DEFS: Def[] = [
       if (a.creditor.toLowerCase() === a.debtor.toLowerCase()) throw new ToolInputError("The creditor must not be the debtor: the desk refuses it.");
       if (BigInt(a.amount) === 0n) throw new ToolInputError("amount must be more than 0.");
       return withLimits({
-        obligationId: obligationIdOf({ desk, debtor: a.debtor as Address, label: a.label }), debtor: a.debtor,
+        obligationId: obligationIdOf({ desk, debtor: a.debtor as Address, creditor: a.creditor as Address, token, label: a.label }), debtor: a.debtor,
         transactions: checkTargets(ctx, [settlement.prepareApproveSettlement(token, desk, BigInt(a.amount)), settlement.prepareSettle(desk, { label: a.label, creditor: a.creditor as Address, token, amount: BigInt(a.amount) })]),
       });
     },

@@ -15,23 +15,27 @@ export const DEPLOYMENTS = {
    * The release stack and its origins. The origins are Wrackline's own contracts (src/origins/): SettlementDesk on
    * Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives them, so
    * runs against them show the pieces working together, not an unrelated party's event releasing a payout.
+   *
+   * Release stack v2 (2026-12-05, audit O-01): the SettlementDesk's obligation id binds the debtor, creditor, token and
+   * label, so the desk, the watch (which subscribes to it) and the gate (bound to the watch) were redeployed. The
+   * SagaDesk and both TestUSD copies are unchanged. v1 is `RETIRED_DEPLOYMENTS.nativeV1`.
    */
   live: {
     independent: false as const,
     sepolia: {
       testUsd: a("0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE"), // TestUSD, 6 decimals: what settlements pay in
-      settlementDesk: a("0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637"),
+      settlementDesk: a("0x2e8Df9faa9Ba703fa63fCF055c53E36105718376"),
     },
     baseSepolia: {
       testUsd: a("0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38"), // TestUSD, 6 decimals: payouts, vaults, clearing
       sagaDesk: a("0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF"),
-      gate: a("0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5"),
+      gate: a("0x019456E316cEb84FC733570fA567c34fb2E4d183"),
     },
     lasna: {
-      watch: a("0x6E6497DAd942B340807803B5a051812c79116187"),
+      watch: a("0x1D784B10677e87E3E934a3aa688E86fB536c382d"),
     },
     /** First Base Sepolia block with the gate's code. No gate log can be older. */
-    gateDeployedAtBlock: 67_680_558n,
+    gateDeployedAtBlock: 67_730_074n,
   },
   /**
    * Cross-chain circuit breaker, decision-triggered. A guardian trips a scope on Sepolia; the watch on Lasna freezes it
@@ -89,9 +93,20 @@ export const DELIVER_CALLBACK_SELECTOR = "0x8d1f0fa1" as const;
 /**
  * Earlier deployments, kept so the evidence of earlier runs stays checkable on an explorer. **Do not use them with this
  * SDK**: their ABIs differ, and they carry the bugs listed in docs/AUDIT.md (`preAudit`) or used earlier origin
- * contracts and token (`postAudit`, 2026-12-04, before Wrackline's own SettlementDesk, SagaDesk and TestUSD).
+ * contracts and token (`postAudit`, 2026-12-04, before Wrackline's own SettlementDesk, SagaDesk and TestUSD), or used the
+ * SettlementDesk whose ids did not bind the creditor and token (`nativeV1`, audit O-01).
  */
 export const RETIRED_DEPLOYMENTS = deepFreeze({
+  /** Release stack v1 on the native origins (2026-12-05), before audit O-01: its desk's ids bind only debtor and label. */
+  nativeV1: {
+    recordedAt: "2026-12-05",
+    live: {
+      sepolia: { settlementDesk: a("0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637") },
+      baseSepolia: { gate: a("0xFebD2ed534D6180fE77902C3A4DDd23B2AAc7BC5") },
+      lasna: { watch: a("0x6E6497DAd942B340807803B5a051812c79116187") },
+      gateDeployedAtBlock: 67_680_558n,
+    },
+  },
   postAudit: {
     recordedAt: "2026-12-04",
     live: { baseSepolia: { gate: a("0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07") }, lasna: { watch: a("0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2") } },

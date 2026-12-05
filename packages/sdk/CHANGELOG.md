@@ -48,6 +48,18 @@ are gone. Every stack was redeployed on these origins. Breaking changes are mark
 - The relay's default allowlist covers `approve` and `mint` on both TestUSD copies (the faucet; no other contract's mint
   is allowed), `settle` on the SettlementDesk, and `open`, `complete`, `recover` and `rollBack` on the SagaDesk.
 
+### Audit O-01: release stack v2 (2026-12-05)
+
+- (breaking) `obligationIdOf({ desk, debtor, creditor, token, label, chainId? })`: the id is
+  keccak256(abi.encode(chainId, desk, debtor, creditor, token, label)), equal to the new
+  `SettlementDesk.obligationIdOf(debtor, creditor, token, label)`. A settlement to another creditor or in another token
+  carries another id and releases nothing. Missing `creditor` or `token` throws `INVALID_ARGUMENT`.
+- (breaking) `DEPLOYMENTS.live`: SettlementDesk `0x7756…b637` -> `0x2e8D…8376`, watch `0x6E64…6187` -> `0x1D78…382d`,
+  gate `0xFebD…7BC5` -> `0x0194…d183`, `gateDeployedAtBlock` -> `67730074`. SagaDesk and both TestUSD copies unchanged.
+- `RETIRED_DEPLOYMENTS.nativeV1` holds the v1 desk, watch and gate.
+- MCP and API: `wrackline_get_commitment` (origin `settlement`) and `settlement_get_obligation` take `creditor` and an
+  optional `token` to derive the id.
+
 ### Test funds
 
 - New at the root: `prepareMintTestUsd({ chain, token, to, amount })` (the faucet, 1 to `TEST_USD_MAX_MINT` base

@@ -32,7 +32,7 @@ describe("settlement_prepare_settle", () => {
   it("returns the debtor-bound obligation id, then approve and settle", async () => {
     const out = (await run("settlement_prepare_settle", { debtor: ME, label: "invoice-7", creditor: BOB, amount: "2500000" })).result;
     const desk = D.live.sepolia.settlementDesk;
-    expect(out.obligationId).toBe(obligationIdOf({ desk, debtor: ME, label: "invoice-7" }));
+    expect(out.obligationId).toBe(obligationIdOf({ desk, debtor: ME, creditor: BOB, token: D.live.sepolia.testUsd, label: "invoice-7" }));
     const [approve, settle] = out.transactions;
     expect(approve.to).toBe(D.live.sepolia.testUsd);
     expect(fn(abis.testUsdAbi, approve.data)).toMatchObject({ functionName: "approve", args: [desk, 2500000n] });
