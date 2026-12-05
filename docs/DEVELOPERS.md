@@ -160,7 +160,7 @@ const c = await getCommitment(clients, {
   gate: DEPLOYMENTS.live.baseSepolia.gate,
   originChainId: 11155111,
   originContract: desk,
-  key: obligationIdOf({ desk, debtor, label: "n1" }),   // for a saga: sagaIdOf({ desk: sagaDesk, agent, label })
+  key: obligationIdOf({ desk, debtor, creditor, token: testUsd, label: "n7" }),   // for a saga: sagaIdOf({ desk: sagaDesk, agent, label })
   sponsor,                                  // the account that sent commit: ids are sponsor-bound
   requiredTopic0: 0n,                       // what it committed with (0 = any outcome)
 });
@@ -397,7 +397,7 @@ import { settlement, saga, DEPLOYMENTS } from "@wrackline/sdk";
 const L = DEPLOYMENTS.live;
 
 // Settlement (Ethereum Sepolia). The id is bound to the debtor: only that debtor can ever emit it.
-const obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, label: "n1" });
+const obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, creditor, token: L.sepolia.testUsd, label: "n7" });
 const o = await settlement.getObligation(clients, L.sepolia.settlementDesk, obligationId);   // { settled, settledAt }
 const approve = settlement.prepareApproveSettlement(L.sepolia.testUsd, L.sepolia.settlementDesk, 2_500_000n);
 const settle  = settlement.prepareSettle(L.sepolia.settlementDesk, { label: "n1", creditor, token: L.sepolia.testUsd, amount: 2_500_000n });
@@ -774,11 +774,11 @@ npm run build -w @wrackline/web     # static site in apps/web/dist (relative pat
 
 | Page | Reads | Writes (each through your wallet) |
 |---|---|---|
-| **Overview** | `monitorAll` and the live watch every 30 s (payouts released, REACT fuel, events seen, epochs cleared, with a change only against an earlier read this session); the gate's Proven and Wracklined events per hour since its deploy block; the four watchers, worst first, Unverified when a read fails; commitment states (all, or yours) | none |
-| **Release** | Lock a payout (the watched desks, the key from a label and the debtor or agent as the desk derives it, the sponsor-bound commitment id before committing), My commitments (from the gate's events, each with its stage and the gate's `releasingProofOf`), Find a proof (by id, or rebuilt from origin, key, sponsor and outcome) | commit (approve + commit, optional "only if it recovers / rolls back"), mint TestUSD to yourself, release against the proof, reclaim (sponsor, after the reclaim time, while no releasing proof), claim escrow, fund the watch or gate |
-| **Freeze** | scope state, who can act (guardians, owner, local guardian, pending handover), watch or detector state, the guarded demo vault | only for the accounts that hold the role on-chain: trip, request/execute/cancel unfreeze, re-arm, the two-step handovers. Anyone: the demo vault's deposit/withdraw, fund the watch |
-| **Net** (Soon) | ledger, engine, one epoch's obligations and status, the offline netting scratchpad | none yet |
-| **Evidence** | the recorded 2026-12-04 post-audit runs (`src/lib/evidence.ts`), each leg linked to its explorer | none |
+| **Home** | a setup checklist that ticks itself from chain reads (wallet, test ETH and tUSD on both chains), the three uses, then the live network: `monitorAll` every 30 s, the over-time chart and the watchers | mint 100 tUSD on either chain (TestUSD's open mint, to your own address) |
+| **Payouts** | Create a payout in three steps (when it pays: a bill or a job; who, how much, until when; review), then its live timeline: locked, the trigger, the proof on Base, paid. My payouts lists every payout you sponsor or receive, with its story and one action; a box opens any payout by id | lock (mint, approve, commit), and "Make it happen": settle the bill (mint, approve, settle on Sepolia) or start and end the job (recover, roll back, complete); release, reclaim, claim |
+| **Freeze** | the public playground breaker (its four-step story, live), then each live breaker's scope state, who can act (guardians, owner, local guardian, pending handover), watch or detector state, the guarded demo vault | only for the accounts that hold the role on-chain: trip, request/execute/cancel unfreeze, re-arm, the two-step handovers. Anyone: trip and unfreeze the playground breaker, deposit and withdraw in its vault, and the demo vault's deposit/withdraw, fund the watch |
+| **Net** | ledger, engine, one epoch's obligations and status, the offline netting scratchpad | add a debt you owe (deposit if short, then register), close the round (clearer, or anyone after an hour) |
+| **Proofs** and **Help** | the recorded runs, each leg linked to its explorer; the words, who holds the keys, and the limits | none |
 
 Every write follows the same path. The form builds the SDK's prepared transactions and shows what each does and what must
 be true. **Simulate and send** then simulates each step as your account (allowlist plus `eth_call`, revert decoded) and

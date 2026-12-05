@@ -76,8 +76,10 @@ public bundle: never put a keyed RPC URL there. RPCs can be overridden with `VIT
 | `src/wallet/ops.ts` | the wallet checks on wagmi: switch chain, re-read account and chain before sending, send exactly the reviewed fields, compare the mined transaction |
 | `src/components/TxRunner.tsx` | review (stale when inputs change), simulate in the browser, check gas funds, switch, send, poll and compare; retries check the earlier hash first |
 | `src/App.tsx`, `components/Sidebar.tsx`, `CommandPalette.tsx`, `WalletWidget.tsx`, `Backdrop.tsx` | the shell: sidebar, top bar with the theme toggle and the wallet widget, palette, backdrop. No footer |
-| `src/pages/Overview.tsx` | metrics, the over-time chart, watchers, commitment states, Get started |
-| `src/pages/release/` | Lock a payout, My commitments, Find a proof, the flow state machine, SDK snippets |
+| `src/pages/Overview.tsx` | Home: the setup checklist (with one-click tUSD), the three uses, the live network |
+| `src/pages/payouts/` | Create a payout, the live timeline and Make it happen, My payouts, the payout model |
+| `src/pages/Playground.tsx`, `Help.tsx` | the public playground breaker; the words, keys and limits |
+| `src/pages/release/` | the commitment card, the flow state machine, SDK snippets |
 | `src/pages/Freeze.tsx`, `Net.tsx`, `Evidence.tsx` | status pages; guardian flows only for the guardian |
 | `src/lib/gateLog.ts`, `data.tsx` | the gate's events since its deploy block, cached, walked in 200-block windows |
 | `src/lib/rpc.ts` | RPC endpoints and the CSP built from them |
