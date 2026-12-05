@@ -135,13 +135,13 @@ const noOverflow = async (page, where) => {
   if (o[0] > o[1] + 1) throw new Error(`${where}: horizontal overflow ${o[0]} > ${o[1]}`);
 };
 
-const ROUTES = ["overview", "release/lock", "release/mine", "release/find", "freeze", "net", "evidence"];
+const ROUTES = ["home", "payouts/new", "payouts", "freeze", "net", "evidence", "help"];
 
 if (MODE === "plain") {
   const page = await newPage(ACCOUNT);
 
-  await check("overview: four watchers, four metrics, served from a subpath", async () => {
-    await go(page, "overview");
+  await check("home: four watchers, four metrics, served from a subpath", async () => {
+    await go(page, "home");
     await page.getByTestId("tile-wrackline-live").waitFor({ timeout: 90_000 });
     const n = await page.locator("[data-testid^=tile-]").count();
     if (n !== 4) throw new Error(`expected 4 station tiles, got ${n}`);
@@ -152,8 +152,9 @@ if (MODE === "plain") {
     await epochs.getByText(/^\d+$/).waitFor({ timeout: 60_000 }).catch(() => undefined);
     results.push(`  -> Epochs cleared: ${(await epochs.locator(".num").innerText()).trim()} (${(await epochs.locator(".metric-sub").innerText()).trim()})`);
     if (!/^\d+$/.test((await epochs.locator(".num").innerText()).trim())) throw new Error("Epochs cleared stayed Unverified after the retry");
-    const step1 = await page.getByRole("region", { name: "Get started" }).getByRole("heading", { level: 3 }).first().innerText();
-    if (!/^Connect a wallet/.test(step1)) throw new Error(`Get started step 1: ${step1}`);
+    const step1 = await page.getByRole("region", { name: "Get set up" }).getByRole("heading", { level: 3 }).first().innerText();
+    if (!/^Connect a wallet/.test(step1)) throw new Error(`Get set up step 1: ${step1}`);
+    for (const u of ["Payouts", "Freeze", "Net"]) await page.getByRole("region", { name: "What you can do" }).getByRole("heading", { name: u }).waitFor();
   });
   await check("sidebar: the tagline is one line, the search field shows the platform shortcut as text or SVG", async () => {
     const tag = page.locator(".brand-tag").first();
@@ -185,9 +186,10 @@ if (MODE === "plain") {
     await page.keyboard.press("Escape");
     results.push(`  -> widget at x=${Math.round(box.x)}..${Math.round(box.x + box.width)}, y=${Math.round(box.y)}`);
   });
-  await check("get started: steps tick from real state (wallet connected, Base Sepolia balance)", async () => {
-    const gs = page.getByRole("region", { name: "Get started" });
-    await gs.getByText(/You have [\d.]+ ETH on Base Sepolia/).waitFor({ timeout: 30_000 });
+  await check("get set up: steps tick from real state (wallet connected, balances on both chains)", async () => {
+    const gs = page.getByRole("region", { name: "Get set up" });
+    await gs.getByText(/You have [\d.]+ ETH\./).first().waitFor({ timeout: 30_000 });
+    await gs.getByText(/You have [\d.,]+ tUSD\./).first().waitFor({ timeout: 30_000 });
     const done = await gs.locator("li.done").count();
     if (done < 2) throw new Error(`expected at least 2 done steps, got ${done}`);
   });
@@ -214,25 +216,26 @@ if (MODE === "plain") {
     results.push(`  -> ${(await card.locator(".metric-sub").first().innerText()).slice(0, 120)}`);
     await shot(page, "overview-1440", { fullPage: false });
   });
-  await check("overview: accessibility at 1440", () => axe(page, "overview @1440"));
+  await check("home: accessibility at 1440", () => axe(page, "home @1440"));
   await check("palette: Ctrl+K, type, Enter navigates; Escape closes", async () => {
     await page.keyboard.press("Control+k");
     const input = page.getByRole("combobox", { name: "Search pages and actions" });
     await input.waitFor();
-    await input.fill("lock");
+    await input.fill("create");
     await shot(page, "palette-1440", { fullPage: false });
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => location.hash === "#/release/lock");
+    await page.waitForFunction(() => location.hash === "#/payouts/new");
     await page.keyboard.press("/");
     await input.waitFor();
     await page.keyboard.press("Escape");
     if (await page.getByRole("dialog").count()) throw new Error("palette still open after Escape");
   });
   await check("lock: a write reaches the fake wallet only after simulation and review, and is refused", async () => {
-    await go(page, "release/lock");
-    await page.getByText(/SettlementExecuted on Ethereum Sepolia · 0x/).waitFor({ timeout: 60_000 });
-    await page.getByLabel("Label", { exact: true }).fill(`smoke-${Date.now()}`);
-    await page.getByTestId("commit-id").waitFor();
+    await go(page, "payouts/new");
+    await page.getByText("When a bill is settled").waitFor({ timeout: 60_000 });
+    await page.getByLabel("Bill name", { exact: true }).fill(`smoke-${Date.now()}`);
+    await page.getByTestId("commit-id").waitFor({ state: "attached" });
+    await page.getByText(/You have [\d.,]+ tUSD on Base Sepolia/).waitFor({ timeout: 30_000 });
     const before = await page.evaluate(() => window.__sent.length);
     if (before !== 0) throw new Error("the wallet was asked before review");
     await page.getByRole("button", { name: /Review: lock the payout/ }).click();
@@ -240,7 +243,7 @@ if (MODE === "plain") {
     await steps.waitFor();
     if ((await page.evaluate(() => window.__sent.length)) !== 0) throw new Error("the wallet was asked at review");
     // Problem 2: plain sentences in the review, the SDK's developer text only inside Developer details.
-    const plain = (await steps.locator(".step-plain").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+    const plain = (await steps.locator(".step-plain").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim()).filter((t) => !/^Mint /.test(t));
     if (!/^Allow the Wrackline gate to take 1\.00 tUSD/.test(plain[0] ?? "") || !/^Lock 1\.00 tUSD for 0x1d77…1239 \(you\)\. Pays out when obligation 'smoke-\d+' is settled on Ethereum Sepolia\. You can take it back after .+ if nothing happens\.$/.test(plain[1] ?? "")) throw new Error(`plain review: ${plain.join(" | ")}`);
     if (await steps.getByText(/COMMIT BEFORE THE EVENT|base units/).count()) throw new Error("developer text outside Developer details");
     results.push(`  -> review: ${plain.join(" | ")}`);
@@ -248,7 +251,7 @@ if (MODE === "plain") {
     await page.locator(".txrunner").filter({ has: steps }).evaluate((el) => el.scrollIntoView({ block: "start" }));
     await shot(page, "lock-review-1440", { fullPage: false });
     const tStart = Date.now();
-    await page.getByRole("button", { name: /Simulate and send 2 transactions/ }).click();
+    await page.getByRole("button", { name: /Simulate and send [23] transactions/ }).click();
     await page.getByText(/You rejected the request in your wallet\. Nothing was sent\./).waitFor({ timeout: 90_000 });
     const sent = await page.evaluate(() => window.__sent);
     if (sent.length !== 1 || sent[0].chainId !== "0x14a34" || sent[0].to.toLowerCase() !== "0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38") throw new Error(`unexpected wallet request ${JSON.stringify(sent)}`);
@@ -257,7 +260,7 @@ if (MODE === "plain") {
     results.push(`  -> ${sims.length} simulation request(s) for the approve before the prompt; wallet got ${JSON.stringify({ ...sent[0], at: undefined }).slice(0, 180)}`);
     await shot(page, "lock-1440", { fullPage: false });
   });
-  await check("lock: accessibility, with a reviewed and refused step on screen", () => axe(page, "release/lock @1440 (after a run)"));
+  await check("lock: accessibility, with a reviewed and refused step on screen", () => axe(page, "payouts/new @1440 (after a run)"));
   await check("freeze: read-only for a visitor; the demo vault's withdraw simulates, decodes the revert and sends nothing", async () => {
     await go(page, "freeze");
     const who = page.locator("section.card", { hasText: "Who can act" });
@@ -288,22 +291,22 @@ if (MODE === "plain") {
     if (await page.getByRole("button", { name: /^Review:/ }).count()) throw new Error("Net has a write button");
   });
   const op = await newPage(OPERATOR);
-  await check("my commitments: lists the operator's recorded commitments from the gate's events, each with its state", async () => {
-    await go(op, "release/mine");
+  await check("my payouts: lists the operator's recorded payouts from the gate's events, each with its state", async () => {
+    await go(op, "payouts");
     await op.locator(".commitments").waitFor({ state: "attached", timeout: 240_000 });
     await op.waitForFunction(() => !document.querySelector(".progress"), undefined, { timeout: 240_000 });
     await op.getByRole("tab", { name: "All" }).click();
     await op.locator("article.commitment .stepper").first().waitFor({ timeout: 90_000 });
     const n = await op.locator("article.commitment").count();
-    if (n < 3) throw new Error(`expected the recorded commitments (runs 1b, 2b, Db), got ${n}`);
+    if (n < 3) throw new Error(`expected the recorded payouts (runs f1, n7, s6), got ${n}`);
     results.push(`  -> ${n} commitment card(s); first: ${(await op.locator("article.commitment").first().locator(".flow-note").innerText()).slice(0, 120)}`);
     await op.waitForTimeout(1500);
     await shot(op, "mine-1440", { fullPage: false });
-    await axe(op, "release/mine with commitments @1440");
+    await axe(op, "payouts with commitments @1440");
   });
-  for (const r of ROUTES) await check(`${r}: accessibility at 1440`, async () => { await go(page, r); await page.waitForTimeout(r === "overview" ? 3000 : 1500); await axe(page, `${r} @1440`); });
+  for (const r of ROUTES) await check(`${r}: accessibility at 1440`, async () => { await go(page, r); await page.waitForTimeout(r === "home" ? 3000 : 1500); await axe(page, `${r} @1440`); });
   await check("sidebar: collapses to an icon rail, persists across a reload, expands", async () => {
-    await go(page, "overview");
+    await go(page, "home");
     const tb = await page.getByRole("button", { name: "Collapse sidebar" }).boundingBox();
     if (!tb || tb.y > 80) throw new Error(`collapse toggle is not at the top: y=${tb?.y}`);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
@@ -317,11 +320,11 @@ if (MODE === "plain") {
     const eb = await page.getByRole("button", { name: "Expand sidebar" }).boundingBox();
     if (!eb || eb.y > 80) throw new Error(`expand toggle is not at the top of the rail: y=${eb?.y}`);
     await shot(page, "collapsed-1440", { fullPage: false });
-    await axe(page, "overview, collapsed rail @1440");
+    await axe(page, "home, collapsed rail @1440");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
   });
   await check("no footer in the app; the theme toggle switches and persists", async () => {
-    await go(page, "overview");
+    await go(page, "home");
     if (await page.locator("footer, [role=contentinfo], #site-foot").count()) throw new Error("the app still has a footer");
     const before = await page.evaluate(() => document.documentElement.dataset.theme);
     if (before !== "dark") throw new Error(`default theme: ${before}`);
@@ -333,7 +336,7 @@ if (MODE === "plain") {
     await page.getByTestId("tile-wrackline-live").waitFor({ timeout: 90_000 });
     await page.waitForTimeout(1500);
     await shot(page, "overview-light-1440", { fullPage: false });
-    await axe(page, "overview, light theme @1440");
+    await axe(page, "home, light theme @1440");
     await page.getByRole("button", { name: /dark theme/i }).click();
     if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "dark") throw new Error("toggle did not switch back");
   });
@@ -342,12 +345,12 @@ if (MODE === "plain") {
   for (const r of ROUTES) {
     await check(`${r}: accessibility and no overflow at 390`, async () => {
       await go(phone, r);
-      await phone.waitForTimeout(r === "overview" ? 4000 : 2000);
+      await phone.waitForTimeout(r === "home" ? 4000 : 2000);
       await noOverflow(phone, r);
       await axe(phone, `${r} @390`);
-      if (r === "overview") await shot(phone, "overview-390", { fullPage: false });
-      if (r === "release/lock") await shot(phone, "lock-390", { fullPage: false });
-      if (r === "release/mine") await shot(phone, "mine-390", { fullPage: false });
+      if (r === "home") await shot(phone, "overview-390", { fullPage: false });
+      if (r === "payouts/new") await shot(phone, "lock-390", { fullPage: false });
+      if (r === "payouts") await shot(phone, "mine-390", { fullPage: false });
       if (r === "freeze") {
         await phone.locator("section.card", { hasText: "Who can act" }).getByText("Watching").waitFor({ timeout: 90_000 }).catch(() => undefined);
         await shot(phone, "freeze-390", { fullPage: false });
@@ -355,20 +358,20 @@ if (MODE === "plain") {
     });
   }
   await check("phone: the lock review reads well at 390, with no overflow", async () => {
-    await go(phone, "release/lock");
-    await phone.getByText(/SettlementExecuted on Ethereum Sepolia · 0x/).waitFor({ timeout: 60_000 });
-    await phone.getByLabel("Label", { exact: true }).fill("audit-3");
+    await go(phone, "payouts/new");
+    await phone.getByText("When a bill is settled").waitFor({ timeout: 60_000 });
+    await phone.getByLabel("Bill name", { exact: true }).fill("audit-3");
     await phone.getByRole("button", { name: /Review: lock the payout/ }).click();
     const steps = phone.getByRole("list", { name: /Steps to lock the payout/ });
     await steps.waitFor();
     await phone.locator(".txrunner").filter({ has: steps }).evaluate((el) => el.scrollIntoView({ block: "start" }));
     await noOverflow(phone, "lock review");
     await shot(phone, "lock-review-390", { fullPage: false });
-    await axe(phone, "release/lock review @390");
+    await axe(phone, "payouts/new review @390");
     if (await phone.evaluate(() => window.__sent.length)) throw new Error("the wallet was asked at review");
   });
   await check("phone: the command palette at 390", async () => {
-    await go(phone, "overview");
+    await go(phone, "home");
     await phone.getByRole("button", { name: "Search and actions" }).first().click();
     await phone.getByRole("combobox", { name: "Search pages and actions" }).waitFor();
     await noOverflow(phone, "palette");
@@ -377,20 +380,20 @@ if (MODE === "plain") {
     await phone.keyboard.press("Escape");
   });
   await check("phone: the menu opens the sidebar as a drawer and Escape closes it", async () => {
-    await go(phone, "overview");
+    await go(phone, "home");
     await phone.getByRole("button", { name: "Open the menu" }).click();
-    await phone.getByRole("complementary", { name: "Sidebar" }).getByRole("link", { name: "Lock a payout" }).waitFor();
+    await phone.getByRole("complementary", { name: "Sidebar" }).getByRole("link", { name: "Create a payout" }).waitFor();
     await shot(phone, "sidebar-390", { fullPage: false });
-    await axe(phone, "overview, menu open @390");
+    await axe(phone, "home, menu open @390");
     await phone.keyboard.press("Escape");
     await phone.getByRole("button", { name: "Open the menu" }).waitFor();
   });
 
   const empty = await newPage(EMPTY);
   await check("an empty account gets 'Get test ETH' and the wallet is never asked", async () => {
-    await go(empty, "release/lock");
-    await empty.getByText(/SettlementExecuted on Ethereum Sepolia · 0x/).waitFor({ timeout: 60_000 });
-    await empty.getByLabel("Label", { exact: true }).fill("smoke-empty");
+    await go(empty, "payouts/new");
+    await empty.getByText("When a bill is settled").waitFor({ timeout: 60_000 });
+    await empty.getByLabel("Bill name", { exact: true }).fill("smoke-empty");
     await empty.getByRole("button", { name: /Review: lock the payout/ }).click();
     await empty.getByRole("button", { name: /Simulate and send/ }).click();
     await empty.getByText(/Nothing was sent\./).first().waitFor({ timeout: 90_000 });
@@ -403,7 +406,7 @@ if (MODE === "plain") {
 
   const bare = await newPage(ACCOUNT, undefined, { inject: false });
   await check("no wallet installed: no fake wallet exists outside the test harness", async () => {
-    await go(bare, "overview");
+    await go(bare, "home");
     await bare.locator(".wallet-widget").getByRole("button", { name: /Connect wallet/ }).click();
     const modal = bare.getByRole("dialog");
     await modal.getByText("Coinbase Smart Wallet").waitFor({ timeout: 15_000 });
@@ -435,7 +438,7 @@ if (MODE === "plain") {
   // button must open Privy's modal or fail calmly, and every CSP violation is recorded so the policy can be tuned.
   const page = await newPage(ACCOUNT);
   await check("privy build: the policy carries Privy's documented origins", async () => {
-    await go(page, "overview");
+    await go(page, "home");
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
     for (const o of ["https://auth.privy.io", "wss://relay.walletconnect.com", "https://*.rpc.privy.systems", "frame-src https://auth.privy.io"]) if (!csp.includes(o)) throw new Error(`missing ${o}: ${csp}`);
     results.push(`  -> ${csp}`);
