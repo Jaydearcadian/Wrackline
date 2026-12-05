@@ -1,7 +1,7 @@
 {
   "name": "@wrackline/sdk",
   "version": "0.1.0",
-  "description": "TypeScript SDK for Wrackline (Reactive Network cross-chain release, circuit breaker and clearing) and the Cleara settlement and Talos recovery contracts it watches. Reads, diagnoses and unsigned transactions; never holds a key. Testnet only, unaudited.",
+  "description": "TypeScript SDK for Wrackline on Reactive Network: cross-chain release, circuit breaker and clearing, plus the settlement and saga origin contracts it watches. Reads, diagnoses and builds unsigned transactions; never holds a key. Testnet only, unaudited.",
   "keywords": [
     "wrackline",
     "reactive-network",
@@ -72,24 +72,24 @@
         "default": "./dist/cjs/clearing.js"
       }
     },
-    "./talos": {
+    "./saga": {
       "import": {
-        "types": "./dist/esm/talos.d.ts",
-        "default": "./dist/esm/talos.js"
+        "types": "./dist/esm/saga.d.ts",
+        "default": "./dist/esm/saga.js"
       },
       "require": {
-        "types": "./dist/cjs/talos.d.ts",
-        "default": "./dist/cjs/talos.js"
+        "types": "./dist/cjs/saga.d.ts",
+        "default": "./dist/cjs/saga.js"
       }
     },
-    "./cleara": {
+    "./settlement": {
       "import": {
-        "types": "./dist/esm/cleara.d.ts",
-        "default": "./dist/esm/cleara.js"
+        "types": "./dist/esm/settlement.d.ts",
+        "default": "./dist/esm/settlement.js"
       },
       "require": {
-        "types": "./dist/cjs/cleara.d.ts",
-        "default": "./dist/cjs/cleara.js"
+        "types": "./dist/cjs/settlement.d.ts",
+        "default": "./dist/cjs/settlement.js"
       }
     },
     "./errors": {
@@ -115,11 +115,11 @@
       "clearing": [
         "./dist/cjs/clearing.d.ts"
       ],
-      "talos": [
-        "./dist/cjs/talos.d.ts"
+      "saga": [
+        "./dist/cjs/saga.d.ts"
       ],
-      "cleara": [
-        "./dist/cjs/cleara.d.ts"
+      "settlement": [
+        "./dist/cjs/settlement.d.ts"
       ],
       "errors": [
         "./dist/cjs/errors.d.ts"

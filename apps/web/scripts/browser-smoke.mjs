@@ -251,8 +251,8 @@ if (MODE === "plain") {
     await page.getByRole("button", { name: /Simulate and send 2 transactions/ }).click();
     await page.getByText(/You rejected the request in your wallet\. Nothing was sent\./).waitFor({ timeout: 90_000 });
     const sent = await page.evaluate(() => window.__sent);
-    if (sent.length !== 1 || sent[0].chainId !== "0x14a34" || sent[0].to.toLowerCase() !== "0x798f07d29c8913266d2ab58f8bcca2e58bc4a271") throw new Error(`unexpected wallet request ${JSON.stringify(sent)}`);
-    const sims = page.__rpc.filter((r) => r.at >= tStart && /0x798f07d29c8913266d2ab58f8bcca2e58bc4a271/i.test(r.body));
+    if (sent.length !== 1 || sent[0].chainId !== "0x14a34" || sent[0].to.toLowerCase() !== "0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38") throw new Error(`unexpected wallet request ${JSON.stringify(sent)}`);
+    const sims = page.__rpc.filter((r) => r.at >= tStart && /0x0cdbe0eaaafa57eb60fb3f1a3a5ef82b080bcf38/i.test(r.body));
     if (!sims.length) throw new Error("no eth_call/eth_estimateGas for the approve before the wallet prompt");
     results.push(`  -> ${sims.length} simulation request(s) for the approve before the prompt; wallet got ${JSON.stringify({ ...sent[0], at: undefined }).slice(0, 180)}`);
     await shot(page, "lock-1440", { fullPage: false });
@@ -407,6 +407,8 @@ if (MODE === "plain") {
     await bare.locator(".wallet-widget").getByRole("button", { name: /Connect wallet/ }).click();
     const modal = bare.getByRole("dialog");
     await modal.getByText("Coinbase Smart Wallet").waitFor({ timeout: 15_000 });
+    // RainbowKit fades the modal in; axe on a half-faded frame reports false contrast failures.
+    await bare.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
     await shot(bare, "connect-modal-1440", { fullPage: false });
     await axe(bare, "connect modal open @1440");
     if (await bare.getByText(/fake/i).count()) throw new Error("a 'fake' wallet is shown without the harness");

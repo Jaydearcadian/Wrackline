@@ -77,7 +77,7 @@ const p = clearing.previewClearing([{ debtor: "0x" + "aa".repeat(20), creditor: 
 if (p.moved !== 40n) throw new Error("netting");
 const c = createClients();
 if (!c.baseSepolia || !c.lasna || !c.sepolia) throw new Error("clients");
-if (prepareCommit(gate, { originChainId: 1, originContract: gate, key: "0x" + "00".repeat(32), beneficiary: gate, token: gate, amount: 1n, reclaimAfter: 1n }).length !== 2) throw new Error("commit");
+if (prepareCommit(gate, { originChainId: 1, originContract: gate, key: "0x" + "00".repeat(32), beneficiary: gate, sponsor: gate, token: gate, amount: 1n, reclaimAfter: 1n }).length !== 2) throw new Error("commit");
 JSON.stringify(toJSONSafe(p));
 console.log("functional ok");
 `);

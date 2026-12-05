@@ -10,7 +10,7 @@ OK         0 Base Sepolia RPC chain id                  84532
 OK         1 origin tx (sepolia, chain 11155111)        success, block 12270860
 OK           origin event emitted                       by 0x52ee91df05783b31d5a12a8636c350499fab4316, key 0x59a1bebd62f6.., log index 185
 OK           emitter is one of the watch's origins      0x52ee91df05783b31d5a12a8636c350499fab4316 on chain 11155111, topic 0xd06c6eeb16..
-OK           ORIGIN                                     REAL ORIGIN (CLEARA_ADAPTER recorded in origins/deployments/live.env)
+OK           ORIGIN                                     REAL ORIGIN (SETTLEMENT_ORIGIN recorded in origins/deployments/live.env)
 OK         2 reactive tx (Lasna 5318007)                success
 OK           watch Seen this origin tx                  Seen(chain 11155111, 0x52ee91df05783b31d5a12a8636c350499fab4316, txHash = origin tx)
 OK           watch Requested a callback for it          Requested(key 0x59a1bebd62f6.., chain 11155111, origin tx, log index 185)
@@ -39,5 +39,5 @@ OK           state delta (beneficiary balance)          +1500000  (7100000 -> 86
 OK         6 gate trusts exactly this watch             0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2
 OK           watch points at this gate                  0x116FaaCe9518EA4e42Fa6fEd50FC238A1a129B07
 
-ORIGIN: REAL ORIGIN (CLEARA_ADAPTER recorded in origins/deployments/live.env)
+ORIGIN: REAL ORIGIN (SETTLEMENT_ORIGIN recorded in origins/deployments/live.env)
 RESULT: every hop verified from chain state.
