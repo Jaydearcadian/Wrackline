@@ -9,4 +9,4 @@ npx -y -p $R/wrackline-sdk-0.1.0.tgz -p $R/wrackline-mcp-0.1.0.tgz wrackline-mcp
 npx -y -p $R/wrackline-sdk-0.1.0.tgz -p $R/wrackline-mcp-0.1.0.tgz -p $R/wrackline-api-0.1.0.tgz wrackline-api
 ```
 
-Check them against `SHA256SUMS`. Testnet only, test tokens only. Nothing here signs or holds a key.
+In these tarballs the MCP server and the API depend on the SDK (and the API on the MCP server) by these same URLs, so `npx` needs no npm registry. Check them against `SHA256SUMS`. Testnet only, test tokens only. Nothing here signs or holds a key.
