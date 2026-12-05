@@ -1,61 +1,52 @@
-=== ANSWER 1 (796 characters) ===
-Reactive Lasna (testnet), not mainnet. Reactive contracts are on Lasna; callbacks land on Base Sepolia; origin events come from Ethereum Sepolia and Base Sepolia.
+=== ANSWER 1 (665 characters) ===
+Reactive Lasna (testnet), not mainnet. Callbacks land on Base Sepolia; origin events are on Ethereum Sepolia.
 
-Lasna:
-WracklineWatch 0x1D784B10677e87E3E934a3aa688E86fB536c382d
-BreakerWatch 0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6
-DetectionWatch 0xe5327f254394a0BDC40C3E29490387b3549A1Fc4
-ClearingEngine 0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8
+Payout stack:
+SettlementDesk (Sepolia) 0x2e8Df9faa9Ba703fa63fCF055c53E36105718376
+WracklineWatch (Lasna) 0x1D784B10677e87E3E934a3aa688E86fB536c382d
+WracklineGate (Base) 0x019456E316cEb84FC733570fA567c34fb2E4d183
 
-Base Sepolia:
-WracklineGate 0x019456E316cEb84FC733570fA567c34fb2E4d183
-BreakerReceiver 0x04584825dccA685a75878D50a8a6E456862d8d01
-FreezableVault 0xBB546d8626549c93977a046543596835fe311e31
+Freeze stack:
+MetricEmitter (Sepolia) 0x4AF51cC98162507c5Af86Cd743027f62A07242Ad
+DetectionWatch (Lasna) 0xe5327f254394a0BDC40C3E29490387b3549A1Fc4
+BreakerReceiver (Base) 0x8Df786e15ce39a30B82bF032aA028B9D10941D42
+FreezableVault (Base) 0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d
 
-Ethereum Sepolia:
-SettlementDesk 0x2e8Df9faa9Ba703fa63fCF055c53E36105718376
-PlaygroundTripper 0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A
+More: docs/SUBMISSION.md in github.com/Jaydearcadian/Wrackline
 
-Full list: docs/SUBMISSION.md in github.com/Jaydearcadian/Wrackline
+=== ANSWER 2 (611 characters) ===
+Recorded 2026-12-05. Order: origin (Ethereum Sepolia), reactive (Lasna), callback (Base Sepolia).
 
-=== ANSWER 2 (876 characters) ===
-All recorded 2026-12-05. Each loop: origin (Ethereum Sepolia), reactive (Lasna), callback (Base Sepolia).
-
-Freeze, playground-p1:
-0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00
-0x8c5ae3c78f5ca37386591af75a0c34f3028a889c587de358937db17b56b43978
-0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f
-
-Freeze with no human decision, detection-d2:
+Freeze, detection-d2, 2 s, no human decision:
 0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5
 0x7634b9ab729b4c0e7ab7302648876a10d1918ad3c701728d7c7f40e7ec5e069f
 0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb
 
-Payout, settle-n7:
+Payout, settle-n7, 2 s:
 0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb
 0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e
 0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5
 
-Netting and 3 more loops, with explorer links, are in the Build description.
+More loops: see the Build description.
 
-=== ANSWER 3 (711 characters) ===
-Origin block to callback block, not the whole loop from a user pressing send. I subtracted the origin transaction's block timestamp from the callback transaction's block timestamp, read from the chains (1 s resolution).
+=== ANSWER 3 (475 characters) ===
+Origin block to callback block. It is not the whole loop from a user pressing send. I subtracted the origin transaction's block timestamp from the callback's, read from the chains (1 s resolution).
 
-Results: freeze 1 s (playground), 2 s (detection, no human decision), 1.5 s median over the guardian-decision runs; netting 1 s; payout proof 2 s median (settlement) and 1 s (saga).
+Freeze: 1 s (playground), 2 s (detection). Netting: 1 s. Payout proof: 1 to 2 s.
 
-It leaves out the time to get the origin transaction mined (an Ethereum Sepolia block is about 12 s). Chain clocks also differ by about a second. Because Base Sepolia has 200 ms blocks, all timers use timestamps in seconds: 600 s unfreeze timelock, 600 s minimum take-back delay, 3,600 s settlement timeout.
+It leaves out the time to mine the origin transaction (an Ethereum Sepolia block is about 12 s). Because Base Sepolia has 200 ms blocks, every timer uses timestamps in seconds, not block counts.
 
-=== ANSWER 4 (117 characters) ===
-[YOURS TO FILL IN: yes or no for each. If it applies, say plainly that the code was written with an AI coding agent.]
+=== ANSWER 4 (112 characters) ===
+[YOURS TO FILL IN: yes or no for each. If it applies, say plainly the code was written with an AI coding agent.]
 
-=== ANSWER 5 (680 characters) ===
-1) The first callback parameter is reserved: the network overwrites the first 160 bits of the payload with the reactive contract's ID. The gate's route function and our test harness had to be built around it.
+=== ANSWER 5 (518 characters) ===
+1) The first callback parameter is reserved: the network overwrites the first 160 bits of the payload. The gate and the test harness had to be built around it.
 
-2) The standard test library models only the deprecated Callback event and has no requestCallbackV_1_0, so I wrote my own harness plus fork tests.
+2) The standard test library models only the deprecated Callback event, so I wrote my own harness plus fork tests.
 
-3) Failures are silent. An unfunded watch drops events, and a reverting react() is billed in full. So react() never reverts, counts events before filtering, and there are health checks.
+3) Failures are silent: an unfunded watch drops events, and a reverting react() is billed in full. So react() never reverts and there are health checks.
 
-4) Delivery isn't acknowledged and getCallbacks came back empty, so every claim is read back from the receipt on the destination chain.
+4) Delivery isn't acknowledged, so every claim is read back from the destination chain.
 
 === ANSWER 6 (18 characters) ===
 [YOURS TO FILL IN]
