@@ -31,7 +31,7 @@ script/evidence.sh --origin-chain sepolia \
 script/preflight.sh all   # about 2 seconds. Read-only check of the live bindings
 ```
 
-You need [Foundry](https://getfoundry.sh) (tested with 1.10.1), `bash`, `python3` and `timeout`. `evidence.sh` needs an RPC that serves archive state, and the public endpoints worked on 2026-12-05. Last checked on 2026-12-05: `forge test` gave 275 passed (278 with the gas measurements), 0 failed, 11 fork tests skipped; `evidence.sh` and `preflight.sh all` exited 0.
+You need [Foundry](https://getfoundry.sh) (tested with 1.10.1), `bash`, `python3` and `timeout`. `evidence.sh` needs an RPC that serves archive state, and the public endpoints worked on 2026-12-05. Last checked on 2026-12-05: `forge test` gave 278 passed, 0 failed, 11 fork tests skipped; `evidence.sh` and `preflight.sh all` exited 0.
 
 To see the live health of every component from your own code, with the published SDK:
 
