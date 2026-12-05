@@ -69,12 +69,12 @@ and <code>destructiveHint: false</code>. One more, the write tool, is <strong>no
 <code>WRACKLINE_ENABLE_WRITE=1</code>; it is annotated <code>readOnlyHint: false</code>, <code>destructiveHint: true</code>, so a client that asks for
 confirmation will. Nothing holds a key and nothing signs.</p>
 <h2 id="run">Run it<a class="anchor" href="#run" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>The server runs on your machine over stdio. Add it to your MCP client; <code>npx</code> fetches the v0.1.0 tarball from GitHub:</p>
+<p>The server runs on your machine over stdio. Add it to your MCP client; <code>npx</code> fetches it from npm:</p>
 <div class="code"><div class="code-bar"><span class="lang">json</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-json">{
   <span class="s">&quot;mcpServers&quot;</span>: {
     <span class="s">&quot;wrackline&quot;</span>: {
       <span class="s">&quot;command&quot;</span>: <span class="s">&quot;npx&quot;</span>,
-      <span class="s">&quot;args&quot;</span>: [<span class="s">&quot;-y&quot;</span>, <span class="s">&quot;https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz&quot;</span>],
+      <span class="s">&quot;args&quot;</span>: [<span class="s">&quot;-y&quot;</span>, <span class="s">&quot;@wrackline/mcp&quot;</span>],
       <span class="s">&quot;env&quot;</span>: { <span class="s">&quot;WRACKLINE_RPC_BASE_SEPOLIA&quot;</span>: <span class="s">&quot;https://sepolia.base.org&quot;</span> }
     }
   }

@@ -96,12 +96,12 @@ report.components;  <span class="c">// one per component: status, headline, metr
 </div>
 <div class="tabpanel" role="tabpanel" id="tabs1-p1" aria-labelledby="tabs1-t1" hidden><div class="code"><div class="code-bar"><span class="lang">json</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-json">{
   <span class="s">&quot;mcpServers&quot;</span>: {
-    <span class="s">&quot;wrackline&quot;</span>: { <span class="s">&quot;command&quot;</span>: <span class="s">&quot;npx&quot;</span>, <span class="s">&quot;args&quot;</span>: [<span class="s">&quot;-y&quot;</span>, <span class="s">&quot;https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-mcp-0.1.0.tgz&quot;</span>] }
+    <span class="s">&quot;wrackline&quot;</span>: { <span class="s">&quot;command&quot;</span>: <span class="s">&quot;npx&quot;</span>, <span class="s">&quot;args&quot;</span>: [<span class="s">&quot;-y&quot;</span>, <span class="s">&quot;@wrackline/mcp&quot;</span>] }
   }
 }</code></pre></div>
 <p>Then ask your agent to call <code>wrackline_monitor</code>.</p>
 </div>
-<div class="tabpanel" role="tabpanel" id="tabs1-p2" aria-labelledby="tabs1-t2" hidden><div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz &amp;   <span class="c"># http://127.0.0.1:8787, loopback only</span>
+<div class="tabpanel" role="tabpanel" id="tabs1-p2" aria-labelledby="tabs1-t2" hidden><div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code class="language-bash">npx -y @wrackline/api &amp;                <span class="c"># http://127.0.0.1:8787, loopback only</span>
 curl -s http://127.0.0.1:8787/v1/monitor | jq <span class="s">&#39;.result.overall&#39;</span></code></pre></div>
 </div>
 </div><p><code>unknown</code> means a read failed. It ranks worse than <code>warning</code>, because silence is the failure this stack has to catch.</p>

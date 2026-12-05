@@ -12,7 +12,7 @@ server uses. Every route: [API routes](page:reference/api-routes).
 ## Run it {#run}
 
 ```bash
-npx -y https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0/wrackline-api-0.1.0.tgz      # http://127.0.0.1:8787
+npx -y @wrackline/api                   # http://127.0.0.1:8787
 ```
 
 From a clone of the repository: `npm install && npm run build`, then `node packages/api/dist/cli.js`.

@@ -1,12 +1,25 @@
 # Wrackline v0.1.0 (testnet)
 
-The SDK, MCP server and HTTP API as npm tarballs, built from this commit. Install them straight from GitHub:
+The SDK, MCP server and HTTP API are on npm:
+
+```bash
+npm i @wrackline/sdk viem
+npx -y @wrackline/mcp
+npx -y @wrackline/api
+```
+
+The tarballs in this folder are the same SDK and the same code for the MCP server and the API. They are kept for
+installing without the npm registry:
 
 ```bash
 R=https://raw.githubusercontent.com/Jaydearcadian/Wrackline/v0.1.0/releases/v0.1.0
 npm i $R/wrackline-sdk-0.1.0.tgz viem
-npx -y -p $R/wrackline-sdk-0.1.0.tgz -p $R/wrackline-mcp-0.1.0.tgz wrackline-mcp
-npx -y -p $R/wrackline-sdk-0.1.0.tgz -p $R/wrackline-mcp-0.1.0.tgz -p $R/wrackline-api-0.1.0.tgz wrackline-api
+npx -y $R/wrackline-mcp-0.1.0.tgz
+npx -y $R/wrackline-api-0.1.0.tgz
 ```
 
-In these tarballs the MCP server and the API depend on the SDK (and the API on the MCP server) by these same URLs, so `npx` needs no npm registry. Check them against `SHA256SUMS`. Testnet only, test tokens only. Nothing here signs or holds a key.
+Check them against `SHA256SUMS`. The `wrackline-sdk-0.1.0.tgz` file is byte for byte the one published to npm. In the MCP
+and API tarballs here, the `@wrackline/*` dependencies point at these same URLs. The npm versions of those two packages
+use `^0.1.0` for those dependencies instead, so their checksums differ from these files by that one package.json change.
+
+Testnet only, test tokens only. Nothing here signs or holds a key.
