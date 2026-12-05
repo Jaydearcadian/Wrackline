@@ -3,6 +3,8 @@
 
   python3 script/campaign.py settle <label>                 one settlement run (commit, settle, prove, release)
   python3 script/campaign.py saga <label> recovered|rolledback   one saga run with two outcome-bound commitments
+  python3 script/campaign.py fake-settlement <label>        audit O-01 on-chain: a settlement in a junk token to another
+                                                            account must not release; the real one must
   python3 script/campaign.py attack-reclaim <label>         commit, settle, wait for the proof AND reclaimAfter, then
                                                             send the sponsor's reclaim on-chain (must revert
                                                             ReleasableByProof), then release
@@ -41,6 +43,13 @@ def env_file(path):
 
 O = env_file("deployments/origins.env"); R = env_file("deployments/release.env")
 GATE, WATCH, DESK, SAGA, TOKEN = R["GATE"], R["WATCH"], O["SETTLEMENT_DESK"], O["SAGA_DESK"], O["BASE_TEST_USD"]
+SEPOLIA_TOKEN = O["SEPOLIA_TEST_USD"]
+SETTLEMENT_EXECUTED = "0xba820109"  # topic0 prefix of SettlementExecuted(bytes32,address,address,address,uint256)
+
+
+def obligation_id(label, creditor=None, token=None):
+    """SettlementDesk.obligationIdOf(debtor, creditor, token, label) for the deployer as debtor (audit O-01)."""
+    return call("sepolia", DESK, "obligationIdOf(address,address,address,bytes32)(bytes32)", me(), creditor or CREDITOR, token or SEPOLIA_TOKEN, label32(label))
 
 
 def cast(*args, timeout=120):
@@ -166,7 +175,7 @@ def hops(run, origin_chain_name, origin_tx, event_id, commit_block, cid, release
 
 def run_settle(label):
     run = f"settle-{label}"
-    key = call("sepolia", DESK, "obligationIdOf(address,bytes32)(bytes32)", me(), label32(label))
+    key = obligation_id(label)
     ben = cast("wallet", "address", "--account", BEN_ACCOUNT, "--password-file", PW)
     cid = commit(run, 11155111, DESK, key, ben)
     commit_block = int(cast("block-number", "--rpc-url", RPC["base"])) - 5
@@ -211,7 +220,7 @@ def run_saga(label, outcome):
 
 def run_attack_reclaim(label):
     run = f"reclaim-after-proof-{label}"
-    key = call("sepolia", DESK, "obligationIdOf(address,bytes32)(bytes32)", me(), label32(label))
+    key = obligation_id(label)
     ben = cast("wallet", "address", "--account", BEN_ACCOUNT, "--password-file", PW)
     cid = commit(run, 11155111, DESK, key, ben, reclaim_in=600)
     commit_block = int(cast("block-number", "--rpc-url", RPC["base"])) - 5
@@ -227,6 +236,49 @@ def run_attack_reclaim(label):
         time.sleep(10)
     h, ok = send("base", ACCOUNT, GATE, "reclaim(bytes32)", cid, gas=150000)
     record(run, "attack-reclaim-after-proof", tx=h, reverted=not ok)
+    reactive, dest, rel = hops(run, "sepolia", origin_tx, ev, commit_block, cid)
+    evidence(run, origin_tx, "sepolia", reactive, dest, rel)
+
+
+def run_fake_settlement(label):
+    """Audit O-01, on-chain. The sponsor commits to "the deployer pays CREDITOR in TestUSD under <label>". The deployer
+    first settles the same label in a junk token, paid to another account. The watch proves that event (it is a real
+    SettlementExecuted), but it carries another obligation id, so the payout has no releasing proof and a release with
+    it reverts. Then the real settlement releases the payout."""
+    run = f"fake-settlement-{label}"
+    junk = env_file("deployments/junk-token.env")["JUNK_TOKEN"]
+    ben = cast("wallet", "address", "--account", BEN_ACCOUNT, "--password-file", PW)
+    key = obligation_id(label)
+    cid = commit(run, 11155111, DESK, key, ben)
+    commit_block = int(cast("block-number", "--rpc-url", RPC["base"])) - 5
+    # The fake: junk token, paid to the beneficiary's account instead of CREDITOR.
+    fake_key = obligation_id(label, creditor=ben, token=junk)
+    send("sepolia", ACCOUNT, junk, "mint(address,uint256)", me(), "2500000")
+    send("sepolia", ACCOUNT, junk, "approve(address,uint256)", DESK, "2500000")
+    t0 = time.time()
+    h, ok = send("sepolia", ACCOUNT, DESK, "settle(bytes32,address,address,uint256)", label32(label), ben, junk, "2500000")
+    rc = json.loads(cast("receipt", h, "--json", "--rpc-url", RPC["sepolia"]))
+    log = [l for l in rc["logs"] if l["topics"][0].startswith(SETTLEMENT_EXECUTED)][0]
+    fake_event = call("base", GATE, "eventIdOf(uint256,address,uint256,uint256)(bytes32)", "11155111", DESK, str(int(h, 16)), str(int(log["logIndex"], 16)))
+    record(run, "fake-origin", tx=h, ok=ok, chain="sepolia", token=junk, creditor=ben, obligationId=fake_key, committedKey=key, eventId=fake_event)
+    # Wait until the gate has recorded the fake event's proof: delivery happened, so a refusal below is the id's doing.
+    seen = None
+    while time.time() - t0 < 300:
+        p = cast("call", GATE, "proofOf(bytes32)((bytes32,uint256,uint128,uint64,bytes32))", fake_event, "--rpc-url", RPC["base"])
+        if not p.startswith("(0x" + "0" * 64):
+            seen = int(time.time() - t0); break
+        time.sleep(4)
+    record(run, "fake-proof-recorded", waitedSeconds=seen, proof=p[:200], releasingProofOfCommitment=call("base", GATE, "releasingProofOf(bytes32)(bytes32)", cid))
+    h2, ok2 = send("base", BEN_ACCOUNT, GATE, "release(bytes32,bytes32)", cid, fake_event, gas=150000)
+    record(run, "attack-release-with-fake-settlement", tx=h2, reverted=not ok2)
+    # The real settlement: to CREDITOR, in TestUSD.
+    t1 = time.time()
+    out = subprocess.run([os.path.join(ROOT, "script", "drive.sh"), "settle", label, "2500000"], capture_output=True, text=True, timeout=900,
+                         env={**os.environ, "CREDITOR": CREDITOR, "ACCOUNT": ACCOUNT})
+    if out.returncode != 0: raise RuntimeError("settle failed: " + out.stderr[-400:])
+    origin_tx = [l.split("=", 1)[1] for l in out.stdout.splitlines() if l.startswith("ORIGIN_TX=")][0]
+    record(run, "origin", tx=origin_tx, chain="sepolia", obligationId=key)
+    ev = wait_proof(run, cid, t1)
     reactive, dest, rel = hops(run, "sepolia", origin_tx, ev, commit_block, cid)
     evidence(run, origin_tx, "sepolia", reactive, dest, rel)
 
@@ -396,4 +448,5 @@ if __name__ == "__main__":
     elif cmd == "unfreeze": run_unfreeze(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "breaker")
     elif cmd == "detection": run_detection(sys.argv[2], int(sys.argv[3]))
     elif cmd == "clearing": run_clearing(sys.argv[2], sys.argv[3])
+    elif cmd == "fake-settlement": run_fake_settlement(sys.argv[2])
     else: sys.exit(__doc__)

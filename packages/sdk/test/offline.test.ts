@@ -162,12 +162,19 @@ describe("origin ids: equal SettlementDesk.obligationIdOf and SagaDesk.sagaIdOf"
     expect(labelBytes("run-1")).toBe("0x72756e2d31000000000000000000000000000000000000000000000000000000");
     expect(() => labelBytes("x".repeat(32))).toThrow(expect.objectContaining({ code: "INVALID_ARGUMENT" }));
   });
-  it("an obligation id is bound to the debtor, the desk and the chain", () => {
-    const a = obligationIdOf({ desk, debtor, label: "run-1" });
-    expect(obligationIdOf({ desk, debtor: SPONSOR, label: "run-1" })).not.toBe(a);
-    expect(obligationIdOf({ desk: SPONSOR, debtor, label: "run-1" })).not.toBe(a);
-    expect(obligationIdOf({ desk, debtor, label: "run-1", chainId: 1 })).not.toBe(a);
-    expect(sagaIdOf({ desk, agent: debtor, label: "run-1", chainId: 11155111 })).toBe(a);
+  it("an obligation id is bound to the debtor, creditor, token, desk and chain (audit O-01)", () => {
+    const creditor = getAddress("0x2f3c23A2360d136Fb8C06C8133774e54172cd853");
+    const token = getAddress("0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE");
+    const p = { desk, debtor, creditor, token, label: "run-1" };
+    const a = obligationIdOf(p);
+    // cast keccak $(cast abi-encode 'f(uint256,address,address,address,address,bytes32)' 11155111 <desk> <debtor> <creditor> <token> <label>)
+    expect(a).toBe("0x09e5b4d6f48582603b24a3f2e4b160365d96137621d95742734bd6b946747fac");
+    expect(obligationIdOf({ ...p, debtor: SPONSOR })).not.toBe(a);
+    expect(obligationIdOf({ ...p, creditor: SPONSOR })).not.toBe(a);
+    expect(obligationIdOf({ ...p, token: SPONSOR })).not.toBe(a);
+    expect(obligationIdOf({ ...p, desk: SPONSOR })).not.toBe(a);
+    expect(obligationIdOf({ ...p, chainId: 1 })).not.toBe(a);
+    expect(() => obligationIdOf({ desk, debtor, label: "run-1" } as never)).toThrow(/creditor and the token/);
   });
 });
 

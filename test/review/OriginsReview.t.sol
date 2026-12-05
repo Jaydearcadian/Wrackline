@@ -14,7 +14,7 @@ import { OmniTest } from "../utils/OmniHarness.sol";
 import { LogFactory } from "../utils/Origins.sol";
 
 /// @notice Review of the native origins (2026-12-05), docs/AUDIT.md "Origins review". Each test states the CURRENT
-///         behaviour of the deployed contracts. O-01 passes because the weakness exists; it fails once it is fixed.
+///         behaviour of the contracts. O-01 is fixed in SettlementDesk (the id binds the creditor and the token).
 contract OriginsReviewTest is OmniTest {
     address internal constant SPONSOR = address(0x5905);
     address internal constant BENEFICIARY = address(0xBEEF);
@@ -54,12 +54,12 @@ contract OriginsReviewTest is OmniTest {
         return gate.eventIdOf(chain, l.emitter, txHash, 0);
     }
 
-    /// @notice O-01. A sponsor commits 100 tUSD to "DEBTOR pays CREDITOR 250 tUSD under invoice-9", with a 250 tUSD
-    ///         origin floor. The obligation id binds only the debtor and the label, and the desk accepts any token and
-    ///         any creditor. So the debtor settles with a token it made itself, paid to its own second account, and the
-    ///         payout is released: CREDITOR got nothing, and the floor was met in worthless units.
-    function test_O01_debtorReleasesThePayoutWithAWorthlessTokenPaidToItself() public {
-        bytes32 key = desk.obligationIdOf(DEBTOR, "invoice-9");
+    /// @notice O-01, fixed. A sponsor commits 100 tUSD to "DEBTOR pays CREDITOR in tUSD under invoice-9", with a
+    ///         250 tUSD floor. The debtor settles in a token it made, paid to its own second account. That settlement
+    ///         carries a different obligation id (the id binds the creditor and the token), so it cannot release the
+    ///         payout. The real settlement, to CREDITOR in tUSD, does.
+    function test_O01_aSettlementInAnotherTokenOrToAnotherCreditorDoesNotRelease() public {
+        bytes32 key = desk.obligationIdOf(DEBTOR, CREDITOR, address(usd), "invoice-9");
         vm.prank(SPONSOR);
         bytes32 id = gate.commit(
             WracklineGate.CommitParams({
@@ -76,17 +76,33 @@ contract OriginsReviewTest is OmniTest {
         );
 
         vm.startPrank(DEBTOR);
-        TestUSD junk = new TestUSD(); // any contract with transferFrom and balanceOf will do
-        junk.mint(DEBTOR, 250e6);
-        junk.approve(address(desk), 250e6);
+        TestUSD junk = new TestUSD();
+        junk.mint(DEBTOR, 500e6);
+        junk.approve(address(desk), 500e6);
         vm.recordLogs();
-        desk.settle("invoice-9", DEBTOR_ALT, address(junk), 250e6);
+        bytes32 junkId = desk.settle("invoice-9", DEBTOR_ALT, address(junk), 250e6);
         vm.stopPrank();
-        bytes32 eventId = _deliverLast(SEPOLIA, 0x0101);
+        bytes32 junkEvent = _deliverLast(SEPOLIA, 0x0101);
+        assertTrue(junkId != key, "a junk settlement carries its own id");
+        assertEq(gate.releasingProofOf(id), bytes32(0), "no proof can release the payout");
+        vm.expectRevert();
+        gate.release(id, junkEvent);
 
+        // The same debtor, same label, the creditor but the wrong token: still another id.
+        vm.prank(DEBTOR);
+        assertTrue(desk.settle("invoice-9", CREDITOR, address(junk), 250e6) != key, "the token is part of the id");
+
+        // The settlement the sponsor relied on releases it.
+        usd.mint(DEBTOR, 250e6);
+        vm.startPrank(DEBTOR);
+        usd.approve(address(desk), 250e6);
+        vm.recordLogs();
+        assertEq(desk.settle("invoice-9", CREDITOR, address(usd), 250e6), key);
+        vm.stopPrank();
+        bytes32 eventId = _deliverLast(SEPOLIA, 0x0102);
         gate.release(id, eventId);
-        assertEq(usd.balanceOf(BENEFICIARY), 100e6, "the payout was released");
-        assertEq(usd.balanceOf(CREDITOR), 0, "the creditor the sponsor had in mind was never paid");
+        assertEq(usd.balanceOf(BENEFICIARY), 100e6, "released by the real settlement");
+        assertEq(usd.balanceOf(CREDITOR), 250e6, "and the creditor was paid in tUSD");
     }
 
     /// @notice O-02 (by design, documented). The agent alone chooses how its saga ends, so a payout committed to a saga's

@@ -8,7 +8,8 @@ import type { PreparedTx } from "./types.js";
 /**
  * Settlement origin: Wrackline's `SettlementDesk` on Ethereum Sepolia. A debtor settles an obligation by paying its
  * creditor through the desk, which emits `SettlementExecuted`, the event the release watch hears. The obligation id is
- * derived from the debtor and a label ({@link obligationIdOf}), so only that debtor can ever produce it.
+ * derived from the debtor, the creditor, the token and a label ({@link obligationIdOf}), so only that debtor can produce
+ * it, and only by paying that creditor in that token (audit O-01).
  */
 
 /** A label as the contracts take it: UTF-8, at most 31 bytes, right-padded to bytes32 (like `cast format-bytes32-string`). */
@@ -18,12 +19,17 @@ export function labelBytes(label: string): Hex {
   return stringToHex(label, { size: 32 });
 }
 
-/** `SettlementDesk.obligationIdOf(debtor, label)`: keccak256(abi.encode(chainId, desk, debtor, label)). */
-export function obligationIdOf(p: { desk: Address; debtor: Address; label: string; chainId?: number }): Hex {
+/**
+ * `SettlementDesk.obligationIdOf(debtor, creditor, token, label)`:
+ * keccak256(abi.encode(chainId, desk, debtor, creditor, token, label)). The id a payout is keyed on names who pays whom,
+ * in which token; a settlement to another creditor or in another token carries another id and releases nothing.
+ */
+export function obligationIdOf(p: { desk: Address; debtor: Address; creditor: Address; token: Address; label: string; chainId?: number }): Hex {
+  if (!p.creditor || !p.token) throw new WracklineError("INVALID_ARGUMENT", "obligationIdOf needs the creditor and the token: the obligation id binds both (audit O-01).");
   return keccak256(
     encodeAbiParameters(
-      [{ type: "uint256" }, { type: "address" }, { type: "address" }, { type: "bytes32" }],
-      [BigInt(p.chainId ?? CHAINS.sepolia.chain.id), p.desk, p.debtor, labelBytes(p.label)],
+      [{ type: "uint256" }, { type: "address" }, { type: "address" }, { type: "address" }, { type: "address" }, { type: "bytes32" }],
+      [BigInt(p.chainId ?? CHAINS.sepolia.chain.id), p.desk, p.debtor, p.creditor, p.token, labelBytes(p.label)],
     ),
   );
 }
@@ -51,7 +57,7 @@ export function prepareApproveSettlement(token: Address, desk: Address, amount: 
 
 /**
  * An unsigned `settle(label, creditor, token, amount)`: pay the creditor and emit `SettlementExecuted` under the
- * sender's obligation id `obligationIdOf(sender, label)`. Each obligation settles once.
+ * sender's obligation id `obligationIdOf({ debtor: sender, creditor, token, label })`. Each obligation settles once.
  */
 export function prepareSettle(desk: Address, p: { label: string; creditor: Address; token: Address; amount: bigint }): PreparedTx {
   return tx(desk, encodeFunctionData({ abi: settlementDeskAbi, functionName: "settle", args: [labelBytes(p.label), p.creditor, p.token, p.amount] }),

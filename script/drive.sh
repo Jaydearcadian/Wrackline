@@ -110,7 +110,11 @@ case "$CMD" in
     done ;;
   ids)
     need_label "${2:-}"; setup_deployer
-    printf 'obligationId %s\n' "$(cast call "$(need SETTLEMENT_DESK)" 'obligationIdOf(address,bytes32)(bytes32)' "$ME" "$(label32 "$2")" --rpc-url "$RPC_SEPOLIA")"
+    if [ -n "${CREDITOR:-}" ]; then
+      printf 'obligationId %s  (you pay %s in TestUSD)\n' "$(cast call "$(need SETTLEMENT_DESK)" 'obligationIdOf(address,address,address,bytes32)(bytes32)' "$ME" "$CREDITOR" "$(need SEPOLIA_TEST_USD)" "$(label32 "$2")" --rpc-url "$RPC_SEPOLIA")" "$CREDITOR"
+    else
+      printf 'obligationId (set CREDITOR: the id binds the debtor, creditor, token and label)\n'
+    fi
     printf 'sagaId       %s\n' "$(cast call "$(need SAGA_DESK)" 'sagaIdOf(address,bytes32)(bytes32)' "$ME" "$(label32 "$2")" --rpc-url "$RPC_BASE_SEPOLIA")" ;;
   deploy-origins)
     setup_deployer
@@ -132,7 +136,7 @@ case "$CMD" in
     DESK="$(need SETTLEMENT_DESK)"; TOKEN="$(need SEPOLIA_TEST_USD)"
     need_code "$RPC_SEPOLIA" "$DESK" SettlementDesk; need_code "$RPC_SEPOLIA" "$TOKEN" TestUSD
     L="$(label32 "$2")"
-    ID="$(cast call "$DESK" 'obligationIdOf(address,bytes32)(bytes32)' "$ME" "$L" --rpc-url "$RPC_SEPOLIA")"
+    ID="$(cast call "$DESK" 'obligationIdOf(address,address,address,bytes32)(bytes32)' "$ME" "$CREDITOR" "$TOKEN" "$L" --rpc-url "$RPC_SEPOLIA")"
     [ "$(cast call "$DESK" 'settledAt(bytes32)(uint256)' "$ID" --rpc-url "$RPC_SEPOLIA" | cut -d' ' -f1)" = 0 ] || { echo "obligation $2 ($ID) is already settled" >&2; exit 1; }
     log "obligation id $ID"
     send "$RPC_SEPOLIA" "$TOKEN" 'mint(address,uint256)' "$ME" "$AMOUNT" >/dev/null

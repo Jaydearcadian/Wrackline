@@ -8,9 +8,11 @@ import { IERC20Minimal } from "../interfaces/IERC20Minimal.sol";
 ///         through this contract, which emits `SettlementExecuted`. A Wrackline watch on Reactive Lasna hears that event
 ///         and proves it on Base Sepolia, where it releases any payout committed to the obligation.
 ///
-///         The obligation id is derived from the debtor and a label: `obligationIdOf(debtor, label)`. Only that debtor
-///         can ever produce an event with that id, so nobody can settle someone else's obligation with a token amount
-///         of their choosing and release payouts committed to it. Each id settles once.
+///         The obligation id is derived from everything a payout committed to it relies on: the debtor, the creditor,
+///         the token and a label, `obligationIdOf(debtor, creditor, token, label)`. Only that debtor can produce an
+///         event with that id, and only by paying that creditor in that token, so a sponsor's `minOriginAmount` is in a
+///         token the sponsor chose (audit O-01: an id of the debtor and label alone let a debtor settle in a token of its
+///         own, paid to itself). Each id settles once.
 contract SettlementDesk {
     /// @notice The origin event Wrackline watches. topic1 (the obligation id) is the key a payout commitment names.
     /// @dev LOG4. Data: token, amount (two static words; amount at byte offset 32).
@@ -28,14 +30,15 @@ contract SettlementDesk {
     error InvalidSettlement();
     error TransferFailed();
 
-    /// @notice The obligation id `debtor` settles under `label` on this contract and chain.
-    function obligationIdOf(address debtor, bytes32 label) public view returns (bytes32) {
-        return keccak256(abi.encode(block.chainid, address(this), debtor, label));
+    /// @notice The obligation id `debtor` settles by paying `creditor` in `token` under `label`, on this contract and
+    ///         chain.
+    function obligationIdOf(address debtor, address creditor, address token, bytes32 label) public view returns (bytes32) {
+        return keccak256(abi.encode(block.chainid, address(this), debtor, creditor, token, label));
     }
 
     /// @notice Pay `amount` of `token` to `creditor`, settling the sender's obligation `label`. The sender must have
     ///         approved this contract for `amount`. Exactly `amount` must arrive (fee-on-transfer tokens are refused).
-    /// @return obligationId The id the event carries, `obligationIdOf(msg.sender, label)`.
+    /// @return obligationId The id the event carries, `obligationIdOf(msg.sender, creditor, token, label)`.
     function settle(bytes32 label, address creditor, address token, uint256 amount)
         external
         returns (bytes32 obligationId)
@@ -43,7 +46,7 @@ contract SettlementDesk {
         if (amount == 0 || creditor == address(0) || creditor == msg.sender || token.code.length == 0) {
             revert InvalidSettlement();
         }
-        obligationId = obligationIdOf(msg.sender, label);
+        obligationId = obligationIdOf(msg.sender, creditor, token, label);
         if (settledAt[obligationId] != 0) revert AlreadySettled(obligationId);
         settledAt[obligationId] = block.timestamp;
         unchecked {

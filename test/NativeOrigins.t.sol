@@ -86,7 +86,7 @@ contract NativeOriginsTest is OmniTest {
     }
 
     function test_settlementReleasesThePayoutCommittedToTheDebtorsObligation() public {
-        bytes32 key = desk.obligationIdOf(DEBTOR, "invoice-17");
+        bytes32 key = desk.obligationIdOf(DEBTOR, CREDITOR, address(usd), "invoice-17");
         bytes32 id = _commit(SEPOLIA, address(desk), key, 1_500_000, 0, 0);
 
         vm.recordLogs();
@@ -102,7 +102,7 @@ contract NativeOriginsTest is OmniTest {
     }
 
     function test_settlementBelowTheMinimumDoesNotRelease() public {
-        bytes32 key = desk.obligationIdOf(DEBTOR, "small");
+        bytes32 key = desk.obligationIdOf(DEBTOR, CREDITOR, address(usd), "small");
         bytes32 id = _commit(SEPOLIA, address(desk), key, 1_000_000, 100e6, 0);
         vm.recordLogs();
         vm.prank(DEBTOR);
@@ -114,7 +114,7 @@ contract NativeOriginsTest is OmniTest {
 
     /// @notice Nobody but the debtor can produce an event under the debtor's obligation id.
     function test_anotherAccountCannotSettleSomeoneElsesObligation() public {
-        bytes32 key = desk.obligationIdOf(DEBTOR, "invoice-18");
+        bytes32 key = desk.obligationIdOf(DEBTOR, CREDITOR, address(usd), "invoice-18");
         address attacker = address(0xBAD);
         usd.mint(attacker, 1);
         vm.startPrank(attacker);

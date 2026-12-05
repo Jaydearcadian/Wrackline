@@ -1737,6 +1737,16 @@ export const settlementDeskAbi = [
         "internalType": "address"
       },
       {
+        "name": "creditor",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "token",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
         "name": "label",
         "type": "bytes32",
         "internalType": "bytes32"
