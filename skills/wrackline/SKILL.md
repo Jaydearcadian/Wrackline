@@ -239,8 +239,8 @@ guardian role and makes the new owner a guardian.
 
 1. tUSD for both sides: `testusd_prepare_mint` on `baseSepolia` (the sponsor's payout) and on `sepolia` (the debtor's
    settlement). Each account also needs a little test ETH on that chain.
-2. Pick a label and the debtor. The key is `obligationIdOf(debtor, label)`: `settlement_prepare_settle` returns it without
-   sending anything, so you can learn it first.
+2. Pick a label, the debtor and the creditor. The key is `obligationIdOf(debtor, creditor, token, label)`:
+   `settlement_prepare_settle` returns it without sending anything, so you can learn it first.
 3. Commit **first**: `wrackline_prepare_commit` with `originChainId` 11155111, `originContract` the SettlementDesk,
    `key` the obligation id, and `sponsor` the signer.
 4. Then the debtor sends the two `settlement_prepare_settle` transactions.
@@ -256,7 +256,7 @@ guardian role and makes the new owner a guardian.
 - After the origin event, the payout needs a release: `wrackline_prepare_release`.
 - Keys: a settlement commitment is keyed on the `obligationId` and a saga one on the `sagaId`. Both are the origin event's
   `topic1`, derived from a label and the party that settles or ends it (the debtor or agent), so only that party can produce
-  the event. `wrackline_get_commitment` accepts `origin`, `label` and `party` to derive them, plus the `sponsor`.
+  the event. A settlement id also binds the creditor and the token (audit O-01), so a settlement to anyone else or in another token releases nothing. `wrackline_get_commitment` accepts `origin`, `label`, `party` and (for a settlement) `creditor` to derive them, plus the `sponsor`.
 - Reclaim only works for the **sponsor**, only while `Funded`, only when the **chain's** clock has passed
   `reclaimAfter`, and only while no proof recorded on the gate would release the commitment (otherwise
   `ReleasableByProof`). Judge `reclaimable` from the tool, never from your own clock, and simulate the reclaim: a
