@@ -17,13 +17,22 @@ Reactive Omni Buildathon. Cutoff **2026-12-05 21:00 WAT (20:00 UTC)**.
 
 ## Track
 
-**Recommended: Set It and Forget It.** The brief asks whether you would leave it running. A sponsor commits a payout
-once, and from then on nothing off-chain has to stay up: the watch on Lasna reacts to the origin event and the gate on
-Base Sepolia records the proof. The same applies to the breaker. It works on any chain pair Reactive supports.
+**Recommended: Every Second Counts.** The freeze is the one job with no human step after the origin event: the reactive
+contract on Lasna sees it and the callback freezes the vault on Base Sepolia. Origin block to callback block was 1 to 2
+seconds over the freeze runs (`docs/EVIDENCE.md`), with a below-cap control that froze nothing.
 
-**Alternative: Every Second Counts.** The freeze lands 1 to 2 seconds after the origin block, measured across the full
-loop. The weak point: the brief lists Unichain Sepolia or Base Sepolia with Lasna, and most of the origins are on
-Ethereum Sepolia. SagaDesk (Base Sepolia to Base Sepolia through Lasna) is the one loop that fits it exactly.
+What the number does and does not cover. It starts when the origin transaction is mined and ends when the callback is
+mined. It leaves out the time to get the origin transaction into a block (an Ethereum Sepolia block takes about 12
+seconds), so a user who sends a transaction waits longer than 1 to 2 seconds. The loop that fits the brief's chains
+exactly is SagaDesk (Base Sepolia origin, Lasna, Base Sepolia callback). The detection and guardian freezes start on
+Ethereum Sepolia, which the brief does not list. The vault and the metric are our own demo contracts.
+
+**Fallback: Set It and Forget It.** The payout is something a sponsor sets once and leaves, and it works on any chain
+pair. The gap: after the callback records the proof, a separate `release` transaction pays out. Anyone can send it, but
+nothing sends it automatically. Say so in the video.
+
+**Not Reactive Meets AI.** The MCP server lets an agent use Wrackline, but no neural network runs alongside the
+contracts.
 
 ## Deploy the site on Vercel
 
