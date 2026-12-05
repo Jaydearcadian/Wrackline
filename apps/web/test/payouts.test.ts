@@ -24,7 +24,7 @@ describe("the payout timeline", () => {
     expect(states(timelineOf(bill, { ...base, bill: { settled: true, settledAt: 1n }, proof: `0x${"33".repeat(32)}` as Hex }))).toBe("done done done current");
     const paid = timelineOf(bill, { ...base, c: commitment("Released"), bill: { settled: true, settledAt: 1n } });
     expect(states(paid)).toBe("done done done done");
-    expect(paid[3]!.text).toBe("1.00 tUSD was paid to the recipient.");
+    expect(paid[3]!.text).toBe("1.00 tUSD was paid to the recipient by the same callback that recorded the proof. Nobody sent a release.");
   });
   it("job: an end with the other outcome, or completed, does not pay", () => {
     const base = { c: commitment("Funded"), proof: null, bill: undefined, partyIsMe: true, balance: 0n };

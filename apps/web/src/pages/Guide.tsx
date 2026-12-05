@@ -67,8 +67,8 @@ export function GuidePage() {
       steps: [
         { id: "bill-lock", title: "Create the payout", text: <>Choose <b>When a payment is made</b>. Leave the payer empty (that is you) and keep the demo payee. Read <b>Who is who</b>, then sign two steps: allow the gate to take the tUSD, then lock it.</>, to: "payouts/new", go: "Create a payout", auto: chk(b?.locked) },
         { id: "bill-settle", title: "Make the payment (as the payer)", text: <>On the same page, <b>Make it happen</b> makes the payment on Ethereum Sepolia: your wallet switches network, then signs approve and pay. This is the payer's step, which you do here only because you are playing the payer.</>, auto: chk(b?.triggered) },
-        { id: "bill-proof", title: "Watch the proof land (nothing to sign)", text: "The timeline's third step turns green, usually seconds after the payment's block. Reactive Network carried it: nobody ran a bot and you sign nothing.", auto: chk(b?.proven) },
-        { id: "bill-release", title: "Release it", text: "Press Release under the timeline. Anyone may send it, and it can only pay the recipient. The receipt is in that transaction.", to: "payouts", go: "My payouts", auto: chk(b?.paid) },
+        { id: "bill-proof", title: "Watch the proof and the payout land (nothing to sign)", text: "The timeline's third and fourth steps turn green together, usually seconds after the payment's block. Reactive Network recorded the proof and paid the recipient in the same step: nobody ran a bot and you sign nothing, not even a release", auto: chk(b?.proven) },
+        { id: "bill-release", title: "Check the money arrived", text: "My payouts shows it as Paid automatically. The recipient's tUSD balance went up by the payout. Only if more than four payouts waited on the same event is a release click needed", to: "payouts", go: "My payouts", auto: chk(b?.paid) },
       ],
     },
     {
@@ -77,7 +77,7 @@ export function GuidePage() {
         { id: "job-lock", title: "Create the payout", text: <>Choose <b>When a job ends a certain way</b> and <b>is recovered</b>. Review and lock.</>, to: "payouts/new", go: "Create a payout", auto: chk(j?.locked) },
         { id: "job-start", title: "Start the job", text: <>In <b>Make it happen</b>, start the job: 1 tUSD goes into escrow on Base Sepolia, for up to an hour.</>, auto: chk(j?.started) },
         { id: "job-end", title: "End it as recovered", text: "Pick Recovered. The page tells you before you sign whether an ending releases the payout: Completed never does.", auto: chk(j?.triggered) },
-        { id: "job-release", title: "Release it", text: "Once the proof is in, release it as before.", to: "payouts", go: "My payouts", auto: chk(j?.paid) },
+        { id: "job-release", title: "Check the money arrived", text: "Once the job ends the way you chose, the payout is sent in the same step as the proof", to: "payouts", go: "My payouts", auto: chk(j?.paid) },
       ],
     },
     {

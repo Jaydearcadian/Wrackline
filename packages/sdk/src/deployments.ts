@@ -16,6 +16,9 @@ export const DEPLOYMENTS = {
    * Ethereum Sepolia and SagaDesk on Base Sepolia, both settling in TestUSD. One operator deployed and drives them, so
    * runs against them show the pieces working together, not an unrelated party's event releasing a payout.
    *
+   * The gate is the AUTO gate (WracklineGateAuto): the callback records the proof and pays the matching commitments in
+   * the same transaction, so nobody sends a release. The gate and watch before it are `RETIRED_DEPLOYMENTS.releaseV2`.
+   *
    * Release stack v2 (2026-12-05, audit O-01): the SettlementDesk's obligation id binds the debtor, creditor, token and
    * label, so the desk, the watch (which subscribes to it) and the gate (bound to the watch) were redeployed. The
    * SagaDesk and both TestUSD copies are unchanged. v1 is `RETIRED_DEPLOYMENTS.nativeV1`.
@@ -29,13 +32,13 @@ export const DEPLOYMENTS = {
     baseSepolia: {
       testUsd: a("0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38"), // TestUSD, 6 decimals: payouts, vaults, clearing
       sagaDesk: a("0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF"),
-      gate: a("0x019456E316cEb84FC733570fA567c34fb2E4d183"),
+      gate: a("0x4336d78a59D69e6C2E0A261c6442409A8422C78d"),
     },
     lasna: {
-      watch: a("0x1D784B10677e87E3E934a3aa688E86fB536c382d"),
+      watch: a("0xfD20D96F36D6c7E3b1D2cf0d39F446aaB1bFFc50"),
     },
     /** First Base Sepolia block with the gate's code. No gate log can be older. */
-    gateDeployedAtBlock: 67_730_074n,
+    gateDeployedAtBlock: 67901126n,
   },
   /**
    * Cross-chain circuit breaker, decision-triggered. A guardian trips a scope on Sepolia; the watch on Lasna freezes it
@@ -110,6 +113,16 @@ export const DELIVER_CALLBACK_SELECTOR = "0x8d1f0fa1" as const;
  * SettlementDesk whose ids did not bind the creditor and token (`nativeV1`, audit O-01).
  */
 export const RETIRED_DEPLOYMENTS = deepFreeze({
+  /** Release stack v2 (2026-12-05), before the auto gate: the callback only recorded the proof and a separate `release` paid. Its recorded runs (settle-n7, saga-s6, fake-settlement-f1) are in docs/EVIDENCE.md. */
+  releaseV2: {
+    recordedAt: "2026-12-05",
+    live: {
+      sepolia: { settlementDesk: a("0x2e8Df9faa9Ba703fa63fCF055c53E36105718376") },
+      baseSepolia: { gate: a("0x019456E316cEb84FC733570fA567c34fb2E4d183") },
+      lasna: { watch: a("0x1D784B10677e87E3E934a3aa688E86fB536c382d") },
+      gateDeployedAtBlock: 67_730_074n,
+    },
+  },
   /** Release stack v1 on the native origins (2026-12-05), before audit O-01: its desk's ids bind only debtor and label. */
   nativeV1: {
     recordedAt: "2026-12-05",

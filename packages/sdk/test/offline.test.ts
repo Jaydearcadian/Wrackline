@@ -76,9 +76,9 @@ describe("event topics: derived from signatures, and equal to the values read fr
 });
 
 describe("generated ABIs", () => {
-  it("expose exactly the reviewed 22-function surface of the gate", () => {
+  it("expose exactly the reviewed 26-function surface of the auto gate (the 22 of the gate plus three limits and commitmentsOfKey)", () => {
     const fns = abis.wracklineGateAbi.filter((x) => x.type === "function").map((x) => x.name).sort();
-    expect(fns).toEqual(["MIN_RECLAIM_DELAY", "MIN_RECLAIM_DELAY_FLOOR", "TRANSFER_GAS_CAP", "_CALLBACK_SENDER", "_SERVICE_PROVIDER", "claim", "commit", "commitmentIdOf", "commitmentOf", "coverDebt", "escrowed", "eventIdOf", "keyIdOf", "pay", "proofOf", "proofsOfKey", "reclaim", "release", "releasedCount", "releasingProofOf", "route", "routed"]);
+    expect(fns).toEqual(["GAS_PER_AUTO_RELEASE", "MAX_AUTO_RELEASES", "MAX_SCAN", "MIN_RECLAIM_DELAY", "MIN_RECLAIM_DELAY_FLOOR", "TRANSFER_GAS_CAP", "_CALLBACK_SENDER", "_SERVICE_PROVIDER", "claim", "commit", "commitmentIdOf", "commitmentOf", "commitmentsOfKey", "coverDebt", "escrowed", "eventIdOf", "keyIdOf", "pay", "proofOf", "proofsOfKey", "reclaim", "release", "releasedCount", "releasingProofOf", "route", "routed"]);
   });
 });
 

@@ -29,6 +29,45 @@ export const wracklineGateAbi = [
   },
   {
     "type": "function",
+    "name": "GAS_PER_AUTO_RELEASE",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_AUTO_RELEASES",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_SCAN",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MIN_RECLAIM_DELAY",
     "inputs": [],
     "outputs": [
@@ -112,7 +151,7 @@ export const wracklineGateAbi = [
       {
         "name": "p_",
         "type": "tuple",
-        "internalType": "struct WracklineGate.CommitParams",
+        "internalType": "struct WracklineGateAuto.CommitParams",
         "components": [
           {
             "name": "originChainId",
@@ -224,7 +263,7 @@ export const wracklineGateAbi = [
       {
         "name": "",
         "type": "tuple",
-        "internalType": "struct WracklineGate.Commitment",
+        "internalType": "struct WracklineGateAuto.Commitment",
         "components": [
           {
             "name": "sponsor",
@@ -259,7 +298,7 @@ export const wracklineGateAbi = [
           {
             "name": "status",
             "type": "uint8",
-            "internalType": "enum WracklineGate.Status"
+            "internalType": "enum WracklineGateAuto.Status"
           },
           {
             "name": "createdSeq",
@@ -277,6 +316,25 @@ export const wracklineGateAbi = [
             "internalType": "uint256"
           }
         ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "commitmentsOfKey",
+    "inputs": [
+      {
+        "name": "keyId_",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
       }
     ],
     "stateMutability": "view"
@@ -402,7 +460,7 @@ export const wracklineGateAbi = [
       {
         "name": "",
         "type": "tuple",
-        "internalType": "struct WracklineGate.Proof",
+        "internalType": "struct WracklineGateAuto.Proof",
         "components": [
           {
             "name": "keyId",
@@ -582,6 +640,43 @@ export const wracklineGateAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "AutoRelease",
+    "inputs": [
+      {
+        "name": "eventId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "keyId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "released",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "scanned",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "more",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      }
+    ],
+    "anonymous": false
   },
   {
     "type": "event",
@@ -909,7 +1004,7 @@ export const wracklineGateAbi = [
       {
         "name": "status",
         "type": "uint8",
-        "internalType": "enum WracklineGate.Status"
+        "internalType": "enum WracklineGateAuto.Status"
       }
     ]
   },
