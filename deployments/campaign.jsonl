@@ -139,3 +139,4 @@
 {"run": "detection-d2", "step": "latched-seen", "at": 1796463818, "waitedSeconds": 12, "vaultWasFrozen": false}
 {"run": "detection-d2", "step": "hops", "at": 1796463819, "originTx": "0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5", "originTime": 1796463816, "callbackTx": "0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb", "callbackTime": 1796463818, "latencySeconds": 2}
 {"run": "breaker-b2", "step": "execute-unfreeze", "at": 1796463828, "tx": "0x0ba057d09f2a3d821fe4057454436a59c86e71aaf9203d655d9ad9815f47fc24", "ok": true, "frozenAfter": "false"}
+{"run": "detection-d2", "step": "request-unfreeze", "at": 1796464865, "tx": "0xea34a54716ef55f31f5806f4a9bdceda740f960cc3d371699761fbc95971028b", "ok": true}
