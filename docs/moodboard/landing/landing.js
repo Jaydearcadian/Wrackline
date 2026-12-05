@@ -166,7 +166,7 @@ async function readBoard() {
     if (w.id === "detection" && latched) return { ...r, status: "warning", head: `Tripped and latched${frozen.detection ? ", vault frozen" : ""}. Won't trip again until re-armed.` };
     if (w.id === "decision" && frozen.decision) return { ...r, status: "warning", head: "Vault frozen on Base. A local guardian can unfreeze it." };
     if (events < 5n) return { ...r, status: "warning", head: `Fuel for about ${events} more events.` };
-    const ok = { live: "Watching Cleara and Talos. Funded.", decision: "Armed. Vault open on Base.", clearing: `${epochs} epoch${epochs === 1n ? "" : "s"} cleared. Funded.` };
+    const ok = { live: "Watching the settlement and saga desks. Funded.", decision: "Armed. Vault open on Base.", clearing: `${epochs} epoch${epochs === 1n ? "" : "s"} cleared. Funded.` };
     return { ...r, status: "ok", head: ok[w.id] };
   });
   // Overall is the worst station, ranked as in the SDK's monitorAll: ok < info < warning < unknown < critical.
@@ -304,8 +304,8 @@ document.fonts?.ready.then(() => { tabHl.set(tabs[0]); ST?.refresh(); });
 // ---------------------------------------------------------------- How it works: one diagram, three uses
 (() => {
   const HOW = {
-    release: { run: "Drawn from Run 1 (Cleara on Sepolia). Run 2 did the same from a Talos recovery on Base Sepolia", a: "sepolia", c: "base",
-      aTitle: "A settlement executes", aBody: "Cleara's adapter emits SettlementExecuted for an obligation a sponsor already committed a payout to.", aCode: "SettlementExecuted(obligationId, …)",
+    release: { run: "Drawn from Run 1 (a settlement on Sepolia). Run 2 did the same from a saga recovery on Base Sepolia", a: "sepolia", c: "base",
+      aTitle: "A settlement executes", aBody: "SettlementDesk emits SettlementExecuted when a debtor settles an obligation a sponsor already committed a payout to.", aCode: "SettlementExecuted(obligationId, …)",
       bTitle: "The watch hears it", bBody: "WracklineWatch's react() checks the origin and the minimum amount, then asks Reactive Network for a callback to the gate.", bCode: "WracklineWatch.react() · Seen, Requested",
       cTitle: "Proven, then released", cBody: "The gate checks the callback came from the proxy and the right watch and records the proof. Then anyone sends release(), which can only pay the commitment's beneficiary, and the receipt is left.", cCode: "WracklineGate · Proven, then Wracklined" },
     freeze: { run: "Recorded as Runs G and H", a: "sepolia", c: "base",

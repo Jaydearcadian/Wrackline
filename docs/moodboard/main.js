@@ -166,7 +166,7 @@ amtI.addEventListener("input", () => {
   const v = amtI.value.trim();
   let msg = "";
   if (!/^\d+(\.\d+)?$/.test(v)) msg = "Enter a positive number.";
-  else if ((v.split(".")[1] ?? "").length > 6) msg = "Test USDC has 6 decimal places.";
+  else if ((v.split(".")[1] ?? "").length > 6) msg = "tUSD has 6 decimal places.";
   else if (Number(v) === 0) msg = "Must be more than zero.";
   amt.classList.toggle("invalid", !!msg);
   amt.querySelector(".msg").textContent = msg;
@@ -219,7 +219,7 @@ async function playFreeze({ slow = false } = {}) {
 }
 async function playFail() {
   if (running) return; running = true; resetPassage();
-  step("review", "done"); fillLeg(0); line.textContent = "Reviewed: withdraw 1 tUSDC."; await sleep(600);
+  step("review", "done"); fillLeg(0); line.textContent = "Reviewed: withdraw 1 tUSD."; await sleep(600);
   step("sim", "now"); line.textContent = "Simulating as your account…"; await sleep(900);
   step("sim", "fail"); line.innerHTML = "This would fail: <b>InsufficientBalance</b>. Nothing was sent. Your wallet was never asked to sign.";
   running = false;

@@ -64,7 +64,7 @@ when shortening them:
 6. `debt-is-silent`: debt is silent; missed events are never replayed, and funding restores new events only.
 7. `payout-not-origin-amount`: the payout is the committed amount in the committed token, never the origin's own amount.
 8. `testnet-unaudited`: testnet, unaudited, not for real funds.
-9. `not-independent`: one operator deployed and controls every contract, including the Cleara and Talos origins.
+9. `not-independent`: one operator deployed and controls every contract, including the settlement and saga origins (SettlementDesk, SagaDesk).
 
 ## Logo
 

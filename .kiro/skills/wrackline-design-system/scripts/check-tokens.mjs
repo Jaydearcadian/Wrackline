@@ -13,6 +13,8 @@
 //      - art.js (the drawn assets: mark, Pip, icons, tiles, the Run E stage) and assets/logos/ (official chain marks)
 //      - vendor/ (third-party code at pinned versions: GSAP, Lenis, three.js, fonts; see vendor/README.md)
 //      - v1/ (draft v1, archived for comparison and not maintained)
+//      - app/ (the published build of apps/web: minified third-party bundles such as RainbowKit and wallet icons; the
+//        app's own styles are checked in apps/web)
 //      - inline <svg> art in HTML, and GLSL template literals (/* glsl */ `...`) in JS
 //      - any line carrying a `tokens-allow: <reason>` comment
 //    In HTML only style="" attributes and <style> blocks are scanned, so hex codes printed as text (the swatches) pass.
@@ -26,7 +28,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const canonical = resolve(here, "../assets/tokens.css");
 const site = resolve(process.argv[2] ?? resolve(here, "../../../../docs/moodboard"));
 const styles = join(site, "styles.css");
-const EXEMPT = [/^v1\//, /^assets\/logos\//, /^vendor\//, /(^|\/)art\.js$/, /(^|\/)node_modules\//];
+const EXEMPT = [/^v1\//, /^app\//, /^assets\/logos\//, /^vendor\//, /(^|\/)art\.js$/, /(^|\/)node_modules\//];
 
 // ---------------------------------------------------------------- 1. token sync and 2. themes
 const BLOCKS = { base: /^:root$/, dark: /^:root\s*,\s*:root\[data-theme="dark"\]$/, light: /^:root\[data-theme="light"\]$/ };

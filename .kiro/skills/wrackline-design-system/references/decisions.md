@@ -65,7 +65,7 @@ The agent made these calls while closing the remaining audit findings. They are 
 | A15 | The board has one polite live region (`role="status"`) that speaks only when a station's or the overall status changes; it is silent on the first read | default | F-25. Announcing the first read would repeat the visible board on every page load |
 | A16 | `scroll-padding-top: 96px` and `scroll-padding-bottom: 72px` on `html` replace the sections' `scroll-margin-top: 90px`; Lenis's anchor offset is −96 px to match | default | F-26 |
 | A17 | `check-tokens.mjs` runs in CI (`.github/workflows/design-tokens.yml`, actions pinned by commit SHA, `contents: read`) on changes to `docs/moodboard/**` or the skill. It skips `vendor/` | default | |
-| A18 | Copy: the release diagram's line says what is drawn ("Drawn from Run 1 (Cleara on Sepolia). Run 2 did the same from a Talos recovery on Base Sepolia"); the story names the SDK call (`prepareDepositToWatch`); the SDK snippet starts `// from the repo until npm`; the FAQ says the web app doesn't show "not seen yet" yet | default | F-31. The old "Prepare a fix: top up" link to `#board` went in the A5 rewrite; the story card is plain text |
+| A18 | Copy: the release diagram's line says what is drawn ("Drawn from Run 1 (a settlement on Sepolia). Run 2 did the same from a saga recovery on Base Sepolia"); the story names the SDK call (`prepareDepositToWatch`); the SDK snippet starts `// from the repo until npm`; the FAQ says the web app doesn't show "not seen yet" yet | default | F-31. The old "Prepare a fix: top up" link to `#board` went in the A5 rewrite; the story card is plain text |
 
 ## 2026-12-04 (audit fixes)
 

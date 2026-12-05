@@ -30,13 +30,13 @@ export const addressUrl = (chain, address) => `${CHAINS[chain].explorer}/address
 
 /** Reactive's system contract on Lasna. debt(address) and reserves(address) are read from it. */
 export const SYSTEM = "0x8888888888888888888888888888888888888888";
-/** The four watchers the board reads (post-audit deployments, 2026-12-04). `addr` is the reactive contract on Lasna;
- *  `vault` is its guarded vault on Base Sepolia. The pre-audit contracts are retired (docs/EVIDENCE.md). */
+/** The four watchers the board reads (native deployment, 2026-12-05). `addr` is the reactive contract on Lasna;
+ *  `vault` is its guarded vault on Base Sepolia. Earlier deployments are retired (docs/EVIDENCE.md). */
 export const WATCHERS = [
-  { id: "live", name: "Wrackline (live)", addr: "0x5374c4dF49A5DfF4469e962Cd3b28867C5e528a2" },
-  { id: "decision", name: "Breaker, decision", addr: "0x8de9729922bfd84A594CEb6f711e5B8b22053D43", vault: "0x5f5318f9957962A4B9e9bFaa9E1040CcE24CE757" },
-  { id: "detection", name: "Breaker, detection", addr: "0x616e693b880B3b6Ae171E5D14daAcF7bf91fB145", vault: "0x797D12D1B14050a064451Ff784B2c1cFa713608e" },
-  { id: "clearing", name: "Clearing engine", addr: "0xcD2dbDF36eb4f2Ae93592AFb0eDfdb63a8Aa3482" },
+  { id: "live", name: "Wrackline (live)", addr: "0x6E6497DAd942B340807803B5a051812c79116187" },
+  { id: "decision", name: "Breaker, decision", addr: "0xA5548e66c29Bc0A900fbb2EaAe6d18B5124cEdd6", vault: "0xBB546d8626549c93977a046543596835fe311e31" },
+  { id: "detection", name: "Breaker, detection", addr: "0xe5327f254394a0BDC40C3E29490387b3549A1Fc4", vault: "0x290f531E4094Df1E888d2dC996dAcabB69DaEb6d" },
+  { id: "clearing", name: "Clearing engine", addr: "0x85f3f2c7eE15C61ACe26489796553A44Fa3d0Fc8" },
 ];
 /** The decision breaker's scope (bytes32), shown in the moodboard's passage demo. */
 export const BREAKER_SCOPE = "0x6206d45f95ee719ca25e78c05b4b767a25b3e8f069502e3fca2a1663248f9f40";
@@ -48,42 +48,43 @@ export const SEL = { debt: "0x9b6c56ec", reserves: "0xd66bd524", latched: "0xc08
 /** About 0.02 REACT per event, rounded up from the 0.0188 measured live (limits.ts). */
 export const REACT_PER_EVENT = 20000000000000000n;
 
-// Recorded runs (docs/EVIDENCE.md). Historical transactions: a redeploy doesn't change them. All are on the post-audit
-// contracts except Run E, which is kept from the pre-audit deployment (it shows Reactive Network behaviour, not a
-// Wrackline bug). The hero's beads and pins, the receipts row, the carousel and the moodboard's passage read them here.
+// Recorded runs (docs/EVIDENCE.md, docs/evidence/native/SUMMARY.md). Historical transactions: a redeploy doesn't change
+// them. All are on the native deployment of 2026-12-05 except Run E (pre-audit; it shows Reactive Network behaviour, not
+// a Wrackline bug) and Run F (2026-12-04). The hero's beads and pins, the receipts row, the carousel and the moodboard's
+// passage read them here.
 export const RUNS = [
-  { id: "1", use: "Release", status: "ok", color: C.green, title: "A real Cleara settlement released a payout",
-    detail: "1.50 test USDC paid on Base after Cleara's SettlementExecuted on Sepolia. The callback recorded the proof; the release was a separate transaction.",
-    receipt: ["base", "0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9"],
-    legs: [["Settlement", "sepolia", "0x2cb25e1b6d6a847d860c42d4eae4e0995beb713aca94e755007f0849289f1998"], ["react()", "lasna", "0x0b30e69db0651fb1300209a3b486de157e688d07957cdb285f552b41e530cb0f"], ["Proven", "base", "0xd487359920b4f0602f68f921ba2f1090037cece15a99faa3cd13c61f645813fb"], ["Wracklined", "base", "0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9"]] },
-  { id: "2", use: "Release", status: "ok", color: C.green, title: "A real Talos recovery released only the recovery payout",
-    detail: "1.00 test USDC paid after SagaRecovered. A second commitment that asked for a rollback was refused, then reclaimed.",
-    receipt: ["base", "0xc9515bf02c046dd86e9c924b58c15664dc1ed6c7c4c03b47af2c6d7699d574be"],
-    legs: [["SagaRecovered", "base", "0xb6fee351b80e0cf660eae1298f0316e881977a6e0097551d7460220a6fec2853"], ["react()", "lasna", "0xf890958f283e033a3de64e6bd932623510a3bf567a280e3988f94e2855ac3be3"], ["Proven", "base", "0xffda8ee055aaeb2496b61ad12c8c98e9cbdd3a2694c838f57d923d5b6eee36b8"], ["Wracklined", "base", "0xc9515bf02c046dd86e9c924b58c15664dc1ed6c7c4c03b47af2c6d7699d574be"]] },
+  { id: "1", use: "Release", status: "ok", color: C.green, title: "A settlement on Sepolia released a payout on Base",
+    detail: "1.00 tUSD paid on Base Sepolia after SettlementDesk's SettlementExecuted on Ethereum Sepolia. Proof 2 s after the origin block; the release was a separate transaction, and a second release reverted.",
+    receipt: ["base", "0x99fa93176eba204254cc86449c95738c7f433614ab47cb873d28a93f920ccfa0"],
+    legs: [["Settlement", "sepolia", "0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d"], ["react()", "lasna", "0xcf67a3b43a51fc1a4727b5043d8a28cc196fe58f02100f54820e974ac61a0ffc"], ["Proven", "base", "0x7d1e09da0b69332fbd826a1753ebc90dbfd13ae84c9b61bd051185e8fdf209c6"], ["Wracklined", "base", "0x99fa93176eba204254cc86449c95738c7f433614ab47cb873d28a93f920ccfa0"]] },
+  { id: "2", use: "Release", status: "ok", color: C.green, title: "A saga recovery released only the recovery payout",
+    detail: "1.00 tUSD paid after SagaDesk's SagaRecovered. The commitment that asked for a rollback was sent a release anyway, and it reverted with WrongOutcome.",
+    receipt: ["base", "0x2ad2a301fbe1b186f7ddd7b3c85e86cbd659ffc513bd8281d9f74b87cec8d8de"],
+    legs: [["SagaRecovered", "base", "0xe1e1e36ab85ee2b0618339c9892e24925507880e09409a1f80ab49c9ee9d6614"], ["react()", "lasna", "0x1a5743d3aa17fab02c3a2608e6773b25948b169ee23c9161cb23ddfc487fb135"], ["Proven", "base", "0x16d797e173fac772491ffabf335b16c571ff48d0fcf66cd0d4cf4e52f4647fcc"], ["Wracklined", "base", "0x2ad2a301fbe1b186f7ddd7b3c85e86cbd659ffc513bd8281d9f74b87cec8d8de"]] },
   { id: "D", use: "Reclaim", status: "info", color: C.blue, title: "No event came, so the sponsor reclaimed",
-    detail: "A commitment no event could match, returned after the timelock. The only remedy for absence.",
-    receipt: ["base", "0x2b34e26108eced1faba853066e2b11fc6855beb230f3aa15655e1f450f4afa96"],
-    legs: [["Funded", "base", "0x14930dac8b3c83a0c50c1020396c385cb231c6f2bd58a804f65a27a223970bc3"], ["Reclaimed", "base", "0x2b34e26108eced1faba853066e2b11fc6855beb230f3aa15655e1f450f4afa96"]] },
+    detail: "A commitment whose settlement was never sent, returned to its sponsor after the timelock. The only remedy for absence.",
+    receipt: ["base", "0x39f2afdc9d8c4abaca30e665acafacece1c581935863b164e7dce104ca0fb604"],
+    legs: [["Funded", "base", "0x4de638c52be7faf805c788c3605406274f6096ce8f0c17394588e7f189951150"], ["Reclaimed", "base", "0x39f2afdc9d8c4abaca30e665acafacece1c581935863b164e7dce104ca0fb604"]] },
   { id: "E", use: "Silent failure", status: "warning", color: C.amber, title: "An unfunded watch went silent",
     detail: "Deployed with 0 REACT. It took one event, owed 0.0188 REACT, then missed the next. A 1 REACT top-up brought back new events only. (Pre-audit deployment.)",
     receipt: ["lasna", "0x6d1969f17dc32ccec86f8faec4c602e44ac63145f8a1bce18b8dbdf15edf13d3"],
     legs: [["Deployed, 0 REACT", "lasna", "0x0d4a049f812d0393d2184bd00c2c919bdf2da386ae67754fe8351fcdfb5b16d0"], ["Funded", "lasna", "0x6d1969f17dc32ccec86f8faec4c602e44ac63145f8a1bce18b8dbdf15edf13d3"], ["Stranded, reclaimed", "base", "0x90e08cbf0c06d0ad6c5092f74785cf1ceb7ea6ccbf7f842c0a3f852a693a6200"]] },
   { id: "F", use: "Write path", status: "info", color: C.blue, title: "A caller-signed release, sent through the API",
-    detail: "The API prepared Run 1's release, the beneficiary signed it locally, and the API broadcast it. The API never saw a key.",
+    detail: "The API prepared a release, the beneficiary signed it locally, and the API broadcast it. The API never saw a key. (2026-12-04 deployment.)",
     receipt: ["base", "0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9"],
     legs: [["Broadcast", "base", "0xa71c1af75a8ce9aae3077d7c78755165d8a657a5c8854d638b4ea31bb1dc0fd9"]] },
   { id: "G", use: "Freeze", status: "critical", color: C.red, title: "A decision on Sepolia froze a vault on Base",
-    detail: "Frozen within 18 seconds. A local, timelocked unfreeze lifted it ten minutes later.",
-    receipt: ["base", "0xa8ae3643e45bbed3bea53a168d7c7046082709f57bfd96cdf7eddf5728ef9481"],
-    legs: [["trip()", "sepolia", "0x9d235eb858d8649d70123d7787556cb64408958d9f1e5fe73cfd01ec7ac58d2f"], ["Fan-out", "lasna", "0xc62ad5ef6b516c4271de6ae79b74d05dd431fde0923cd15bb726e2bcc15aca54"], ["Frozen", "base", "0xa8ae3643e45bbed3bea53a168d7c7046082709f57bfd96cdf7eddf5728ef9481"], ["Unfrozen", "base", "0x54a92bb318a24b048f3e50b0189ae7e34193a3c396de7d6115d0e6504db312f3"]] },
+    detail: "Frozen 1 s after the trip's block. A withdrawal sent while frozen reverted. The timelocked unfreeze lifted it after its 600 s delay.",
+    receipt: ["base", "0x34493d38d5b77c9d4cbc6eb86c8f3146ee5383b62d8f3b75ffdb78a2c82ebfb0"],
+    legs: [["trip()", "sepolia", "0x492f54f9f2d2f3427297257bebd6aca4ecf05d98de86e2e15f7bce14a09c882c"], ["Fan-out", "lasna", "0x432695889b65b00197db40ea53559c635f59f109433e44dda4eef0d014c923f5"], ["Frozen", "base", "0x34493d38d5b77c9d4cbc6eb86c8f3146ee5383b62d8f3b75ffdb78a2c82ebfb0"], ["Unfrozen", "base", "0x3cb0022eecfb964d3b5370a9e8075ef6cff24ae5484efbbbcb22ba220c30dad4"]] },
   { id: "H", use: "Freeze", status: "critical", color: C.red, title: "A detector froze a vault with no human in the loop",
-    detail: "A 2.5 test USDC withdrawal on Sepolia, over the detector's 1 test USDC cap, tripped it on Lasna.",
-    receipt: ["base", "0xf4972cebb1ee0cc82d386ea99d043a5433829f0f189841f7a60b3f17cf19dd3d"],
-    legs: [["Metric event", "sepolia", "0xbfcf17a824e73c5da21dfc41f6be122d2b280e90f983a3db21cf61cb7e252d4f"], ["Auto-trip", "lasna", "0x25bbadffc70549d3329d4747e09e9993bd1dcfa71bbd57381217c2a516e73203"], ["Frozen", "base", "0xf4972cebb1ee0cc82d386ea99d043a5433829f0f189841f7a60b3f17cf19dd3d"]] },
+    detail: "A 3 tUSD withdrawal metric on Sepolia, over the detector's 1 tUSD cap, tripped it on Lasna and froze the vault 2 s after the origin block. A 0.5 tUSD metric sent just before froze nothing.",
+    receipt: ["base", "0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb"],
+    legs: [["Under cap", "sepolia", "0x3eacfa0c6a1e7dd9d7641bc36f3d7b6649cfff20a5520319dbab5d89a2f24647"], ["Metric event", "sepolia", "0xb3b32fca61586e705134c0d0875c788f2236242184eb70eba610f50f8b0dcdb5"], ["Auto-trip", "lasna", "0x7634b9ab729b4c0e7ab7302648876a10d1918ad3c701728d7c7f40e7ec5e069f"], ["Frozen", "base", "0xb65107ee6b0e27d38b144d6463d0afc984e3a7be0d5ee6c40f1b27e2802e25eb"]] },
   { id: "I", use: "Net", status: "net", color: C.teal, title: "240 owed. 40 moved.",
     detail: "A three-party ring netted on Lasna. Every debt was locked when it was registered; the vault settled only the difference.",
-    receipt: ["base", "0x4336bf0215c3995f2e7acc56b9e567b01555ca26fc1b0e6289c1eb4fca451355"],
-    legs: [["Close epoch", "base", "0x5203aba8cc2f1a049e178c0971cbefda76e5b8812e12e0f1cf409cace51bde6f"], ["Net", "lasna", "0xeb33da5bb1a178b437e1285c27c9daaa9d4f193decb32f6616df9463d3a12146"], ["Settled", "base", "0x4336bf0215c3995f2e7acc56b9e567b01555ca26fc1b0e6289c1eb4fca451355"]] },
+    receipt: ["base", "0x6f0b0b525985546f0cfcb1147fcaeda7dcf560984bf800ad0cd82d139e76eab1"],
+    legs: [["Close epoch", "base", "0x9b9d99160ba91e4e071c98285b2df2d9ae16b7949f998e6bc9a515a6ce790773"], ["Net", "lasna", "0x8ecb966afd801b4f78eff16425ad34ae70c791d9eabb9eca0c8659ed5fd5ec91"], ["Settled", "base", "0x6f0b0b525985546f0cfcb1147fcaeda7dcf560984bf800ad0cd82d139e76eab1"]] },
 ];
 export const run = (id) => RUNS.find((r) => r.id === id);
 

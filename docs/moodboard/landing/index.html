@@ -146,7 +146,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <span class="ro-chain"><span data-art="chain:sepolia:26" data-decorative></span>Ethereum Sepolia</span>
     <span class="ro-chain"><span data-art="chain:base:26" data-decorative></span>Base Sepolia</span>
     <span class="ro-chain"><span data-art="chain:lasna:26" data-decorative></span>Reactive Lasna</span>
-    <span class="ro-note small muted">Origins in the live runs: Cleara settlement and Talos recovery, the operator's own unmodified code.</span>
+    <span class="ro-note small muted">Origins in the live runs: Wrackline's SettlementDesk on Sepolia and SagaDesk on Base Sepolia, paying in tUSD.</span>
   </div>
 </section>
 
@@ -176,7 +176,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
   <div class="how-bar">
     <div class="tabs" role="tablist" id="how-tabs" aria-label="Pick a use"><span class="hl"></span>
       <button role="tab" id="how-tab-release" aria-controls="how-flow" aria-selected="true" tabindex="0" data-use="release">Release</button><button role="tab" id="how-tab-freeze" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="freeze">Freeze</button><button role="tab" id="how-tab-net" aria-controls="how-flow" aria-selected="false" tabindex="-1" data-use="net">Net</button></div>
-    <span class="small muted" id="how-run">Drawn from Run 1 (Cleara on Sepolia). Run 2 did the same from a Talos recovery on Base Sepolia</span>
+    <span class="small muted" id="how-run">Drawn from Run 1 (a settlement on Sepolia). Run 2 did the same from a saga recovery on Base Sepolia</span>
   </div>
   <div class="how" id="how-flow" role="tabpanel" aria-labelledby="how-tab-release">
     <div class="stage card" data-stage="a">
@@ -341,9 +341,9 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <div class="card"><span data-art="status:warning" data-text="Order"></span><b>Commit before the event</b><p>A proof only releases commitments funded before it was recorded. A proof from before the commit never will.</p></div>
     <div class="card"><span data-art="status:warning" data-text="Race"></span><b>Leave time before the reclaim</b><p>Once a proof that would release a commitment is on the gate, the sponsor can't reclaim it. Until then, from the reclaim time, the sponsor still can.</p></div>
     <div class="card"><span data-art="status:critical" data-text="Silent"></span><b>Debt is silent</b><p>A contract that owes REACT stops hearing events, with no error. Missed events are never replayed.</p></div>
-    <div class="card"><span data-art="status:warning" data-text="Amount"></span><b>The payout is what was committed</b><p>The gate pays the committed amount in the committed token. The origin's own amount is in its units (18 decimals for Cleara's mock token, 6 for Talos') and is never the payout.</p></div>
+    <div class="card"><span data-art="status:warning" data-text="Amount"></span><b>The payout is what was committed</b><p>The gate pays the committed amount in the committed token. The origin reports its own amount, which can be checked against a minimum but is never the payout.</p></div>
     <div class="card"><span data-art="status:unknown" data-text="Testnet"></span><b>Testnet, not independently audited</b><p>An internal review found and fixed a Critical and a High in clearing before the contracts were redeployed. Not for real funds.</p></div>
-    <div class="card"><span data-art="status:unknown" data-text="One operator"></span><b>Not independent</b><p>One operator deployed and controls every contract here, including the Cleara and Talos origins.</p></div>
+    <div class="card"><span data-art="status:unknown" data-text="One operator"></span><b>Not independent</b><p>One operator deployed and controls every contract here, including the settlement and saga origins.</p></div>
   </div>
 </section>
 
@@ -355,7 +355,7 @@ r.overall; <span class="c">// "ok" | "warning" | …</span></pre>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1"><span>Is it on mainnet?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a1" hidden><div><p>No. It runs on Ethereum Sepolia, Base Sepolia and Reactive Lasna testnets, and it is not audited. Don't use it with real funds.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>Who runs it?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
-      <div class="ans" id="faq-a2" hidden><div><p>Reactive Network executes the reactive contracts. One operator deployed every contract here, including the Cleara and Talos origins, which are the owner's own unmodified code. The runs show the pieces working together, not an unrelated party's event releasing a payout.</p></div></div></div>
+      <div class="ans" id="faq-a2" hidden><div><p>Reactive Network executes the reactive contracts. One operator deployed every contract here, including the SettlementDesk and SagaDesk origins. The runs show the pieces working together, not an unrelated party's event releasing a payout.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>What does it cost?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
       <div class="ans" id="faq-a3" hidden><div><p>A reactive contract pays REACT for each event it handles. We measured about 0.02 REACT per event. Each destination contract pays ETH at the callback proxy for its callbacks, and every user pays their own gas.</p></div></div></div>
     <div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>What if a callback never arrives?</span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h3>
