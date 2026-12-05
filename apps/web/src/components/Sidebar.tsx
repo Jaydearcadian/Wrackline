@@ -8,7 +8,7 @@ import { PaletteShortcut } from "./Shortcut";
 
 /**
  * The sidebar, expanded or as an icon rail. Home; Try it (Payouts with Create and My payouts, Freeze, Net); Learn
- * (Proofs, Help). At the top: the logo and the collapse toggle (a square panel icon, at the top right; in the rail it
+ * (Guide, Proofs, Help). At the bottom: the website (the landing page) and the docs. At the top: the logo and the collapse toggle (a square panel icon, at the top right; in the rail it
  * sits under the mark). Below: a search field that opens the command palette, then Docs and What's new. The wallet is in
  * the main panel's top bar, not here.
  */
@@ -87,12 +87,17 @@ export function Sidebar(props: { route: RouteInfo; collapsed: boolean; onToggle:
 
         {!collapsed && <p className="side-h">Learn</p>}
         <ul>
+          {item(ROUTES.find((r) => r.path === "guide")!)}
           {item(ROUTES.find((r) => r.path === "evidence")!)}
           {item(ROUTES.find((r) => r.path === "help")!)}
         </ul>
       </nav>
 
       <div className="side-bottom">
+        <a className="nav-item" href={LINKS.landing} title={collapsed ? "The Wrackline website" : undefined} aria-label={collapsed ? "The Wrackline website" : undefined}>
+          <Icon name="external" />
+          {!collapsed && <span className="nav-label">Website</span>}
+        </a>
         <a className="nav-item" href={LINKS.docs} target="_blank" rel="noreferrer" title={collapsed ? "Docs (opens in a new tab)" : undefined} aria-label={collapsed ? "Docs (opens in a new tab)" : undefined}>
           <Icon name="docs" />
           {!collapsed && <><span className="nav-label">Docs<span className="sr-only"> (opens in a new tab)</span></span><ExtMark /></>}

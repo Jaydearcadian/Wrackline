@@ -33,7 +33,7 @@ export const LIMITS = [
   },
   {
     id: "testnet-unaudited",
-    text: "Testnet only. Not audited. Not for real funds.",
+    text: "Testnet only, with test tokens. Reviewed internally. Not for real funds.",
   },
   {
     id: "not-independent",

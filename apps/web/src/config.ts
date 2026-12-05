@@ -24,7 +24,7 @@ export const LINKS = {
   landing: landingUrl(),
   board: landingUrl("board"),
   docs: docsUrl(),
-  evidence: docsUrl("evidence/post-audit.html"),
+  evidence: docsUrl("evidence/native.html"),
   evidenceMd: repoUrl("docs/EVIDENCE.md"),
   audit: repoUrl("docs/AUDIT.md"),
   sdk: docsUrl("build/sdk.html"),

@@ -157,6 +157,29 @@ describe("sidebar", () => {
   });
 });
 
+describe("guide and the way back to the website", () => {
+  it("the sidebar links to the website (the landing page) and the docs", async () => {
+    renderApp();
+    const side = await screen.findByRole("complementary", { name: "Sidebar" });
+    expect(within(side).getByRole("link", { name: "Website" }).getAttribute("href")).toBe("../landing/index.html");
+    expect(within(side).getByRole("link", { name: /Docs/ })).toBeTruthy();
+  });
+  it("the guide has six tracks with links to the pages they use, and Home points to it", async () => {
+    renderApp("#/guide");
+    expect(await screen.findByRole("heading", { level: 1, name: /Use it end to end/ })).toBeTruthy();
+    const tracks = screen.getAllByRole("region").filter((r) => r.classList.contains("guide-track"));
+    expect(tracks.map((t) => within(t).getByRole("heading", { level: 2 }).textContent)).toEqual([
+      "0. Get set up", "1. A payout that waits for a bill", "2. A payout that waits for a job", "3. Freeze a vault on another chain", "4. Net debts", "5. Check it yourself",
+    ]);
+    expect(within(tracks[1]!).getByRole("link", { name: "Create a payout" }).getAttribute("href")).toBe("#/payouts/new");
+    expect(within(tracks[0]!).getByRole("heading", { name: /Connect a wallet \(to do\)/ })).toBeTruthy();
+    fireEvent.click(within(tracks[3]!).getAllByRole("checkbox")[0]!);
+    expect(JSON.parse(window.localStorage.getItem("wrackline.guide.v1")!)["fz-deposit"]).toBe(true);
+    window.location.hash = "#/home";
+    expect(await screen.findByRole("link", { name: /Follow the guide/ })).toBeTruthy();
+  });
+});
+
 describe("command palette", () => {
   it("opens with Ctrl+K and Cmd+K, filters, moves with arrows, runs with Enter", async () => {
     renderApp();

@@ -1,7 +1,7 @@
 import type { IconName } from "./components/art";
 
 /** Hash routes. Hash routing keeps the build a plain static site: it works from any host or subpath, no rewrites. */
-export type RoutePath = "home" | "payouts/new" | "payouts" | "freeze" | "net" | "evidence" | "help";
+export type RoutePath = "home" | "guide" | "payouts/new" | "payouts" | "freeze" | "net" | "evidence" | "help";
 
 export interface RouteInfo { path: RoutePath; label: string; title: string; group?: "release" | "freeze" | "net"; icon: IconName; soon?: boolean }
 
@@ -11,6 +11,7 @@ export const ROUTES: RouteInfo[] = [
   { path: "payouts", label: "My payouts", title: "My payouts", group: "release", icon: "list" },
   { path: "freeze", label: "Freeze", title: "Freeze", group: "freeze", icon: "freeze" },
   { path: "net", label: "Net", title: "Net", group: "net", icon: "net" },
+  { path: "guide", label: "Guide", title: "Guide: use it end to end", icon: "list" },
   { path: "evidence", label: "Proofs", title: "Recorded runs", icon: "evidence" },
   { path: "help", label: "Help", title: "Help", icon: "docs" },
 ];

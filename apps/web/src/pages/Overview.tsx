@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { DEPLOYMENTS, diagnoseWatch, getTestUsdBalance, type ComponentReport, type ComponentStatus, type MonitorReport } from "@wrackline/sdk";
+import { DEPLOYMENTS, diagnoseWatch, type ComponentReport, type ComponentStatus, type MonitorReport } from "@wrackline/sdk";
 import { ExtMark, Icon, Pip, StatusPill, type PipPose } from "../components/art";
 import { OverTimeChart } from "../components/Chart";
 import { Addr, Badge, Findings, ReadState } from "../components/ui";
@@ -14,6 +14,7 @@ import { useAsync } from "../lib/useAsync";
 import { href, type RoutePath } from "../routes";
 import { TxRunner } from "../components/TxRunner";
 import { prepareMintTestUsdc } from "../lib/harness";
+import { useSetupState } from "../lib/setup";
 import { PageHead, Progress } from "./common";
 
 export { MONITOR_INTERVAL_MS };
@@ -62,6 +63,7 @@ export function OverviewPage() {
       <PageHead kicker="Home" title="When it happens there, it happens here."
         lede="Wrackline makes one chain react to another, with no bot to run. Pay someone when a bill is settled or a job ends, freeze vaults across chains in seconds, and net debts so only the difference moves. Everything here is on testnets, with free test money." />
 
+      <p className="guide-cta"><a className="btn btn-primary" href={href("guide")}>New here? Follow the guide, end to end</a> <span className="muted small">About 20 minutes for everything, 5 for one payout.</span></p>
       <div className="grid-top">
         <Setup />
         <UseCards />
@@ -143,17 +145,8 @@ function UseCards() {
  * chains (one click each, from TestUSD's open mint). Nothing here is required to look around.
  */
 function Setup() {
-  const { clients, account, connect } = useApp();
-  const r = useAsync(async () => {
-    if (!account) return undefined;
-    const [ethS, ethB, usdS, usdB] = await Promise.all([
-      clients.sepolia.getBalance({ address: account }).catch(() => undefined),
-      clients.baseSepolia.getBalance({ address: account }).catch(() => undefined),
-      getTestUsdBalance(clients, "sepolia", DEPLOYMENTS.live.sepolia.testUsd, account).catch(() => undefined),
-      getTestUsdBalance(clients, "baseSepolia", DEPLOYMENTS.live.baseSepolia.testUsd, account).catch(() => undefined),
-    ]);
-    return { ethS, ethB, usdS, usdB };
-  }, [clients, account], { intervalMs: 30_000 });
+  const { account, connect } = useApp();
+  const r = useSetupState();
   const b = r.data;
   const eth = (v: bigint | undefined, chain: "sepolia" | "baseSepolia") => v === undefined ? (account ? "Reading…" : "Gas for your transactions, free from a faucet.")
     : v > 0n ? `You have ${fmtAmount(v, 18, 5)} ETH.`

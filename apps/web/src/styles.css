@@ -503,3 +503,10 @@ body:has([data-rk] [role="dialog"]) { overflow: hidden; }
 @media (max-width: 1100px) { .uses { grid-template-columns: 1fr; } .metrics-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .choices.two { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .metrics-grid.wide { grid-template-columns: 1fr; } }
+
+.guide { display: grid; gap: 16px; }
+.guide-track > p { margin: 0 0 12px; }
+.guide-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 4px 16px; }
+.tick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.tick input { width: 16px; height: 16px; accent-color: var(--white); }
+.gs-body .row { gap: 10px; align-items: center; }

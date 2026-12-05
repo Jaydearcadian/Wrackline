@@ -10,6 +10,7 @@ import { EvidencePage } from "./pages/Evidence";
 import { FreezePage } from "./pages/Freeze";
 import { NetPage } from "./pages/Net";
 import { OverviewPage } from "./pages/Overview";
+import { GuidePage } from "./pages/Guide";
 import { HelpPage } from "./pages/Help";
 import { MyPayoutsPage } from "./pages/payouts/MyPayouts";
 import { NewPayoutPage } from "./pages/payouts/NewPayout";
@@ -25,6 +26,7 @@ const PAGES: Record<RoutePath, () => React.ReactElement> = {
   net: NetPage,
   evidence: EvidencePage,
   help: HelpPage,
+  guide: GuidePage,
 };
 
 const SIDEBAR_KEY = "wrackline.sidebar.collapsed";

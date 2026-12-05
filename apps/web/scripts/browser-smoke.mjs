@@ -135,7 +135,7 @@ const noOverflow = async (page, where) => {
   if (o[0] > o[1] + 1) throw new Error(`${where}: horizontal overflow ${o[0]} > ${o[1]}`);
 };
 
-const ROUTES = ["home", "payouts/new", "payouts", "freeze", "net", "evidence", "help"];
+const ROUTES = ["home", "guide", "payouts/new", "payouts", "freeze", "net", "evidence", "help"];
 
 if (MODE === "plain") {
   const page = await newPage(ACCOUNT);
