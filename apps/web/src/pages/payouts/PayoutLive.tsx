@@ -15,7 +15,7 @@ import { CommitmentCard } from "../release/CommitmentCard";
 import { D, DECIMALS, GATE, OUTCOME_WORDS, payoutSentence, type PayoutRecord } from "./model";
 
 type StepState = "done" | "current" | "todo" | "off";
-interface TStep { id: string; title: string; text: string; state: StepState; link?: { chain: "sepolia" | "baseSepolia"; hash?: string } }
+interface TStep { id: string; title: string; text: string; state: StepState; /** Who acts in this step: shown as a badge. */ by?: string; /** The step nobody signs. */ auto?: boolean; link?: { chain: "sepolia" | "baseSepolia"; hash?: string } }
 
 /** Read everything the story needs: the commitment on the gate, its releasing proof, and the trigger's state. */
 async function readLive(clients: ReturnType<typeof useApp>["clients"], rec: PayoutRecord, me?: Address) {
@@ -48,24 +48,25 @@ export function timelineOf(rec: PayoutRecord, l: Live | undefined): TStep[] {
   const proven = released || !!l?.proof;
   const amount = `${humanAmount(BigInt(rec.amount), DECIMALS)} tUSD`;
   const steps: TStep[] = [
-    { id: "locked", title: "Locked", text: c ? `${amount} is held by the Wrackline gate on Base Sepolia.` : "Waiting for the lock to be mined…", state: c ? "done" : "current" },
+    { id: "locked", title: "Locked", by: "You signed", text: c ? `${amount} is held by the Wrackline gate on Base Sepolia. It can only go to the recipient, or back to you after the deadline.` : "Waiting for the lock to be mined…", state: c ? "done" : "current" },
     {
       id: "trigger",
-      title: rec.trigger === "bill" ? "Bill settled" : "Job ended",
+      title: rec.trigger === "bill" ? "Payment made" : "Job ended",
+      by: rec.trigger === "bill" ? "The payer signs" : "The agent signs",
       text: rec.trigger === "bill"
-        ? (triggered ? `The debtor settled bill '${rec.label}' on Ethereum Sepolia at ${fmtTime(l!.bill!.settledAt)}.` : `Waiting for the debtor to settle bill '${rec.label}' on Ethereum Sepolia.`)
+        ? (triggered ? `The payer paid '${rec.label}' on Ethereum Sepolia at ${fmtTime(l!.bill!.settledAt)}.` : `Waiting for the payer to pay '${rec.label}' on Ethereum Sepolia.`)
         : triggered ? `Job '${rec.label}' ${l!.job!.status === "RECOVERED" ? "was recovered" : "was rolled back"} on Base Sepolia.`
           : jobEndedOther ? `Job '${rec.label}' ended ${l!.job!.status === "COMPLETED" ? "completed" : l!.job!.status === "RECOVERED" ? "recovered" : "rolled back"}, which does not pay this payout. You can take it back after the deadline.`
             : l?.job?.status === "OPEN" ? `Job '${rec.label}' is running. This payout pays when it ${OUTCOME_WORDS[rec.outcome]}.` : `Job '${rec.label}' has not started yet.`,
       state: triggered ? "done" : jobEndedOther || reclaimed ? "off" : c ? "current" : "todo",
     },
     {
-      id: "proof", title: "Proof on Base",
+      id: "proof", title: "Proof on Base", by: "Automatic: nobody signs", auto: true,
       text: proven ? "Reactive Network saw the event and recorded the proof on the gate. Anyone can release the payout now." : triggered ? "Reactive Network is carrying the event to Base Sepolia. It usually lands 1 to 2 seconds after the event's block; this page checks every few seconds." : "Reactive Network records a proof on Base Sepolia once the event happens. Nobody runs a bot for it.",
       state: proven ? "done" : triggered ? "current" : "todo",
     },
     {
-      id: "paid", title: reclaimed ? "Taken back" : "Paid",
+      id: "paid", title: reclaimed ? "Taken back" : "Paid", by: released || reclaimed ? undefined : proven ? "One click, from any account" : "One click once the proof is there",
       text: released ? `${amount} was paid to the recipient.` : reclaimed ? `${amount} went back to the sponsor: no trigger came before the deadline.` : proven ? "Release it below: one transaction, from any account. It can only pay the recipient." : `If nothing happens, the sponsor can take it back after ${c ? fmtTime(c.reclaimAfter) : "the deadline"}.`,
       state: released || reclaimed ? "done" : proven ? "current" : "todo",
     },
@@ -80,7 +81,7 @@ export function Timeline({ steps, label }: { steps: TStep[]; label: string }) {
         <li key={s.id} className={`tl tl-${s.state}`} aria-current={s.state === "current" ? "step" : undefined}>
           <span className="tl-dot" aria-hidden="true">{s.state === "done" ? <Icon name="check" size={14} /> : null}</span>
           <div className="tl-body">
-            <b>{s.title}<span className="sr-only">{s.state === "done" ? " (done)" : s.state === "current" ? " (now)" : s.state === "off" ? " (skipped)" : ""}</span></b>
+            <b>{s.title}<span className="sr-only">{s.state === "done" ? " (done)" : s.state === "current" ? " (now)" : s.state === "off" ? " (skipped)" : ""}</span>{s.by && <span className={`tl-by${s.auto ? " auto" : ""}`}>{s.by}</span>}</b>
             <p>{s.text}</p>
           </div>
         </li>
@@ -118,7 +119,7 @@ export function PayoutLive({ rec, compact }: { rec: PayoutRecord; compact?: bool
   );
 }
 
-const BILL_TIMEOUT_NOTE = "Each bill can be settled once.";
+const BILL_TIMEOUT_NOTE = "Each payment name can be used once.";
 
 /** The other side of the payout, which a visitor can play on testnet: settle the bill, or run and end the job. */
 function MakeItHappen({ rec, live, onDone }: { rec: PayoutRecord; live: Live; onDone: () => void }) {
@@ -129,7 +130,7 @@ function MakeItHappen({ rec, live, onDone }: { rec: PayoutRecord; live: Live; on
     return (
       <section className="make" aria-labelledby={`make-${rec.id}`}>
         <h3 id={`make-${rec.id}`}>Make it happen</h3>
-        <p>Only {party} can {rec.trigger === "bill" ? "settle this bill" : "run and end this job"}. Connect that wallet{account ? "" : " (or connect yours, if it is you)"} to do it here, or share the name '{rec.label}' with them.</p>
+        <p>This step belongs to {party}: only that account can {rec.trigger === "bill" ? `make payment '${rec.label}'` : `run and end job '${rec.label}'`}. Connect that wallet{account ? "" : " (or connect yours, if it is you)"} to do it here, or give them the name '{rec.label}'. Once they have, the rest happens by itself.</p>
       </section>
     );
   }
@@ -138,10 +139,10 @@ function MakeItHappen({ rec, live, onDone }: { rec: PayoutRecord; live: Live; on
     const short = live.balance !== undefined && live.balance < amount ? amount - live.balance : 0n;
     return (
       <section className="make" aria-labelledby={`make-${rec.id}`}>
-        <h3 id={`make-${rec.id}`}>Make it happen: settle the bill</h3>
-        <p>You are the debtor. Settling pays {humanAmount(amount, DECIMALS)} tUSD to <AddrChip chain="sepolia" address={rec.creditor!} /> on Ethereum Sepolia, and that releases this payout on Base Sepolia. {BILL_TIMEOUT_NOTE}</p>
+        <h3 id={`make-${rec.id}`}>Make it happen: make the payment</h3>
+        <p>You chose to be the payer, so this step is yours. Paying sends {humanAmount(amount, DECIMALS)} tUSD to <AddrChip chain="sepolia" address={rec.creditor!} /> on Ethereum Sepolia. Reactive Network then sees it and records the proof on Base Sepolia, with no further signature from you. {BILL_TIMEOUT_NOTE}</p>
         {short > 0n && <p className="small muted">You have {humanAmount(live.balance!, DECIMALS)} tUSD on Ethereum Sepolia, so the first step mints the {humanAmount(short, DECIMALS)} tUSD you are short (free test tokens).</p>}
-        <TxRunner label="settle the bill" plain={{ keyLabels: { [rec.key.toLowerCase()]: rec.label } }} onDone={onDone} build={() => {
+        <TxRunner label="make the payment" plain={{ keyLabels: { [rec.key.toLowerCase()]: rec.label } }} onDone={onDone} build={() => {
           if (!account) throw new InputError("Connect a wallet first.");
           return [
             ...(short > 0n ? [prepareMintTestUsdc(account, short, "sepolia")] : []),
@@ -159,7 +160,7 @@ function MakeItHappen({ rec, live, onDone }: { rec: PayoutRecord; live: Live; on
     return (
       <section className="make" aria-labelledby={`make-${rec.id}`}>
         <h3 id={`make-${rec.id}`}>Make it happen: start the job</h3>
-        <p>You are the agent. Starting job '{rec.label}' puts 1.00 tUSD in escrow on Base Sepolia for up to an hour. Then you decide how it ends.</p>
+        <p>You chose to be the agent, so these steps are yours. Starting job '{rec.label}' puts 1.00 tUSD in escrow on Base Sepolia for up to an hour. Then you decide how the job ends, and that is what the payout waits for.</p>
         <TxRunner label="start the job" onDone={onDone} build={() => {
           if (!account) throw new InputError("Connect a wallet first.");
           return [
@@ -177,7 +178,7 @@ function MakeItHappen({ rec, live, onDone }: { rec: PayoutRecord; live: Live; on
     <section className="make" aria-labelledby={`make-${rec.id}`}>
       <h3 id={`make-${rec.id}`}>Make it happen: end the job</h3>
       <fieldset className="choices compact">
-        <legend>How did job '{rec.label}' end?</legend>
+        <legend>How does job '{rec.label}' end?</legend>
         {([["recover", "Recovered", "It failed and was recovered. The escrow comes back to you."], ["rollBack", "Rolled back", "It was abandoned cleanly. The escrow comes back to you."], ["complete", "Completed", "It finished. The escrow goes to you as the recipient."]] as const).map(([v, t, s]) => (
           <label key={v} className={`choice${end === v ? " on" : ""}`}>
             <input type="radio" name={`end-${rec.id}`} checked={end === v} onChange={() => setEnd(v)} />

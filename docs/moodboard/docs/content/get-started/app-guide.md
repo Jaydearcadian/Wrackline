@@ -19,29 +19,30 @@ About 2 minutes.
 3. **Get tUSD on both chains.** One click each on Home mints 100 tUSD, a test dollar with no value. Any later step that needs more mints what you're short first.
 :::
 
-## 1. A payout that waits for a bill {#bill}
+## 1. A payout that waits for a payment {#bill}
 
-About 5 minutes. You lock tUSD on Base Sepolia that pays out when a bill is settled on Ethereum Sepolia, and you play
-both sides.
+About 5 minutes. You lock tUSD on Base Sepolia. It is released to the recipient once a payment is made on Ethereum
+Sepolia. In real use two different people do those two things. Here your one wallet plays both, so you sign for both.
+Only the third step, the proof, is automatic: Reactive Network records it and nobody signs.
 
 :::steps
-1. **Create the payout.** Payouts, then Create a payout. Choose **When a bill is settled**, leave the debtor empty (you), keep the demo creditor, review, and sign: allow the gate to take the tUSD, then lock it.
-2. **Settle the bill.** The page now shows the payout's timeline and a **Make it happen** panel. Settle the bill there: your wallet switches to Ethereum Sepolia and signs approve, then settle.
-3. **Watch the proof land.** The timeline's third step turns green, usually seconds after the settlement's block. Reactive Network carried the event; nobody ran a bot.
+1. **Create the payout.** Payouts, then Create a payout. Choose **When a payment is made**, leave the payer empty (that is you), keep the demo payee, check **Who is who**, and sign: allow the gate to take the tUSD, then lock it.
+2. **Make the payment, as the payer.** The page now shows the payout's timeline, with a badge on each step saying who acts, and a **Make it happen** panel. Make the payment there: your wallet switches to Ethereum Sepolia and signs approve, then pay.
+3. **Watch the proof land.** The timeline's third step turns green, usually seconds after the payment's block. Reactive Network carried the event; nobody ran a bot and you sign nothing.
 4. **Release it.** Press Release under the timeline. Any account may send it, and it can only pay the recipient. The receipt is in that transaction.
 :::
 
-If you never settle, you can take the payout back after the time you chose, from My payouts.
+If the payment is never made, you can take the payout back after the time you chose, from My payouts.
 
-## 2. A payout that waits for a job {#job}
+## 2. A payout that waits for a job to end {#job}
 
-About 5 minutes. The same, on a job (a saga) that ends one of three ways.
+About 5 minutes. The same, with a job instead of a payment. A job is a task an agent starts with money in escrow, and it ends one of three ways: completed, recovered (it failed and was cleaned up) or rolled back (it was cancelled).
 
 :::steps
-1. **Create the payout.** Choose **When a job ends** and **is recovered**. Review and lock.
+1. **Create the payout.** Choose **When a job ends a certain way** and **is recovered**. Review and lock.
 2. **Start the job.** In Make it happen, start it: 1 tUSD goes into escrow on Base Sepolia for up to an hour.
 3. **End it as recovered.** Before you sign, the page says whether the ending releases the payout. "Completed" never does.
-4. **Release it**, as for a bill.
+4. **Release it**, as for a payment.
 :::
 
 ## 3. Freeze a vault on another chain {#freeze}

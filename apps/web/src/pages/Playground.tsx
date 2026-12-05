@@ -25,10 +25,10 @@ function stepsOf(s: PlaygroundState | undefined) {
   const pending = !!s && s.unfreezeReadyAt > 0n;
   const ready = !!s && pending && s.nowBase >= s.unfreezeReadyAt;
   return [
-    { id: "trip", title: "Trip", text: frozen ? "Someone tripped the playground breaker on Ethereum Sepolia." : s?.next === "cooling-down" ? `The breaker was tripped recently. Next trip allowed in ${mins(s.nextTripAt - s.nowSepolia)}.` : "Anyone can trip it: one transaction on Ethereum Sepolia.", state: frozen ? "done" as const : "current" as const },
-    { id: "frozen", title: "Frozen on Base", text: frozen ? "Reactive Network carried the trip to Base Sepolia. The playground vault refuses withdrawals; deposits still work." : "Within seconds of the trip, the vault on Base Sepolia stops withdrawals.", state: frozen ? "done" as const : "todo" as const },
-    { id: "timer", title: "Unfreeze timer", text: !frozen ? "Unfreezing is local to Base Sepolia and waits out a 10-minute timelock." : pending ? (ready ? "The timer has run out." : `Running: about ${mins(s!.unfreezeReadyAt - s!.nowBase)} left.`) : "Anyone can start the 10-minute timer.", state: pending ? (ready ? "done" as const : "current" as const) : frozen ? "current" as const : "todo" as const },
-    { id: "open", title: "Open again", text: ready ? "Anyone can lift the freeze now." : "After the timer, one transaction lifts the freeze.", state: ready ? "current" as const : "todo" as const },
+    { id: "trip", by: "You sign, on Ethereum Sepolia", title: "Trip", text: frozen ? "Someone tripped the playground breaker on Ethereum Sepolia." : s?.next === "cooling-down" ? `The breaker was tripped recently. Next trip allowed in ${mins(s.nextTripAt - s.nowSepolia)}.` : "Anyone can trip it: one transaction on Ethereum Sepolia.", state: frozen ? "done" as const : "current" as const },
+    { id: "frozen", by: "Automatic: nobody signs", auto: true, title: "Frozen on Base", text: frozen ? "Reactive Network carried the trip to Base Sepolia. The playground vault refuses withdrawals; deposits still work." : "Within seconds of the trip, the vault on Base Sepolia stops withdrawals.", state: frozen ? "done" as const : "todo" as const },
+    { id: "timer", by: "One click, from any account", title: "Unfreeze timer", text: !frozen ? "Unfreezing is local to Base Sepolia and waits out a 10-minute timelock." : pending ? (ready ? "The timer has run out." : `Running: about ${mins(s!.unfreezeReadyAt - s!.nowBase)} left.`) : "Anyone can start the 10-minute timer.", state: pending ? (ready ? "done" as const : "current" as const) : frozen ? "current" as const : "todo" as const },
+    { id: "open", by: "One click, from any account", title: "Open again", text: ready ? "Anyone can lift the freeze now." : "After the timer, one transaction lifts the freeze.", state: ready ? "current" as const : "todo" as const },
   ];
 }
 
@@ -49,7 +49,7 @@ export function Playground() {
         <h2 id="pg-h">Try it: the playground breaker</h2>
         {s ? (s.frozen ? <StatusPill status="critical">Frozen</StatusPill> : <StatusPill status="ok">Open</StatusPill>) : r.error ? <StatusPill status="unknown">Unverified</StatusPill> : null}
       </header>
-      <p>This breaker is public: anyone can freeze its vault, and anyone can unfreeze it again after the timelock. It is a separate stack, so it never touches the live breakers below. A trip on Ethereum Sepolia freezes the vault on Base Sepolia within seconds.</p>
+      <p>Freeze a vault yourself. You trip the breaker with one signature on Ethereum Sepolia. Reactive Network then freezes the vault on Base Sepolia by itself, within seconds, and you sign nothing for that part. Try to withdraw and it is refused. The breaker is public: anyone can trip it, and anyone can lift the freeze after a 10-minute delay. It is separate from the live breakers below.</p>
       {r.error && !s && <p className="error small">Couldn't read the playground: {r.error.slice(0, 140)}. We won't call it open.</p>}
       <Timeline steps={stepsOf(s)} label="The playground freeze, step by step" />
 

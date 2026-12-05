@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { Address } from "viem";
 import { diagnoseWatch, prepareCommit } from "@wrackline/sdk";
 import { TxRunner } from "../../components/TxRunner";
 import { Advanced, Card, Field, KV } from "../../components/ui";
@@ -23,9 +24,29 @@ export const minMinutesFor = (minDelaySeconds: bigint) => Math.ceil(Number(minDe
 const DEFAULT_MINUTES = 60;
 
 const TRIGGERS: { id: Trigger; title: string; sub: string; example: string }[] = [
-  { id: "bill", title: "When a bill is settled", sub: "SettlementDesk on Ethereum Sepolia", example: "Example: pay a courier 1 tUSD as soon as the client settles invoice 'inv-17'." },
-  { id: "job", title: "When a job ends", sub: "SagaDesk on Base Sepolia", example: "Example: pay an insurer only if an agent's job has to be recovered." },
+  { id: "bill", title: "When a payment is made", sub: "Watches Ethereum Sepolia for one payment: a named payer paying a named payee at least a set amount.", example: "Example: you promise a courier 1 tUSD. It pays out when your client pays you invoice 'inv-17'." },
+  { id: "job", title: "When a job ends a certain way", sub: "Watches Base Sepolia for a job run by an agent, with money held in escrow. A job ends completed, recovered (it failed and was cleaned up) or rolled back (it was cancelled).", example: "Example: an insurance payout that is released only if an agent's job fails and has to be recovered." },
 ];
+
+/** What happens, in order, and who does each part. The third step is the one nobody signs. */
+function HowItWorks() {
+  const steps: [string, string, string][] = [
+    ["You lock the money", "From your wallet, on Base Sepolia. It sits in the Wrackline gate and can only go to the recipient you name.", "You sign"],
+    ["The trigger happens", "A payment is made on Ethereum Sepolia, or a job ends on Base Sepolia. This is someone else's action, not yours.", "The payer or the agent signs"],
+    ["The proof is recorded", "Reactive Network sees the event and records the proof on Base Sepolia, usually 1 to 2 seconds after the event's block. No bot, no server, no signature.", "Automatic"],
+    ["The recipient is paid", "One transaction releases the money to the recipient. Any account can send it.", "One click, from any account"],
+  ];
+  return (
+    <Card title="How a payout works" className="wide">
+      <ol className="how">
+        {steps.map(([t, text, by], i) => (
+          <li key={t}><b>{i + 1}. {t}</b> <span className={`tl-by${i === 2 ? " auto" : ""}`}>{by}</span><p>{text}</p></li>
+        ))}
+      </ol>
+      <p className="small muted">On testnet one wallet can play every role, so you can try it all alone, and you then sign steps 1, 2 and 4 yourself. In real use different people do those, and step 3 is the only part nobody touches.</p>
+    </Card>
+  );
+}
 
 /**
  * Create a payout, in three steps, then follow it live. The page keeps the payout it created and shows its story:
@@ -53,7 +74,7 @@ export function NewPayoutPage() {
   return (
     <div>
       <PageHead kicker="Payouts" title="Create a payout"
-        lede="Lock tUSD for someone on Base Sepolia. It pays out by itself when something happens on another chain, carried by Reactive Network with no bot to run. If it never happens, you take it back after the time you choose." />
+        lede="Lock test money for someone on Base Sepolia, and choose what has to happen before they get it. Reactive Network watches for it and records the proof by itself, so there is no bot to run. If it never happens, you take your money back after the deadline you set." />
 
       {rec ? (
         <>
@@ -66,6 +87,7 @@ export function NewPayoutPage() {
         </>
       ) : (
         <>
+          <HowItWorks />
           <Card title="1. When should it pay?" className="wide">
             <fieldset className="choices two">
               <legend className="sr-only">Trigger</legend>
@@ -79,16 +101,16 @@ export function NewPayoutPage() {
               ))}
             </fieldset>
             <div className="grid-two tight">
-              <Field label={d.trigger === "bill" ? "Bill name" : "Job name"} value={d.label} onChange={(v) => set("label", v)}
-                hint="A short name, up to 31 characters. The debtor or agent uses the same name." />
-              <Field label={d.trigger === "bill" ? "Debtor (who settles the bill)" : "Agent (who runs the job)"} value={d.party} onChange={(v) => set("party", v)}
-                placeholder={account ? `${short(account)} (you)` : "0x…"} hint="Only this account can make it happen. Leave empty for you, so you can try both sides." />
+              <Field label={d.trigger === "bill" ? "Payment name" : "Job name"} value={d.label} onChange={(v) => set("label", v)}
+                hint={d.trigger === "bill" ? "A short name for this payment, up to 31 characters, like an invoice number. The payer uses the same name." : "A short name for the job, up to 31 characters. The agent uses the same name."} />
+              <Field label={d.trigger === "bill" ? "Payer (who makes the payment)" : "Agent (who runs the job)"} value={d.party} onChange={(v) => set("party", v)}
+                placeholder={account ? `${short(account)} (you)` : "0x…"} hint="Only this account can make the trigger happen. Left empty it is your own wallet, so you can try both sides. Paste another address to give the role to someone else." />
               {d.trigger === "bill" ? (
                 <>
-                  <Field label="Creditor (who the debtor pays)" value={d.creditor} onChange={(v) => set("creditor", v)} placeholder={`${short(DEMO_CREDITOR)} (a demo account)`}
-                    hint="Part of the bill: a settlement to anyone else, or in another token, doesn't count." />
-                  <Field label="Bill amount (tUSD)" value={d.billAmount} onChange={(v) => set("billAmount", v)} inputMode="decimal"
-                    hint="The payout waits for a settlement of at least this much, in tUSD on Ethereum Sepolia." />
+                  <Field label="Payee (who gets paid)" value={d.creditor} onChange={(v) => set("creditor", v)} placeholder={`${short(DEMO_CREDITOR)} (a demo account)`}
+                    hint="Part of the trigger: a payment to anyone else, or in another token, doesn't count." />
+                  <Field label="Payment amount (tUSD)" value={d.billAmount} onChange={(v) => set("billAmount", v)} inputMode="decimal"
+                    hint="The payout waits for a payment of at least this much, in tUSD on Ethereum Sepolia." />
                 </>
               ) : (
                 <fieldset className="choices compact">
@@ -103,12 +125,12 @@ export function NewPayoutPage() {
                 </fieldset>
               )}
             </div>
-            {d.trigger === "bill" && <p className="small muted">The debtor decides when to settle, so lock on a bill only if you trust that debtor to settle it for real.</p>}
+            {d.trigger === "bill" && <p className="small muted">The payer decides when to pay, so lock on a payment only if you trust that payer to make it for real.</p>}
           </Card>
 
-          <Card title="2. Who gets it, how much, until when" className="wide">
+          <Card title="2. Who is paid, how much, and the take-back deadline" className="wide">
             <div className="grid-two tight">
-              <Field label="Recipient" value={d.beneficiary} onChange={(v) => set("beneficiary", v)} placeholder={account ? `${short(account)} (you)` : "0x…"} hint="Leave empty to pay yourself." />
+              <Field label="Recipient (gets the payout)" value={d.beneficiary} onChange={(v) => set("beneficiary", v)} placeholder={account ? `${short(account)} (you)` : "0x…"} hint="Left empty it is your own wallet. Paste another address to pay someone else." />
               <Field label="Payout (tUSD)" value={d.amount} onChange={(v) => set("amount", v)} inputMode="decimal"
                 hint={balance === undefined ? (account ? "Reading your tUSD…" : "tUSD is a free test dollar, 6 decimals.") : `You have ${humanAmount(balance, DECIMALS)} tUSD on Base Sepolia.${shortBy > 0n ? ` The lock mints the ${humanAmount(shortBy, DECIMALS)} tUSD you are short first.` : ""}`} />
               <Field label="Take it back after (minutes)" value={d.minutes} onChange={(v) => set("minutes", v)} inputMode="numeric" placeholder={String(Math.max(DEFAULT_MINUTES, minMinutes))}
@@ -119,6 +141,7 @@ export function NewPayoutPage() {
           <Card title="3. Review and lock" className="wide">
             {r ? <p className="plain-sum">Lock <b>{humanAmount(r.amount, DECIMALS)} tUSD</b> for {account && r.beneficiary.toLowerCase() === account.toLowerCase() ? "you" : short(r.beneficiary)}, paid {payoutSentence(r)}{Number.isFinite(minutes) ? `. You can take it back after ${minutes} minutes if nothing happens.` : "."}</p>
               : <p className="muted">{resolved.error}</p>}
+            {r && account && <Roles r={r} account={account} lockSigs={(shortBy > 0n ? 1 : 0) + 2} />}
             {!account ? <button className="btn btn-primary" onClick={connect}>Connect a wallet to lock</button> : (
               <TxRunner label="lock the payout"
                 plain={r ? { keyLabels: { [r.key.toLowerCase()]: r.label } } : undefined}
@@ -144,6 +167,29 @@ export function NewPayoutPage() {
           </Card>
         </>
       )}
+    </div>
+  );
+}
+
+/** Who plays each role, with the roles the connected wallet fills called out: nothing here is filled in silently. */
+function Roles({ r, account, lockSigs }: { r: ReturnType<typeof resolveDraft>; account: Address; lockSigs: number }) {
+  const you = (a: Address) => a.toLowerCase() === account.toLowerCase();
+  const who = (a: Address) => (you(a) ? "you (your connected wallet)" : short(a));
+  const rows: [string, Address][] = [
+    ["Locks the money (sponsor)", account],
+    r.trigger === "bill" ? ["Makes the payment (payer)", r.party] : ["Runs the job (agent)", r.party],
+    ...(r.trigger === "bill" && r.creditor ? [["Gets the payment (payee)", r.creditor] as [string, Address]] : []),
+    ["Gets the payout (recipient)", r.beneficiary],
+  ];
+  const mine = rows.filter(([, a]) => you(a)).length;
+  return (
+    <div className="roles" role="group" aria-label="Who plays each role">
+      <b>Who is who</b>
+      <dl>{rows.map(([k, a]) => (<div key={k}><dt>{k}</dt><dd>{who(a)}</dd></div>))}</dl>
+      <p className="small muted">
+        {mine > 1 ? `Your wallet fills ${mine} of these ${rows.length} roles, so you will sign for each of them in turn. ` : "Your wallet only locks the money. Someone else has to make the trigger happen. "}
+        Locking takes {lockSigs} signatures: {lockSigs > 2 ? "mint the free test tUSD you are short, allow the gate to hold it, then lock it" : "allow the gate to hold the tUSD, then lock it"}. Change an address above to hand a role to someone else.
+      </p>
     </div>
   );
 }
