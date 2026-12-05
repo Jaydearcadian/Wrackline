@@ -2666,6 +2666,354 @@
         ]
       }
     },
+    "/v1/playground": {
+      "get": {
+        "operationId": "playground_get",
+        "summary": "Read the public playground breaker: frozen, timers, what a visitor can do next",
+        "description": "Read the PUBLIC playground breaker, a separate stack anyone can use to try a freeze: whether its scope is frozen and since when, whether an unfreeze is pending and when it can run, when the next trip is allowed (300 s cooldown), how many trips it has had, and optionally an account's balance in its vault. `next` says what a visitor can do now: trip, cooling-down, request-unfreeze, wait-for-timelock or unfreeze. Times are the chains' clocks (nowBase, nowSepolia).\n\nKind: **read**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default.",
+        "tags": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/playground/prepare/trip": {
+      "post": {
+        "operationId": "playground_prepare_trip",
+        "summary": "Prepare an unsigned trip of the public playground breaker (anyone, 300 s cooldown)",
+        "description": "Build the UNSIGNED trip of the PUBLIC playground breaker (Sepolia). Anyone may send it, at most once per 300 s. Reactive Network carries it to Base Sepolia within seconds and freezes the playground vault only: never another scope, never GLOBAL. Anyone may unfreeze it afterwards with playground_prepare_unfreeze (request, then execute after 600 s).\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/playground/prepare/unfreeze": {
+      "post": {
+        "operationId": "playground_prepare_unfreeze",
+        "summary": "Prepare an unsigned playground unfreeze step: request, or execute after the timelock",
+        "description": "Build one UNSIGNED unfreeze step of the PUBLIC playground breaker (Base Sepolia). `request` starts the receiver's 600 s timelock; `execute` lifts the freeze once it has run. Anyone may send either. Check playground_get first: `next` must be request-unfreeze or unfreeze.\n\nKind: **prepare**. This route never signs or sends a transaction and never holds a key. It costs 1 unit(s) of the client's read budget by default. Each returned transaction carries `target` (is the contract, and any approval spender, a known deployment); an unknown one gets a WARNING first in its description.",
+        "tags": [
+          "prepare (unsigned transactions)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result plus the limits every consumer must repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_not_allowed (the Host header is not in the operator's allowlist) or origin_not_allowed (a cross-origin POST from an origin not listed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: this client's read budget is spent. Heavy routes cost more.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A chain RPC call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "deadline_exceeded: the request did not finish within the server's per-request deadline and was stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "enum": [
+                      "request",
+                      "execute"
+                    ]
+                  }
+                },
+                "required": [
+                  "step"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/breaker/prepare/trip": {
       "post": {
         "operationId": "breaker_prepare_trip",

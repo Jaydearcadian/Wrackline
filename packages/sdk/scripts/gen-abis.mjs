@@ -20,6 +20,8 @@ const sources = [
   ["breakerReceiverAbi", "out/BreakerReceiver.sol/BreakerReceiver.json"],
   ["freezableVaultAbi", "out/FreezableVault.sol/FreezableVault.json"],
   ["detectionWatchAbi", "out/DetectionWatch.sol/DetectionWatch.json"],
+  ["playgroundTripperAbi", "out/Playground.sol/PlaygroundTripper.json"],
+  ["playgroundGuardianAbi", "out/Playground.sol/PlaygroundGuardian.json"],
   ["obligationLedgerAbi", "out/ObligationLedger.sol/ObligationLedger.json"],
   ["clearingEngineAbi", "out/ClearingEngine.sol/ClearingEngine.json"],
   ["settlementVaultAbi", "out/SettlementVault.sol/SettlementVault.json"],

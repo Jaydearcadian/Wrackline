@@ -94,6 +94,9 @@ Breaker (freeze):
 | `breaker_prepare_trip` | build the decision. **No remote undo**: confirm intent first. GLOBAL (`0x00..00`) freezes everything |
 | `breaker_prepare_unfreeze` | build a local unfreeze step: `request`, then `execute` after the timelock, or `cancel` |
 | `breaker_prepare_rearm` | re-arm a latched detector after the alert is handled |
+| `playground_get` | read the PUBLIC playground breaker: frozen or open, the timers, and `next` (what a visitor can do now) |
+| `playground_prepare_trip` | build a trip of the playground breaker. **Anyone** may send it (300 s cooldown); it freezes only the playground vault |
+| `playground_prepare_unfreeze` | build `request` (starts the 600 s timelock) or `execute` (lifts it). Anyone may send either |
 | `breaker_prepare_handover` | build one step of a two-step handover: `owner` (controller) or `guardian` (receiver), `propose` (from the current holder, with `next`) or `accept` (from the proposed account). Only the accept step is relayed |
 
 Clearing (net):

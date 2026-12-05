@@ -48,6 +48,19 @@ export const DEPLOYMENTS = {
     scope: "0x6206d45f95ee719ca25e78c05b4b767a25b3e8f069502e3fca2a1663248f9f40" as const,
   },
   /**
+   * The public playground breaker: its own controller, watch, receiver and vault, so a visitor's trips cannot drain the
+   * decision breaker. Anyone trips `scope` through the PlaygroundTripper (once per `cooldownSeconds`), and anyone
+   * unfreezes it through the PlaygroundGuardian, which holds the receiver's guardian role; the receiver's 600 s timelock
+   * still applies. Nothing else can be tripped through it: never GLOBAL, never another scope.
+   */
+  playground: {
+    sepolia: { controller: a("0xdd4C7e050518fE1FBDeb9D70bE0c6eF34b17d8dd"), tripper: a("0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A") },
+    lasna: { watch: a("0x51C6A7cF0D046834ADa682c0812f7218628f49CE") },
+    baseSepolia: { receiver: a("0x5C123A03fa7dA82d642d28788332de85C87e3B2e"), vault: a("0x29Bc6a6943C3b40E24a67d63EC8754FcE6818c15"), guardian: a("0x71BCfe083D0A932B1536d6aeDb418a3533f802c7") },
+    scope: "0xe9316dcd04f19078075009aada8af63c0ba77ec38af366039bfa18afe9778a1b" as const,
+    cooldownSeconds: 300,
+  },
+  /**
    * Breaker with automatic detection. A `Withdrawal` over the per-event cap (1,000,000 units) on Sepolia trips the
    * detector on Lasna, which freezes the scope on Base Sepolia. The demo MetricEmitter is owner-only (audit C-09).
    */

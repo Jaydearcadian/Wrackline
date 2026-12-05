@@ -366,6 +366,33 @@ const DEFS: Def[] = [
     },
   },
   {
+    name: "playground_get",
+    title: "Read the public playground breaker",
+    kind: "read",
+    description:
+      "Read the PUBLIC playground breaker, a separate stack anyone can use to try a freeze: whether its scope is frozen and since when, whether an unfreeze is pending and when it can run, when the next trip is allowed (300 s cooldown), how many trips it has had, and optionally an account's balance in its vault. `next` says what a visitor can do now: trip, cooling-down, request-unfreeze, wait-for-timelock or unfreeze. Times are the chains' clocks (nowBase, nowSepolia).",
+    input: { account: address.optional() },
+    run: async (c, a: { account?: string }, ctx) => withLimits(await breaker.getPlaygroundState(c, { deployments: ctx.deployments, ...(a.account ? { account: a.account as Address } : {}) })),
+  },
+  {
+    name: "playground_prepare_trip",
+    title: "Prepare an unsigned playground trip",
+    kind: "prepare",
+    description:
+      "Build the UNSIGNED trip of the PUBLIC playground breaker (Sepolia). Anyone may send it, at most once per 300 s. Reactive Network carries it to Base Sepolia within seconds and freezes the playground vault only: never another scope, never GLOBAL. Anyone may unfreeze it afterwards with playground_prepare_unfreeze (request, then execute after 600 s).",
+    input: { reason: z.string().min(1).max(120) },
+    run: async (_c, a: { reason: string }, ctx) => withLimits({ transactions: checkTargets(ctx, [breaker.preparePlaygroundTrip(need(ctx.deployments.playground?.sepolia.tripper, "playground tripper"), a.reason)]) }),
+  },
+  {
+    name: "playground_prepare_unfreeze",
+    title: "Prepare an unsigned playground unfreeze step",
+    kind: "prepare",
+    description:
+      "Build one UNSIGNED unfreeze step of the PUBLIC playground breaker (Base Sepolia). `request` starts the receiver's 600 s timelock; `execute` lifts the freeze once it has run. Anyone may send either. Check playground_get first: `next` must be request-unfreeze or unfreeze.",
+    input: { step: z.enum(["request", "execute"]) },
+    run: async (_c, a: { step: "request" | "execute" }, ctx) => withLimits({ transactions: checkTargets(ctx, [breaker.preparePlaygroundUnfreeze(need(ctx.deployments.playground?.baseSepolia.guardian, "playground guardian"), a.step)]) }),
+  },
+  {
     name: "breaker_prepare_trip",
     title: "Prepare an unsigned breaker trip (the decision)",
     kind: "prepare",

@@ -1,9 +1,10 @@
 import { encodeFunctionData, erc20Abi, keccak256, toHex, type Address, type Hex } from "viem";
-import { breakerReceiverAbi, breakerWatchAbi, detectionWatchAbi, freezableVaultAbi, guardianControllerAbi } from "./abis.js";
+import { breakerReceiverAbi, breakerWatchAbi, detectionWatchAbi, freezableVaultAbi, guardianControllerAbi, playgroundGuardianAbi, playgroundTripperAbi } from "./abis.js";
 import { CHAINS } from "./chains.js";
 import type { Clients } from "./clients.js";
 import { resolveDeployment, type DeploymentOptions } from "./config.js";
 import { LIMITS } from "./limits.js";
+import { WracklineError } from "./errors.js";
 import { fundingFindings, getReactiveHealth, type ReactiveHealth } from "./reactive.js";
 import { isHealthy, worstSeverity, type DiagnosisBase, type Finding, type PreparedTx } from "./types.js";
 import { MAX_ENUMERATED, getProxyFunding, proxyFundingFindings, type ProxyFunding } from "./wrackline.js";
@@ -369,4 +370,86 @@ export function prepareGuardedDeposit(vault: Address, token: Address, amount: bi
 export function prepareGuardedWithdraw(vault: Address, amount: bigint): PreparedTx {
   return baseTx(vault, encodeFunctionData({ abi: freezableVaultAbi, functionName: "withdraw", args: [amount] }),
     `Withdraw ${amount} base units from the guarded vault ${vault} to the sender. Reverts Frozen(scope) while the vault's scope or GLOBAL is frozen.`, ["The scope is not frozen.", "The sender's credited balance covers the amount."]);
+}
+
+// ------------------------------------------------------------------------------------------------ The playground
+
+/**
+ * The public playground breaker as one read: whether its scope is frozen (and since when, by which trip), whether an
+ * unfreeze is pending and when it can be executed, when the next trip is allowed, and optionally an account's balance
+ * in the playground vault. All times are the CHAINS' clocks (unix seconds): compare them with `nowBase` / `nowSepolia`,
+ * never with the browser's clock.
+ */
+export interface PlaygroundState {
+  scope: Hex;
+  tripper: Address;
+  guardian: Address;
+  receiver: Address;
+  vault: Address;
+  frozen: boolean;
+  /** Unix seconds when the current freeze landed on Base Sepolia, 0 if open. */
+  frozenAt: bigint;
+  /** Unix seconds when a requested unfreeze becomes executable, 0 if none is pending. */
+  unfreezeReadyAt: bigint;
+  /** Unix seconds after which the tripper accepts a trip (0: now). */
+  nextTripAt: bigint;
+  trips: bigint;
+  cooldownSeconds: number;
+  /** Latest block timestamps, to compare the times above with. */
+  nowBase: bigint;
+  nowSepolia: bigint;
+  /** The account's credited balance in the playground vault (base units), when an account is given. */
+  balance?: bigint;
+  /** What a visitor can do right now: trip, wait for the cooldown, request the unfreeze, wait for the timelock, or unfreeze. */
+  next: "trip" | "cooling-down" | "request-unfreeze" | "wait-for-timelock" | "unfreeze";
+}
+
+/** Read the playground breaker (default: `DEPLOYMENTS.playground`). */
+export async function getPlaygroundState(clients: Clients, opts: DeploymentOptions & { account?: Address } = {}): Promise<PlaygroundState> {
+  const P = resolveDeployment(opts).playground;
+  if (!P) throw new WracklineError("CONFIG_ERROR", "this deployment has no playground breaker");
+  const r = P.baseSepolia.receiver, t = P.sepolia.tripper;
+  try {
+    const [info, readyAt, nextTripAt, trips, bBlock, sBlock, balance] = await Promise.all([
+      clients.baseSepolia.readContract({ address: r, abi: breakerReceiverAbi, functionName: "frozenInfo", args: [P.scope] }),
+      clients.baseSepolia.readContract({ address: r, abi: breakerReceiverAbi, functionName: "unfreezeReadyAt", args: [P.scope] }),
+      clients.sepolia.readContract({ address: t, abi: playgroundTripperAbi, functionName: "nextTripAt" }),
+      clients.sepolia.readContract({ address: t, abi: playgroundTripperAbi, functionName: "trips" }),
+      clients.baseSepolia.getBlock(),
+      clients.sepolia.getBlock(),
+      opts.account ? clients.baseSepolia.readContract({ address: P.baseSepolia.vault, abi: freezableVaultAbi, functionName: "balanceOf", args: [opts.account] }) : Promise.resolve(undefined),
+    ]);
+    const frozen = (info as { frozen: boolean }).frozen;
+    const frozenAt = BigInt((info as { since: bigint | number }).since);
+    const ready = BigInt(readyAt as bigint | number);
+    const nextTrip = BigInt(nextTripAt as bigint | number);
+    const next: PlaygroundState["next"] = !frozen
+      ? (sBlock.timestamp < nextTrip ? "cooling-down" : "trip")
+      : ready === 0n ? "request-unfreeze" : bBlock.timestamp < ready ? "wait-for-timelock" : "unfreeze";
+    return {
+      scope: P.scope, tripper: t, guardian: P.baseSepolia.guardian, receiver: r, vault: P.baseSepolia.vault,
+      frozen, frozenAt: frozen ? frozenAt : 0n, unfreezeReadyAt: ready, nextTripAt: nextTrip, trips: BigInt(trips as bigint | number),
+      cooldownSeconds: P.cooldownSeconds, nowBase: bBlock.timestamp, nowSepolia: sBlock.timestamp,
+      ...(balance !== undefined ? { balance: balance as bigint } : {}), next,
+    };
+  } catch (e) {
+    throw new WracklineError("READ_FAILED", "Could not read the playground breaker.", { cause: e });
+  }
+}
+
+/** An unsigned `PlaygroundTripper.trip(reason)` on Sepolia: anyone may send it, once per cooldown. Freezes the playground scope only. */
+export function preparePlaygroundTrip(tripper: Address, reason: string): PreparedTx {
+  if (new TextEncoder().encode(reason).length > 120) throw new WracklineError("INVALID_ARGUMENT", "reason is longer than 120 bytes");
+  return sepoliaTx(tripper, encodeFunctionData({ abi: playgroundTripperAbi, functionName: "trip", args: [reason] }),
+    `Trip the PLAYGROUND breaker through ${tripper} (Sepolia). Reactive Network carries it to Base Sepolia and freezes the playground vault only, within seconds. Anyone may unfreeze it after the 600 s timelock.`,
+    ["The cooldown since the last trip has passed (getPlaygroundState().next is \"trip\")."]);
+}
+
+/** An unsigned playground unfreeze step on Base Sepolia: `request` starts the timelock, `execute` lifts the freeze. Anyone may send either. */
+export function preparePlaygroundUnfreeze(guardian: Address, step: "request" | "execute"): PreparedTx {
+  return baseTx(guardian, encodeFunctionData({ abi: playgroundGuardianAbi, functionName: step === "request" ? "requestUnfreeze" : "executeUnfreeze" }),
+    step === "request"
+      ? `Start the 600 s unfreeze timer for the playground scope, through the PlaygroundGuardian ${guardian} (Base Sepolia).`
+      : `Lift the playground freeze through the PlaygroundGuardian ${guardian} (Base Sepolia).`,
+    step === "request" ? ["The playground scope is frozen.", "No unfreeze is pending."] : ["An unfreeze was requested and the chain's clock has passed unfreezeReadyAt."]);
 }

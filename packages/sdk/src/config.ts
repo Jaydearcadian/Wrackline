@@ -42,6 +42,8 @@ export interface Deployment {
   failureDemo?: { baseSepolia: { gate: Address }; lasna: { watch: Address } };
   /** A decision-triggered circuit breaker. */
   breaker?: { sepolia: { controller: Address }; lasna: { watch: Address }; baseSepolia: { receiver: Address; vault: Address }; scope: Hex };
+  /** The public playground breaker (anyone trips its one scope, with a cooldown, and anyone unfreezes it). */
+  playground?: { sepolia: { controller: Address; tripper: Address }; lasna: { watch: Address }; baseSepolia: { receiver: Address; vault: Address; guardian: Address }; scope: Hex; cooldownSeconds: number };
   /** A detection-triggered circuit breaker. */
   detection?: { sepolia: { metricEmitter: Address }; lasna: { watch: Address }; baseSepolia: { receiver: Address; vault: Address }; scope: Hex };
   /** A clearing stack. `ledgerDeployedAtBlock` bounds log walks. */

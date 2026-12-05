@@ -60,6 +60,13 @@ are gone. Every stack was redeployed on these origins. Breaking changes are mark
 - MCP and API: `wrackline_get_commitment` (origin `settlement`) and `settlement_get_obligation` take `creditor` and an
   optional `token` to derive the id.
 
+### Playground breaker
+
+- `DEPLOYMENTS.playground`: a separate breaker stack anyone can use. `breaker.getPlaygroundState`,
+  `breaker.preparePlaygroundTrip` (PlaygroundTripper, 300 s cooldown, one scope) and `breaker.preparePlaygroundUnfreeze`
+  (`request` or `execute`, through PlaygroundGuardian and the receiver's 600 s timelock). New ABIs
+  `playgroundTripperAbi` and `playgroundGuardianAbi`. The relay allows exactly these steps on the helpers.
+
 ### Test funds
 
 - New at the root: `prepareMintTestUsd({ chain, token, to, amount })` (the faucet, 1 to `TEST_USD_MAX_MINT` base

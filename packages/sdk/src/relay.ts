@@ -7,6 +7,7 @@ import * as generatedAbis from "./abis.js";
 import {
   breakerReceiverAbi, breakerWatchAbi, settlementDeskAbi, clearingEngineAbi, detectionWatchAbi, freezableVaultAbi,
   guardianControllerAbi, obligationLedgerAbi, settlementVaultAbi, sagaDeskAbi, testUsdAbi, wracklineGateAbi, wracklineWatchAbi,
+  playgroundGuardianAbi, playgroundTripperAbi,
 } from "./abis.js";
 import { CHAINS, CHAIN_BY_ID, assertChainKey, type ChainKey } from "./chains.js";
 import type { Clients } from "./clients.js";
@@ -86,6 +87,12 @@ export function defaultRelayRules(deployments: Deployment = resolveDeployment())
   add({ label: "Guarded vault (detection)", chain: "baseSepolia", address: D.detection?.baseSepolia.vault, abi: freezableVaultAbi, functions: ["deposit", "withdraw"] });
   add({ label: "Detection watch", chain: "lasna", address: D.detection?.lasna.watch, abi: detectionWatchAbi, functions: ["rearm", "coverDebt"] });
   add({ label: "Breaker watch", chain: "lasna", address: D.breaker?.lasna.watch, abi: breakerWatchAbi, functions: ["coverDebt"] });
+  // The public playground breaker: anyone trips its one scope (cooldown) and anyone unfreezes it (timelock).
+  add({ label: "Playground tripper", chain: "sepolia", address: D.playground?.sepolia.tripper, abi: playgroundTripperAbi, functions: ["trip"] });
+  add({ label: "Playground guardian", chain: "baseSepolia", address: D.playground?.baseSepolia.guardian, abi: playgroundGuardianAbi, functions: ["requestUnfreeze", "executeUnfreeze"] });
+  add({ label: "Playground vault", chain: "baseSepolia", address: D.playground?.baseSepolia.vault, abi: freezableVaultAbi, functions: ["deposit", "withdraw"] });
+  add({ label: "Playground receiver", chain: "baseSepolia", address: D.playground?.baseSepolia.receiver, abi: breakerReceiverAbi, functions: ["coverDebt"] });
+  add({ label: "Playground watch", chain: "lasna", address: D.playground?.lasna.watch, abi: breakerWatchAbi, functions: ["coverDebt"] });
   // Clearing.
   add({ label: "Obligation ledger", chain: "baseSepolia", address: D.clearing?.baseSepolia.ledger, abi: obligationLedgerAbi, functions: ["register", "requestClearing"] });
   add({ label: "Settlement vault", chain: "baseSepolia", address: D.clearing?.baseSepolia.vault, abi: settlementVaultAbi, functions: ["deposit", "withdraw", "unwind", "coverDebt"] });

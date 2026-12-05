@@ -573,6 +573,8 @@ server instructions tell the agent to say so before the user signs.
 | `saga_get` | read | A saga on the SagaDesk, by `sagaId` or by `label` and `agent`: status, escrow, deadline, which watched event it emitted |
 | `settlement_get_obligation` | read | An obligation on the SettlementDesk, by `obligationId` or by `label` and `debtor`: settled, and when |
 | `testusd_prepare_mint` | prepare | The faucet: unsigned `TestUSD.mint(to, amount)` on `sepolia` or `baseSepolia`, at most 10,000 tUSD per call |
+| `playground_get` | read | The public playground breaker: frozen or open, its timers, and `next` (what a visitor can do now) |
+| `playground_prepare_trip` / `playground_prepare_unfreeze` | prepare | Anyone: trip the playground scope (300 s cooldown); `request`, then `execute` the unfreeze after the 600 s timelock |
 | `settlement_prepare_settle` | prepare | Unsigned approve + `settle` from `debtor`; returns the `obligationId` the event will carry |
 | `saga_prepare_open` | prepare | Unsigned approve + `open` from `agent`; returns the `sagaId` |
 | `saga_prepare_end` | prepare | Unsigned `recover`, `rollBack` (both watched) or `complete` (pays `recipient`, releases nothing) |
@@ -642,6 +644,7 @@ uses, validated with an independent OpenAPI validator, and checked by a test aga
 | `GET /v1/origins/obligation?obligationId=` or `?label=&debtor=` | `settlement_get_obligation` |
 | `POST /v1/origins/prepare/settle`, `/saga-open`, `/saga-end` | `settlement_prepare_settle`, `saga_prepare_open`, `saga_prepare_end` |
 | `POST /v1/testusd/prepare/mint` | `testusd_prepare_mint` |
+| `GET /v1/playground`, `POST /v1/playground/prepare/trip`, `/unfreeze` | the playground tools |
 | `POST /v1/prepare/commit`, `/release`, `/reclaim`, `/claim`, `/fund-watch`, `/fund-gate` | the prepare tools |
 | `POST /v1/transactions/simulate` | `wrackline_simulate_transaction` |
 | `GET /v1/transaction?chain=&hash=` | `wrackline_get_transaction` |
