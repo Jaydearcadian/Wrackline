@@ -109,6 +109,24 @@ Earlier runs on the pre-audit contracts: Run G (a decision froze a vault within 
 rejected a withdrawal and accepted a deposit; the local timelocked unfreeze brought it back) and Run H (detection). Their
 addresses are in `RETIRED_DEPLOYMENTS.preAudit`.
 
+## The playground breaker
+
+A separate breaker stack anyone can use, so a visitor can try a freeze without a guardian's key:
+
+- `PlaygroundTripper` (Sepolia) is a guardian of its own `GuardianController`. `trip(reason)` is open to anyone, at most
+  once per 300 s (`CoolingDown` otherwise), and it only ever trips the playground scope: never GLOBAL, never another
+  scope. The cooldown bounds how much REACT and callback ETH a spammer can make the stack spend.
+- `PlaygroundGuardian` (Base Sepolia) holds the playground receiver's guardian role. Anyone may `requestUnfreeze()` and,
+  after the receiver's 600 s timelock, `executeUnfreeze()`. Other scopes, cancelling and handing the role on stay with
+  its owner.
+- It has its own watch, receiver and vault, so its spending can never silence the decision breaker.
+
+Addresses: `deployments/playground.env`, `DEPLOYMENTS.playground`. Run playground-p1 in
+[EVIDENCE.md](EVIDENCE.md#release-stack-v2-and-the-playground-breaker-2026-12-05-after-audit-o-01). SDK:
+`breaker.getPlaygroundState`, `preparePlaygroundTrip`, `preparePlaygroundUnfreeze`; MCP `playground_*`; API
+`/v1/playground`. Contracts: [`src/breaker/Playground.sol`](../src/breaker/Playground.sol), tests
+[`test/breaker/Playground.t.sol`](../test/breaker/Playground.t.sol).
+
 ## Tests
 
 The tests in `test/breaker/` and `test/audit_poc/BreakerAuditPoC.t.sol` cover the controller (including the two-step

@@ -22,7 +22,7 @@ The reports describe the code **before** the fixes; this file has the current st
 | Web app (`apps/web`) | W-01 to W-13 | 13 | 0 | 0 |
 | Scripts (`script/`, `origins/origins.sh`, CI) | X-01 to X-14 | 13 | 0 | 0 (X-14 was a clean secret scan) |
 | Landing page and skill (`docs/moodboard`, `.kiro/skills`) | F-01 to F-35 | 32 | 2 (F-13 inline styles; F-17 first-frame task) | 0 (F-14, F-35 were verified-OK) |
-| Native origins (`src/origins/`, 2026-12-05) | O-01 to O-04 | 0 | 3 (O-02 to O-04 by design, documented) | 1 (O-01) |
+| Native origins (`src/origins/`, 2026-12-05) | O-01 to O-04 | 1 (O-01, redeployed as release stack v2) | 3 (O-02 to O-04 by design, documented) | 0 |
 
 **Every contract was redeployed** after the fixes, and the live runs were repeated on the new contracts: see
 [EVIDENCE.md, post-audit deployment](EVIDENCE.md#post-audit-deployment-2026-12-04).
@@ -175,17 +175,19 @@ current behaviour.
 
 | Id | Severity | Status | Finding |
 |---|---|---|---|
-| O-01 | High (for the settlement use) | **Open** | The obligation id binds only the debtor and the label. The desk accepts any token and any creditor other than the debtor, and the watch does not read either. A debtor can settle with a token it deployed, paid to its own second account, and the event releases every payout committed to that obligation. The `minOriginAmount` floor is met in that token's units. The sponsor cannot stop it: once the proof is recorded, reclaim reverts `ReleasableByProof`. Test: `test_O01_debtorReleasesThePayoutWithAWorthlessTokenPaidToItself`. |
+| O-01 | High (for the settlement use) | **Fixed** (release stack v2) | The obligation id bound only the debtor and the label. The desk accepts any token and any creditor other than the debtor, and the watch does not read either. A debtor can settle with a token it deployed, paid to its own second account, and the event releases every payout committed to that obligation. The `minOriginAmount` floor is met in that token's units. The sponsor cannot stop it: once the proof is recorded, reclaim reverts `ReleasableByProof`. Test: `test_O01_debtorReleasesThePayoutWithAWorthlessTokenPaidToItself`. |
 | O-02 | Info | By design | A saga's agent alone decides how it ends. A payout committed to `SagaRecovered` trusts the agent's report that the job was recovered, and the saga can hold any token. Commit to a saga only if you trust its agent. |
 | O-03 | Info | By design | `TestUSD` has an open mint (10,000 per call, no total cap). It has no value, and every balance in the demo can be minted by anyone. |
 | O-04 | Low | By design | After its deadline anyone may roll a saga back, which emits `SagaRolledBack` and releases payouts committed to "rolled back" or to any outcome. The escrow still goes back to the agent. |
 
-**Fix for O-01 (proposed, not deployed).** Derive the obligation id from everything the sponsor relies on:
-`keccak256(abi.encode(chainid, desk, debtor, creditor, token, label))`. The event can then only come from that debtor
-paying that creditor in that token, and `minOriginAmount` is in a known token's units. This changes the id formula,
-so it needs a new `SettlementDesk`, a new release watch (it subscribes to the desk's address) and a new gate (bound to
-the watch), and the SDK, MCP and API take `creditor` and `token` when they derive the id. Until then: commit a payout
-to a settlement only if you trust its debtor, as for a saga's agent.
+**Fix for O-01 (deployed 2026-12-05 as release stack v2).** The obligation id is now
+`keccak256(abi.encode(chainid, desk, debtor, creditor, token, label))`, so the event can only come from that debtor
+paying that creditor in that token, and `minOriginAmount` is in a known token's units. A new `SettlementDesk`
+(`0x2e8D…8376`), release watch (`0x1D78…382d`) and gate (`0x0194…d183`) were deployed; the SagaDesk and TestUSD are
+unchanged. The SDK, MCP and API take `creditor` and `token` to derive the id. Test:
+`test_O01_aSettlementInAnotherTokenOrToAnotherCreditorDoesNotRelease`. Live: run fake-settlement-f1 settled the same
+label in a junk token to another account; the watch delivered it, the gate recorded its proof, and a release with it
+reverted `WrongKey`; the real settlement then released the payout. v1 is `RETIRED_DEPLOYMENTS.nativeV1`.
 
 ## Still open, before mainnet or a public deployment
 
@@ -195,4 +197,3 @@ to a settlement only if you trust its debtor, as for a saga's agent.
 4. **S-23:** strip `internalType` from the generated ABIs to cut bundle size.
 5. The origins are the owner's code run by the same operator: the runs show the pieces work together, not an
    independent third party's settlement.
-6. **O-01:** bind the creditor and token into the settlement obligation id (needs a release-stack redeploy).

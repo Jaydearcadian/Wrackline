@@ -15,10 +15,72 @@ verifies. Its unedited output is saved next to this page.
 - **Not independently audited.** The internal review is in [AUDIT.md](AUDIT.md).
 - **No mock.** No run on this page used the `WracklineEmitter` mock origin.
 
+## Release stack v2 and the playground breaker (2026-12-05, after audit O-01)
+
+The origins review found that a settlement's obligation id bound only the debtor and the label (audit O-01). The
+`SettlementDesk` now derives it from the debtor, creditor, token and label, so the desk, the release watch (which
+subscribes to the desk) and the gate (bound to the watch) were redeployed. The SagaDesk, both TestUSD copies and every
+other stack are unchanged. A public playground breaker was added as its own stack.
+
+| Contract | Chain | Address | Deploy or binding tx |
+|---|---|---|---|
+| `SettlementDesk` v2 | Sepolia | `0x2e8Df9faa9Ba703fa63fCF055c53E36105718376` | [`0x346b1ea0…`](https://sepolia.etherscan.io/tx/0x346b1ea0e7776129e9e1d6006a08cab56ae85649f454a062bad586336199c721) |
+| `WracklineWatch` v2 (0.5 REACT) | Lasna | `0x1D784B10677e87E3E934a3aa688E86fB536c382d` | [`0x95200fc4…`](https://lasna.reactscan.net/tx/0x95200fc4a079b2c5be9410a0362ffe0d7f235e1d4e24390ea7772b342c70d233) |
+| `WracklineGate` v2 (reclaim delay 600 s) | Base Sepolia | `0x019456E316cEb84FC733570fA567c34fb2E4d183` | [`0xbf65f34c…`](https://sepolia.basescan.org/tx/0xbf65f34cff2f0ff511f41a6537c7857a6a71dbbb2274bdc9a77008993b5e2aa8) |
+| `setGate` | Lasna | | [`0x758954a2…`](https://lasna.reactscan.net/tx/0x758954a24c5bc8a69060dea8868161f04eb0004d4b1910dfecbea069a69a64a2) |
+| Junk token for run f1 (a second TestUSD) | Sepolia | `0xe55B41FD10D69BF5130D8fdc9C65E04a7Af178f9` | `deployments/junk-token.env` |
+| Playground `GuardianController` / `PlaygroundTripper` (300 s cooldown) | Sepolia | `0xdd4C7e050518fE1FBDeb9D70bE0c6eF34b17d8dd` / `0x4c377C7fB8dfF1f9a0ADA54eD58C5FF251F6c09A` | `setGuardian(tripper)` [`0xda4e6f5f…`](https://sepolia.etherscan.io/tx/0xda4e6f5f66f258a1f23c47046d0ea4aa4d310d823a96bcdc3ea46179f0e1e961) |
+| Playground `BreakerWatch` (0.3 REACT) | Lasna | `0x51C6A7cF0D046834ADa682c0812f7218628f49CE` | `setDestinations` [`0xb24c76b8…`](https://lasna.reactscan.net/tx/0xb24c76b8968ceee9c26e7270fa71070ba2aef36744aacbed34c43a8dbb8f18e6) |
+| Playground `BreakerReceiver` / `FreezableVault` / `PlaygroundGuardian` | Base Sepolia | `0x5C123A03fa7dA82d642d28788332de85C87e3B2e` / `0x29Bc6a6943C3b40E24a67d63EC8754FcE6818c15` / `0x71BCfe083D0A932B1536d6aeDb418a3533f802c7` | guardian handover [`0xd5d1f3b6…`](https://sepolia.basescan.org/tx/0xd5d1f3b6e4d6044fc3d316012a6e26c574d5a890f66bd496e6af30b596f3d8d4), [`0xb613587f…`](https://sepolia.basescan.org/tx/0xb613587f5633d827ef5e236dfb500f1c68eea25abde727656acfe0dffcc2f5ff) |
+
+Records: `deployments/release.env`, `deployments/origins.env`, `deployments/playground.env`. v1 (the stack the runs
+in the next section used): `deployments/release-v1.env`, `deployments/v1-origins.env`, `RETIRED_DEPLOYMENTS.nativeV1`.
+
+**fake-settlement-f1: a fake settlement does not release (audit O-01, on-chain).** The sponsor committed 1 tUSD to "the
+deployer pays the creditor in tUSD under f1", with a 2.5 tUSD floor. The deployer then settled the same label in the
+junk token, paid to the beneficiary's account. The watch delivered that event and the gate recorded its proof, 15 s
+after the script sent it, but its obligation id was another one, so the commitment had no releasing proof and a release
+with it reverted `WrongKey`. The real settlement released the payout.
+
+| Step | Chain | Tx |
+|---|---|---|
+| commit (key = the real obligation id) | Base Sepolia | [`0x9f56ddf0…`](https://sepolia.basescan.org/tx/0x9f56ddf09fd8e47ace51809be85e6483a3085fe361773e557002bab6556d13c7) |
+| fake settle: junk token, paid to another account | Sepolia | [`0x50f8e492…`](https://sepolia.etherscan.io/tx/0x50f8e492118cb487b6f8b6f207106d921d0be005d531dbe54a33038c57badc90) |
+| release with the fake's proof (attack, reverted `WrongKey`) | Base Sepolia | [`0xbf9dc146…`](https://sepolia.basescan.org/tx/0xbf9dc1464b0f2736fde6bc779d4da47891a2ea806daf3925ac05be597cd4dddc) |
+| real settle: the creditor, in tUSD | Sepolia | [`0x806bfb3e…`](https://sepolia.etherscan.io/tx/0x806bfb3eed350112d6c127d286dac4fdd5bdbf13282b9c757fb1afef222eebdd) |
+| react() | Lasna | [`0xf9d16cbf…`](https://lasna.reactscan.net/tx/0xf9d16cbfc7d77518e83f8a3858a90d743ca35f977f1cff2e4c33a10c77be3d8f) |
+| callback (`Proven`), 1 s after the origin block | Base Sepolia | [`0x5daf2315…`](https://sepolia.basescan.org/tx/0x5daf23152741001ed40b5d4492a60016f76e5d10a0974bbe72890429980e1858) |
+| release | Base Sepolia | [`0x3730fc7d…`](https://sepolia.basescan.org/tx/0x3730fc7dadf3ba3a58d7474923c33578d492439844ae89aa0b5451e6cc3582f1) |
+
+`evidence.sh` exit 0, [output](evidence/native/fake-settlement-f1.txt).
+
+| Run (v2) | Origin tx | Reactive tx | Callback tx | Release tx | Latency | evidence.sh |
+|---|---|---|---|---|---|---|
+| settle-n7 | [`0x1a3d1689…`](https://sepolia.etherscan.io/tx/0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb) | [`0x767dda8f…`](https://lasna.reactscan.net/tx/0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e) | [`0x6cc19cac…`](https://sepolia.basescan.org/tx/0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5) | [`0xc5cd3d06…`](https://sepolia.basescan.org/tx/0xc5cd3d06624db381d4411a4023403f2486d9b12f12b9ee6940c679c2040bdc55) | 2 s | exit 0, [output](evidence/native/settle-n7.txt) |
+| saga-s6-recovered | [`0x9f659c56…`](https://sepolia.basescan.org/tx/0x9f659c56bc850cd008dd4ee2deccf15e30697835318d934b7b98d50d125e002b) | [`0x0bab2a34…`](https://lasna.reactscan.net/tx/0x0bab2a34fa18e0dbccf64b65f3476f7c178452b76fabf74b33ae5103be4a9c9f) | [`0x76457d21…`](https://sepolia.basescan.org/tx/0x76457d2148235d5aa90c1cccd92ff6bb76bb96581b173616a0a26acba52a3435) | [`0xf9090f91…`](https://sepolia.basescan.org/tx/0xf9090f91ef4f6304b4157ad8791a637263ea873d24bdd5dbfab730c4604d29c5) | 1 s | exit 0, [output](evidence/native/saga-s6-recovered.txt) |
+
+settle-n7's second release reverted `NotFunded` [`0x7d7fcc0a…`](https://sepolia.basescan.org/tx/0x7d7fcc0a3ff9a644bead562f0c283f425418672799012f4b4a1491da8f8c840b); saga-s6's commitment bound to the other
+outcome reverted `WrongOutcome` [`0x8f027c48…`](https://sepolia.basescan.org/tx/0x8f027c48d5d3eb1712b47899392742152431b7877752f80848d58595f96022f6).
+
+**playground-p1: a visitor trips and lifts the public breaker.** Every step was sent from the beneficiary's account,
+which holds no role anywhere. Trip block to freeze block: 1 s.
+
+| Step | Chain | Tx |
+|---|---|---|
+| deposit 2 tUSD into the playground vault | Base Sepolia | [`0xd1a7dd6f…`](https://sepolia.basescan.org/tx/0xd1a7dd6f7782fa76a7a9e212d0d185bfc6505404b5ff777b674889a2996f061d) |
+| `trip(reason)` on the PlaygroundTripper | Sepolia | [`0x53c80dc4…`](https://sepolia.etherscan.io/tx/0x53c80dc432b23a6d191aad15301f901f70f1ff19d371a981db2282655debda00) |
+| a second trip inside the cooldown (attack, reverted `CoolingDown`) | Sepolia | [`0x95e8785b…`](https://sepolia.etherscan.io/tx/0x95e8785bdfa5c35a14e693de9e3aa7db805c352aec06775d8eef2253ca30d3fa) |
+| freeze callback | Base Sepolia | [`0x91994149…`](https://sepolia.basescan.org/tx/0x9199414917930d959096f51a986dbc003ee60bd5fe4d3c14b94ca6fbe8e7ac9f) |
+| withdraw while frozen (attack, reverted `Frozen`) | Base Sepolia | [`0xb3f3b532…`](https://sepolia.basescan.org/tx/0xb3f3b532ae733c4123a9556601fd23facd7f726128b945fffe9368a37ccf2388) |
+| `requestUnfreeze()` on the PlaygroundGuardian | Base Sepolia | [`0x03c98662…`](https://sepolia.basescan.org/tx/0x03c9866294f94ec29d387d252236e2d020cf02c790418ba801f752e58e2483a3) |
+| `executeUnfreeze()` after the 600 s timelock | Base Sepolia | [`0xe1d22b01…`](https://sepolia.basescan.org/tx/0xe1d22b0147598b2f46700a2742f5368478e70ddd50d0c9df472021c043f525f8) |
+| withdraw after the unfreeze | Base Sepolia | [`0x828c9539…`](https://sepolia.basescan.org/tx/0x828c9539e067cff52c9014abbbe19c58e4519d4b1dfab415b06f3a1c607545e0) |
+
 ## Current deployment and runs (2026-12-05)
 
-Every stack was redeployed on 2026-12-05 on the native origins and TestUSD. The runs below were made between 08:13 and
-08:45 UTC that day. Every step was appended to [`deployments/campaign.jsonl`](../deployments/campaign.jsonl) as it
+Every stack was redeployed on 2026-12-05 on the native origins and TestUSD. The release runs below used release stack v1
+(its SettlementDesk, watch and gate are now `RETIRED_DEPLOYMENTS.nativeV1`); the breaker, detection and clearing stacks
+are still current. The runs were made that morning, from 08:13 UTC. Every step was appended to [`deployments/campaign.jsonl`](../deployments/campaign.jsonl) as it
 happened. [`docs/evidence/native/SUMMARY.md`](evidence/native/SUMMARY.md) is generated from that ledger.
 
 ### Deployment
@@ -64,7 +126,7 @@ proof; for settlement runs that includes sending and mining the mint, approve an
 Every release paid the beneficiary 1,000,000 units (1 tUSD). The origin reported 2,500,000 for each settlement and
 3,000,000 for each saga. The payout is the committed amount, not the origin amount.
 
-21 attack transactions were sent on-chain. All 21 were mined and reverted. Three commitments whose origin event was
+26 attack transactions were sent on-chain, including the v2 and playground runs above. All 26 were mined and reverted. Three commitments whose origin event was
 never sent (settle-n2, reclaim-after-proof-r1, reclaim-after-proof-r2) were reclaimed by the sponsor after
 `reclaimAfter`.
 
@@ -216,8 +278,16 @@ before and matching the 4-byte selector against the compiled contracts' custom e
 ### How to re-verify
 
 ```bash
-# One release run, read back hop by hop (read-only; settle-n1 shown)
+# One release run on release stack v2, read back hop by hop (read-only; settle-n7 shown)
 script/evidence.sh --origin-chain sepolia \
+  --origin-tx   0x1a3d168904aa212b72ea8a1399de280b73dd93a209a731266b3fd0c886328bcb \
+  --reactive-tx 0x767dda8f8865f231497f426e0c1f5f19be4dbfeba53411ba7bfdf851c336728e \
+  --dest-tx     0x6cc19cacf37cd30d202b77571f3072078dfea7187c8cfda4a26dd40e2ddbadb5 \
+  --release-tx  0xc5cd3d06624db381d4411a4023403f2486d9b12f12b9ee6940c679c2040bdc55 \
+  --gate 0x019456E316cEb84FC733570fA567c34fb2E4d183 --watch 0x1D784B10677e87E3E934a3aa688E86fB536c382d
+
+# A run on release stack v1 (settle-n1): pass v1's gate, watch and origins record
+script/evidence.sh --origin-chain sepolia --real-origins deployments/v1-origins.env \
   --origin-tx   0xd3fa5341edc6487b556b748073c578f3fffa425003ed176c3c234f42deb5622d \
   --reactive-tx 0xcf67a3b43a51fc1a4727b5043d8a28cc196fe58f02100f54820e974ac61a0ffc \
   --dest-tx     0x7d1e09da0b69332fbd826a1753ebc90dbfd13ae84c9b61bd051185e8fdf209c6 \

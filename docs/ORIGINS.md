@@ -34,19 +34,21 @@ Each obligation id settles once (`AlreadySettled`). Fee-on-transfer tokens are r
 Only the agent can end its saga, with one exception: after the deadline anyone may roll it back, so an escrow cannot be
 stuck.
 
-## Ids, and why they are bound to the debtor or agent
+## Ids, and what they bind
 
 ```
-obligationId = keccak256(abi.encode(chainId, desk, debtor, label))   // SettlementDesk.obligationIdOf(debtor, label)
-sagaId       = keccak256(abi.encode(chainId, desk, agent, label))    // SagaDesk.sagaIdOf(agent, label)
+obligationId = keccak256(abi.encode(chainId, desk, debtor, creditor, token, label))  // SettlementDesk.obligationIdOf(debtor, creditor, token, label)
+sagaId       = keccak256(abi.encode(chainId, desk, agent, label))                    // SagaDesk.sagaIdOf(agent, label)
 ```
 
-The desk computes the id from `msg.sender`. So only the debtor can produce a `SettlementExecuted` for its obligation,
-and only the agent can open the saga that later emits `SagaRecovered` or `SagaRolledBack`. Nobody can emit an event for
-someone else's obligation or saga, and so nobody can release a payout committed to it.
+The desk computes the id from `msg.sender` and the settlement's own creditor and token. So only the debtor can produce a
+`SettlementExecuted` for its obligation, and only by paying that creditor in that token: a settlement to anyone else, or
+in another token, carries a different id and releases nothing (audit O-01, fixed in release stack v2). A payout's
+`minOriginAmount` is then in the token the sponsor named. Only the agent can open the saga that later emits
+`SagaRecovered` or `SagaRolledBack`. Nobody can emit an event for someone else's obligation or saga.
 
 The id is topic1 of the event. A sponsor uses it as the `KEY` of a gate commitment. Compute it before the event with
-`obligationIdOf` or `sagaIdOf` on the desk, the SDK (`obligationIdOf`, `sagaIdOf`), or `script/drive.sh ids <label>`.
+`obligationIdOf` or `sagaIdOf` on the desk, the SDK (`obligationIdOf`, `sagaIdOf`), or `CREDITOR=0x… script/drive.sh ids <label>`.
 
 | Event | topic0 |
 |---|---|
@@ -63,11 +65,10 @@ as its `requiredTopic0` (audit C-13). With 0, either outcome releases it.
 
 Binding an id to the debtor or agent stops strangers. It does not stop the debtor or agent itself:
 
-- **Settlement (audit O-01, open).** The id covers the debtor and the label, not the creditor or the token. The desk
-  accepts any token and any creditor except the debtor, so a debtor can settle with a token it made, paid to an account
-  it owns, and release every payout committed to that obligation. Commit to a settlement only if you trust its debtor.
-  The proposed fix binds the creditor and token into the id; it needs a release-stack redeploy
-  ([AUDIT.md](AUDIT.md#origins-review-2026-12-05)).
+- **Settlement (audit O-01, fixed).** The id covers the debtor, the creditor, the token and the label, so a fake
+  settlement (a token the debtor made, paid to an account it owns) carries another id and releases nothing. Run
+  fake-settlement-f1 sent one on-chain: the gate recorded its proof and refused the release with `WrongKey`; the real
+  settlement then released the payout. What remains is the debtor's choice of when, or whether, to settle.
 - **Saga (O-02, by design).** The agent alone decides whether its saga is recovered, rolled back or completed. A payout
   committed to an outcome trusts the agent's report of it.
 
@@ -76,7 +77,8 @@ Binding an id to the debtor or agent stops strangers. It does not stop the debto
 | Contract | Chain | Address |
 |---|---|---|
 | `TestUSD` | Ethereum Sepolia (11155111) | `0x0b2B5c9879590a7c36bdeA95C51900B4F86840EE` |
-| `SettlementDesk` | Ethereum Sepolia (11155111) | `0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637` |
+| `SettlementDesk` (v2, audit O-01) | Ethereum Sepolia (11155111) | `0x2e8Df9faa9Ba703fa63fCF055c53E36105718376` |
+| `SettlementDesk` (v1, retired: ids bound only debtor and label) | Ethereum Sepolia (11155111) | `0x77564e496aA2a2fAD35851D6fb7c9F1160b3b637` |
 | `TestUSD` | Base Sepolia (84532) | `0x0CDBe0EAAAfA57EB60Fb3F1a3A5eF82B080bCF38` |
 | `SagaDesk` | Base Sepolia (84532) | `0xBBf2367212A3F9AD0E402343EF2394FcA5a468EF` |
 
@@ -93,7 +95,7 @@ Deployer `0xE2959B9FE3a896545e0e19b254fd42C4f63AbF6e`. Recorded in
 ```bash
 script/drive.sh deploy-origins                       # TestUSD + SettlementDesk on Sepolia, TestUSD + SagaDesk on Base Sepolia
 script/drive.sh ids       my-label                   # the obligation id and saga id the deployer gets for my-label
-CREDITOR=0x... script/drive.sh settle my-label 1000000   # mint, approve, settle: emits SettlementExecuted
+CREDITOR=0x... script/drive.sh settle my-label 1000000   # mint, approve, settle: emits SettlementExecuted (id binds CREDITOR and TestUSD)
 script/drive.sh saga-open my-label 1000000           # mint, approve, open (SAGA_TIMEOUT, default 86400 s)
 script/drive.sh saga-end  my-label recovered         # or rolledback: emits SagaRecovered or SagaRolledBack
 script/drive.sh status                               # recorded addresses and their code sizes
