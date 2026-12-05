@@ -1,13 +1,13 @@
 # Building on Wrackline
 
-Developer tools for one reactive stack used three ways (release, freeze, net), plus the two origin systems it watches. Everything here is **testnet, unaudited**, and every example below was run
-against the live deployments before being written down.
+Developer tools for one reactive stack used three ways (release, freeze, net), plus the two origin desks it watches.
+Everything here is **testnet** and has had no independent audit.
 
 | Slice | What it is | Real contracts behind it |
 |---|---|---|
 | **`wrackline`** (full stack) | Lock a payout, watch an origin chain, release it when an event is proven, reclaim if none comes | `WracklineWatch` (Lasna) and `WracklineGate` (Base Sepolia) |
-| **`talos`** (recoverability) | Escrow a saga, forward part of it, unwind the rest if a dependent leg fails | The owner's `TalosSagaVault`, unmodified |
-| **`cleara`** (settlement) | Signed authorization, then a debtor-executed settlement that emits `SettlementExecuted` | The owner's `SettlementAdapterV2`, unmodified |
+| **`settlement`** (origin) | A debtor settles an obligation by paying its creditor, which emits `SettlementExecuted` | `SettlementDesk` (Ethereum Sepolia), Wrackline's demo origin |
+| **`saga`** (origin) | An agent escrows tokens for a job; the saga ends recovered (`SagaRecovered`), rolled back (`SagaRolledBack`) or completed (not watched) | `SagaDesk` (Base Sepolia), Wrackline's demo origin |
 | **`breaker`** (freeze) | A guardian's decision, or a detector's rule breach, on one chain freezes guarded contracts on another. Unfreeze is local and timelocked | `GuardianController`, `BreakerWatch` / `DetectionWatch`, `BreakerReceiver`, `FreezableVault` |
 | **`clearing`** (net) | Debtors register obligations, the clearer closes an epoch, the engine nets it on Lasna and the vault moves only the net | `ObligationLedger`, `ClearingEngine`, `SettlementVault` |
 | **`monitorAll`** | One health sweep over every deployed component, for a dashboard, an alert job or an agent | all of the above |
@@ -17,13 +17,12 @@ monitoring board (`apps/web`).
 
 ## Read this first: what the slices are not
 
-- **`cleara` is the source-chain *settlement* adapter, not Cleara's clearing engine.** Cleara's own clearing runs on
-  Creditcoin and is not part of anything here. The `clearing` slice is a separate engine designed on Reactive Network
-  (`docs/CLEARING_DESIGN.md`), not Cleara's.
-- **The live Cleara and Talos contracts are not independent.** They are the owner's unmodified code, freshly deployed for
-  this buildathon by the same operator who runs Wrackline. Anything you demonstrate against them shows the pieces working
-  together, not an unrelated party's event releasing a payout.
-- **This is not a general financial toolkit.** It is a typed, tested way to use these three specific contracts.
+- **`settlement` and `clearing` are different things.** `settlement` drives the origin desk whose event releases a
+  payout. `clearing` nets obligations on Lasna ([`CLEARING_DESIGN.md`](CLEARING_DESIGN.md)).
+- **The origins are not independent.** `SettlementDesk` and `SagaDesk` are Wrackline's own demo contracts
+  ([`ORIGINS.md`](ORIGINS.md)), deployed and driven by the same operator who runs Wrackline. Anything you demonstrate
+  against them shows the pieces working together, not an unrelated party's event releasing a payout.
+- **This is not a general financial toolkit.** It is a typed, tested way to use these specific contracts.
 
 ## The limits (every surface returns them)
 
@@ -40,20 +39,20 @@ your own product.
 5. **Debt is silent.** A watch or gate that owes money stops receiving events with no error. Observed live: the first event
    still arrived, then debt accrued and every later event was lost. Funding fixes new events only. Missed events are not
    replayed. See `docs/EVIDENCE.md` Run E.
-6. **The payout is not the origin amount.** Cleara's mock token is 18 decimals, Talos' is 6.
+6. **The payout is not the origin amount.** The payout is the committed amount in the committed token. Both origins
+   settle in TestUSD (6 decimals), but the amount they report is never the payout.
 7. **Testnet, unaudited.** An internal review found contract issues, including a Critical one in clearing. They are fixed
-   in `src/` ([`audit/CONTRACT_CHANGES.md`](audit/CONTRACT_CHANGES.md)) and every Wrackline contract was redeployed
-   on 2026-12-04; see [`AUDIT.md`](AUDIT.md). None has had an independent audit.
-8. **The live origins are not independent.**
+   in `src/` ([`audit/CONTRACT_CHANGES.md`](audit/CONTRACT_CHANGES.md)); see [`AUDIT.md`](AUDIT.md). None of the
+   contracts has had an independent audit.
+8. **The live origins are not independent.** They are Wrackline's own demo contracts, driven by the same operator.
 9. **Leave time for delivery before `reclaimAfter`.** Once a proof that would release a commitment is on the gate, the
    sponsor can no longer reclaim it (`reclaim` reverts `ReleasableByProof`, audit R-01). Until that proof lands, from
    `reclaimAfter` the sponsor can still reclaim a funded commitment, even if the origin event has already happened.
 
-> **Redeployed 2026-12-04.** Every Wrackline contract changed in the 2026-12 audit fixes and was redeployed. `DEPLOYMENTS`
-> names the new contracts (records in `deployments/*.env`); the Cleara and Talos origins did not change. The contracts
-> of the first live runs are in `PRE_AUDIT_DEPLOYMENTS`, for checking `docs/EVIDENCE.md` only: this SDK's ABIs do not
-> fit them.
-> The examples describe the current contracts.
+> **Redeployed 2026-12-05.** Every stack was redeployed on Wrackline's own origins and TestUSD. `DEPLOYMENTS` names
+> the current contracts (records in `deployments/*.env`). The earlier sets are in `RETIRED_DEPLOYMENTS` (`postAudit`
+> from 2026-12-04, `preAudit` from 2026-12-03), for checking [`EVIDENCE.md`](EVIDENCE.md) only: this SDK's ABIs do not
+> fit them. The examples describe the current contracts.
 
 ## No keys, anywhere, and how writing works anyway
 
@@ -74,8 +73,8 @@ did not configure for writes cannot be asked to write. When on, the relay:
 - accepts only a **signed, chain-id-protected** transaction, and recovers the sender from the signature;
 - allows only the **contracts and functions in this stack** (an allowlist per chain). The gate's `commit`, `release`,
   `reclaim`, `claim` and `coverDebt`; the watch's `coverDebt`, `pause`, `resume`, `setGate`; `depositTo` on the Reactive
-  system contract and callback proxies; `approve` on the two demo tokens; the Talos vault's four lifecycle calls; Cleara's
-  `authorizeSettlement` and `executeSettlement`; the breaker controller's `trip` and `acceptOwnership`; each receiver's
+  system contract and callback proxies; `approve` on both TestUSD copies; the SagaDesk's `open`, `complete`, `recover`
+  and `rollBack`; the SettlementDesk's `settle`; the breaker controller's `trip` and `acceptOwnership`; each receiver's
   `requestUnfreeze`, `executeUnfreeze`, `cancelUnfreeze`, `acceptGuardian`; the guarded vaults' `deposit` and
   `withdraw`; the detector's `rearm`; the ledger's `register` and `requestClearing`; the settlement vault's `deposit`,
   `withdraw`, `unwind`; `coverDebt` on the reactive contracts. **No** transfers, no mint, no contract creation, no plain
@@ -95,9 +94,6 @@ The sender pays their own gas, so it is not a gas sponsor, and the server never 
 you want the server to sign on your behalf (an "operator signer"), that is a different trust model with real risk: anyone
 who can reach the API could then spend from that key. It is not built, and it should be a separate, deliberate decision.
 
-The only signing helper in the SDK is `cleara.signAuthorization(account, ...)`, and it takes an account object *you* already
-hold. The SDK does not store or log it.
-
 Both servers refuse to accept an RPC URL from a caller. That would let a request point your server at an internal address.
 RPC endpoints come from the operator's environment (`WRACKLINE_RPC_SEPOLIA`, `WRACKLINE_RPC_BASE_SEPOLIA`,
 `WRACKLINE_RPC_LASNA`).
@@ -115,8 +111,8 @@ npm install @wrackline/sdk viem     # once published; until then, from the repo 
 npm install && npm run build
 ```
 
-Entry points: `@wrackline/sdk` (everything), and the subpaths `@wrackline/sdk/abis`, `/breaker`, `/clearing`, `/talos`,
-`/cleara`, `/errors` for smaller imports. A bundler drops what you do not import: `import { commitmentIdOf }` alone does
+Entry points: `@wrackline/sdk` (everything, including the `settlement` and `saga` namespaces), and the subpaths
+`@wrackline/sdk/abis`, `/breaker`, `/clearing`, `/errors` for smaller imports. A bundler drops what you do not import: `import { commitmentIdOf }` alone does
 not pull in the contract ABIs.
 
 ### Find out whether a watch is alive (the failure the primitive hides)
@@ -157,13 +153,14 @@ paused watch is never reported healthy. Events the node had queued at the pause 
 ### Read and prepare, without a wallet
 
 ```ts
-import { getCommitment, prepareReclaim, clearaObligationKey, DEPLOYMENTS } from "@wrackline/sdk";
+import { getCommitment, prepareReclaim, obligationIdOf, DEPLOYMENTS } from "@wrackline/sdk";
 
+const desk = DEPLOYMENTS.live.sepolia.settlementDesk;
 const c = await getCommitment(clients, {
   gate: DEPLOYMENTS.live.baseSepolia.gate,
   originChainId: 11155111,
-  originContract: DEPLOYMENTS.live.sepolia.clearaSettlementAdapter,
-  key: clearaObligationKey("live-1"),       // a Cleara obligationId; Talos uses talosSagaKey
+  originContract: desk,
+  key: obligationIdOf({ desk, debtor, label: "n1" }),   // for a saga: sagaIdOf({ desk: sagaDesk, agent, label })
   sponsor,                                  // the account that sent commit: ids are sponsor-bound
   requiredTopic0: 0n,                       // what it committed with (0 = any outcome)
 });
@@ -180,21 +177,23 @@ const tx = prepareReclaim(DEPLOYMENTS.live.baseSepolia.gate, c.commitmentId);
 ### Fund a commitment (commit BEFORE the event)
 
 ```ts
-import { TOPICS, commitmentIdForParams, prepareCommit } from "@wrackline/sdk";
+import { DEPLOYMENTS, TOPICS, commitmentIdForParams, prepareCommit, sagaIdOf } from "@wrackline/sdk";
 
+const sagaDesk = DEPLOYMENTS.live.baseSepolia.sagaDesk;
+const key = sagaIdOf({ desk: sagaDesk, agent, label: "s1" });   // the origin event's topic1
 const params = {
   originChainId: 84532,
-  originContract: talosVault,
-  key,                       // the origin event's topic1
+  originContract: sagaDesk,
+  key,
   sponsor: me,               // the account that will SIGN the commit: the id is bound to it
   beneficiary,
-  token,                     // payout token
+  token: DEPLOYMENTS.live.baseSepolia.testUsd,   // payout token
   amount: 1_500_000n,        // in the TOKEN's units, never the origin's reported amount
   reclaimAfter: BigInt(Math.floor(Date.now() / 1000) + 3600 + 60),   // >= chain time + the gate's MIN_RECLAIM_DELAY (>= 600 s)
-  requiredTopic0: TOPICS.talosSagaRecovered,   // optional: only this outcome releases it (default 0n, any)
+  requiredTopic0: TOPICS.sagaRecovered,   // optional: only this outcome releases it (default 0n, any)
 };
 const [approve, commit] = prepareCommit(gate, params);
-const id = commitmentIdForParams(params);       // = commitmentIdOf(84532, talosVault, key, me, TOPICS.talosSagaRecovered)
+const id = commitmentIdForParams(params);       // = commitmentIdOf(84532, sagaDesk, key, me, TOPICS.sagaRecovered)
 ```
 
 `commitmentIdOf(originChainId, originContract, key, sponsor, requiredTopic0 = 0n)` and `keyIdOf(originChainId,
@@ -243,7 +242,7 @@ log, that the release transaction's `Wracklined` receipt uses that proof and com
 commitment's id recomputes from the origin key and the sponsor and outcome the gate recorded, that the receipt names the
 origin transaction you cited, and that the beneficiary's balance moved by exactly the payout in the release block. The origin event's emitter must be one of the
 watch's configured origins, or the row is `FAIL`. The REAL/MOCK label comes from that emitter, not from you: `REAL ORIGIN`
-if it is a Cleara or Talos contract recorded in `DEPLOYMENTS`, or a configured origin of the watch (a `NOTE` row says when
+if it is the `SettlementDesk` or `SagaDesk` recorded in `DEPLOYMENTS`, or a configured origin of the watch (a `NOTE` row says when
 it is only the latter); `UNVERIFIED ORIGIN` otherwise. `mock: true` is an assertion: it can only downgrade an unrecorded
 emitter to `MOCK ORIGIN` (with a notice saying so), and contradicting a recorded live emitter is a `FAIL` row. `getCallbacks` on the system contract is a `NOTE` and never gates: it
 returned empty for deliveries that were otherwise proven.
@@ -289,8 +288,8 @@ r.status.status;   // "success" | "reverted" | "pending" | "not-found" | "unknow
 never `not-found`: `getTransactionStatus` throws `WracklineError` with code `READ_FAILED`, and `sendSignedTransaction`
 reports `status: "unknown"` (with a safe `error`) when every read after a good broadcast failed. Do not re-sign on
 `unknown`: the transaction may be in the pool, and a second one with a new nonce would run the action twice.
-`cleara.getAuthorization` works the same way: `status: "NONE"` only for the adapter's `UnknownAuthorization` revert;
-any other failure throws `READ_FAILED`.
+`settlement.getObligation` and `saga.getSaga` work the same way: a failed read throws `READ_FAILED`, never "not settled"
+or "no saga".
 
 The relay also refuses a high-s (malleable) signature with a reason (nodes refuse them under EIP-2). `compileRules`
 throws `CONFIG_ERROR` for an overloaded function name (list the full signature, `"f(address)"`) and for two rules on the
@@ -331,8 +330,7 @@ toJSONSafe(diagnosis);    // any SDK result as plain JSON: bigint -> decimal str
 ```
 
 Use `isWracklineError` rather than `instanceof`: it also recognises errors from the other build (ESM and CommonJS loaded
-side by side). Raw viem errors can still escape from plain reads (`getSaga`, `getScopeState`, ...); pass them through
-`describeError`.
+side by side). Raw viem errors can still escape from some plain reads (`getScopeState`, ...); pass them through `describeError`.
 
 ### Use your own deployment
 
@@ -376,10 +374,10 @@ take `signal` to stop their loops. `onRequest` sees every request's chain and me
 - `DEPLOYMENTS`, `CHAINS` and `CHAIN_BY_ID` are deeply frozen: the relay policy is built from them, so nothing in the
   same process can change it at runtime. Build a new object with `defineDeployment` instead. (The viem `Chain` objects
   inside `CHAINS` are viem's own and are not frozen.)
-- The same address can be different contracts on different chains: `0xcD2d…3482` is the clearing engine on Lasna
-  (`DEPLOYMENTS`) and the pre-audit breaker controller on Sepolia (`PRE_AUDIT_DEPLOYMENTS`); `0x798f…a271` is the Talos
-  USDC on Base Sepolia and the pre-audit live watch on Lasna; `0xab24…5D92` is the pre-audit live gate on Base Sepolia
-  and the pre-audit failure-demo watch on Lasna. The SDK always keys on (chain, address), so it is never confused, but an
+- The same address can be different contracts on different chains: `0x85f3…0Fc8` is the clearing engine on Lasna
+  (`DEPLOYMENTS`) and the pre-audit breaker vault on Base Sepolia (`RETIRED_DEPLOYMENTS.preAudit`); `0xcD2d…3482` is
+  the post-audit clearing engine on Lasna and the pre-audit breaker controller on Sepolia; `0xab24…5D92` is the
+  pre-audit live gate on Base Sepolia and the pre-audit failure-demo watch on Lasna. The SDK always keys on (chain, address), so it is never confused, but an
   explorer or wallet on the wrong chain can be.
 - `verifyRun` uses the origin log whose recomputed `eventId` equals the proof's (a transaction may emit several), and
   counts a system-contract log as the callback request only if its topics are the observed `CALLBACK_REQUEST_TOPIC`,
@@ -392,22 +390,34 @@ take `signal` to stop their loops. `onRequest` sees every request's chain and me
 - Every `PreparedTx.description` names the amounts (base units or wei, plus whole units for native value), the token,
   the spender or recipients, and the target contract.
 
-### Talos and Cleara
+### The origin desks: `settlement` and `saga`
 
 ```ts
-import { talos, cleara } from "@wrackline/sdk";
+import { settlement, saga, DEPLOYMENTS } from "@wrackline/sdk";
+const L = DEPLOYMENTS.live;
 
-const saga = await talos.getSaga(clients, vault, sagaId);   // state, escrowed, forwarded, fees, remaining
-saga.emits;   // "SagaRecovered" | "SagaRolledBack" | "SagaContained" | "SagaConfirmed" | null
+// Settlement (Ethereum Sepolia). The id is bound to the debtor: only that debtor can ever emit it.
+const obligationId = settlement.obligationIdOf({ desk: L.sepolia.settlementDesk, debtor, label: "n1" });
+const o = await settlement.getObligation(clients, L.sepolia.settlementDesk, obligationId);   // { settled, settledAt }
+const approve = settlement.prepareApproveSettlement(L.sepolia.testUsd, L.sepolia.settlementDesk, 2_500_000n);
+const settle  = settlement.prepareSettle(L.sepolia.settlementDesk, { label: "n1", creditor, token: L.sepolia.testUsd, amount: 2_500_000n });
 
-const auth = await cleara.getAuthorization(clients, adapter, obligationId); // status, parties, amount, canExecute
-const sig  = await cleara.signAuthorization(signerAccount, adapter, authorization); // you supply the account
+// Saga (Base Sepolia). The id is bound to the agent.
+const sagaId = saga.sagaIdOf({ desk: L.baseSepolia.sagaDesk, agent, label: "s1" });
+const g = await saga.getSaga(clients, L.baseSepolia.sagaDesk, sagaId);
+g.status;    // one of saga.SAGA_STATUS: "NONE" | "OPEN" | "COMPLETED" | "RECOVERED" | "ROLLED_BACK"
+g.emitted;   // "SagaRecovered" | "SagaRolledBack" | null (a completed saga emits nothing watched)
+saga.prepareApproveSaga(L.baseSepolia.testUsd, L.baseSepolia.sagaDesk, 3_000_000n);
+saga.prepareOpenSaga(L.baseSepolia.sagaDesk, { label: "s1", token: L.baseSepolia.testUsd, amount: 3_000_000n, timeoutSeconds: 86_400n });
+saga.prepareRecoverSaga(L.baseSepolia.sagaDesk, sagaId, "job failed, funds recovered");    // emits SagaRecovered
+saga.prepareRollBackSaga(L.baseSepolia.sagaDesk, sagaId, "abandoned");                     // emits SagaRolledBack
 ```
 
-A Talos full unwind emits `SagaRecovered` (after a forward effect) or `SagaRolledBack` (with none). A partial unwind emits
-`SagaContained`, which Wrackline deliberately does not act on, because its amount is what is still *unresolved*.
-
-The locally computed EIP-712 digest equals the digest the live adapter computes (tested against the chain).
+`obligationIdOf`, `sagaIdOf` and `labelBytes` are also exported at the root. A label is UTF-8, at most 31 bytes,
+right-padded to `bytes32` like `cast format-bytes32-string`; `labelBytes` throws `INVALID_ARGUMENT` otherwise. The id
+functions equal the desks' own `obligationIdOf` and `sagaIdOf`. `TOPICS.settlementExecuted`, `TOPICS.sagaRecovered` and
+`TOPICS.sagaRolledBack` are the three watched topic0 values. After the deadline anyone may roll a saga back, so an
+escrow is never stuck.
 
 ### Breaker: freeze, and check that a freeze would actually land
 
@@ -506,7 +516,7 @@ dozens of reads at once and Base Sepolia's public RPC answers bursts with HTTP 4
 
 ### Contract ABIs
 
-Generated from the compiled contracts, so they cannot drift: `forge build && origins/build.sh && npm run gen:abis`. A test
+Generated from the compiled contracts, so they cannot drift: `forge build && npm run gen:abis`. A test
 fails if the committed `abis.ts` is stale (it skips when the compiled artifacts are absent). They are exported as the
 `abis` namespace and the `@wrackline/sdk/abis` subpath, and follow the contracts: a contract change can change these
 types in any 0.x release.
@@ -554,15 +564,15 @@ server instructions tell the agent to say so before the user signs.
 
 | Tool | Kind | Purpose |
 |---|---|---|
-| `wrackline_get_deployments` | read | Live addresses, fresh vs pre-existing |
+| `wrackline_get_deployments` | read | Live addresses: watch, gate, the two desks, TestUSD, Reactive infrastructure |
 | `wrackline_diagnose_watch` | read | The silent-failure detector. Start here |
 | `wrackline_get_watch_state`, `wrackline_get_gate_state` | read | Raw counters, balances, debt, bindings |
-| `wrackline_get_commitment` | read | One commitment by `commitmentId`, or by origin key plus `sponsor` (and `requiredTopic0`), with `reclaimable` by the chain's clock |
+| `wrackline_get_commitment` | read | One commitment by `commitmentId`, by origin key plus `sponsor` (and `requiredTopic0`), or by `origin` (`settlement` or `saga`), `label`, `party` (the debtor or agent) and `sponsor`; with `reclaimable` by the chain's clock |
 | `wrackline_find_receipts` | read | Recent `Wracklined` receipts (release transactions) |
 | `wrackline_verify_run` | read | Verify a run: origin, reactive, callback (`destTx`, Proven) and release (`releaseTx`, Wracklined) |
-| `talos_get_saga` | read | A Talos saga |
-| `cleara_get_authorization` | read | A Cleara settlement authorization |
-| `wrackline_prepare_commit` | prepare | Unsigned approve + commit; needs `sponsor`, optional `requiredTopic0` (`talosSagaRecovered`, `talosSagaRolledBack`, `clearaSettlementExecuted`, `any` or a raw topic0); returns the sponsor-bound `commitmentId` and the `keyId` |
+| `saga_get` | read | A saga on the SagaDesk, by `sagaId` or by `label` and `agent`: status, escrow, deadline, which watched event it emitted |
+| `settlement_get_obligation` | read | An obligation on the SettlementDesk, by `obligationId` or by `label` and `debtor`: settled, and when |
+| `wrackline_prepare_commit` | prepare | Unsigned approve + commit; needs `sponsor`, optional `requiredTopic0` (`sagaRecovered`, `sagaRolledBack`, `settlementExecuted`, `any` or a raw topic0); returns the sponsor-bound `commitmentId` and the `keyId` |
 | `wrackline_prepare_release` | prepare | Unsigned `release(commitmentId, eventId)`. Without `eventId` it finds the `Proven` proof; returns the proof, the gate's checks and where the search stopped. No transaction when a check fails |
 | `wrackline_prepare_reclaim` / `_claim` | prepare | Unsigned reclaim / escrow claim |
 | `wrackline_prepare_fund_watch` / `_fund_gate` | prepare | Unsigned REACT / ETH deposits |
@@ -621,11 +631,11 @@ uses, validated with an independent OpenAPI validator, and checked by a test aga
 | `GET /v1/deployments` | `wrackline_get_deployments` |
 | `GET /v1/watch/diagnose?watch=&gate=` | `wrackline_diagnose_watch` |
 | `GET /v1/watch`, `GET /v1/gate` | raw state |
-| `GET /v1/commitment?commitmentId=`, `?originChainId=&originContract=&key=&sponsor=` or `?origin=cleara&label=live-1&sponsor=` | `wrackline_get_commitment` |
+| `GET /v1/commitment?commitmentId=`, `?originChainId=&originContract=&key=&sponsor=` or `?origin=settlement&label=n1&party=&sponsor=` | `wrackline_get_commitment` |
 | `GET /v1/receipts?gate=&lookbackSeconds=&limit=` | `wrackline_find_receipts` |
 | `POST /v1/runs/verify` | `wrackline_verify_run` |
-| `GET /v1/talos/saga?label=live-2` | `talos_get_saga` |
-| `GET /v1/cleara/authorization?label=live-1` | `cleara_get_authorization` |
+| `GET /v1/origins/saga?sagaId=` or `?label=&agent=` | `saga_get` |
+| `GET /v1/origins/obligation?obligationId=` or `?label=&debtor=` | `settlement_get_obligation` |
 | `POST /v1/prepare/commit`, `/release`, `/reclaim`, `/claim`, `/fund-watch`, `/fund-gate` | the prepare tools |
 | `POST /v1/transactions/simulate` | `wrackline_simulate_transaction` |
 | `GET /v1/transaction?chain=&hash=` | `wrackline_get_transaction` |
@@ -639,7 +649,7 @@ uses, validated with an independent OpenAPI validator, and checked by a test aga
 
 ```bash
 curl -s "http://127.0.0.1:8787/v1/watch/diagnose" | jq '.result | {healthy, findings: [.findings[] | {severity, code}]}'
-curl -s "http://127.0.0.1:8787/v1/commitment?origin=cleara&label=live-1&sponsor=$ME" | jq '.result | {status, amount}'
+curl -s "http://127.0.0.1:8787/v1/commitment?origin=settlement&label=n1&party=$ME&sponsor=$ME" | jq '.result | {status, amount}'
 curl -s -X POST http://127.0.0.1:8787/v1/prepare/release \
   -H 'content-type: application/json' -d "{\"commitmentId\":\"$COMMITMENT_ID\"}" | jq '.result | {check, proof: .proof.eventId}'
 curl -s -X POST http://127.0.0.1:8787/v1/prepare/fund-watch \
@@ -718,8 +728,8 @@ from the nonce because the engine's vault is immutable, and the ledger is bound 
 AFTER the vault deploy, so the bind does not use the predicted nonce), checks every parameter against the constructors'
 bounds before signing (`UNFREEZE_DELAY` and `SETTLEMENT_TIMEOUT` 600 s to 30 days, `MAX_PARTICIPANTS` 2..8,
 `MAX_OBLIGATIONS` 1..32, `MIN_AMOUNT` 1..2^128-1, `CALLBACK_GAS` at least 600,000), reads every binding back from the
-chain, stops at the first mismatch, and writes addresses and hashes to `deployments/<stack>.env`. All three paths were run against the live testnets
-on 2026-12-04 into a scratch directory; those test stacks are not the recorded deployments. Options are listed at the top
+chain, stops at the first mismatch, and writes addresses and hashes to `deployments/<stack>.env`. The recorded breaker, detection and clearing stacks
+(`deployments/{breaker,detection,clearing}.env`, 2026-12-05) were deployed with it. Options are listed at the top
 of the script and in `.env.example`. Fund the watch or engine generously, then watch it on the board.
 
 The record is safe to re-run against. Nothing is truncated at start: the script builds `<stack>.env.partial` (each write
@@ -741,9 +751,11 @@ with `cast` and `forge` replaced by stubs in `test/scripts/fakes/`.
 ## Web app: `apps/web`
 
 A static React app that runs entirely in the browser. Reads go straight to the public RPCs through the SDK. Writes go
-through **your own wallet**: sign in with GitHub to get a Privy embedded wallet (builds with `VITE_PRIVY_APP_ID`; Privy
-manages the key and describes its wallets as self-custodial), or use any browser wallet (EIP-1193, found through
-EIP-6963). The wallet layer is wagmi. There is no server and Wrackline holds no key. Setup: `apps/web/README.md`.
+through **your own wallet**, connected with RainbowKit on wagmi 2 from the widget at the top right: Coinbase Smart
+Wallet (a passkey sign-up at keys.coinbase.com, no app id needed), any browser wallet found through EIP-6963 or
+`window.ethereum`, and WalletConnect wallets only in a build with `VITE_WALLETCONNECT_PROJECT_ID`. There is no server
+and Wrackline holds no key. The theme is dark by default, with a light option in the top bar. Setup:
+[`apps/web/README.md`](../apps/web/README.md).
 
 ```bash
 npm install && npm run build -w @wrackline/sdk
@@ -754,22 +766,22 @@ npm run build -w @wrackline/web     # static site in apps/web/dist (relative pat
 | Page | Reads | Writes (each through your wallet) |
 |---|---|---|
 | **Overview** | `monitorAll` and the live watch every 30 s (payouts released, REACT fuel, events seen, epochs cleared, with a change only against an earlier read this session); the gate's Proven and Wracklined events per hour since its deploy block; the four watchers, worst first, Unverified when a read fails; commitment states (all, or yours) | none |
-| **Release** | Lock a payout (the watched origins, the key from a label as `origins.sh` derives it, the sponsor-bound commitment id before committing), My commitments (from the gate's events, each with its stage and the gate's `releasingProofOf`), Find a proof (by id, or rebuilt from origin, key, sponsor and outcome) | commit (approve + commit, optional "only if it recovers / rolls back"), mint test USDC to yourself, release against the proof, reclaim (sponsor, after the reclaim time, while no releasing proof), claim escrow, fund the watch or gate |
+| **Release** | Lock a payout (the watched desks, the key from a label and the debtor or agent as the desk derives it, the sponsor-bound commitment id before committing), My commitments (from the gate's events, each with its stage and the gate's `releasingProofOf`), Find a proof (by id, or rebuilt from origin, key, sponsor and outcome) | commit (approve + commit, optional "only if it recovers / rolls back"), mint TestUSD to yourself, release against the proof, reclaim (sponsor, after the reclaim time, while no releasing proof), claim escrow, fund the watch or gate |
 | **Freeze** | scope state, who can act (guardians, owner, local guardian, pending handover), watch or detector state, the guarded demo vault | only for the accounts that hold the role on-chain: trip, request/execute/cancel unfreeze, re-arm, the two-step handovers. Anyone: the demo vault's deposit/withdraw, fund the watch |
 | **Net** (Soon) | ledger, engine, one epoch's obligations and status, the offline netting scratchpad | none yet |
-| **Evidence** | the recorded post-audit runs, each leg linked to its explorer | none |
+| **Evidence** | the recorded 2026-12-04 post-audit runs (`src/lib/evidence.ts`), each leg linked to its explorer | none |
 
 Every write follows the same path. The form builds the SDK's prepared transactions and shows what each does and what must
 be true. **Simulate and send** then simulates each step as your account (allowlist plus `eth_call`, revert decoded) and
 stops if it would fail, so the wallet is never asked to sign a failing transaction. It checks the account can pay the
 value and the estimated gas on that chain, and if not shows "Get test ETH" with Base's faucet list instead of a prompt
-(embedded wallets start empty). Then it switches the wallet's network through wagmi (adding Reactive Lasna if the wallet
+(a new smart wallet starts empty). Then it switches the wallet's network through wagmi (adding Reactive Lasna if the wallet
 does not know it), re-reads the wallet's account and network, and sends exactly the reviewed `to`, `data`, `value` and
-`chainId`; the wallet (or Privy's confirmation screen) signs. The app polls the receipt, compares the mined transaction
+`chainId`; the wallet signs. Coinbase Smart Wallet does not support Lasna, so REACT top-ups need a browser wallet. The app polls the receipt, compares the mined transaction
 with the review, and only then simulates the next step.
 
-The app adds writes to the SDK's allowlist, for this app only: two **demo-harness** writes, `mint` on Talos' open-mint
-test USDC (to get tokens to deposit) and `emitWithdrawal` on the detection demo's metric emitter (owner-only since the
+The app adds writes to the SDK's allowlist, for this app only: two **demo-harness** writes, `mint` on the open-mint
+TestUSD on Base Sepolia (to get tokens to deposit) and `emitWithdrawal` on the detection demo's metric emitter (owner-only since the
 audit fixes: the page names the owner, and any other wallet is stopped before review), and the **propose** steps of the
 two handovers (`transferOwnership` on the controller, `setGuardian` on a receiver), which only the current holder can
 send. They are deliberately not in the relay's default policy, which still refuses every mint and both propose steps,
@@ -783,16 +795,15 @@ these three origins, with scripts, styles and fonts from the app's own origin on
 `frame-ancestors 'none'`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` for hosts that read it (Netlify,
 Cloudflare Pages; set the same headers elsewhere), and the app refuses to render inside a frame. Read clients are created
 with viem's CCIP-read off. With several wallet extensions installed, wagmi lists each one by name through EIP-6963
-and the app falls back to `window.ethereum` when none announces. A build with a Privy app id adds only the origins
-Privy's CSP guide lists (`PRIVY_CSP` in `src/lib/rpc.ts`). Switching stack on Freeze (guardian decision or automatic
+and the app falls back to `window.ethereum` when none announces. A build with a WalletConnect project id adds only
+WalletConnect's relay, RPC, pulse and verify origins (`WALLETCONNECT_CSP` in `src/lib/rpc.ts`). Switching stack on Freeze (guardian decision or automatic
 detection) discards the previous stack's data and remounts its forms, so nothing read for one stack is shown or used for
 another. Release has a single stack (the live watch and gate) and no selector. ETH and REACT amounts
 are parsed exactly (no exponent, sign or hex, at most 18 decimals, an upper bound per top-up), and the demo mint goes only
-to the connected account, at most 1,000,000 test USDC. The browser smoke test also runs axe-core on every page and fails
+to the connected account, at most 1,000,000 TestUSD. The browser smoke test also runs axe-core on every page and fails
 on any violation (`AXE_CORE_PATH` points it at `axe.min.js` if `axe-core` is not installed next to the script).
 
-The styling is plain defaults meant to be replaced: class names are stable and colours are CSS
-variables in `src/styles.css`.
+Colours are CSS variables in `src/tokens.css`, with a dark and a light set; class names are stable.
 
 ---
 
@@ -800,22 +811,24 @@ variables in `src/styles.css`.
 
 | Layer | Verified by |
 |---|---|
-| SDK ids, topics, ABIs, signatures | 22 offline tests anchored to values read from the live contracts (plus 20 for `diagnoseWatch`, below) |
-| SDK reads | 20 live tests against the deployed contracts, including the EIP-712 digest equal to the chain's |
-| `diagnoseWatch` | 20 stubbed-chain tests covering every branch, with 9 mutants all caught. The debt branch uses the exact figure from the live failure, because the one live watch that was in debt has since been funded and can no longer be read in that state |
-| `verifyRun` | Reproduces `evidence.sh`'s verdicts on both live runs, and fails closed on a direct tx, a mismatched pair and invented hashes |
-| Relay | 27 tests: signed transactions on every allowed path, 14 refusal reasons, a refused transaction never reaches the node, idempotency, simulate. 9 policy mutants all caught |
-| MCP | 23 tests over an in-memory transport and the real stdio binary, including that no tool accepts a key-shaped input and that the write tool is hidden unless enabled |
-| API | 48 tests in-process, over a real socket and through the real binary, including writes off by default, rate limiting and the 403 gate. OpenAPI validated independently |
-| Live write | A real transaction, signed by the deployer keystore, sent through the shipped binary, mined and read back, resent idempotently, with a forbidden transaction refused and never sent (`docs/EVIDENCE.md` Run F) |
-| Skill | 8 mechanical checks against the tool list and the limits |
-| Breaker, clearing, monitor slices | 17 offline tests: netting properties on random sets (conservation, full clearing, at most n-1 payments), prepared calldata, the relay refusing receiver `trip`, `applyNetting` and guardian management, funding findings, and `unknown` never ranking healthy. 7 live tests against the deployed stacks, including that the TypeScript preview of epoch 0 equals what the vault settled |
-| Web app | 41 offline tests (jsdom): the transaction runner stops at a simulated revert or at the allowlist and never reaches the wallet, sends exactly the prepared transaction, and gates guarded actions behind a confirm; a review goes stale and must be redone when the form changes, and a wallet, account or chain change between review and send stops the run; wallet chain switching adds Lasna; the board shows unread components as Unverified. 18 more cover the audit fixes: a stack switch never shows or uses the previous stack's data, even when the new read fails; strict ETH/REACT amounts; the CSP's `connect-src` and CCIP-read off; the demo-mint policy; EIP-6963 discovery and the wallet picker; the commitment-id lookup error. 4 live tests render every page against the testnets. A headless-Chromium smoke test (`npm run smoke -w @wrackline/web`) loads the built site, reads all four pages, and drives two writes with a fake wallet that refuses to send: one stopped by a decoded revert (`InsufficientBalance`), one that passed simulation and reached the wallet on the right chain. It also checks the CSP meta tag and that no page triggers a violation, finds both fake wallets through EIP-6963, and runs axe-core (WCAG 2.1 A/AA and best practices) on every page with 0 violations |
-| Shell scripts | `test/scripts/test-deploy-guard.sh` (63 checks of the `LOCAL_ANVIL` guard) and `test/scripts/test-script-guards.sh` (157 checks, offline, `cast` and `forge` stubbed): no destructive start, atomic record, resume, read-backs, timeouts exiting 3 with the hash, password-file rules, RPC aliases, `origins.sh` refusing a wrong chain or an RPC digest that differs from the locally computed EIP-712 digest (itself checked against viem), `evidence.sh` labelling a mock run MOCK and failing unbound hops, and `verify-vendor.sh` failing on an empty manifest or an unlisted file. `evidence.sh` was also re-run read-only on both live runs (all rows OK) and on a mismatched pair (fails) |
+| SDK ids, topics, ABIs | Offline tests anchored to the contracts: `commitmentIdOf`, `keyIdOf` and `eventIdOf` vectors pinned in both `packages/sdk/test/ids-vectors.test.ts` and `test/IdVectors.t.sol`; `obligationIdOf`, `sagaIdOf` and `labelBytes` in `packages/sdk/test/offline.test.ts`, with the desks' own derivations in `test/NativeOrigins.t.sol`; a stale `abis.ts` fails `abis-fresh.test.ts` |
+| SDK reads | Live tests (`WRACKLINE_LIVE=1`) against the deployed contracts. They read public testnet RPCs and send nothing |
+| `diagnoseWatch` | Stubbed-chain tests of every branch. The debt branch uses the exact figure from the live failure (Run E), because that watch has since been funded |
+| `verifyRun` | Reproduces `evidence.sh`'s verdicts on recorded runs, and fails closed on a direct transaction, a mismatched pair and invented hashes |
+| Relay | Signed transactions on every allowed path, each refusal reason, a refused transaction never reaching the node, idempotency, simulate |
+| MCP | An in-memory transport and the real stdio binary, including that no tool accepts a key-shaped input and that the write tool is hidden unless enabled |
+| API | In-process, over a real socket and through the real binary, including writes off by default, rate limiting and the 403 gate. OpenAPI validated independently |
+| Live write | One real transaction through the shipped API binary, mined, read back and resent idempotently, with a forbidden transaction refused and never sent (Run F, 2026-12-03, in [`EVIDENCE.md`](EVIDENCE.md)) |
+| Skill | Checks that every tool it names exists, every tool is mentioned, and every limit appears |
+| Web app | jsdom tests: the transaction runner stops at a simulated revert or at the allowlist and never reaches the wallet, sends exactly the prepared transaction, goes stale when the form changes, and stops on a wallet, account or chain change; the wallet list; the CSP; the demo-mint policy; recorded-run hashes present in `docs/EVIDENCE.md`. A headless-Chromium smoke test (`npm run smoke -w @wrackline/web`) loads the built site with a fake wallet that refuses to sign and runs axe-core on every route |
+| Shell scripts | `test/scripts/test-script-guards.sh` (204 checks, offline, `cast` and `forge` stubbed: chain checks before signing, atomic records, resume, read-backs, timeouts exiting 3 with the hash, password-file rules, RPC aliases, `drive.sh` refusing a wrong chain or a bad label, `evidence.sh` labelling a mock run and failing unbound hops) and `test/scripts/test-deploy-guard.sh` (87 checks of the `LOCAL_ANVIL` guard) |
 
-Totals, from the runs on 2026-12-04: **SDK, MCP, API and skill: 223 offline, 265 with `WRACKLINE_LIVE=1`** (after the
-audit fixes; `packages/sdk/test/audit-fixes.test.ts` holds most of the new ones). **Web app: 59 offline, 63 live** (`npm test`, `npm run test:live`). The live tests only read public testnet RPCs and send nothing. The one real write (Run F) was a separate, recorded run, not part of the suite.
+Totals from the runs on 2026-12-05: `forge test` 249 passed, 0 failed, 11 fork tests skipped (no RPC set). Root
+`vitest` (SDK, MCP, API, skill): 335 passed, 43 skipped (the live tests). Web app: 136 passed, 5 skipped. Shell
+guards: 204 and 87 passed.
 
-**Not verified:** the web app with a real wallet extension (the smoke test injects a fake EIP-1193 provider, so no
-transaction has been sent from the app itself), mobile layouts, a client in the wild (I tested MCP with the SDK's own client and raw JSON-RPC, not a specific agent
-product), the API behind a real proxy, load or rate behaviour, authentication (there is none: bind it to loopback or a trusted network, and keep writes off unless you need them), and anything on a network other than the three testnets.
+**Not verified:** the web app with a real wallet (the smoke test injects a fake EIP-1193 provider, so no transaction has
+been sent from the app itself), mobile layouts beyond the 390 px smoke run, a specific agent product as the MCP client
+(tested with the SDK's own client and raw JSON-RPC), the API behind a real proxy, load or rate behaviour, authentication
+(there is none: bind it to loopback or a trusted network, and keep writes off unless you need them), and anything on a
+network other than the three testnets.
