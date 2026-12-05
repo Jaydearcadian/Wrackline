@@ -59,6 +59,18 @@ as its `requiredTopic0` (audit C-13). With 0, either outcome releases it.
 [`src/libraries/OriginEvents.sol`](../src/libraries/OriginEvents.sol) holds these constants, and
 `test/OriginEvents.t.sol` re-derives each one from its signature.
 
+## What a payout trusts
+
+Binding an id to the debtor or agent stops strangers. It does not stop the debtor or agent itself:
+
+- **Settlement (audit O-01, open).** The id covers the debtor and the label, not the creditor or the token. The desk
+  accepts any token and any creditor except the debtor, so a debtor can settle with a token it made, paid to an account
+  it owns, and release every payout committed to that obligation. Commit to a settlement only if you trust its debtor.
+  The proposed fix binds the creditor and token into the id; it needs a release-stack redeploy
+  ([AUDIT.md](AUDIT.md#origins-review-2026-12-05)).
+- **Saga (O-02, by design).** The agent alone decides whether its saga is recovered, rolled back or completed. A payout
+  committed to an outcome trusts the agent's report of it.
+
 ## Current addresses (deployed 2026-12-05)
 
 | Contract | Chain | Address |
