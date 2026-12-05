@@ -32,6 +32,32 @@ function stepsOf(s: PlaygroundState | undefined) {
   ];
 }
 
+/**
+ * Seconds from the trip to the freeze, from the two chains' own block timestamps: the tripper records the Ethereum
+ * Sepolia time of the last trip, the receiver records the Base Sepolia time it froze. Undefined unless both belong to the
+ * same, latest trip (a freeze older than the last trip, or a gap over ten minutes, is not shown as a latency).
+ */
+export function freezeLatency(s: PlaygroundState | undefined): number | undefined {
+  if (!s || !s.frozen || s.trips === 0n || s.frozenAt === 0n) return undefined;
+  const lastTrip = s.nextTripAt - BigInt(s.cooldownSeconds);
+  const d = s.frozenAt - lastTrip;
+  return d >= 0n && d <= 600n ? Number(d) : undefined;
+}
+
+function Stopwatch({ s }: { s: PlaygroundState | undefined }) {
+  const lat = freezeLatency(s);
+  return (
+    <div className="stopwatch" role="status" aria-live="polite">
+      <div className="sw-n">{lat === undefined ? "–" : lat}<small>{lat === undefined ? "" : " s"}</small></div>
+      <div className="sw-t">
+        {lat !== undefined ? <><b>Frozen {lat === 0 ? "in the same second as" : `${lat} s after`} the trip.</b> The two times are block timestamps, read from the chains: the trip on Ethereum Sepolia, the freeze on Base Sepolia. They leave out the time to get your trip into a block.</>
+          : s?.frozen ? <><b>The vault is frozen.</b> This freeze was not from the latest trip, so no timing is shown.</>
+          : <><b>Stopwatch.</b> Trip the breaker and the time from your trip to the freeze appears here, read from the two chains.</>}
+      </div>
+    </div>
+  );
+}
+
 /** The public playground breaker: anyone trips it, watches the freeze land, and unfreezes it after the timelock. */
 export function Playground() {
   const { clients, account } = useApp();
@@ -49,7 +75,15 @@ export function Playground() {
         <h2 id="pg-h">Try it: the playground breaker</h2>
         {s ? (s.frozen ? <StatusPill status="critical">Frozen</StatusPill> : <StatusPill status="ok">Open</StatusPill>) : r.error ? <StatusPill status="unknown">Unverified</StatusPill> : null}
       </header>
-      <p>Freeze a vault yourself. You trip the breaker with one signature on Ethereum Sepolia. Reactive Network then freezes the vault on Base Sepolia by itself, within seconds, and you sign nothing for that part. Try to withdraw and it is refused. The breaker is public: anyone can trip it, and anyone can lift the freeze after a 10-minute delay. It is separate from the live breakers below.</p>
+      <p>Freeze a vault yourself. You sign one transaction on Ethereum Sepolia. Reactive Network then freezes the vault on Base Sepolia by itself, and you sign nothing for that part. The breaker is public and separate from the live breakers.</p>
+      <ol className="steps2">
+        <li><b>Deposit</b> 1 tUSD into the playground vault (below).</li>
+        <li><b>Trip</b> the breaker: one signature.</li>
+        <li><b>Watch</b> the stopwatch fill in.</li>
+        <li><b>Try to withdraw.</b> It is refused, and your wallet is never asked.</li>
+        <li><b>Unfreeze:</b> start the timer, wait, lift it. Anyone can.</li>
+      </ol>
+      <Stopwatch s={s} />
       {r.error && !s && <p className="error small">Couldn't read the playground: {r.error.slice(0, 140)}. We won't call it open.</p>}
       <Timeline steps={stepsOf(s)} label="The playground freeze, step by step" />
 
@@ -77,8 +111,8 @@ export function Playground() {
         </div>
       )}
 
-      <details className="advanced">
-        <summary>Feel the freeze: deposit and withdraw</summary>
+      <details className="advanced" open>
+        <summary>Test the vault: deposit, then try to withdraw</summary>
         <div className="advanced-body">
           <p className="small">You have {fmtAmount(balance, 6)} tUSD in the playground vault{wallet !== undefined ? ` and ${fmtAmount(wallet, 6)} tUSD in your wallet` : ""}. Withdrawing while it is frozen is simulated first, refused with "Frozen", and your wallet is never asked.</p>
           <Field label="Amount (tUSD)" value={amt} onChange={setAmt} inputMode="decimal" />
